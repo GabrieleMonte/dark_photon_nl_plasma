@@ -1,0 +1,765 @@
+host=nid004036  gpu=NVIDIA A100-SXM4-40GB
+exe=/pscratch/sd/g/gab97/entity-build/dpdm-cuda/src/entity.xc
+cfg=/pscratch/sd/g/gab97/dpdm/overlap/g0/g0.toml
+40960 MiB
+WARN  : Key setup.T_perp_ratio not found, falling back to default
+WARN  : see the `*.err` file for more details
+WARN  : Key setup.nu_norm not found, falling back to default
+WARN  : see the `*.err` file for more details
+WARN  : Key setup.omega not found, falling back to default
+WARN  : see the `*.err` file for more details
+WARN  : Failed to write parameter 'output.particles.species', skipping. Error msg: No write function registered for this type
+WARN  : see the `*.err` file for more details
+
+
+╔══════════════════════════════════════════════════════════╗
+║ Entity v1.4.4                                            ║
+╚══════════════════════════════════════════════════════════╝
+
+    Backend
+    - Build hash: fa0db1f83ebeb14f0373c8c6389569b819149afc
+    - CXX: GNU GCC/G++ 13.2.1 20240206 [revision 67ac78caf31f7cb3202177e6428a46d829b70f23] [C++20]
+    - CUDA: 12.4.0
+    - MPI: OFF
+    - Kokkos: 5.0.1
+    - ADIOS2: 2.11.0
+    - Precision: double
+    - Debug: OFF
+
+    Compilation flags
+    - SINGLE_PRECISION: OFF
+    - OUTPUT_ENABLED: ON
+    - DEBUG: OFF
+    - CUDA_ENABLED: ON
+    - HIP_ENABLED: OFF
+    - DEVICE_ENABLED: ON
+    - MPI_ENABLED: OFF
+    - GPU_AWARE_MPI: OFF
+
+    Configuration
+    - Name: g0
+    - Engine: srpic
+    - Metric: minkowski
+    - Deposit: esirkepov
+    - Interpolation order: 5
+    - Timestep [dt]: 1.406e-02
+    - Runtime: 1.500e+03 [106721 steps]
+
+    Global domain
+    - Resolution: [280, 280]
+    - Extent: [{0, 11.1312}, {0, 11.1312}]
+    - Fiducial cell size [dx0]: 2.811e-02
+    - Boundary conditions:
+      - Fields: [{periodic, periodic}, {periodic, periodic}]
+      - Particles: [{periodic, periodic}, {periodic, periodic}]
+    - Domain decomposition: [1, 1] [1 total]
+
+    Nominal parameters
+    - Particles per cell [ppc0]: 64.0
+    - Larmor radius [larmor0]: 1.000e+00 [35.574 dx0]
+    - Larmor frequency [omegaB0 * dt]: 1.406e-02
+    - Skin depth [skindepth0]: 1.000e+00 [35.574 dx0]
+    - Plasma frequency [omp0 * dt]: 1.406e-02
+    - Magnetization [sigma0]: 1.000e+00
+
+    Problem generator
+      - Name: dpdm
+      - Methods defined:
+        - InitFlds: OFF
+        - InitPrtls: ON
+        - CustomPostStep: ON
+        - ExternalFields: ON
+        - ext_current: OFF
+        - AtmFields: OFF
+        - MatchFields: OFF
+        - MatchFieldsInX1: OFF
+        - MatchFieldsInX2: OFF
+        - MatchFieldsInX3: OFF
+        - FixFieldsConst: OFF
+        - EmissionPolicy: OFF
+        - CustomFieldOutput: OFF
+        - CustomStatOutput: ON
+
+    Particles
+    - Species #1:
+      - Label: e-
+      - Mass: 1.0
+      - Charge: -1.0
+      - Max #: 5620000 [per domain]
+      - Clearing interval: 100
+      - Spatial sorting interval: OFF
+      - Pusher: vay
+      - Radiative drag: none
+      - Emission policy: none
+      - Tracking: OFF
+      - # of real-value payloads: 0
+      - # of integer-value payloads: 0
+    - Species #2:
+      - Label: i+
+      - Mass: 1836.0
+      - Charge: 1.0
+      - Max #: 5620000 [per domain]
+      - Clearing interval: 100
+      - Spatial sorting interval: OFF
+      - Pusher: vay
+      - Radiative drag: none
+      - Emission policy: none
+      - Tracking: OFF
+      - # of real-value payloads: 0
+      - # of integer-value payloads: 0
+
+
+    Domains
+
+    - Domain #0:
+      - Resolution: [280, 280]
+      - Extent: [{0, 11.1312}, {0, 11.1312}]
+      - Boundary conditions:
+              [flds]      [prtl]      [neighbor]
+        - - : periodic    periodic    .         
+        - 0 : periodic    periodic    .         
+        - + : periodic    periodic    .         
+        0 - : periodic    periodic    .         
+        0 + : periodic    periodic    .         
+        + - : periodic    periodic    .         
+        + 0 : periodic    periodic    .         
+        + + : periodic    periodic    .         
+      - Memory footprint:
+        - Fields: 11.39 MB
+        - Particles:
+          - Species #1 (e-): 353.74 MB
+          - Species #2 (i+): 353.74 MB
+
+
+
+Step: 4999......................[of 106721]
+Time: 70.2624...................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.36 ms     74%   2.03 ns : 0.25 µs
+  CurrentDeposit..............7.10 ms     25%   0.71 ns : 0.09 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        27.49 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 27ms 855µs
+Remaining time: 47min 13s
+Elapsed time: 2min 29s
+[■■■                                                                   ]   4.68%
+................................................................................
+
+
+
+Step: 9999......................[of 106721]
+Time: 140.5388..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.66 ms     73%   2.06 ns : 0.25 µs
+  CurrentDeposit..............7.30 ms     26%   0.73 ns : 0.09 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        28.00 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 28ms 346µs
+Remaining time: 45min 41s
+Elapsed time: 4min 49s
+[■■■■■■                                                                ]   9.37%
+................................................................................
+
+
+
+Step: 14999.....................[of 106721]
+Time: 210.8152..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.12 ms     73%   2.10 ns : 0.25 µs
+  CurrentDeposit..............7.47 ms     26%   0.74 ns : 0.09 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher..............9.00 µs      0%   0.00 ns : 0.11 ns
+Total                        28.62 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 28ms 906µs
+Remaining time: 44min 11s
+Elapsed time: 7min 13s
+[■■■■■■■■■                                                             ]  14.05%
+................................................................................
+
+
+
+Step: 19999.....................[of 106721]
+Time: 281.0916..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.29 ms     73%   2.12 ns : 0.26 µs
+  CurrentDeposit..............7.73 ms     26%   0.77 ns : 0.09 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        29.05 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 29ms 419µs
+Remaining time: 42min 31s
+Elapsed time: 9min 39s
+[■■■■■■■■■■■■■                                                         ]  18.74%
+................................................................................
+
+
+
+Step: 24999.....................[of 106721]
+Time: 351.3680..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.21 ms     72%   2.11 ns : 0.26 µs
+  CurrentDeposit..............8.13 ms     27%   0.81 ns : 0.10 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher..............9.00 µs      0%   0.00 ns : 0.11 ns
+Total                        29.37 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 29ms 740µs
+Remaining time: 40min 30s
+Elapsed time: 12min 7s
+[■■■■■■■■■■■■■■■■                                                      ]  23.42%
+................................................................................
+
+
+
+Step: 29999.....................[of 106721]
+Time: 421.6445..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.04 ms     71%   2.10 ns : 0.25 µs
+  CurrentDeposit..............8.46 ms     28%   0.84 ns : 0.10 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        29.53 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 29ms 896µs
+Remaining time: 38min 13s
+Elapsed time: 14min 37s
+[■■■■■■■■■■■■■■■■■■■                                                   ]  28.11%
+................................................................................
+
+
+
+Step: 34999.....................[of 106721]
+Time: 491.9209..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.89 ms     70%   2.08 ns : 0.25 µs
+  CurrentDeposit..............8.65 ms     29%   0.86 ns : 0.10 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        29.57 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 2µs
+Remaining time: 35min 51s
+Elapsed time: 17min 7s
+[■■■■■■■■■■■■■■■■■■■■■■                                                ]  32.79%
+................................................................................
+
+
+
+Step: 39999.....................[of 106721]
+Time: 562.1973..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.90 ms     70%   2.08 ns : 0.25 µs
+  CurrentDeposit..............8.81 ms     29%   0.88 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        29.74 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 814µs
+Remaining time: 34min 15s
+Elapsed time: 19min 39s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■                                            ]  37.48%
+................................................................................
+
+
+
+Step: 44999.....................[of 106721]
+Time: 632.4737..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.90 ms     70%   2.08 ns : 0.25 µs
+  CurrentDeposit..............8.92 ms     29%   0.89 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        29.84 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 818µs
+Remaining time: 31min 42s
+Elapsed time: 22min 13s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                         ]  42.17%
+................................................................................
+
+
+
+Step: 49999.....................[of 106721]
+Time: 702.7501..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............20.99 ms     69%   2.09 ns : 0.25 µs
+  CurrentDeposit..............9.00 ms     29%   0.90 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................12.00 µs      0%   0.00 ns : 0.14 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        30.02 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 399µs
+Remaining time: 28min 44s
+Elapsed time: 24min 46s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                      ]  46.85%
+................................................................................
+
+
+
+Step: 54999.....................[of 106721]
+Time: 773.0266..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.04 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.12 ms     30%   0.91 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.19 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 688µs
+Remaining time: 26min 27s
+Elapsed time: 27min 19s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                  ]  51.54%
+................................................................................
+
+
+
+Step: 59999.....................[of 106721]
+Time: 843.3030..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.05 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.16 ms     30%   0.91 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................14.00 µs      0%   0.00 ns : 0.17 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............12.00 µs      0%   0.00 ns : 0.14 ns
+Total                        30.25 ms
+  ParticleSort................0.00 ns      0%
+  Output......................2.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 601µs
+Remaining time: 23min 49s
+Elapsed time: 29min 52s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                               ]  56.22%
+................................................................................
+
+
+
+Step: 64999.....................[of 106721]
+Time: 913.5794..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.04 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.22 ms     30%   0.92 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................11.00 µs      0%   0.00 ns : 0.13 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.29 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 587µs
+Remaining time: 21min 16s
+Elapsed time: 32min 25s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                            ]  60.91%
+................................................................................
+
+
+
+Step: 69999.....................[of 106721]
+Time: 983.8558..................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.08 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.31 ms     30%   0.93 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............7.00 µs      0%   0.00 ns : 0.08 ns
+  FieldSolver................14.00 µs      0%   0.00 ns : 0.17 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.43 ms
+  ParticleSort................0.00 ns      0%
+  Output......................2.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 766µs
+Remaining time: 18min 49s
+Elapsed time: 34min 59s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                         ]  65.59%
+................................................................................
+
+
+
+Step: 74999.....................[of 106721]
+Time: 1054.1322.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.00 ms     69%   2.09 ns : 0.25 µs
+  CurrentDeposit..............9.31 ms     30%   0.93 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.34 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 857µs
+Remaining time: 16min 18s
+Elapsed time: 37min 34s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                     ]  70.28%
+................................................................................
+
+
+
+Step: 79999.....................[of 106721]
+Time: 1124.4087.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.06 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.39 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................14.00 µs      0%   0.00 ns : 0.17 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        30.49 ms
+  ParticleSort................0.00 ns      0%
+  Output......................2.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 808µs
+Remaining time: 13min 43s
+Elapsed time: 40min 8s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                  ]  74.96%
+................................................................................
+
+
+
+Step: 84999.....................[of 106721]
+Time: 1194.6851.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.04 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.38 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.45 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 983µs
+Remaining time: 11min 13s
+Elapsed time: 42min 43s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■               ]  79.65%
+................................................................................
+
+
+
+Step: 89999.....................[of 106721]
+Time: 1264.9615.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.03 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.38 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............11.00 µs      0%   0.00 ns : 0.13 ns
+Total                        30.44 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 864µs
+Remaining time: 8min 36s
+Elapsed time: 45min 17s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■           ]  84.33%
+................................................................................
+
+
+
+Step: 94999.....................[of 106721]
+Time: 1335.2379.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.02 ms     68%   2.09 ns : 0.25 µs
+  CurrentDeposit..............9.44 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.49 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 872µs
+Remaining time: 6min 1s
+Elapsed time: 47min 53s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        ]  89.02%
+................................................................................
+
+
+
+Step: 99999.....................[of 106721]
+Time: 1405.5143.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.06 ms     69%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.41 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................14.00 µs      0%   0.00 ns : 0.17 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............12.00 µs      0%   0.00 ns : 0.14 ns
+Total                        30.50 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 827µs
+Remaining time: 3min 27s
+Elapsed time: 50min 27s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■     ]  93.70%
+................................................................................
+
+
+
+Step: 104999....................[of 106721]
+Time: 1475.7908.................[Δt = 0.0141]
+
+[SUBSTEP]..................[DURATION] [% TOT] [per PRTL : CELL]
+  Communications.............21.06 ms     68%   2.10 ns : 0.25 µs
+  CurrentDeposit..............9.45 ms     30%   0.94 ns : 0.11 µs
+  CurrentFiltering............0.00 ns      0%   0.00 ns : 0.00 ns
+  Custom......................0.00 ns      0%   0.00 ns : 0.00 ns
+  FieldBoundaries.............6.00 µs      0%   0.00 ns : 0.07 ns
+  FieldSolver................13.00 µs      0%   0.00 ns : 0.16 ns
+  Injector....................0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticleBoundaries..........0.00 ns      0%   0.00 ns : 0.00 ns
+  ParticlePusher.............10.00 µs      0%   0.00 ns : 0.12 ns
+Total                        30.54 ms
+  ParticleSort................0.00 ns      0%
+  Output......................1.00 µs      0%
+  Checkpoint..................0.00 ns      0%
+
+[PARTICLE SPECIES]            [TOTAL] [% TOT]
+  species  1 (e-)............5.02e+06     89%
+  species  2 (i+)............5.02e+06     89%
+
+Timestep duration: 30ms 932µs
+Remaining time: 53s 265ms
+Elapsed time: 53min 2s
+[■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  ]  98.39%
+................................................................................
+
+
+
+done: Sat Dec  5 06:31:27 PM PST 2026

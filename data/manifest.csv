@@ -1,0 +1,63 @@
+label,model,ndim,E_DP,wdot,t_cross,T_end,N,L,dx,dt,seed,variant,n_rows,file,status,job,job_name,job_wall_h,job_node_h,checks
+Z1a-1D,zakharov,1,0.0001,0.0,0.0,100000.0,512,1024.0,2.0,1.0,0,-,10000,tables/zak1d_Edp1e-04_N512_L1024_nus0.5_wdot0e+00_seed0_v0.npz,ok,login,,,,B2 C2
+Z2d-1D-w1e-7,zakharov,1,0.0001,1e-07,40000.0,80000.0,512,1024.0,2.0,1.0,0,-,8000,tables/zak1d_Edp1e-04_N512_L1024_nus0.5_wdot1e-07_seed0_v0.npz,ok,login,,,,C2
+Z2d-1D-w1e-8,zakharov,1,0.0001,1e-08,400000.0,800000.0,512,1024.0,2.0,1.0,0,-,80000,tables/zak1d_Edp1e-04_N512_L1024_nus0.5_wdot1e-08_seed0_v0.npz,ok,login,,,,C2
+Z2d-1D-w3e-9,zakharov,1,0.0001,3e-09,1333333.3333333333,2666666.0,512,1024.0,2.0,2.0,0,-,133348,tables/zak1d_Edp1e-04_N512_L1024_nus0.5_wdot3e-09_seed0_v0.npz,ok,62428898,zak_z2d_slow,1.621,0.40525,C2
+Z2d-1D-w1e-9,zakharov,1,0.0001,1e-09,4000000.0,8000000.0,512,1024.0,2.0,2.0,0,-,200000,tables/zak1d_Edp1e-04_N512_L1024_nus0.5_wdot1e-09_seed0_v0.npz,ok,62574983,zak_z2d_slow,6.821,1.70525,C2
+Z1a,zakharov,2,0.0001,0.0,0.0,100000.0,512,1024.0,2.0,1.0,0,-,10000,tables/zak2d_Edp1e-04_N512_L1024_nus0.5_wdot0e+00_seed0_v0.npz,ok,login,,,,B1 B3 C1
+Z2d-w1e-7,zakharov,2,0.0001,1e-07,40000.0,80000.0,512,1024.0,2.0,1.0,0,-,8000,tables/zak2d_Edp1e-04_N512_L1024_nus0.5_wdot1e-07_seed0_v0.npz,ok,login,,,,C1 D1 D2
+Z2d-w1e-8,zakharov,2,0.0001,1e-08,400000.0,800000.0,512,1024.0,2.0,1.0,0,-,80000,tables/zak2d_Edp1e-04_N512_L1024_nus0.5_wdot1e-08_seed0_v0.npz,ok,62574983,zak_z2d_slow,6.821,1.70525,A3 C1 C6 D2
+Z2d-w3e-9,zakharov,2,0.0001,3e-09,1333333.3333333333,2666666.0,512,1024.0,2.0,2.0,0,-,133348,tables/zak2d_Edp1e-04_N512_L1024_nus0.5_wdot3e-09_seed0_v0.npz,ok,62574983,zak_z2d_slow,6.821,1.70525,C1 C6 D2
+Z2d-w1e-9,zakharov,2,0.0001,1e-09,4000000.0,8000000.0,512,1024.0,2.0,2.0,0,-,200000,tables/zak2d_Edp1e-04_N512_L1024_nus0.5_wdot1e-09_seed0_v0.npz,ok,62574983,zak_z2d_slow,6.821,1.70525,C1 C6 D2
+Zlong,zakharov,2,0.0001,0.0,0.0,10000000.0,256,512.0,2.0,1.0,0,-,200000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot0e+00_seed0_v0.npz,ok,62819877,zak_long,10.669,2.66725,B4 F1 H1
+Zp,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,1.0,0,-,40000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz,ok,login,,,,A3 D2 E2 E5
+Zp-s1,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,1.0,1,-,40000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed1_v0.npz,ok,62972165,zak_seed,2.206,0.5515,A3 E5
+Zp-s2,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,1.0,2,-,40000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed2_v0.npz,ok,62972165,zak_seed,2.206,0.5515,A3 E5
+ZA40,zakharov,2,0.0001,2e-10,10000000.0,20000000.0,256,512.0,2.0,2.0,0,-,200000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot2e-10_seed0_v0.npz,ok,62823392,zak_A40,10.842,2.7105,C5 D2
+Zw3e-5-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,-,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_wdot0e+00_seed0_v0.npz,ok,62604198,zak_zw3e-5,4.899,1.22475,B3 C3 H1
+Zw3e-5-A6,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,-,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_wdot2e-09_seed0_v0.npz,ok,62604198,zak_zw3e-5,4.899,1.22475,C3 C6 D2 E1 E5 H4
+Zw3e-5-A6-s1,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,1,-,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_wdot2e-09_seed1_v0.npz,ok,62632149,zak_zs-Ti,2.118,0.5295,E5
+Zw3e-5-A11,zakharov,2,3e-05,5.5e-10,3272727.272727273,6545454.0,768,1536.0,2.0,2.0,0,-,204549,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_wdot5e-10_seed0_v0.npz,ok,62604198,zak_zw3e-5,4.899,1.22475,C3 C6 D2
+Zs-nus0.25-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,nu_s=0.25,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.25_wdot0e+00_seed0_v0.npz,ok,62632138,zak_zs-nus,2.393,0.59825,E1
+Zs-nus0.25,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,nu_s=0.25,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.25_wdot2e-09_seed0_v0.npz,ok,62632138,zak_zs-nus,2.393,0.59825,E1
+Zs-nus1-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,nu_s=1,15000,tables/zak2d_Edp3e-05_N768_L1536_nus1_wdot0e+00_seed0_v0.npz,ok,62632138,zak_zs-nus,2.393,0.59825,E1
+Zs-nus1,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,nu_s=1,81848,tables/zak2d_Edp3e-05_N768_L1536_nus1_wdot2e-09_seed0_v0.npz,ok,62632138,zak_zs-nus,2.393,0.59825,E1
+Zs-kc0.125-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,k_c=0.125,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_kc0.125_wdot0e+00_seed0_v0.npz,ok,62632142,zak_zs-kc,2.231,0.55775,E1
+Zs-kc0.125,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,k_c=0.125,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_kc0.125_wdot2e-09_seed0_v0.npz,ok,62632142,zak_zs-kc,2.231,0.55775,E1
+Zs-kc0.5-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,k_c=0.5,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_kc0.5_wdot0e+00_seed0_v0.npz,ok,62632142,zak_zs-kc,2.231,0.55775,E1
+Zs-kc0.5,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,k_c=0.5,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_kc0.5_wdot2e-09_seed0_v0.npz,ok,62632142,zak_zs-kc,2.231,0.55775,E1
+Zs-Gc2-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,Gamma_c=2,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_Gc2_wdot0e+00_seed0_v0.npz,ok,62632143,zak_zs-Gc,2.276,0.569,E1
+Zs-Gc2,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,Gamma_c=2,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_Gc2_wdot2e-09_seed0_v0.npz,ok,62632143,zak_zs-Gc,2.276,0.569,E1
+Zs-Gc8-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,Gamma_c=8,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_Gc8_wdot0e+00_seed0_v0.npz,ok,62632143,zak_zs-Gc,2.276,0.569,E1
+Zs-Gc8,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,Gamma_c=8,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_Gc8_wdot2e-09_seed0_v0.npz,ok,62632143,zak_zs-Gc,2.276,0.569,E1
+Zs-Ti0.3-fixed,zakharov,2,3e-05,0.0,0.0,300000.0,768,1536.0,2.0,2.0,0,Ti/Te=0.3,15000,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_TiTe0.3_wdot0e+00_seed0_v0.npz,ok,62632149,zak_zs-Ti,2.118,0.5295,E1
+Zs-Ti0.3,zakharov,2,3e-05,2.2e-09,818181.8181818182,1636364.0,768,1536.0,2.0,2.0,0,Ti/Te=0.3,81848,tables/zak2d_Edp3e-05_N768_L1536_nus0.5_TiTe0.3_wdot2e-09_seed0_v0.npz,ok,62632149,zak_zs-Ti,2.118,0.5295,E1
+Zw1e-5-fixed,zakharov,2,1e-05,0.0,0.0,600000.0,1024,2048.0,2.0,2.0,0,-,30000,tables/zak2d_Edp1e-05_N1024_L2048_nus0.5_wdot0e+00_seed0_v0.npz,ok,62604199,zak_zw1e-5,4.484,1.121,B3 C3 H1
+Zw1e-5-A6,zakharov,2,1e-05,5e-10,1719999.9999999998,3440000.0,1024,2048.0,2.0,2.0,0,-,172000,tables/zak2d_Edp1e-05_N1024_L2048_nus0.5_wdot5e-10_seed0_v0.npz,ok,62604199,zak_zw1e-5,4.484,1.121,C3 C6 D2 H4
+Zw3e-6-fixed,zakharov,2,3e-06,0.0,0.0,1500000.0,1536,3072.0,2.0,2.0,0,-,75000,tables/zak2d_Edp3e-06_N1536_L3072_nus0.5_wdot0e+00_seed0_v0.npz,ok,63396858,zak_w3e6f,3.966,0.9915,B3 F4 H1 H2
+Zw3e-6-A6,zakharov,2,3e-06,7.8e-11,1019230.7692307692,3057692.0,1536,3072.0,2.0,2.0,0,-,152900,tables/zak2d_Edp3e-06_N1536_L3072_nus0.5_wdot8e-11_seed0_v0.npz,ok,63396859,zak_w3e6s,8.076,2.019,D2 H2 H4
+Zw1e-6-A6,zakharov,2,1e-06,,,,2048,4096.0,2.0,,0,,0,tables/zak2d_Edp1e-06_N2048_L4096_nus0.5_wdot2e-11_seed0_v0.npz,missing,63426755,zak_w1e6s,,,H3 H4
+Zh,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,0,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz,ok,62884371,zak_Zh,0.63,0.1575,D2 E5 G2
+Zh-s1,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,1,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed1_v0.npz,ok,62972165,zak_seed,2.206,0.5515,E5
+Zh-s2,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,2,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed2_v0.npz,ok,62972165,zak_seed,2.206,0.5515,E5
+Z3d-2d-fixed,zakharov,2,0.0003,0.0,0.0,30000.0,256,768.0,3.0,2.0,0,-,1500,tables/zak2d_Edp3e-04_N256_L768_nus0.5_wdot0e+00_seed0_v0.npz,ok,login,,,,B3
+Z3d-2d-A4,zakharov,2,0.0003,1e-07,80000.0,160000.0,256,768.0,3.0,2.0,0,-,8000,tables/zak2d_Edp3e-04_N256_L768_nus0.5_wdot1e-07_seed0_v0.npz,ok,login,,,,D1 D2
+Zstrong-fixed,zakharov,2,0.001,0.0,0.0,30000.0,192,576.0,3.0,2.0,0,-,1500,tables/zak2d_Edp1e-03_N192_L576_nus0.5_wdot0e+00_seed0_v0.npz,ok,login,,,,B3
+Zstrong-A6,zakharov,2,0.001,2.67e-07,74906.36704119851,149812.0,192,576.0,3.0,2.0,0,-,7491,tables/zak2d_Edp1e-03_N192_L576_nus0.5_wdot3e-07_seed0_v0.npz,ok,login,,,,D1 D2
+Zo-fixed,zakharov,2,0.003,0.0,0.0,30000.0,176,352.0,2.0,1.0,0,-,3000,tables/zak2d_Edp3e-03_N176_L352_nus0.5_wdot0e+00_seed0_v0.npz,ok,login,,,,B3
+Zo-A2,zakharov,2,0.003,9.68e-06,2572.3140495867765,5145.0,176,352.0,2.0,1.0,0,-,515,tables/zak2d_Edp3e-03_N176_L352_nus0.5_wdot1e-05_seed0_v0.npz,ok,login,,,,D1 D2
+Zo-A4,zakharov,2,0.003,2.42e-06,10289.256198347106,20579.0,176,352.0,2.0,1.0,0,-,2058,tables/zak2d_Edp3e-03_N176_L352_nus0.5_wdot2e-06_seed0_v0.npz,ok,login,,,,D1 D2
+Z3p-fixed,zakharov,3,0.0001,0.0,0.0,30000.0,256,512.0,2.0,2.0,0,-,1500,tables/zak3d_Edp1e-04_N256_L512_nus0.5_wdot0e+00_seed0_v0.npz,ok,62758343,zak_3p,10.225,2.55625,E3 E4
+Z3long,zakharov,3,0.0001,0.0,0.0,300000.0,256,512.0,2.0,2.0,1,-,15000,tables/zak3d_Edp1e-04_N256_L512_nus0.5_wdot0e+00_seed1_v0.npz,ok,62972162,zak_3long,7.133,1.78325,E4 F4
+Z3p,zakharov,3,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,2.0,0,-,20000,tables/zak3d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz,ok,62758343,zak_3p,10.225,2.55625,D2 E3
+P1-fixed,espic,2,0.0001,0.0,0.0,30000.0,512,512.0,1.0,0.1,0,ppc=256 cool_every=0,30000,tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot0e+00_seed0_v0.npz,ok,62732494,esp_P1f,1.452,0.363,B4
+P1,espic,2,0.0001,1e-08,200000.0,400000.0,512,512.0,1.0,0.1,0,ppc=256 cool_every=0,400000,tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed0_v0.npz,ok,62732491,esp_P1,18.766,4.6915,D2 E2
+P1-age,espic,2,0.0001,0.0,0.0,1000000.0,512,512.0,1.0,0.1,0,ppc=256 cool_every=100,200000,tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot0e+00_cool100_seed0_v0.npz,ok,62859602,esp_age,47.239,11.80975,F2 F3
+H3,espic,2,0.0003,1e-08,189600.0,568799.9999999999,512,512.0,1.0,0.1,0,ppc=256 cool_every=0,203143,tables/esp2d_Edp3e-04_L512_dx1_ppc256_wdot1e-08_seed0_v0.npz,ok,62884368,esp_H3,26.659,6.66475,G2 G3
+H3-cool,espic,2,0.0003,1e-08,189600.0,568799.9999999999,512,512.0,1.0,0.1,0,ppc=256 cool_every=100,203143,tables/esp2d_Edp3e-04_L512_dx1_ppc256_wdot1e-08_cool100_seed0_v0.npz,ok,62884369,esp_H3c,27.008,6.752,G2 G3
+Znum-dt2-s0,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,2.0,0,-,20000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed0_dt2_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
+Znum-dt2-s1,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,2.0,1,-,20000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed1_dt2_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
+Znum-dt2-s2,zakharov,2,0.0001,1e-08,200000.0,400000.0,256,512.0,2.0,2.0,2,-,20000,tables/zak2d_Edp1e-04_N256_L512_nus0.5_wdot1e-08_seed2_dt2_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
+Znum-dx3-s0,zakharov,2,0.0001,1e-08,200000.0,400000.0,176,528.0,3.0,1.0,0,-,40000,tables/zak2d_Edp1e-04_N176_L528_nus0.5_wdot1e-08_seed0_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
+Znum-dx3-s1,zakharov,2,0.0001,1e-08,200000.0,400000.0,176,528.0,3.0,1.0,1,-,40000,tables/zak2d_Edp1e-04_N176_L528_nus0.5_wdot1e-08_seed1_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
+Znum-dx3-s2,zakharov,2,0.0001,1e-08,200000.0,400000.0,176,528.0,3.0,1.0,2,-,40000,tables/zak2d_Edp1e-04_N176_L528_nus0.5_wdot1e-08_seed2_v0.npz,ok,63433092,zak_Znum,2.049,0.51225,A3
