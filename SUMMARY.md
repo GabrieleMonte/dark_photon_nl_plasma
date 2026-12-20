@@ -38,6 +38,69 @@ model (1D, 2D, 3D) and in a 2D electrostatic particle-in-cell code (ES PIC).
 | Heating the electrons 4.6× during a crossing does not shut the absorption off (effect `0 ± ~15%`). | 07 |
 | `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 2–5× of the drives that set the bounds. | 08 |
 
+## What is new
+
+Before this work, Li et al. and HHS both treated the plasma at fixed resonance and multiplied
+by an assumed duration. HHS, and our own earlier work after them, concluded that the absorption
+shuts off. Nobody had simulated what matters cosmologically: a weak drive swept slowly through
+resonance.
+
+1. **First direct measurement of the swept deposit in a nonlinear plasma.**
+   - `f ≈ 0.5–0.75` across 2D and 3D, fluid and kinetic, drives from `1e-6` to `3e-4`, and seven
+     model-parameter variants.
+   - Its slow-sweep limit `f_∞ ≈ 0.57` is the same in 2D and 3D. It comes independently from
+     fixed-detuning scans and agrees with a real sweep at `A ≈ 35`.
+   - The physical picture: the turbulent line is wide and keeps absorbing while the drive is
+     inside it, so the total approaches the linear answer although the plasma is strongly
+     nonlinear at every instant.
+2. **Li et al.'s bound is safe but conservative, by a computable factor.**
+   - Their deposit is low by `κ A f`, with `κ = πE²/(√6 |ζ| P_ss) ≈ 3` fixed by the
+     fixed-resonance run. That is 8–76 in our runs and grows with `A` (`10²–10⁴` in cosmology).
+   - Their bound moves to within `f^{-1/2} ≈ 1.3` of their own linear-response curve. Read off
+     their figures (not recomputed here), that is ~300–1000× tighter in `ε` than their quoted
+     bound.
+   - The only route by which their bound could be unsafe, a fading of the turbulent absorption
+     over the long time before the crossing, is closed. There is no fading to `10⁷ ω_p⁻¹` (2D
+     fluid) or `10⁶` (kinetic).
+3. **A regime condition that reconciles the earlier pictures.**
+   - `f ≈ 0.6` requires the collapse to start before the crossing; otherwise the pump stores
+     the linear deposit and dumps it (`f ≈ 1`).
+   - Empirically, onset time × `ω̇^{1/2}` is ≤ 1.4 in every sweep in the band and ≥ 2.0 in every
+     one outside it. Cosmological sweeps are deep in the collapse-first class.
+   - 1D fails (`f = 0.10–0.25`): without transverse collapse the line shuts itself off, so 1D
+     simulations cannot answer this question.
+4. **Kinetic and heating robustness.**
+   - The kinetic plasma grows the strong electron tails behind HHS's shutoff (0.35% of electrons
+     carry 57% of the electron energy) and keeps absorbing at an undiminished rate.
+   - Electrons heated 4.6× during a crossing, with `T_e/T_i ≈ 4.5`, change `f` by `0 ± ~15%`;
+     a reduction above ~22% is excluded at 2σ.
+   - Compton drag is negligible at every redshift; Compton coupling holds `T_e` for
+     `z ≳ 10⁵`, and below that the question reduces to heating.
+5. **The weak-drive extrapolation survives a regime change.**
+   - Towards the drives of the bounds the collapse turns from supersonic to subsonic near
+     `E_DP ≈ 5e-6`.
+   - At `3e-6` (at the line) and `1e-6` (below it), `f = 0.578` and `0.563`.
+   - A mild decline, `f ∝ E^{0.044}`, gives `f ≈ 0.54` at the bounds' drives: ~5% in `ε`.
+6. **A pre-recombination constraint region reopens.** The fixed-resonance framework made the
+   resonant spectral-distortion constraints look dead. With the measured `f`, a crude
+   distortion budget is met at `ε ≈ 1.5e-12` (`z = 3×10³`) to `1e-10` (`z = 10⁶`). This is
+   conditional on the collision argument (open) and on a proper distortion calculation.
+7. **Tools.**
+   - A driven Zakharov code with a swept drive (1D/2D/3D, GPU). It is validated against
+     analytic growth rates and closes its energy budget to `10⁻⁴–10⁻⁹`.
+   - A 2D electrostatic PIC code built for this problem: resonance-centred leapfrog drive,
+     shape-compensated field solve chosen by a filter scan, and an electron thermostat that
+     mimics Compton drag.
+   - This repository: 62 runs, ten notebooks that recompute every number, and an Entity build
+     recipe for electromagnetic PIC follow-ups.
+
+**Confirmation rather than new.**
+- Li's fixed-resonance turbulent state: the shape of their Eq. 14, with amplitude 3.0–3.5×
+  higher.
+- The linewidth scaling `|ζ| ∝ E^{0.71}`.
+- HHS's strong-drive shutoff: not overturned, but shown to belong to a different regime from
+  the one that sets bounds.
+
 ## What it rests on, and what is open
 
 - **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 1e-6–3e-4`; the
