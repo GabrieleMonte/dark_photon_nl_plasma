@@ -15,15 +15,37 @@ slow sweep rate `ω̇`. For a linear plasma the energy deposited per crossing is
 value `Q_lin = π E_DP²/(2 ω̇)` (in our units), independent of the damping. Here
 `E_DP = v_q/v_th` measures the drive.
 
-The plasma is not linear. On resonance the driven oscillation turns into Langmuir collapse
-turbulence. Li, Lin, Xing & Zhang (arXiv:2611.40902, "Li") estimate the deposit as the
-turbulent power at fixed resonance times the linear resonance time,
-`Q_Li = P_ss (1.5/ω̇)^{1/2}`. They derive a Lyman-α bound `ε ≲ 2.6e-12` for
-`m_A' ≈ (0.9–3.2)e-13 eV` from it. Hook, Huang & Shalaby (arXiv:2510.13956) found in 1D, at
-strong drive and fixed frequency, that the absorption shuts itself off.
+The plasma is not linear, and two recent papers disagree about what that does: Hook, Huang &
+Shalaby (arXiv:2510.13956, "HHS") and Li, Lin, Xing & Zhang (arXiv:2611.40902, "Li"). The next
+section compares them with this work.
 
 We measure `f = Q_in/Q_lin` directly. Sweeps are driven through resonance in a driven Zakharov
 model (1D, 2D, 3D) and in a 2D electrostatic particle-in-cell code (ES PIC).
+
+## HHS, Li et al. and this work
+
+All three agree on the first step. Long before the linear deposit has built up, the growing
+plasma waves perturb the density, shift the local plasma frequency and break the coherent
+resonant growth: the field saturates early. They differ on what happens after that.
+
+| | HHS | Li et al. | This work |
+|---|---|---|---|
+| Simulations | 1D3V PIC, fixed resonance and one fast sweep, strong drive (`v_q/v_th = 1e-3–1`) | 2D Zakharov at fixed resonance; one undriven 2D PIC collapse | Slow sweeps at weak drive (`E_DP = 1e-6–3e-4`): Zakharov in 1D, 2D, 3D, and 2D ES PIC |
+| After saturation | Absorption shuts off once the deposit is about the electron thermal energy, `O(1–100) ε_th` | Absorption continues: a steady turbulent state in which the drive keeps feeding collapse, which dissipates the energy. HHS miss it because this channel is absent in 1D | Confirms Li: steady absorption in 2D and 3D, absent in 1D, with no fading over time |
+| Deposit per crossing | Capped near the thermal energy | `Q_Li = P_ss (1.5/ω̇)^{1/2}`: the steady power times the **linear** resonance time; by their own statement below linear response | `f Q_lin` with `f ≈ 0.57`, i.e. `κ A f ≈ 8–76` times `Q_Li`: the drive stays inside the wide turbulent line for `~A` linear resonance times |
+| Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative: it moves to within ~1.3 of their own linear-response curve |
+| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short | Not discussed | Reopened where Compton cooling carries the heat away (`z ≳ 10⁵`); open where the plasma must heat 7–1200× (`z ≲ 3×10⁴`) |
+
+In one line: HHS read field saturation as the end of absorption. Li showed that absorption goes
+on, but counted it only over the linear resonance time. We measure it over the whole sweep and
+find it close to the linear answer.
+
+**Why this matters before recombination.** HHS's cap is set by how much heat the plasma can
+hold. For `z ≳ 10⁵` Compton cooling removes the heat at least 150× faster than it arrives, so the
+plasma never holds more than a fraction of its thermal energy. Our thermostatted kinetic run
+reproduces this setup and absorbs steadily with no shutoff. For `z ≲ 3×10⁴` the plasma must
+itself heat 7–1200× during the crossing. That is HHS's question head-on, and it is tested here
+only up to 4.6× (notebook 07).
 
 ## The answer
 
@@ -40,10 +62,10 @@ model (1D, 2D, 3D) and in a 2D electrostatic particle-in-cell code (ES PIC).
 
 ## What is new
 
-Before this work, Li et al. and HHS both treated the plasma at fixed resonance and multiplied
-by an assumed duration. HHS, and our own earlier work after them, concluded that the absorption
-shuts off. Nobody had simulated what matters cosmologically: a weak drive swept slowly through
-resonance.
+Before this work, HHS and Li et al. both simulated the plasma at fixed resonance (HHS also ran
+one fast, strong-drive sweep in 1D) and turned the result into a deposit through an assumed
+duration. Nobody had simulated what matters cosmologically: a weak drive swept slowly through
+resonance, in two or three dimensions.
 
 1. **First direct measurement of the swept deposit in a nonlinear plasma.**
    - `f ≈ 0.5–0.75` across 2D and 3D, fluid and kinetic, drives from `1e-6` to `3e-4`, and seven
@@ -81,10 +103,17 @@ resonance.
      `E_DP ≈ 5e-6`.
    - At `3e-6` (at the line) and `1e-6` (below it), `f = 0.578` and `0.563`.
    - A mild decline, `f ∝ E^{0.044}`, gives `f ≈ 0.54` at the bounds' drives: ~5% in `ε`.
-6. **A pre-recombination constraint region reopens.** The fixed-resonance framework made the
-   resonant spectral-distortion constraints look dead. With the measured `f`, a crude
-   distortion budget is met at `ε ≈ 1.5e-12` (`z = 3×10³`) to `1e-10` (`z = 10⁶`). This is
-   conditional on the collision argument (open) and on a proper distortion calculation.
+6. **A pre-recombination constraint region reopens, in part.** HHS's argument made the resonant
+   spectral-distortion constraints look dead, and our own earlier work agreed. With the
+   measured `f`, a crude distortion budget is met at `ε ≈ 1e-10` (`z = 10⁶`) to `1.5e-12`
+   (`z = 3×10³`). Two regimes differ:
+   - `z ≳ 10⁵` (`m ≳ 6e-7 eV`): Compton cooling carries the heat away, and the thermostatted
+     kinetic run supports steady absorption. This part stands, pending a proper distortion
+     calculation and a check that Coulomb collisions do not change `f`. Collisions are absent
+     from all these simulations (and from HHS's and Li's), but are strong over the long
+     crossing.
+   - `z ≲ 3×10⁴` (`m ≲ 1e-7 eV`): the plasma must heat 7–1200× during the crossing. This is
+     untested beyond 4.6×, and it is where HHS's shutoff could still apply.
 7. **Tools.**
    - A driven Zakharov code with a swept drive (1D/2D/3D, GPU). It is validated against
      analytic growth rates and closes its energy budget to `10⁻⁴–10⁻⁹`.
@@ -111,8 +140,9 @@ resonance.
   fixed-detuning scans covers `A → ∞`. Cosmological `A` is `10²–10⁴`.
 - **Statistics** (05). A single run scatters by 6–12% in `f`; differences below ~15% between
   single runs are not resolved. ES PIC runs are single-seed.
-- **Before recombination** (07, 09). The bound sketched in notebook 09 needs Compton coupling
-  (estimated: harmless) and collisions (not done).
+- **Before recombination** (07, 09). For `z ≳ 10⁵`: a proper distortion calculation and the
+  collision check. For `z ≲ 3×10⁴`: heating far beyond the 4.6× tested (next step: a Zakharov
+  model whose temperature rises with the absorbed energy).
 - **Numerical settings** (01). Time step, grid spacing and box size move `f` by less than ~5%.
 
 ## How to read the notebooks
