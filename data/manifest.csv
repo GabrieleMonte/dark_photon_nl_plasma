@@ -36,7 +36,7 @@ Zw1e-5-fixed,zakharov,2,1e-05,0.0,0.0,600000.0,1024,2048.0,2.0,2.0,0,-,30000,tab
 Zw1e-5-A6,zakharov,2,1e-05,5e-10,1719999.9999999998,3440000.0,1024,2048.0,2.0,2.0,0,-,172000,tables/zak2d_Edp1e-05_N1024_L2048_nus0.5_wdot5e-10_seed0_v0.npz,ok,62604199,zak_zw1e-5,4.484,1.121,C3 C6 D2 H4
 Zw3e-6-fixed,zakharov,2,3e-06,0.0,0.0,1500000.0,1536,3072.0,2.0,2.0,0,-,75000,tables/zak2d_Edp3e-06_N1536_L3072_nus0.5_wdot0e+00_seed0_v0.npz,ok,63396858,zak_w3e6f,3.966,0.9915,B3 F4 H1 H2
 Zw3e-6-A6,zakharov,2,3e-06,7.8e-11,1019230.7692307692,3057692.0,1536,3072.0,2.0,2.0,0,-,152900,tables/zak2d_Edp3e-06_N1536_L3072_nus0.5_wdot8e-11_seed0_v0.npz,ok,63396859,zak_w3e6s,8.076,2.019,D2 H2 H4
-Zw1e-6-A6,zakharov,2,1e-06,,,,2048,4096.0,2.0,,0,,0,tables/zak2d_Edp1e-06_N2048_L4096_nus0.5_wdot2e-11_seed0_v0.npz,missing,63426755,zak_w1e6s,,,H3 H4
+Zw1e-6-A6,zakharov,2,1e-06,1.6e-11,2240625.0000000005,6721876.0,2048,4096.0,2.0,2.0,0,-,210099,tables/zak2d_Edp1e-06_N2048_L4096_nus0.5_wdot2e-11_seed0_v0.npz,ok,63426755,zak_w1e6s,29.505,7.37625,H3 H4
 Zh,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,0,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz,ok,62884371,zak_Zh,0.63,0.1575,D2 E5 G2
 Zh-s1,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,1,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed1_v0.npz,ok,62972165,zak_seed,2.206,0.5515,E5
 Zh-s2,zakharov,2,0.0003,1e-08,189600.0,568800.0,256,512.0,2.0,1.0,2,-,56900,tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed2_v0.npz,ok,62972165,zak_seed,2.206,0.5515,E5

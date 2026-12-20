@@ -1,7 +1,8 @@
 # Summary: what a slow dark-photon resonance crossing deposits in a nonlinear plasma
 
-> **Status (2026-12-18): work in progress, not for circulation.**
-> - The weak-drive test below the ion-acoustic line (`E_DP = 1e-6`, check H3) is still running.
+> **Status (2026-12-20): work in progress, not for circulation.**
+> - All planned runs are done, including the weak-drive test below the ion-acoustic line
+>   (`E_DP = 1e-6`, check H3).
 > - The argument that collisions do not change the result before recombination has not been
 >   made; it affects notebooks 07 and 09 only.
 > - Every number quoted below is recomputed in the notebooks named next to it.
@@ -35,13 +36,14 @@ model (1D, 2D, 3D) and in a 2D electrostatic particle-in-cell code (ES PIC).
 | The condition: collapse must start before the crossing. If it starts after, the pump stores the linear deposit and dumps it (`f ≈ 1`). Cosmological sweeps are deep in the collapse-first class. | 04 |
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run grows strong electron tails and still absorbs at the same rate. | 06 |
 | Heating the electrons 4.6× during a crossing does not shut the absorption off (effect `0 ± ~15%`). | 07 |
-| `f` holds at `E_DP = 3e-6`, at the line where the turbulence turns subsonic; the bounds sit 5–15× below it. | 08 |
+| `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 2–5× of the drives that set the bounds. | 08 |
 
 ## What it rests on, and what is open
 
-- **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 3e-6–3e-4`; the
-  bounds need `2–6e-7`. A mild decline of `f` with weaker drive is within the run-to-run
-  scatter, and the `1e-6` run is pending.
+- **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 1e-6–3e-4`; the
+  bounds need `2–6e-7`. `f` declines mildly towards weak drive. No single step is resolved,
+  but a fit over all drives prefers the decline; extrapolated to the bounds it gives
+  `f ≈ 0.54`, which moves `ε` by ~5%.
 - **Extrapolation in `A`** (03, 05). It is tested to `A ≈ 35`, and the slow-sweep limit from
   fixed-detuning scans covers `A → ∞`. Cosmological `A` is `10²–10⁴`.
 - **Statistics** (05). A single run scatters by 6–12% in `f`; differences below ~15% between

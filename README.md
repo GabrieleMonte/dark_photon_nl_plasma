@@ -100,13 +100,10 @@ the checks that use it.
 
 ## Run status
 
-All runs have tables except `Zw1e-6-A6` (check H3; registry label `Zw1e-6s`, job 63426755).
-When it finishes, run `python build_data.py` and re-execute the four notebooks that now skip
-it: `08_weak_drive` (H3, H4) and `00_overview` fill in, and `04_regime_condition` (D2) and
-`09_consequences_for_bounds` (I1) add it to their sweep lists.
+All 62 runs have tables (the last, `Zw1e-6-A6`, finished on 2026-12-20).
 
-Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 22 Slurm jobs, 203.8
-GPU-hours of wall time, 50.9 node-hours charged to `m3166_g`. The 13 early runs made on the
+Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 23 Slurm jobs, 233.3
+GPU-hours of wall time, 58.3 node-hours charged to `m3166_g`. The 13 early runs made on the
 login-node GPU (`job = login`) were not charged and have no recorded cost.
 
 ## Data and storage

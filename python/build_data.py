@@ -131,7 +131,7 @@ JOBS = {
     '62972248': ('zak_det3d', 11.376),        # 3D detuning scan (data/detune/)
     '63396858': ('zak_w3e6f', 3.966),
     '63396859': ('zak_w3e6s', 8.076),
-    '63426755': ('zak_w1e6s', np.nan),        # queued on 2026-12-18
+    '63426755': ('zak_w1e6s', 29.505),        # 1e-6 sweep, below the ion-acoustic line
     '63433092': ('zak_Znum', 2.049),          # numerical-settings reruns (check A3)
 }
 
