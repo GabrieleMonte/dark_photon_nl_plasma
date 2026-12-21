@@ -48,6 +48,83 @@ temperature follows the absorbed energy answers it up to 6–35× heating: the a
 shut off, it rises by about a third (notebook 07, G4). Collisions at their pre-recombination
 strength leave `f` unchanged within the run-to-run scatter (G5).
 
+### Where the argument of HHS breaks down
+
+The argument of HHS proceeds in four steps, and we find that the first is correct while the
+remaining three fail for the weak, slowly swept drive that sets cosmological bounds. We summarize
+each step below together with the measurement that tests it, since the conclusion that resonant
+conversion is unconstrained rests on all four.
+
+**(i) Nonlinearities saturate the coherent resonant growth early.** We agree. As the uniform
+Langmuir mode grows, the ponderomotive force drives density perturbations that shift the local
+plasma frequency, so that the coherent response to the uniform dark-photon field saturates long
+before the linear deposit has built up. In every 2D and 3D sweep in the collapse-first class the
+pump stores at most 25% of `Q_lin` at its peak, and in the weakest drives only 2% (notebooks 04
+and 08), confirming that saturation occurs well before the crossing, as HHS and Li et al. both
+describe.
+
+**(ii) Once detuned, the plasma stops absorbing.** This is the central step of HHS, and it is
+where the physics departs from their picture. The density perturbations do not move the
+resonance away from the drive but rather broaden it: a turbulent plasma contains a distribution
+of local plasma frequencies, so that it responds over a band of width `|ζ|` instead of at a single
+frequency, and a drive slightly detuned from the unperturbed `ω_p` remains resonant with part of
+the plasma. We measure this band directly by holding the drive at fixed detunings, finding steady
+absorption from roughly `−0.5|ζ|` to `+1.5|ζ|` in both 2D and 3D (notebooks 03 and 05). Held
+exactly on resonance, the same plasma absorbs at a constant rate up to `ω_p t = 10⁷` in the fluid
+model and `10⁶` in the kinetic simulation (notebook 06), at least two orders of magnitude beyond
+the longest run of HHS (`ω_p t ≈ 8×10⁴`), establishing that a saturated plasma keeps absorbing
+rather than shutting off.
+
+**(iii) The time spent on resonance is too short to deposit the energy required by a bound.** In a
+slow sweep, broadening the line lowers the absorbed power but lengthens the time spent inside it,
+from the linear time `ω̇^{-1/2}` to `|ζ|/ω̇`, a factor `A` longer. The two effects cancel, as in the
+textbook Landau–Zener problem, where a damped linear oscillator swept slowly absorbs the same
+total energy for any width of its line. Nonlinear broadening therefore increases rather than
+reduces the time on resonance, and the total deposit approaches the linear value: we find
+`f = Q_in/Q_lin ≈ 0.5–0.75` across drives from `10⁻⁶` to `3×10⁻⁴`, in 2D and 3D and in the
+kinetic simulation, with a slow-sweep limit `f_∞ ≈ 0.57` (notebooks 03 and 05). This cancellation
+holds only if the broadened line keeps dissipating what it absorbs, which is where dimension
+enters.
+
+**(iv) One spatial dimension captures the dynamics.** It does not, and this explains why the
+simulations of HHS show a shutoff. In one dimension the modulational instability produces stable
+Langmuir solitons, which trap the absorbed energy in coherent structures without dissipating it,
+so that the line stops absorbing. In two and three dimensions wave packets instead collapse to
+small scales, where Landau damping removes their energy, providing a continuous sink that
+sustains a steady absorbing state. The same Zakharov solver at identical parameters gives
+`f = 0.10–0.25` in 1D and `f = 0.54–0.75` in 2D and 3D (notebook 03), isolating dimension as the
+origin of the shutoff. A direct test with the same particle-in-cell code at the sweep parameters
+of HHS, quasi-1D against 2D, is in progress.
+
+Together, these steps account for the difference between the cap of HHS and our result. The
+`10⁻⁸` of the radiation energy that HHS identify as the maximum injection is roughly the thermal
+energy of the electrons relative to the radiation, and would act as a ceiling only if the plasma
+had to retain the absorbed energy or stopped absorbing once heated. Instead, the energy flows
+through the plasma, from the waves into heat and, via Compton scattering, into the photons, so
+that the total deposit is the absorbed power integrated over the time spent in the broadened
+line, which is `f ≈ 0.6` of the linear deposit. The `10⁻⁴` required by FIRAS is therefore reached
+at a coupling only `f^{-1/2} ≈ 1.1–1.4` times larger than in the linear analysis (notebook 09, I3),
+rather than the factor of at least 3000 quoted by HHS.
+
+### Which constraints this restores
+
+The factor `f` rescales the deposited energy, so that a bound on the coupling weakens only by
+`f^{-1/2}`, i.e., by `1.1–1.4` for `f ≈ 0.5–0.85`, wherever the bound arises from the heating of a
+homogeneous, ionized plasma by a weak and slowly swept drive and the deposit is linear in `ε²` at
+the bound. This covers the two cases we have checked explicitly: the pre-recombination FIRAS
+bounds of Arias et al. (arXiv:1201.5902) and McDermott & Witte (arXiv:1911.05086) between
+`10⁻⁹` and `5×10⁻⁵ eV` (notebook 09, I3), and the Lyman-α bound of Li et al. at `z = 2–6`, which
+becomes stronger rather than weaker since their deposit falls below ours by `κ A f`. While it is
+tempting to conclude that every resonant-conversion bound survives up to this rescaling, several
+classes lie outside what we have tested. Specifically, (i) bounds from the dark ages between
+recombination and reionization, such as those from CMB anisotropies and 21-cm observations,
+involve a plasma ionized at the `10⁻⁴` level, where electron–neutral collisions and the low
+plasma frequency may modify the collapse dynamics, (ii) bounds from an inhomogeneous medium
+involve several crossings per line of sight in regions of different density, and (iii) above
+`~5×10⁻⁵ eV` the conversion probability at the bound approaches unity, so that the deposit is no
+longer linear in `ε²`. We expect the mechanism identified here to operate in these cases as
+well, but establishing this requires dedicated simulations, which we leave to future work.
+
 ## The answer
 
 | Result | Notebook |
