@@ -132,6 +132,10 @@ JOBS = {
     '63396858': ('zak_w3e6f', 3.966),
     '63396859': ('zak_w3e6s', 8.076),
     '63426755': ('zak_w1e6s', 29.505),        # 1e-6 sweep, below the ion-acoustic line
+    '63575850': ('zak_coll', 1.871),          # collisional damping (check G5)
+    '63575851': ('zak_heat', 1.409),          # heating, medium grid (check G4)
+    '63575853': ('zak_heatL', 4.634),         # heating, large grid (check G4)
+    '63611750': ('zak_heat_s1', 1.006),       # heating, second seed (check G4)
     '63433092': ('zak_Znum', 2.049),          # numerical-settings reruns (check A3)
 }
 
@@ -142,6 +146,9 @@ _Z1 = 'zak1d_Edp1e-04_N512_L1024_nus0.5'
 _Z2 = 'zak2d_Edp1e-04_N512_L1024_nus0.5'
 _ZP = 'zak2d_Edp1e-04_N256_L512_nus0.5'
 _ZW = 'zak2d_Edp3e-05_N768_L1536'
+_ZH = 'zak2d_Edp3e-04_N256_L512_nus0.5'
+_ZH768 = 'zak2d_Edp3e-04_N768_L1536_nus0.5'
+_ZH1536 = 'zak2d_Edp3e-04_N1536_L3072_nus0.5'
 RUNS = [
     # 1D Zakharov, E_DP = 1e-4
     ('Z1a-1D', 'zakharov', f'{_Z1}_wdot0e+00_seed0_v0', 'login', 'B2 C2'),
@@ -243,6 +250,25 @@ RUNS = [
      'A3'),
     ('Znum-dx3-s2', 'zakharov', 'zak2d_Edp1e-04_N176_L528_nus0.5_wdot1e-08_seed2_v0', '63433092',
      'A3'),
+    # Pre-recombination checks at the Zh point (HeatedZakharov). Collisions (G5): damping
+    # nu_ei/2 at 0.01, 0.1 and 1 of |zeta0|. Heating (G4): unheated references per grid,
+    # Compton-balanced heating (relax_rate > 0) and accumulated heating (none).
+    *[(f'Zcoll-{r}', 'zakharov', f'{_ZH}_nuei{nu}_wdot1e-08_seed0_v0', '63575850', 'G5')
+      for r, nu in (('0.01', '2.528e-05'), ('0.1', '0.0002528'), ('1', '0.002528'))],
+    ('Zheat-ref', 'zakharov', f'{_ZH768}_wdot1e-08_seed0_v0', '63575851', 'G4'),
+    ('Zheat-C3', 'zakharov', f'{_ZH768}_C0.083_nur0.0002_wdot1e-08_seed0_v0', '63575851', 'G4'),
+    ('Zheat-C10', 'zakharov', f'{_ZH768}_C0.025_nur0.0002_wdot1e-08_seed0_v0', '63575851',
+     'G4'),
+    ('Zheat-acc5', 'zakharov', f'{_ZH768}_C2.4_wdot1e-08_seed0_v0', '63575851', 'G4'),
+    ('Zheat-ref-s1', 'zakharov', f'{_ZH768}_wdot1e-08_seed1_v0', '63611750', 'G4'),
+    ('Zheat-C3-s1', 'zakharov', f'{_ZH768}_C0.083_nur0.0002_wdot1e-08_seed1_v0', '63611750',
+     'G4'),
+    ('Zheat-C10-s1', 'zakharov', f'{_ZH768}_C0.025_nur0.0002_wdot1e-08_seed1_v0', '63611750',
+     'G4'),
+    ('ZheatL-ref', 'zakharov', f'{_ZH1536}_wdot1e-08_seed0_v0', '63575853', 'G4'),
+    ('ZheatL-C30', 'zakharov', f'{_ZH1536}_C0.0083_nur0.0002_wdot1e-08_seed0_v0', '63575853',
+     'G4'),
+    ('ZheatL-acc30', 'zakharov', f'{_ZH1536}_C0.29_wdot1e-08_seed0_v0', '63575853', 'G4'),
 ]
 
 FDIST_LABELS = ('P1-age', 'H3', 'H3-cool')    # final-state velocity distributions (F3, G3)
@@ -259,12 +285,15 @@ MANIFEST_COLUMNS = ('label', 'model', 'ndim', 'E_DP', 'wdot', 't_cross', 'T_end'
 # thermostat and have no Q_cool column.
 COLUMNS = {
     'zakharov': (('t', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err',
-                  'nu_rms'),),
+                  'nu_rms'),
+                 ('t', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err',
+                  'nu_rms', 'theta', 'Q_cool')),          # heated runs (HeatedZakharov)
     'espic': (('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'Q_cool', 'budget_err',
                'nu_rms'),
               ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'budget_err', 'nu_rms')),
 }
 MODEL_DEFAULTS = {'nu_s': 0.5, 'k_c': 0.25, 'Gamma_c': 4.0, 'Ti/Te': 1.0}   # Zakharov
+HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0')   # in the header of heated runs only
 DT_LEGACY = 1.0               # [1/omega_p] time step of a Zakharov table whose header has
                               # no `dt=`: such headers predate the recording of dt, and
                               # those runs used dt = 1. Every table in the archive on
@@ -326,6 +355,7 @@ def variant_of(model, pars):
     if model == 'espic':
         return f'ppc={pars["ppc"]:g} cool_every={pars.get("cool_every", 0):g}'
     diffs = [f'{key}={pars[key]:g}' for key, val in MODEL_DEFAULTS.items() if pars[key] != val]
+    diffs += [f'{key}={pars[key]:g}' for key in HEAT_KEYS if key in pars]   # heated runs only
     return ' '.join(diffs) or '-'
 
 

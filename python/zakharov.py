@@ -333,7 +333,7 @@ class DrivenZakharov:
             raise ValueError(f't_end = {t_end} is not after t = {self.t} [1/omega_p]')
 
         xp = self.xp
-        diag = {key: [] for key in DIAG_KEYS}
+        diag = {key: [] for key in self.diag_keys}
         snaps = {'t': [], 'I': [], 'nu': []}
 
         if self.t == 0:
@@ -359,8 +359,8 @@ class DrivenZakharov:
                                              f'reduce dt (= {dt})')
                 budget_err = (W0 + Ws - self.W_start) - (self.Q_in - self.Q_loss)
                 row = (self.t, W0, Ws, P_in_f, P_loss_f, self.Q_in, self.Q_loss, budget_err,
-                       self.nu_rms())
-                for key, val in zip(DIAG_KEYS, row):
+                       self.nu_rms()) + self._extra_diag()
+                for key, val in zip(self.diag_keys, row):
                     diag[key].append(val)
 
             if snap_every and (i + 1) % snap_every == 0:
@@ -396,7 +396,19 @@ class DrivenZakharov:
         """Write the field state and energy accumulators to an .npz checkpoint."""
         savez_atomic(path, E_hat=self._to_host(self.E_hat), nu_hat=self._to_host(self.nu_hat),
                      u_hat=self._to_host(self.u_hat), t=self.t, Q_in=self.Q_in,
-                     Q_loss=self.Q_loss, W_start=self.W_start)
+                     Q_loss=self.Q_loss, W_start=self.W_start, **self._extra_state())
+
+    # --- Hooks for subclasses (HeatedZakharov): extra diagnostics and checkpoint entries ---
+
+    diag_keys = DIAG_KEYS
+
+    def _extra_diag(self):
+        """Values appended to each diagnostic row, one per key in diag_keys[len(DIAG_KEYS):]."""
+        return ()
+
+    def _extra_state(self):
+        """Extra arrays written by save_state."""
+        return {}
 
     def load_state(self, path):
         """Restore a checkpoint written by save_state on the same grid."""
@@ -412,3 +424,116 @@ class DrivenZakharov:
         self.Q_in = float(data['Q_in'])
         self.Q_loss = float(data['Q_loss'])
         self.W_start = float(data['W_start'])
+
+
+# ---------------------------------------------------------------------------
+#  Heated plasma: temperature that follows the absorbed energy
+# ---------------------------------------------------------------------------
+
+class HeatedZakharov(DrivenZakharov):
+    """Driven Zakharov model whose temperature rises with the dissipated energy.
+
+    The plasma temperature is T = theta T0, with T_i/T_e fixed (collisional equilibration).
+    All quantities stay in the units of the initial temperature T0: x [lambda_De0],
+    t [1/omega_p], |E|^2 [W_*0 = n0 T0/2], E_DP = v_q^D/v_th0. A physical field and a physical
+    drive therefore keep their values as the plasma heats, and theta enters only the
+    temperature-dependent coefficients, each a function of k lambda_De = k theta^(1/2):
+
+        Langmuir dispersion       (3/2) theta k^2
+        Landau damping            Gamma_c (theta k^2 - k_c^2) Theta(theta k^2 - k_c^2)
+        ion-acoustic frequency    omega_s = (mu beta^2 theta)^(1/2) k,  damping nu_s omega_s
+        collisional damping       nu_ei/2 = (nu_ei0/2) theta^(-3/2), on every Langmuir mode,
+                                  k = 0 included (it is not part of the base model)
+
+    The ponderomotive coupling is independent of temperature in these units.
+
+    Heat balance, per step (explicit Euler; theta changes slowly):
+
+        C dtheta/dt = P_loss - C nu_r (theta - 1)
+
+    where P_loss [omega_p W_*0] is all Langmuir damping, C [W_*0] the heat capacity and nu_r
+    [omega_p] a relaxation of theta towards 1 (Compton coupling to the photons). For a fully
+    ionised hydrogen plasma with three degrees of freedom per particle, C = 6 W_*0; smaller C
+    heats the plasma faster for the same absorbed energy (a stress test). Q_cool [W_*0] is the
+    energy removed by the relaxation, so that C (theta - 1) = int P_loss dt - Q_cool up to the
+    Euler error.
+
+    The operators are rebuilt when theta has moved by more than theta_tol (relative) since the
+    last rebuild. With the defaults (C = inf, nu_r = 0, nu_ei0 = 0) theta stays 1 and the model
+    is the base model, step for step.
+
+    Extra diagnostics: 'theta', 'Q_cool'.
+    """
+
+    diag_keys = DIAG_KEYS + ('theta', 'Q_cool')
+
+    def __init__(self, *args, heat_capacity: float = np.inf, relax_rate: float = 0.0,
+                 nu_ei0: float = 0.0, theta_tol: float = 1e-3, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not (heat_capacity > 0):
+            raise ValueError(f'heat_capacity must be positive (inf = no heating) [W_*]; '
+                             f'got {heat_capacity}')
+        for name, val in (('relax_rate', relax_rate), ('nu_ei0', nu_ei0),
+                          ('theta_tol', theta_tol)):
+            if not (np.isfinite(val) and val >= 0):
+                raise ValueError(f'{name} must be non-negative and finite; got {val}')
+        self.heat_capacity = heat_capacity               # [W_*0]
+        self.relax_rate = relax_rate                     # [omega_p]
+        self.nu_ei0 = nu_ei0                             # [omega_p], at theta = 1
+        self.theta_tol = theta_tol
+        self.Q_cool = 0.0                                # [W_*0]
+        self.theta = self._theta_ops = 1.0
+        if nu_ei0 > 0:                                   # else keep the base operators as built
+            self._set_theta(1.0)
+
+    def _set_theta(self, theta):
+        """Set theta = T/T0 and rebuild the temperature-dependent operators."""
+        if not (np.isfinite(theta) and theta > 0):
+            raise FloatingPointError(f'temperature theta = {theta} at t = {self.t}/omega_p')
+        self.theta = self._theta_ops = theta
+        k2, kmag = self.k2, self.kmag
+        gamma_ei = 0.5*self.nu_ei0*theta**-1.5                       # [omega_p]
+        self.Gamma_k = self.Gamma_c*(theta*k2 - self.k_c**2)*(theta*k2 > self.k_c**2)
+        if gamma_ei > 0:
+            self.Gamma_k = self.Gamma_k + gamma_ei
+        omega_s = np.sqrt(self.mu*self.beta2*theta)*kmag                # [omega_p]
+        self.lin_E = -1j*1.5*theta*k2 - self.Gamma_k
+        self.ion_damp = 2*self.nu_s*omega_s
+        self.ion_k2 = self.mu*self.beta2*theta*k2
+        self._if_dt = None                                              # integrating factor
+
+    @property
+    def _heats(self):
+        return np.isfinite(self.heat_capacity) or self.relax_rate > 0
+
+    def step(self, dt: float):
+        """One RK4 step, then the heat balance for theta (see the class docstring)."""
+        if not self._heats:
+            super().step(dt)
+            return
+        P_loss = float(self._powers()[1])                               # [omega_p W_*0]
+        super().step(dt)
+        C = self.heat_capacity
+        heat = dt*P_loss/C if np.isfinite(C) else 0.0
+        cool = dt*self.relax_rate*(self.theta - 1)
+        if np.isfinite(C):
+            self.Q_cool += C*cool
+        theta = self.theta + heat - cool
+        if abs(theta/self._theta_ops - 1) > self.theta_tol:
+            self._set_theta(theta)
+        else:
+            self.theta = theta
+
+    def _extra_diag(self):
+        return (self.theta, self.Q_cool)
+
+    def _extra_state(self):
+        return {'theta': self.theta, 'Q_cool': self.Q_cool}
+
+    def load_state(self, path):
+        """Restore a checkpoint, including theta and Q_cool when present."""
+        super().load_state(path)
+        data = np.load(path)
+        if 'theta' in data:
+            self.Q_cool = float(data['Q_cool'])
+            self._set_theta(float(data['theta']))

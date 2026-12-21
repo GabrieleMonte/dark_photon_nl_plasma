@@ -23,7 +23,7 @@ arXiv:2510.13956 ("HHS").
 
 | File | Role |
 |---|---|
-| `zakharov.py` | Driven Zakharov solver (1D, 2D, 3D; NumPy or CuPy). |
+| `zakharov.py` | Driven Zakharov solver (1D, 2D, 3D; NumPy or CuPy); `HeatedZakharov`: temperature that follows the absorbed energy, Compton-like cooling, collisional damping. |
 | `run_zakharov.py` | Zakharov run driver; registry `CASES`, selected with `ZAK_LABELS`. |
 | `detune_scan.py` | Fixed-detuning scans (2D, 3D) for the slow-sweep limit `f_∞`. |
 | `validate_zakharov.py` | Zakharov solver tests, written to `data/validation/zakharov_validation.json`. |
@@ -100,10 +100,11 @@ the checks that use it.
 
 ## Run status
 
-All 62 runs have tables (the last, `Zw1e-6-A6`, finished on 2026-12-20).
+All 75 runs have tables (the last, the heating and collision runs of check G4–G5,
+finished on 2026-12-21).
 
-Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 23 Slurm jobs, 233.3
-GPU-hours of wall time, 58.3 node-hours charged to `m3166_g`. The 13 early runs made on the
+Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 27 Slurm jobs, 242.2
+GPU-hours of wall time, 60.5 node-hours charged to `m3166_g`. The 13 early runs made on the
 login-node GPU (`job = login`) were not charged and have no recorded cost.
 
 ## Data and storage

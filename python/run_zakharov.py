@@ -33,7 +33,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from zakharov import (DrivenZakharov, DIAG_KEYS, me_over_mp, Gamma_c_RN, k_c_RN, nu_s_def,
+from zakharov import (DrivenZakharov, HeatedZakharov, me_over_mp, Gamma_c_RN, k_c_RN, nu_s_def,
                       savez_atomic)
 
 
@@ -143,6 +143,38 @@ CASES = [
     ('Znum', 2, 176, 528.0, 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 1.0, {'seed': 0}),
     ('Znum', 2, 176, 528.0, 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 1.0, {'seed': 1}),
     ('Znum', 2, 176, 528.0, 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 1.0, {'seed': 2}),
+    # Pre-recombination checks (HeatedZakharov), all at the Zh point: E_DP = 3e-4, wdot = 1e-8
+    # (A = 12.6 with |zeta0| = 1.264e-3), window -1.5..+3 |zeta0|.
+    # Collisions: damping nu_ei/2 on every Langmuir mode at nu_ei/(2|zeta0|) = 0.01 (the
+    # pre-recombination value is 0.004-0.009), 0.1 and 1; T fixed. Reference: Zh and its seeds.
+    *[('Zcoll', 2, 256, 512.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 1.0,
+       {'nu_ei0': 2*r*1.264e-3}) for r in (0.01, 0.1, 1.0)],
+    # Heating. The turbulence scale grows with T (box ~ T^0.65 in lambda_De0), so the hottest
+    # runs use L = 3072 (label ZheatL); each box has an unheated reference. dt = 2.
+    # (a) Compton balance: T relaxes to T0 at nu_r = 2e-4 (5e3/omega_p: slower than the
+    #     turbulence, 60x faster than the deposit), so T follows the local absorbed power;
+    #     C = 5e-5/(nu_r (theta_peak - 1)) aims at a peak theta of 3, 10 and 30.
+    # (b) No cooling: the heat accumulates; C = 8.5 W*/(theta_end - 1) aims at theta_end = 4.6
+    #     (as the heated ES PIC run H3) and 30. Hydrogen has C = 6 (theta_end ~ 2.4).
+    ('Zheat', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0),
+    ('ZheatL', 2, 1536, 3072.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0),
+    ('Zheat', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.083, 'relax_rate': 2e-4}),
+    ('Zheat', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.025, 'relax_rate': 2e-4}),
+    ('ZheatL', 2, 1536, 3072.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.0083, 'relax_rate': 2e-4}),
+    ('Zheat', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 2.4}),
+    ('ZheatL', 2, 1536, 3072.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.29}),
+    # Second seed for the two Compton-balanced runs on the medium grid and their reference.
+    ('Zheat-s1', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'seed': 1}),
+    ('Zheat-s1', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.083, 'relax_rate': 2e-4, 'seed': 1}),
+    ('Zheat-s1', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 0.025, 'relax_rate': 2e-4, 'seed': 1}),
 ]
 # Finished cases are skipped; unfinished ones resume. A job script may override the labels
 # with ZAK_LABELS (comma-separated) so that independent groups run as parallel jobs.
@@ -156,10 +188,16 @@ DEFAULTS = {'nu_s': nu_s_def,             # Gamma_s/omega_s
             'Gamma_c': Gamma_c_RN,        # damping coefficient [omega_p]
             'Ti_over_Te': 1.0,
             'seed': 0,
-            'tag': ''}                    # appended to the file tag after the seed when set
+            'tag': '',                    # appended to the file tag after the seed when set
+            # Heated plasma (zakharov.HeatedZakharov); the defaults give the base model:
+            'heat_capacity': np.inf,      # C [W_*0]; 6 = hydrogen, smaller heats faster
+            'relax_rate': 0.0,            # relaxation of T to T0 (Compton) [omega_p]
+            'nu_ei0': 0.0}                # electron-ion collision rate at T0 [omega_p]
+HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0')
 
 N_CHUNKS = 50                 # checkpoints per run (at least every 1e4/omega_p)
 N_DIAG_MAX = 200_000          # diagnostic rows per run (at least every 10 steps)
+THETA_TOL = 1e-4              # heated runs: rebuild operators when T moves by 0.01%
 N_SNAPS = 200                 # |E|^2, nu snapshots per run
 SNAP_N = 256
 SNAP_N_3D = 64                # 3D snapshots strided to 64^3: 200 x 64^3 x 2 float32 = 0.4 GB
@@ -179,7 +217,8 @@ def case_tag(ndim, N, L, E_DP, wdot, pars):
     """File tag encoding the run parameters; k_c, Gamma_c, Ti/Te and the free 'tag' appear
     only when they differ from DEFAULTS, so tags of default runs are unchanged."""
     extra = ''.join(f'_{short}{pars[key]:g}' for key, short in
-                    (('k_c', 'kc'), ('Gamma_c', 'Gc'), ('Ti_over_Te', 'TiTe'))
+                    (('k_c', 'kc'), ('Gamma_c', 'Gc'), ('Ti_over_Te', 'TiTe'),
+                     ('heat_capacity', 'C'), ('relax_rate', 'nur'), ('nu_ei0', 'nuei'))
                     if pars[key] != DEFAULTS[key])
     suffix = f'_{pars["tag"]}' if pars['tag'] else ''
     return (f'zak{ndim}d_Edp{E_DP:.0e}_N{N}_L{L:.0f}_nus{pars["nu_s"]:g}{extra}'
@@ -205,20 +244,27 @@ def run_case(ndim, N, L, E_DP, wdot, t_cross, T_end, dt, overrides=None):
             print(f'{tag}: done already ({done_dat.parent}), skipping', flush=True)
             return done_dat
 
-    model = DrivenZakharov(ndim, N, L, E_DP, mu=MU, Ti_over_Te=pars['Ti_over_Te'],
-                           Gamma_c=pars['Gamma_c'], k_c=pars['k_c'], nu_s=pars['nu_s'],
-                           Delta0=DELTA0, wdot=wdot, t_cross=t_cross,
-                           use_gpu=USE_GPU and ndim > 1)
+    heated = any(pars[key] != DEFAULTS[key] for key in HEAT_KEYS)
+    model_kw = dict(mu=MU, Ti_over_Te=pars['Ti_over_Te'], Gamma_c=pars['Gamma_c'],
+                    k_c=pars['k_c'], nu_s=pars['nu_s'], Delta0=DELTA0, wdot=wdot,
+                    t_cross=t_cross, use_gpu=USE_GPU and ndim > 1)
+    if heated:
+        model = HeatedZakharov(ndim, N, L, E_DP, heat_capacity=pars['heat_capacity'],
+                               relax_rate=pars['relax_rate'], nu_ei0=pars['nu_ei0'],
+                               theta_tol=THETA_TOL, **model_kw)
+    else:
+        model = DrivenZakharov(ndim, N, L, E_DP, **model_kw)
+    keys = model.diag_keys
 
     if out_ckpt.exists() and out_part.exists():
         model.load_state(out_ckpt)
         part = np.load(out_part)
-        diag = {key: list(part[key]) for key in DIAG_KEYS}
+        diag = {key: list(part[key]) for key in keys}
         snaps = {key: list(part[key]) for key in SNAP_KEYS if key in part}
         print(f'{tag}: resumed at t = {model.t:.1f}/omega_p', flush=True)
     else:
         model.seed_noise(Ws0, seed=pars['seed'])
-        diag = {key: [] for key in DIAG_KEYS}
+        diag = {key: [] for key in keys}
         snaps = {}
 
     backend = 'cupy' if model.xp is not np else 'numpy'
@@ -232,7 +278,7 @@ def run_case(ndim, N, L, E_DP, wdot, t_cross, T_end, dt, overrides=None):
         chunk = model.run(t_next, dt, diag_every=diag_every, snap_every=snap_every,
                           snap_N=SNAP_N if ndim < 3 else SNAP_N_3D,
                           progress_every=PROGRESS_EVERY)
-        for key in DIAG_KEYS:
+        for key in keys:
             diag[key].extend(chunk[key])
         for key in SNAP_KEYS:
             if key in chunk and len(chunk[key]):
@@ -244,13 +290,15 @@ def run_case(ndim, N, L, E_DP, wdot, t_cross, T_end, dt, overrides=None):
               f'{diag["budget_err"][-1]:.2e}', flush=True)
 
     # --- Save ---
-    rows = np.column_stack([np.array(diag[key]) for key in DIAG_KEYS])
+    rows = np.column_stack([np.array(diag[key]) for key in keys])
     header = (f'ndim={ndim} N={N} L={L} E_DP={E_DP:.3e} mu={MU:.6e} '
               f'Ti/Te={pars["Ti_over_Te"]} Gamma_c={pars["Gamma_c"]} k_c={pars["k_c"]} '
               f'nu_s={pars["nu_s"]} Delta0={DELTA0} wdot={wdot:.3e} t_cross={t_cross} '
-              f'Ws0={Ws0:.1e} seed={pars["seed"]} dt={dt}\n'
+              f'Ws0={Ws0:.1e} seed={pars["seed"]} dt={dt}'
+              + ''.join(f' {key}={pars[key]:g}' for key in HEAT_KEYS if heated) + '\n'
               f't [1/omega_p]  W0 [W_*]  Ws [W_*]  P_in [omega_p W_*]  P_loss [omega_p W_*]  '
-              f'Q_in [W_*]  Q_loss [W_*]  budget_err [W_*]  nu_rms')
+              f'Q_in [W_*]  Q_loss [W_*]  budget_err [W_*]  nu_rms'
+              + ('  theta  Q_cool [W_*]' if heated else ''))
     np.savetxt(out_dat, rows, header=header, fmt='%.8e')
     if snaps:
         np.savez(out_snaps, **{key: np.array(val) for key, val in snaps.items()})

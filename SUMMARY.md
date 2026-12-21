@@ -1,10 +1,9 @@
 # Summary: what a slow dark-photon resonance crossing deposits in a nonlinear plasma
 
-> **Status (2026-12-20): work in progress, not for circulation.**
-> - All planned runs are done, including the weak-drive test below the ion-acoustic line
->   (`E_DP = 1e-6`, check H3).
-> - The argument that collisions do not change the result before recombination has not been
->   made; it affects notebooks 07 and 09 only.
+> **Status (2026-12-21): work in progress, not for circulation.**
+> - All planned runs are done: the weak-drive test below the ion-acoustic line (`E_DP = 1e-6`,
+>   check H3) and the pre-recombination checks of heating and collisions (G4, G5).
+> - Open: a proper spectral-distortion calculation (notebook 09 uses a crude energy budget).
 > - Every number quoted below is recomputed in the notebooks named next to it.
 
 ## The question
@@ -34,7 +33,7 @@ resonant growth: the field saturates early. They differ on what happens after th
 | After saturation | Absorption shuts off once the deposit is about the electron thermal energy, `O(1–100) ε_th` | Absorption continues: a steady turbulent state in which the drive keeps feeding collapse, which dissipates the energy. HHS miss it because this channel is absent in 1D | Confirms Li: steady absorption in 2D and 3D, absent in 1D, with no fading over time |
 | Deposit per crossing | Capped near the thermal energy | `Q_Li = P_ss (1.5/ω̇)^{1/2}`: the steady power times the **linear** resonance time; by their own statement below linear response | `f Q_lin` with `f ≈ 0.57`, i.e. `κ A f ≈ 8–76` times `Q_Li`: the drive stays inside the wide turbulent line for `~A` linear resonance times |
 | Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative: it moves to within ~1.3 of their own linear-response curve |
-| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short | Not discussed | Reopened where Compton cooling carries the heat away (`z ≳ 10⁵`); open where the plasma must heat 7–1200× (`z ≲ 3×10⁴`) |
+| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short | Not discussed | Reopened: no shutoff with heat removed by Compton cooling (`z ≳ 10⁵`) or with the plasma heated 6–35× (tested; `z ≲ 3×10⁴` needs 7–1200×); heating raises `f` |
 
 In one line: HHS read field saturation as the end of absorption. Li showed that absorption goes
 on, but counted it only over the linear resonance time. We measure it over the whole sweep and
@@ -44,8 +43,10 @@ find it close to the linear answer.
 hold. For `z ≳ 10⁵` Compton cooling removes the heat at least 150× faster than it arrives, so the
 plasma never holds more than a fraction of its thermal energy. Our thermostatted kinetic run
 reproduces this setup and absorbs steadily with no shutoff. For `z ≲ 3×10⁴` the plasma must
-itself heat 7–1200× during the crossing. That is HHS's question head-on, and it is tested here
-only up to 4.6× (notebook 07).
+itself heat 7–1200× during the crossing. That is HHS's question head-on. A fluid model whose
+temperature follows the absorbed energy answers it up to 6–35× heating: the absorption does not
+shut off, it rises by about a third (notebook 07, G4). Collisions at their pre-recombination
+strength leave `f` unchanged within the run-to-run scatter (G5).
 
 ## The answer
 
@@ -57,7 +58,8 @@ only up to 4.6× (notebook 07).
 | Li's estimate is low by `κ A f` with `κ ≈ 3`, a factor of 8–76 in our collapse-first runs and growing with `A`. Their mechanism is right and their bound is safe; with `f ≈ 0.6` it moves to within ~1.3 of their own linear-response curve. | 03, 09 |
 | The condition: collapse must start before the crossing. If it starts after, the pump stores the linear deposit and dumps it (`f ≈ 1`). Cosmological sweeps are deep in the collapse-first class. | 04 |
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run grows strong electron tails and still absorbs at the same rate. | 06 |
-| Heating the electrons 4.6× during a crossing does not shut the absorption off (effect `0 ± ~15%`). | 07 |
+| Heating does not shut the absorption off. Kinetic, electrons heated 4.6×: effect `0 ± ~15%`. Fluid, plasma heated 6–35× as before recombination (Compton-balanced, two seeds): `f` rises by ~1/3. | 07 |
+| Coulomb collisions at their pre-recombination strength (damping ~1% of the turbulent linewidth) do not change `f` beyond the run-to-run scatter; strong collisions only push it towards the linear value. | 07 |
 | `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 2–5× of the drives that set the bounds. | 08 |
 
 ## What is new
@@ -108,12 +110,15 @@ resonance, in two or three dimensions.
    measured `f`, a crude distortion budget is met at `ε ≈ 1e-10` (`z = 10⁶`) to `1.5e-12`
    (`z = 3×10³`). Two regimes differ:
    - `z ≳ 10⁵` (`m ≳ 6e-7 eV`): Compton cooling carries the heat away, and the thermostatted
-     kinetic run supports steady absorption. This part stands, pending a proper distortion
-     calculation and a check that Coulomb collisions do not change `f`. Collisions are absent
-     from all these simulations (and from HHS's and Li's), but are strong over the long
-     crossing.
-   - `z ≲ 3×10⁴` (`m ≲ 1e-7 eV`): the plasma must heat 7–1200× during the crossing. This is
-     untested beyond 4.6×, and it is where HHS's shutoff could still apply.
+     kinetic run supports steady absorption. Coulomb collisions, absent from all these
+     simulations (and from HHS's and Li's), damp the waves by only ~1% of the turbulent
+     linewidth; adding them leaves `f` unchanged within the scatter.
+   - `z ≲ 3×10⁴` (`m ≲ 1e-7 eV`): the plasma must heat 7–1200× during the crossing, which is
+     where HHS's shutoff could have applied. In a fluid model whose temperature follows the
+     absorbed energy, heating by 6–35× raises `f` by about a third instead (two seeds), and a
+     quasi-static model built on the measured line shape, which matches the runs, keeps that
+     trend to 1200×. At ~30× the simulation boxes are already marginal and beyond it too
+     small, so the largest heating rests on that model.
 7. **Tools.**
    - A driven Zakharov code with a swept drive (1D/2D/3D, GPU). It is validated against
      analytic growth rates and closes its energy budget to `10⁻⁴–10⁻⁹`.
@@ -140,9 +145,11 @@ resonance, in two or three dimensions.
   fixed-detuning scans covers `A → ∞`. Cosmological `A` is `10²–10⁴`.
 - **Statistics** (05). A single run scatters by 6–12% in `f`; differences below ~15% between
   single runs are not resolved. ES PIC runs are single-seed.
-- **Before recombination** (07, 09). For `z ≳ 10⁵`: a proper distortion calculation and the
-  collision check. For `z ≲ 3×10⁴`: heating far beyond the 4.6× tested (next step: a Zakharov
-  model whose temperature rises with the absorbed energy).
+- **Before recombination** (07, 09). A proper distortion calculation (Green's function, FIRAS
+  `μ` and `y`, helium recombination in the mass–redshift map) to turn the deposit into a bound.
+  Heating beyond ~35× rests on a quasi-static model. The heated fluid runs use a reduced heat
+  capacity (faster heating than nature: a harsher test) and lack the kinetic tails, which
+  collisions would erase before recombination anyway.
 - **Numerical settings** (01). Time step, grid spacing and box size move `f` by less than ~5%.
 
 ## How to read the notebooks
