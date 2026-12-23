@@ -1,0 +1,144 @@
+\documentclass[aps,prd,nofootinbib,onecolumn,superscriptaddress,preprintnumbers,balancelastpage,longbibliography]{revtex4-2}
+\usepackage{aas_macros}
+
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{orcidlink}
+\usepackage{placeins}
+\usepackage{lipsum}
+
+\usepackage{graphicx}
+\usepackage[normalem]{ulem}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[dvipsnames]{xcolor}
+
+\usepackage{dcolumn} % Align table columns on decimal point
+\usepackage{bm} % Bold math
+
+\newcommand{\fv}[1]{\textcolor{RedOrange}{[FV: #1]}}
+\newcommand{\mpl}{m_{\rm Pl}} % M_{\rm Pl}
+\renewcommand{\d}[1]{\textrm{d}#1} % Differential
+
+\begin{document}
+
+\title{Dark Photon Plasma}
+
+\maketitle
+
+\tableofcontents
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We build on the work in Ref.~\cite{Hook:2025pbn}, which argues that nonlinear plasma effects suppress resonant energy transfer from dark-photon dark matter to the cosmological plasma by transferring power to higher-$k$ modes, weakening existing bounds by factors of up to $10^7$; and on Ref.~\cite{Li:2026dnw}, which, responding to the first paper, claims that the power in those low-wavelength modes can still be transferred out as heat via wave collapse, sustaining plasma heating beyond the initial saturation and, to some extent, preserving cosmological constraints in spite of it.
+
+One analytical way to get at the problem, introduced in Ref.~\cite{Li:2026dnw}, is to use the Zakharov equations, which are coupled equations that describe the evolution of the electric field created in the plasma by the dark photons, $\mathbf{E}(t,\mathbf{x})$, and of the relative density perturbation, $\nu(t,\mathbf{x}) \equiv \delta n / n$. The driven, damped version in dimensionless units and in the drive's frame is
+\begin{gather}
+    i \partial_t \mathbf{E} = - \frac{3}{2} \nabla^2 \mathbf{E} - \Delta(t) \mathbf{E} + \frac{1}{2} P_L (\nu \mathbf{E}) + F \hat{\mathbf{x}} - i \Gamma \mathbf{E}, \label{eq:zakharov:1} \\
+    \partial_t^2 \nu + 2 \Gamma_s \partial_t \nu - \mu \beta_s^2 \nabla^2 \nu = \frac{\mu}{4} \nabla^2 |\mathbf{E}|^2. \label{eq:zakharov:2}
+\end{gather}
+Here $\mu = m_e/m_i$, $\beta_s^2 = 1 + 3 T_i/T_e$, and $\Gamma$ and $\Gamma_s$ are numbers that describe damping. Then, $F$ is the applied forcing and $\Delta(t) \equiv \omega_{\rm drive} - \omega_p$ is the detuning of the two principal frequencies in the problem. Also, $P_L(\nu \mathbf{E}) = P_L[\nu \mathbf{E}](t,\mathbf{x})$ is defined by
+\begin{align}
+    P_L [\nu \mathbf{E}] (t,\mathbf{x}) = [\nu \mathbf{E}](t, \mathbf{k} = 0) + \sum_{\mathbf{k} \neq 0} e^{i \mathbf{k} \cdot \mathbf{x}} \frac{\mathbf{k}}{|\mathbf{k}|^2} [\mathbf{k} \cdot [\nu \mathbf{E}](t,\mathbf{k})].
+\end{align}
+So, for each mode $\mathbf{k}$, it picks out the portion of $[\nu \mathbf{E}](t,\mathbf{k})$ that is parallel to that $\mathbf{k}$. In Eq.~\eqref{eq:zakharov:1}, we define $\mathbf{E}(t,\mathbf{x})$ as the complex envelope of the physical field $\mathbf{E}_{\rm physical}(t,\mathbf{x})$, which is recovered using
+\begin{align}
+    \mathbf{E}_{\rm physical}(t,\mathbf{x}) = E_* \mathrm{Re}\left[\mathbf{E}\left(t, \mathbf{x}/\lambda_{D0}\right) e^{-i \omega_d t_{\rm phys}}\right],
+\end{align}
+where $E_* = \omega_{p0} \sqrt{m_e T_e}/e$, $\lambda_{D0} = \sqrt{T_e/m_e}/\omega_{p0}$, and $\omega_{p0}$ is the reference plasma frequency determined by the electron density. This factorization is what we mean by working in the drive's frame. Finally, $F$ is the drive force, which is directly related to the kinetic mixing $\epsilon$ we seek to constrain:
+\begin{align}
+    F \equiv \frac{E_{\rm DP}}{2} \equiv \frac{e E_{\rm eff}}{2m_e \omega_p v_{\rm th}} = \frac{e \epsilon \sqrt{2 \rho_{\rm DP}}}{2m_e \omega_p \sqrt{T_e/m_e}}.
+\end{align}
+Practically, we often work with $E_{\rm DP}$ in the code.
+
+One way to quantify how the process of wave collapse can transfer power to the plasma is via the following quantity:
+\begin{align}
+    f \equiv \frac{Q_{\rm in}}{Q_{\rm lin}}.
+\end{align}
+Here $Q_{\rm lin}$ is the energy that we would expect to be transferred to the plasma if the process was linear, as had been assumed in many studies before Ref.~\cite{Hook:2025pbn} pointed out the importance of nonlinearities. Meanwhile, $Q_{\rm in}$ is the energy that is transferred to the plasma in our more realistic model, which accounts for power transfer to higher-$k$ modes and for wave collapse. Ref.~\cite{Hook:2025pbn} would predict $f \sim 0$, but Ref.~\cite{Li:2026dnw} revised it to $f \sim 10^{-6}$; while still tiny compared to the linear prediction, the energy transfer under wave collapse is powerful enough to substantially strengthen the constraints on dark-photon dark matter from what Ref.~\cite{Hook:2025pbn} predicted.
+
+\section{Analytical predictions for $f$}
+
+\subsection{A first prediction}
+\label{sec:first_prediction}
+
+Spatially averaging the first equation in Eq.~\eqref{eq:zakharov:1} leads to
+\begin{align}
+    \frac{\d{\langle \mathbf{E} \rangle_x}}{\d{t}} = i \Delta \langle \mathbf{E} \rangle_x - \frac{i}{2} E_{\rm DP} \hat{\mathbf{x}} - \frac{i}{2} \langle \nu \mathbf{E} \rangle_x,
+\end{align}
+where
+\begin{align}
+    \langle \mathbf{E} \rangle_x(t) \equiv \frac{1}{V} \int_V \d{^Dx} ~ \mathbf{E}(t,\mathbf{x}).
+\end{align}
+
+Two assumptions can then be made. First, we may assume that the response of the plasma is parallel to the drive, i.e., $\langle \mathbf{E} \rangle_x = \langle E \rangle_x \hat{\mathbf{x}}$. Second, we rewrite the only term that interacts with the density contrast as
+\begin{align}
+    - \frac{i}{2} \langle \nu E \rangle_x = \left[\frac{-\frac{i}{2} \langle \nu E \rangle_x}{\langle E \rangle_x}\right] \langle E \rangle_x = (-\gamma(t)-i\delta\omega(t)) \langle E \rangle_x. \label{eq:gamma_domega}
+\end{align}
+The last step is just rewriting the unknown complex number in terms of two unknown quantities $\gamma$ and $\delta \omega$. However, it allows us to separate the nonlinear effects of the density fluctuations on the induced field: $\gamma$ represents damping, while $\delta \omega$ represents a frequency-shifting effect. To see this more clearly, consider that, if these effects were to act alone at resonance, we'd get the equation $\d{\langle E \rangle_x}/\d{t} = - (\gamma - i \delta \omega) \langle E \rangle_x$, which is solved (for constant coefficients) by $\langle E \rangle_x (t) = \langle E \rangle_x (0) e^{-\gamma t} e^{-i \delta \omega t}$. Thus, we introduce the approximation of neglecting the frequency-shifting contributions from $\delta \omega$ while retaining the relevant damping effect from $\gamma$. This leads us to the equation
+\begin{align}
+    \frac{\d{\langle E \rangle_x}}{\d{t}} = (-\gamma + i \Delta) \langle E \rangle_x - \frac{i}{2} E_{\rm DP}. \label{eq:mean_field}
+\end{align}
+Using that equation, we can write an equation for the energy in the field, $|\langle E \rangle_x|^2$, by taking a single time derivative and plugging in the equation we have, arriving at
+\begin{align}
+    \frac{\d{|\langle E \rangle_x|^2}}{\d{t}} = - E_{\rm DP} \mathrm{Im} \langle E \rangle_x - 2 \gamma |\langle E \rangle_x|^2. \label{eq:zakharov_energy_simple}
+\end{align}
+Thus, the energy is changed over time by two effects: the energy transferred out of the uniform oscillation into other plasma waves is $P_{\rm transfer} \equiv 2 \gamma |\langle E \rangle_x|^2$, while the energy lost as heat is
+\begin{align}
+    P_{\rm loss} \equiv - E_{\rm DP} \mathrm{Im} \langle E \rangle_x. \label{eq:P_loss_def}
+\end{align}
+
+From the above equations, we can evaluate the stationary response, i.e., the state of the system after initial behavior dies away, by setting $\d{\langle E \rangle_x}/\d{t} = 0$. This gives
+\begin{align}
+    \langle E \rangle_x = \frac{E_{\rm DP}(\Delta - i \gamma)}{2(\gamma^2 + \Delta^2)}, \qquad |\langle E \rangle_x|^2 = \frac{E_{\rm DP}^2}{2(\gamma^2 + \Delta^2)}. \label{eq:stationary}
+\end{align}
+Therefore, the power we are interested in is given by
+\begin{align}
+    P_{\rm loss} = \frac{E_{\rm DP}^2 \gamma}{2(\gamma^2 + \Delta^2)}.
+\end{align}
+
+We will then adopt a linear model for the crossing $\Delta(t) = \alpha (t - t_c)$, where $t_c$ denotes the time where resonance occurs. For a constant $\gamma$, we can get the energy transferred in the linear case:
+\begin{align}
+    Q_{\rm lin} = \int_{-\infty}^{\infty} \d{t} \, P(t) = \frac{1}{\alpha} \int_{-\infty}^\infty \d{\Delta} \, P(\Delta) = \frac{1}{\alpha} \int_{-\infty}^\infty \d{\Delta} \frac{E_{\rm DP}^2 \gamma}{2(\gamma^2 + \Delta^2)} = \frac{\pi E_{\rm DP}^2}{2\alpha}.
+\end{align}
+To calculate the energy transferred in the nonlinear case, we need to assume a form for $\gamma$. Following Ref.~\cite{Li:2026dnw}, we take
+\begin{align}
+    P_{\rm transfer} = C_{\rm tr} |\langle E \rangle_x|^2 \langle |\mathbf{E} - \langle \mathbf{E} \rangle_x|^2\rangle_x, \qquad P_{\rm loss} = \alpha_D (\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x)^{1+D/2}, \label{eq:li_closure}
+\end{align}
+where $|\langle E \rangle_x|^2$ is the uniform-wave energy and $\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x$ the nonuniform-wave energy. Then, in the stationary state, we know that $P_{\rm transfer} = P_{\rm loss}$ since $\d{|\langle E \rangle_x|^2}/\d{t} = 0$ in Eq.~\eqref{eq:zakharov_energy_simple}. Therefore,
+\begin{align}
+    C_{\rm tr} |\langle E \rangle_x|^2 \langle |\mathbf{E} - \langle \mathbf{E} \rangle_x|^2\rangle_x & = \alpha_D (\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x)^{1+D/2}, \label{eq:closure_balance}\\
+    \langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x & = \left(\frac{C_{\rm tr}}{\alpha_D}\right)^{2/D} |\langle E \rangle_x|^{4/D}.
+\end{align}
+Thus,
+\begin{align}
+    P_{\rm loss} = \alpha_D (\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x)^{1+D/2} = C_{\rm tr} \left(\frac{C_{\rm tr}}{\alpha_D}\right)^{2/D} |\langle E \rangle_x|^{2 + 4/D}.
+\end{align}
+From our previous definitions,
+\begin{align}
+    P_{\rm loss} = P_{\rm transfer} = 2 \gamma |\langle E \rangle_x|^2 \Rightarrow \gamma = \frac{P_{\rm loss}}{2 |\langle E \rangle_x|^2}.
+\end{align}
+Therefore, we arrive at our ansatz for $\gamma$ following Ref.~\cite{Li:2026dnw}:
+\begin{align}
+    \gamma = \frac{C_{\rm tr}}{2} \left(\frac{C_{\rm tr}}{\alpha_D}\right)^{2/D} |\langle E \rangle_x|^{4/D} \equiv g |\langle E \rangle_x|^{4/D}.
+\end{align}
+With that, the integral we wish to solve is
+\begin{align}
+    Q_{\rm in} = \frac{1}{\alpha} \int_{-\infty}^\infty \d{\Delta} \, P(\Delta) = \frac{1}{\alpha} \int_{-\infty}^\infty \d{\Delta} \frac{E_{\rm DP}^2 \gamma(\Delta)}{2(\gamma^2(\Delta) + \Delta^2)}.
+\end{align}
+In terms of $f$,
+\begin{align}
+    f = \frac{Q_{\rm in}}{Q_{\rm lin}} = \frac{1}{\pi} \int_{-\infty}^\infty \d{\Delta} \, \frac{\gamma(\Delta)}{\gamma^2(\Delta) + \Delta^2} = \frac{2 + D}{4 + D}. \label{eq:f_D}
+\end{align}
+Thus, for $D = 2$, we predict $f = 2/3 \approx 0.667$, while for $D = 3$ we predict $f = 5/7 \approx 0.714$.
+
+\input{sec_analytic_notes}
+
+\newpage
+
+\bibliography{bibliography}
+
+\end{document}

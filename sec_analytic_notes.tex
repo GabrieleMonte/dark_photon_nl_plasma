@@ -1,0 +1,92 @@
+% Notes on the analytic prediction of Sec. II A, to follow it in notes.tex via
+%   \input{sec_analytic_notes}
+% Numbers are from notebooks/03_swept_deposit.ipynb (checks C7-C9).
+
+\section{Notes on the analytic prediction}
+\label{sec:analytic_notes}
+
+\subsection{Two corrections}
+
+Two slips in Sec.~\ref{sec:first_prediction} leave Eq.~\eqref{eq:f_D} unchanged. First, the
+stationary solution of Eq.~\eqref{eq:mean_field} gives $|\langle E\rangle_x|^2 = E_{\rm
+DP}^2/[4(\gamma^2+\Delta^2)]$ rather than the factor of $2$ in Eq.~\eqref{eq:stationary}, which only
+rescales $g$ and drops out of $f$. Second, $-E_{\rm DP}\,{\rm Im} \langle E\rangle_x$ in
+Eq.~\eqref{eq:P_loss_def} is the power the drive feeds into the uniform mode, $P_{\rm in}$, rather
+than the heat, so that the stationarity of Eq.~\eqref{eq:zakharov_energy_simple} gives $P_{\rm
+in}=P_{\rm transfer}$, while $P_{\rm transfer}=P_{\rm loss}$ in Eq.~\eqref{eq:closure_balance}
+follows from the stationarity of the nonuniform energy
+$\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x$ instead. Since all three powers coincide
+in the steady state, the result is unaffected.
+
+\subsection{General closure: $f = 1 - p/2$}
+
+The derivation does not depend on the specific exponent of Ref.~\cite{Li:2026dnw}. For any power-law
+closure $\gamma = g\,|\langle E\rangle_x|^{2q}$, a change of variables from $\Delta$ to $\gamma$
+reduces Eq.~\eqref{eq:f_D} to a Beta-function integral, yielding
+\begin{equation}
+    f = \frac{1+q}{1+2q} = 1 - \frac{p}{2}\,, \qquad |\zeta| \propto E_{\rm DP}^{\,p}\,,
+    \qquad p = \frac{2q}{1+2q}\,,
+\label{eq:f_general}
+\end{equation}
+where $|\zeta| = E_{\rm DP}/(2|\langle E\rangle_x|)$ is the linewidth at exact resonance. Li's
+closure, $q = 2/D$, gives $p = 4/(4+D)$ and recovers Eq.~\eqref{eq:f_D}, while a linear line, $p =
+0$, deposits everything. Equation~\eqref{eq:f_general} thus ties the swept deposit to a single
+quantity measurable at fixed resonance: a line that narrows at weaker drive loses part of its wings,
+since off resonance the plasma responds as if driven more weakly.
+
+We measure $p = 0.709 \pm 0.007$ in 2D over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$ and $p =
+0.69$--$0.72$ in 3D from two drives, so that Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$ in
+both, rather than $2/3$ and $5/7$. Our 3D turbulence therefore does not follow Li's 3D collapse
+scaling, which explains why the measured slow-sweep limits coincide, $f_\infty = 0.567 \pm 0.124$
+(2D) and $0.569 \pm 0.079$ (3D). The remaining offset from $0.645$ is set by the history of the
+sweep, as discussed below.
+
+\subsection{Damping versus frequency shift}
+
+At exact resonance Eqs.~\eqref{eq:gamma_domega}--\eqref{eq:stationary} give $\gamma = P_{\rm
+in}/(2|\langle E\rangle_x|^2)$ and $|\zeta| = (\gamma^2+\delta\omega^2)^{1/2}$, so the
+fixed-resonance runs measure how much of the nonlinear response is damping and how much is the shift
+$\delta\omega$ neglected in Eq.~\eqref{eq:mean_field}. We find $\gamma/|\zeta| = 0.07$ in 1D,
+compared with $0.68$--$0.86$ in 2D and $0.90$--$0.94$ in 3D, while the nonuniform energy exceeds the
+uniform one by a factor of $15$ in 1D and $3$--$5$ in 2D and 3D. In 1D the modulational instability
+produces Langmuir solitons that store energy without dissipating it, so the closure of
+Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response is almost
+purely a frequency shift, leading to the much smaller measured deposit, $f = 0.10$--$0.25$.
+
+\subsection{Frequency shift and sweep history}
+
+A frequency shift alone does not change $f$. If $\delta\omega$ is a single-valued function of
+$|\langle E\rangle_x|^2$, which is even in $\Delta_{\rm eff} = \Delta + \delta\omega$, the change of
+variables $\Delta\to\Delta_{\rm eff}$ adds to Eq.~\eqref{eq:f_D} a term odd in $\Delta_{\rm eff}$
+that integrates to zero. The shift matters only through the history of the sweep: the plasma
+approaches the resonance in its quiet state and becomes turbulent only at an ignition detuning
+$\Delta_{\rm on}$, so that
+\begin{equation}
+    f = \frac{1}{\pi}\int_{x_{\rm on}}^{\infty} dx\,\frac{\gamma(x)}{\gamma^2(x)+x^2}\,,
+    \qquad x_{\rm on} = \frac{\Delta_{\rm on}-\Delta_c}{|\zeta|}\,,
+\label{eq:f_ignition}
+\end{equation}
+where $\Delta_c$ is the center of the turbulent line and $x$ is measured from it. Our detuning scans
+give $\Delta_c \simeq +0.54\,|\zeta|$ and ignition at $\Delta_{\rm on} \simeq -0.55\,|\zeta|$
+($+0.60\,|\zeta|$) for a plasma approaching from below (above). For the forward sweep, the
+cosmological direction, Eq.~\eqref{eq:f_ignition} gives $x_{\rm on} \simeq -1.1$ and $f \simeq
+0.59$, compared with the measured $0.57$. For a reversed sweep, ignition falls close to the line
+center and the deposit roughly halves, $f \simeq 0.34$, consistent with the reversed 2D sweep at $A
+\simeq 5$, $f = 0.337$, and the reversed 1D sweep, which drops from $0.25$ to $0.14$. Reasonable
+alternative definitions of $\Delta_c$ and $\Delta_{\rm on}$ move these predictions within
+$0.57$--$0.62$ and $0.34$--$0.43$, respectively.
+
+The same mechanism links the two failures we have encountered: a shift that exceeds the damping
+folds the response curve and lets the plasma slide off its line, either through solitons in 1D
+($|\delta\omega|/\gamma \simeq 14$) or through the relativistic decrease of the plasma frequency as
+the plasma heats, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e c^2)\,\omega_p$.
+
+\subsection{Open questions}
+
+Equation~\eqref{eq:f_ignition} reproduces both sweep directions, but two of its inputs are measured
+rather than derived. The shift $\Delta_c$ should follow from the reactive part of the closure,
+$\delta\omega$ in Eq.~\eqref{eq:gamma_domega}, and the ignition point from the modulational growth
+rate weighed against damping, the time left in the sweep and the noise level, which would also
+explain why the noisier PIC plasma absorbs 10--25\% less than the fluid. In addition, the adiabatic
+limit taken here should be extended to finite $A = |\zeta|/\dot\omega^{1/2}$, where the measured $f$
+approaches $f_\infty$ from above, and the 3D exponent rests on two drives only.
