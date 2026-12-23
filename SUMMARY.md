@@ -4,7 +4,8 @@
 > - All planned runs are done, including the pre-recombination checks of heating, collisions and
 >   relativistic self-detuning (G4–G6) and a direct comparison with HHS's own setup (notebook 10).
 > - Open: a proper spectral-distortion calculation (notebook 09 rescales the published linear
->   bounds), and the cause of HHS's swept-case result, which we do not reproduce.
+>   bounds), and the cause of HHS's swept (Landau–Zener) result, their Fig. 3, which we do not
+>   reproduce; their fixed-resonance runs (Fig. 2) do reproduce.
 > - Every number quoted below is recomputed in the notebooks named next to it.
 
 ## The question
@@ -98,21 +99,30 @@ kinetic simulation, with a slow-sweep limit `f_∞ ≈ 0.57` (notebooks 03 and 0
 holds only if the broadened line keeps dissipating what it absorbs, which is where dimension
 enters.
 
-**(iv) The simulations of HHS capture the cosmological dynamics.** They do not, for two
-reasons that we establish by reproducing their setup directly (notebook 10). First, dimension: at
+**(iv) The simulations of HHS capture the cosmological dynamics.** HHS present two sets of
+simulations, and we reproduce their setup directly for both (notebook 10). Their fixed-resonance
+runs (their Fig. 2, at `v_q/v_th = 3×10⁻²` and `10⁻³`) reproduce qualitatively with the
+relativistic code Entity, which if anything puts somewhat less energy than HHS into the `k ≠ 0`
+electron and ion channels, so that in one dimension, at fixed resonance and these drives, the
+coherent field saturates and the absorption slows to a crawl, as they describe. Their swept,
+Landau–Zener runs (their Fig. 3, at `v_q/v_th = 1` and `0.1`), on which the conclusion for a
+crossing rests, do not reproduce. Already in our September reproduction Entity heated the
+electrons by roughly `960×` at `v_q/v_th = 1`, against their statement that the electron kinetic
+energy "is not even changed by a factor of 2". These runs fail to describe the cosmological
+crossing for two reasons. First, dimension: at
 the weak, slow drives that set bounds, the modulational instability in one dimension produces
 stable Langmuir solitons that trap the absorbed energy, whereas in two and three dimensions wave
 packets collapse to scales where Landau damping removes it, and the same Zakharov solver gives
 `f = 0.10–0.25` in 1D against `0.54–0.75` in 2D and 3D (notebook 03). Second, and dominant in
-their own runs, relativity: HHS start from `T0 = 10⁻³ m_e c²` and drive strongly, so the electrons
-heat to a sizeable fraction of `m_e c²` and the plasma detunes itself. Specifically, the
-relativistic code Entity, which reproduces their fixed-resonance results (their Fig. 2), gives at
-their swept parameters `f = 0.34` at `T0 = 10⁻³ m_e c²` against `f = 0.71` at `T0 = 10⁻⁴ m_e c²`
-for `v_q/v_th = 0.1`, and `f ≈ 0.01–0.02` for `v_q/v_th = 1`, whereas our non-relativistic PIC
-agrees with Entity once relativity is negligible. Even so, Entity does not reproduce the absence
-of any transfer in HHS's own `v_q/v_th = 0.1` sweep, which it exceeds by roughly two orders of
-magnitude, and the description of their frequency ramp is internally inconsistent, so that the
-origin of that result remains open. Before recombination the same relativistic mechanism enters
+their own swept runs, relativity: HHS start from `T0 = 10⁻³ m_e c²` and drive strongly, so the
+electrons heat to a sizeable fraction of `m_e c²` and the plasma detunes itself. Specifically,
+Entity at the parameters of their swept runs gives `f = 0.34` at `T0 = 10⁻³ m_e c²` against
+`f = 0.71` at `T0 = 10⁻⁴ m_e c²` for `v_q/v_th = 0.1`, and `f ≈ 0.01–0.02` for `v_q/v_th = 1`,
+whereas our non-relativistic PIC agrees with Entity once relativity is negligible. Even so,
+Entity does not reproduce the absence of any transfer in the `v_q/v_th = 0.1` panel of their
+Fig. 3, which it exceeds by roughly two orders of magnitude, and the description of their
+frequency ramp is internally inconsistent, so that the origin of their swept-case result remains
+open. Before recombination the same relativistic mechanism enters
 only through heating, at a strength set by the ratio of the heating-induced shift to `|ζ|`, which
 yields the mass-dependent weakening given above rather than the suppression seen in their runs.
 
@@ -160,7 +170,7 @@ well, but establishing this requires dedicated simulations, which we leave to fu
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run grows strong electron tails and still absorbs at the same rate. | 06 |
 | Heating does not shut the absorption off. Kinetic, electrons heated 4.6×: effect `0 ± ~15%`. Fluid, plasma heated 6–35× as before recombination (Compton-balanced, two seeds): `f` rises by ~1/3. | 07 |
 | Relativistic self-detuning: heating lowers `ω_p,eff` by `(5/4) ΔT/m_e c²`; once this exceeds the turbulent linewidth the plasma slides off its line, reducing `f` to 0.41, 0.15, 0.05 of the unheated value at shift/linewidth 2, 10, 50, as a quasi-static model predicts. Before recombination this matters for `z ≲ 10⁵`. | 07 |
-| HHS's setup reproduced: their fixed-resonance results agree with Entity; their swept-case shutoff does not (Entity: `f = 0.34` at their parameters, `0.71` with relativity reduced), and relativity, not dimension, dominates their runs. | 10 |
+| HHS's setup reproduced. Fixed resonance (their Fig. 2, `v_q/v_th = 3×10⁻²`, `10⁻³`): agrees qualitatively with Entity, which puts somewhat less energy into the `k ≠ 0` channels. Swept case (their Fig. 3, `v_q/v_th = 1`, `0.1`): their shutoff does not reproduce (Entity at `0.1`: `f = 0.34` at their `T0`, `0.71` with relativity reduced), and relativity, not dimension, dominates those runs. | 10 |
 | Coulomb collisions at their pre-recombination strength (damping ~1% of the turbulent linewidth) do not change `f` beyond the run-to-run scatter; strong collisions only push it towards the linear value. | 07 |
 | `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 2–5× of the drives that set the bounds. | 08 |
 
@@ -234,9 +244,10 @@ resonance, in two or three dimensions.
 - Li's fixed-resonance turbulent state: the shape of their Eq. 14, with amplitude 3.0–3.5×
   higher.
 - The linewidth scaling `|ζ| ∝ E^{0.71}`.
-- HHS's fixed-resonance results, reproduced with Entity. Their swept-case shutoff is not
-  reproduced; in their setup relativistic detuning dominates, a real effect that enters
-  cosmology only at low redshift and much more weakly.
+- HHS's fixed-resonance results (their Fig. 2), reproduced qualitatively with Entity. Their
+  swept-case shutoff (their Fig. 3) is not reproduced, at either drive; in their setup
+  relativistic detuning dominates, a real effect that enters cosmology only at low redshift and
+  much more weakly.
 
 ## What it rests on, and what is open
 
