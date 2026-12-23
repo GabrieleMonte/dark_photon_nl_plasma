@@ -175,6 +175,13 @@ CASES = [
      {'heat_capacity': 0.083, 'relax_rate': 2e-4, 'seed': 1}),
     ('Zheat-s1', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
      {'heat_capacity': 0.025, 'relax_rate': 2e-4, 'seed': 1}),
+    # Relativistic detuning by heating: Zheat-C10 (Compton-balanced, mean heating D ~ 7.4 over
+    # the deposit window) with rel_shift chosen so that rel_shift D/|zeta0| = 2, 10 and 50, the
+    # ratio of heating-induced shift to turbulent linewidth before recombination at z ~ 1e5,
+    # 3e4 and 1e4 (rel_shift = R |zeta0|/D with |zeta0| = 1.264e-3, D = 7.4).
+    *[('Zrel', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+       {'heat_capacity': 0.025, 'relax_rate': 2e-4, 'rel_shift': round(R*1.264e-3/7.4, 7)})
+      for R in (2, 10, 50)],
 ]
 # Finished cases are skipped; unfinished ones resume. A job script may override the labels
 # with ZAK_LABELS (comma-separated) so that independent groups run as parallel jobs.
@@ -192,8 +199,9 @@ DEFAULTS = {'nu_s': nu_s_def,             # Gamma_s/omega_s
             # Heated plasma (zakharov.HeatedZakharov); the defaults give the base model:
             'heat_capacity': np.inf,      # C [W_*0]; 6 = hydrogen, smaller heats faster
             'relax_rate': 0.0,            # relaxation of T to T0 (Compton) [omega_p]
-            'nu_ei0': 0.0}                # electron-ion collision rate at T0 [omega_p]
-HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0')
+            'nu_ei0': 0.0,                # electron-ion collision rate at T0 [omega_p]
+            'rel_shift': 0.0}             # (5/4) T0/m_e c^2: Langmuir downshift per unit theta - 1
+HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0', 'rel_shift')
 
 N_CHUNKS = 50                 # checkpoints per run (at least every 1e4/omega_p)
 N_DIAG_MAX = 200_000          # diagnostic rows per run (at least every 10 steps)
@@ -218,7 +226,8 @@ def case_tag(ndim, N, L, E_DP, wdot, pars):
     only when they differ from DEFAULTS, so tags of default runs are unchanged."""
     extra = ''.join(f'_{short}{pars[key]:g}' for key, short in
                     (('k_c', 'kc'), ('Gamma_c', 'Gc'), ('Ti_over_Te', 'TiTe'),
-                     ('heat_capacity', 'C'), ('relax_rate', 'nur'), ('nu_ei0', 'nuei'))
+                     ('heat_capacity', 'C'), ('relax_rate', 'nur'), ('nu_ei0', 'nuei'),
+                     ('rel_shift', 'rel'))
                     if pars[key] != DEFAULTS[key])
     suffix = f'_{pars["tag"]}' if pars['tag'] else ''
     return (f'zak{ndim}d_Edp{E_DP:.0e}_N{N}_L{L:.0f}_nus{pars["nu_s"]:g}{extra}'
@@ -251,6 +260,7 @@ def run_case(ndim, N, L, E_DP, wdot, t_cross, T_end, dt, overrides=None):
     if heated:
         model = HeatedZakharov(ndim, N, L, E_DP, heat_capacity=pars['heat_capacity'],
                                relax_rate=pars['relax_rate'], nu_ei0=pars['nu_ei0'],
+                               rel_shift=pars['rel_shift'],
                                theta_tol=THETA_TOL, **model_kw)
     else:
         model = DrivenZakharov(ndim, N, L, E_DP, **model_kw)
@@ -295,7 +305,8 @@ def run_case(ndim, N, L, E_DP, wdot, t_cross, T_end, dt, overrides=None):
               f'Ti/Te={pars["Ti_over_Te"]} Gamma_c={pars["Gamma_c"]} k_c={pars["k_c"]} '
               f'nu_s={pars["nu_s"]} Delta0={DELTA0} wdot={wdot:.3e} t_cross={t_cross} '
               f'Ws0={Ws0:.1e} seed={pars["seed"]} dt={dt}'
-              + ''.join(f' {key}={pars[key]:g}' for key in HEAT_KEYS if heated) + '\n'
+              + ''.join(f' {key}={pars[key]:g}' for key in HEAT_KEYS
+                        if heated and (key != 'rel_shift' or pars[key])) + '\n'
               f't [1/omega_p]  W0 [W_*]  Ws [W_*]  P_in [omega_p W_*]  P_loss [omega_p W_*]  '
               f'Q_in [W_*]  Q_loss [W_*]  budget_err [W_*]  nu_rms'
               + ('  theta  Q_cool [W_*]' if heated else ''))

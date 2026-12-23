@@ -444,6 +444,12 @@ class HeatedZakharov(DrivenZakharov):
         ion-acoustic frequency    omega_s = (mu beta^2 theta)^(1/2) k,  damping nu_s omega_s
         collisional damping       nu_ei/2 = (nu_ei0/2) theta^(-3/2), on every Langmuir mode,
                                   k = 0 included (it is not part of the base model)
+        relativistic shift        omega_p,eff = omega_p (1 - (5/4) T/m_e c^2): heating lowers every
+                                  Langmuir frequency by rel_shift (theta - 1) [omega_p], with
+                                  rel_shift = (5/4) T0/m_e c^2. The part at T0 is absorbed into the
+                                  definition of the resonance; only the change detunes. Since the
+                                  drive's detuning is Delta = omega_A - omega_p, heating raises the
+                                  effective detuning, in the direction of the cosmological sweep.
 
     The ponderomotive coupling is independent of temperature in these units.
 
@@ -468,18 +474,20 @@ class HeatedZakharov(DrivenZakharov):
     diag_keys = DIAG_KEYS + ('theta', 'Q_cool')
 
     def __init__(self, *args, heat_capacity: float = np.inf, relax_rate: float = 0.0,
-                 nu_ei0: float = 0.0, theta_tol: float = 1e-3, **kwargs):
+                 nu_ei0: float = 0.0, rel_shift: float = 0.0, theta_tol: float = 1e-3,
+                 **kwargs):
         super().__init__(*args, **kwargs)
         if not (heat_capacity > 0):
             raise ValueError(f'heat_capacity must be positive (inf = no heating) [W_*]; '
                              f'got {heat_capacity}')
-        for name, val in (('relax_rate', relax_rate), ('nu_ei0', nu_ei0),
+        for name, val in (('relax_rate', relax_rate), ('nu_ei0', nu_ei0), ('rel_shift', rel_shift),
                           ('theta_tol', theta_tol)):
             if not (np.isfinite(val) and val >= 0):
                 raise ValueError(f'{name} must be non-negative and finite; got {val}')
         self.heat_capacity = heat_capacity               # [W_*0]
         self.relax_rate = relax_rate                     # [omega_p]
         self.nu_ei0 = nu_ei0                             # [omega_p], at theta = 1
+        self.rel_shift = rel_shift                       # [omega_p] per unit (theta - 1)
         self.theta_tol = theta_tol
         self.Q_cool = 0.0                                # [W_*0]
         self.theta = self._theta_ops = 1.0
@@ -498,6 +506,8 @@ class HeatedZakharov(DrivenZakharov):
             self.Gamma_k = self.Gamma_k + gamma_ei
         omega_s = np.sqrt(self.mu*self.beta2*theta)*kmag                # [omega_p]
         self.lin_E = -1j*1.5*theta*k2 - self.Gamma_k
+        if self.rel_shift > 0:
+            self.lin_E = self.lin_E + 1j*self.rel_shift*(theta - 1)      # omega_p,eff lowered
         self.ion_damp = 2*self.nu_s*omega_s
         self.ion_k2 = self.mu*self.beta2*theta*k2
         self._if_dt = None                                              # integrating factor

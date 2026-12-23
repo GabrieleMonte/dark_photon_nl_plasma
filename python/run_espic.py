@@ -37,7 +37,8 @@ from espic import ESPIC2D, DIAG_KEYS, me_over_mp, savez_atomic
 
 # ---- configuration --------------------------------------------------
 # Cases: (label, E_DP, wdot [omega_pe^2], t_cross [1/omega_pe], T_end [1/omega_pe]
-#         [, cool_every: electron thermostat period in steps, 0 = off]).
+#         [, cool_every: electron thermostat period in steps, 0 = off
+#         [, overrides: dict replacing any of DEFAULTS below (L, Ny, ppc, dt)]]).
 # 2D Zakharov at (1e-4, 1e-8): A = 6.3, Q_in/Q_lin = 0.673, max W0/Q_lin = 0.18 (L = 1024).
 # Window +-2e-3 omega_pe (+-3 |zeta|); E = 3e-4, wdot = 1e-7 stores the full LZ energy first
 # (Q_in/Q_lin = 1.46) and is not the regime under test.
@@ -55,6 +56,32 @@ CASES = [
     # freely; H3-cool holds T_e (thermostat), so the difference is the effect of heating.
     ('H3', 3e-4, 1e-8, 1.5*ZETA_3E4/1e-8, 4.5*ZETA_3E4/1e-8),
     ('H3-cool', 3e-4, 1e-8, 1.5*ZETA_3E4/1e-8, 4.5*ZETA_3E4/1e-8, 100),
+    # The sweep of Hook, Huang & Shalaby (HHS, arXiv:2510.13956, app. sim-params), quasi-1D
+    # against 2D with the same code. HHS: 1D1V, omega(t) = 0.8 omega_p + 0.1 omega_p t/5000,
+    # v_q/v_th = 0.1, T_e = T_i, L = 40 c/omega_p = 1265 lambda_De on 1000 cells, 2.7e5
+    # particles per cell. Here: wdot = 2e-5 with the crossing of this code's Omega_res at
+    # t = 1e4, so Delta runs from -0.2 to +0.2 omega_pe as HHS's omega from 0.8 to 1.2 omega_p;
+    # L = 1280 at the validated dx = 1. Q_lin = pi E_DP^2/(2 wdot) = 785 W_*.
+    # HHS's noise criterion in these units: shot-noise field energy <= (0.02 E_DP)^2/4 =
+    # 1e-6 W_*, with dx^2/(6 Ny ppc) [W_*] in 1D.
+    # HHS1D: Ny = 4 (fields independent of y to 1e-11, see espic.py), Ny*ppc = 2.16e5 per
+    #   x-cell: HHS's 2.13e5 per lambda_De and 2.7e8 electrons in all; noise 7.7e-7 W_*.
+    # HHS2D: square box, ppc = 64 (2.1e8 particles). Noise 1.2e-3 W_* (2.95e-4 measured at
+    #   ppc = 256, P1-fixed): 2% of the driven energy E_DP^2/(4 Delta^2) = 0.06 W_* at t = 0,
+    #   but 1200x HHS's criterion, which no 2D run can meet (ppc ~ 7e4).
+    # HHS1D-noise: quasi-1D with the shot noise of HHS2D (Ny*ppc = 144, 1.2e-3 W_*): the
+    #   control that separates the number of dimensions from the noise level.
+    ('HHS1D', 0.1, 2e-5, 1e4, 2e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 54000}),
+    ('HHS2D', 0.1, 2e-5, 1e4, 2e4, 0, {'L': 1280.0, 'ppc': 64}),
+    ('HHS1D-noise', 0.1, 2e-5, 1e4, 2e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 36}),
+    # Cross-checks against the earlier Entity 1D1V runs (dpdm_data/: lz1p0_s, lz1p0n), which
+    # agree with HHS. HHS's literal drive cos(omega(t) t) sweeps at twice the written rate
+    # (crossing at t = 5000, omega = 1.2 omega_p at 1e4): wdot = 4e-5, run to 1e4 ('_n' cases).
+    # v_q/v_th = 1: Ny*ppc = 2.7e3 per x-cell (HHS's N_pc at this drive); dt = 0.05, since
+    # Entity's run accelerated electrons towards c (non-relativistic here: see the result).
+    ('HHSv1', 1.0, 2e-5, 1e4, 2e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 675, 'dt': 0.05}),
+    ('HHSv1', 1.0, 4e-5, 5e3, 1e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 675, 'dt': 0.05}),
+    ('HHS1D-noise-n', 0.1, 4e-5, 5e3, 1e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 36}),
 ]
 RUN_LABELS = tuple((os.environ.get('ESP_LABELS') or 'P1').split(','))
 
@@ -62,6 +89,10 @@ L = 512.0                     # box side [lambda_De], same as the Zakharov twin 
 DX = 1.0                      # [lambda_De]; dx = 2 fails the heating check
 PPC = 256                     # macroparticles per cell per species; set from validate_espic.py
 DT = 0.1                      # [1/omega_pe]
+DEFAULTS = {'L': L,           # box side along x [lambda_De]
+            'Ny': None,       # cells along y; None = square box, a few = quasi-1D
+            'ppc': PPC,
+            'dt': DT}
 MU = me_over_mp
 Ti_over_Te = 1.0
 SORT_EVERY = 0                # sorting by cell measured slower (0.31 vs 0.19 ns)
@@ -81,11 +112,15 @@ SNAP_KEYS = ('snap_t', 'snap_nu', 'snap_E2')
 
 
 # ---- helpers --------------------------------------------------------
-def case_tag(E_DP, wdot, cool_every=0):
-    """File tag encoding the run parameters; the thermostat appears only when on."""
+def case_tag(E_DP, wdot, cool_every=0, pars=None):
+    """File tag encoding the run parameters; the thermostat, a thin box (Ny) and a time step
+    other than DT appear only when set, so tags of the square-box runs are unchanged."""
+    pars = pars or DEFAULTS
     cool = f'_cool{cool_every}' if cool_every else ''
-    return (f'esp2d_Edp{E_DP:.0e}_L{L:.0f}_dx{DX:g}_ppc{PPC}_wdot{wdot:.0e}{cool}_seed{SEED}'
-            f'_{VERSION}')
+    thin = f'_Ny{pars["Ny"]}' if pars['Ny'] else ''
+    step = f'_dt{pars["dt"]:g}' if pars['dt'] != DT else ''
+    return (f'esp2d_Edp{E_DP:.0e}_L{pars["L"]:.0f}{thin}_dx{DX:g}_ppc{pars["ppc"]}'
+            f'_wdot{wdot:.0e}{cool}{step}_seed{SEED}_{VERSION}')
 
 
 def snapshot(pic, snaps):
@@ -99,9 +134,14 @@ def snapshot(pic, snaps):
         cp.asnumpy((Ex**2 + Ey**2)[::stride, ::stride]).astype(np.float32))
 
 
-def run_case(E_DP, wdot, t_cross, T_end, cool_every=0):
+def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
     """Run one case to T_end with chunked checkpoints; return the path of its .dat table."""
-    tag = case_tag(E_DP, wdot, cool_every)
+    unknown = set(overrides or {}) - set(DEFAULTS)
+    if unknown:
+        raise ValueError(f'unknown overrides {sorted(unknown)}; allowed: {sorted(DEFAULTS)}')
+    pars = {**DEFAULTS, **(overrides or {})}
+    L, PPC, DT = pars['L'], pars['ppc'], pars['dt']      # this case's box, particles, step
+    tag = case_tag(E_DP, wdot, cool_every, pars)
     out_dat = RUN_DIR / f'{tag}.dat'
     out_snaps = RUN_DIR / f'{tag}_snaps.npz'
     out_ckpt = RUN_DIR / f'{tag}.ckpt.npz'
@@ -113,7 +153,8 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0):
 
     N = int(round(L/DX))
     pic = ESPIC2D(N, L, PPC, E_DP, mu=MU, Ti_over_Te=Ti_over_Te, wdot=wdot, t_cross=t_cross,
-                  dt=DT, seed=SEED, sort_every=SORT_EVERY, cool_every=cool_every)
+                  dt=DT, seed=SEED, sort_every=SORT_EVERY, cool_every=cool_every,
+                  Ny=pars['Ny'])
     if out_ckpt.exists() and out_part.exists():
         pic.load_state(out_ckpt)
         part = np.load(out_part)
@@ -127,7 +168,7 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0):
     n_total = int(round(T_end/DT))
     snap_every = max(1, n_total//N_SNAPS)
     diag_every = max(DIAG_EVERY, n_total//N_DIAG_MAX)
-    print(f'{tag}: N = {N}, dx = {pic.dx:.3f}, {2*pic.n_part:.2e} particles, '
+    print(f'{tag}: N = {N} x {pic.Ny}, dx = {pic.dx:.3f}, {2*pic.n_part:.2e} particles, '
           f'Omega_res = {pic.Omega_res:.7f}, steps = {n_total - pic.step_count}', flush=True)
 
     # --- Chunked advance with checkpoints ---
@@ -153,9 +194,10 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0):
 
     # --- Save ---
     rows = np.column_stack([np.array(diag[key]) for key in DIAG_KEYS])
+    thin = f' Ny={pic.Ny}' if pars['Ny'] else ''          # square-box headers are unchanged
     header = (f'E_DP={E_DP:.3e} wdot={wdot:.3e} t_cross={t_cross} T_end={T_end} L={L} N={N} '
               f'ppc={PPC} dt={DT} mu={MU:.6e} Ti/Te={Ti_over_Te} '
-              f'Omega_res={pic.Omega_res:.9f} seed={SEED} cool_every={cool_every}\n'
+              f'Omega_res={pic.Omega_res:.9f} seed={SEED} cool_every={cool_every}{thin}\n'
               + '  '.join(DIAG_KEYS))
     np.savetxt(out_dat, rows, header=header, fmt='%.10e')
     np.savez(out_snaps, **{key: np.array(val) for key, val in snaps.items()})

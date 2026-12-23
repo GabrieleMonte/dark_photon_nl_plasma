@@ -136,6 +136,11 @@ JOBS = {
     '63575851': ('zak_heat', 1.409),          # heating, medium grid (check G4)
     '63575853': ('zak_heatL', 4.634),         # heating, large grid (check G4)
     '63611750': ('zak_heat_s1', 1.006),       # heating, second seed (check G4)
+    '63632693': ('esp_HHS1Dn', 0.047),        # HHS-parameter sweep, quasi-1D, noisy (check J2)
+    '63632855': ('esp_HHS2D', 3.801),         # HHS-parameter sweep, 2D (check J2)
+    '63632856': ('esp_HHS1D', 7.114),         # HHS-parameter sweep, quasi-1D, quiet (check J2)
+    '63695756': ('esp_HHSchk', 0.373),        # v = 1 and literal-ramp cross-checks (check J3)
+    '63717862': ('zak_rel', 1.021),           # relativistic self-detuning (check G6)
     '63433092': ('zak_Znum', 2.049),          # numerical-settings reruns (check A3)
 }
 
@@ -149,6 +154,7 @@ _ZW = 'zak2d_Edp3e-05_N768_L1536'
 _ZH = 'zak2d_Edp3e-04_N256_L512_nus0.5'
 _ZH768 = 'zak2d_Edp3e-04_N768_L1536_nus0.5'
 _ZH1536 = 'zak2d_Edp3e-04_N1536_L3072_nus0.5'
+_HHS = 'esp2d_Edp1e-01_L1280'
 RUNS = [
     # 1D Zakharov, E_DP = 1e-4
     ('Z1a-1D', 'zakharov', f'{_Z1}_wdot0e+00_seed0_v0', 'login', 'B2 C2'),
@@ -269,6 +275,20 @@ RUNS = [
     ('ZheatL-C30', 'zakharov', f'{_ZH1536}_C0.0083_nur0.0002_wdot1e-08_seed0_v0', '63575853',
      'G4'),
     ('ZheatL-acc30', 'zakharov', f'{_ZH1536}_C0.29_wdot1e-08_seed0_v0', '63575853', 'G4'),
+    # Relativistic self-detuning (G6): Zheat-C10 with rel_shift for shift/linewidth = 2, 10, 50
+    *[(f'Zrel-{R}', 'zakharov', f'{_ZH768}_C0.025_nur0.0002_rel{rs}_wdot1e-08_seed0_v0',
+       '63717862', 'G6') for R, rs in (('2', '0.0003416'), ('10', '0.0017081'),
+                                       ('50', '0.0085405'))],
+    # ES PIC at the sweep of Hook, Huang & Shalaby (J2, J3): v_q/v_th = 0.1 (and 1), box 1280
+    # lambda_De, quasi-1D (Ny = 4) against 2D; ramp as written (wdot 2e-5) or literal (4e-5)
+    ('HHS1D', 'espic', f'{_HHS}_Ny4_dx1_ppc54000_wdot2e-05_seed0_v0', '63632856', 'J2'),
+    ('HHS2D', 'espic', f'{_HHS}_dx1_ppc64_wdot2e-05_seed0_v0', '63632855', 'J2'),
+    ('HHS1D-noise', 'espic', f'{_HHS}_Ny4_dx1_ppc36_wdot2e-05_seed0_v0', '63632693', 'J2'),
+    ('HHS1D-noise-n', 'espic', f'{_HHS}_Ny4_dx1_ppc36_wdot4e-05_seed0_v0', '63695756', 'J3'),
+    ('HHSv1', 'espic', 'esp2d_Edp1e+00_L1280_Ny4_dx1_ppc675_wdot2e-05_dt0.05_seed0_v0',
+     '63695756', 'J3'),
+    ('HHSv1-n', 'espic', 'esp2d_Edp1e+00_L1280_Ny4_dx1_ppc675_wdot4e-05_dt0.05_seed0_v0',
+     '63695756', 'J3'),
 ]
 
 FDIST_LABELS = ('P1-age', 'H3', 'H3-cool')    # final-state velocity distributions (F3, G3)
@@ -293,7 +313,8 @@ COLUMNS = {
               ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'budget_err', 'nu_rms')),
 }
 MODEL_DEFAULTS = {'nu_s': 0.5, 'k_c': 0.25, 'Gamma_c': 4.0, 'Ti/Te': 1.0}   # Zakharov
-HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0')   # in the header of heated runs only
+HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0',
+             'rel_shift')                     # in the header of heated runs only
 DT_LEGACY = 1.0               # [1/omega_p] time step of a Zakharov table whose header has
                               # no `dt=`: such headers predate the recording of dt, and
                               # those runs used dt = 1. Every table in the archive on

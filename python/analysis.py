@@ -3,8 +3,9 @@ Shared definitions for the swept-resonance checks (../DPDM_SWEPT_RESONANCE.md).
 
 Every notebook computes its numbers through this module, from the products that build_data.py
 writes to data/ (manifest.csv, tables/, fdist/, snaps/), from the detuning scans in
-data/detune/ and from the validation records in data/validation/. Nothing runs at import;
-plain numpy (z_of_heating alone imports scipy and prerecomb_estimates when called).
+data/detune/, from the validation records in data/validation/ and from the Entity runs of
+data/hhs_comparison/. Nothing runs at import; plain numpy (z_of_heating imports scipy and
+prerecomb_estimates, load_entity imports tomllib, when called).
 
 Units: t [1/omega_p], energies [W_* = n0 T_e/2], powers [omega_p W_*], linewidth zeta and
 detuning Delta = wdot (t - t_cross) [omega_p], sweep rate wdot [omega_p^2], drive
@@ -852,3 +853,190 @@ def z_of_heating(dT_over_T: float = 1.0, z_lo: float | None = None,
         raise ValueError(f'Delta T_e/T = {dT_over_T} is not reached between z = {z_lo:g} and '
                          f'{z_hi:g}')
     return 10**brentq(target, np.log10(z_lo), np.log10(z_hi))
+
+
+# ---------------------------------------------------------------------------
+#  Quasi-static heating model with relativistic self-detuning (notebooks 07, 09)
+# ---------------------------------------------------------------------------
+# The Compton-balance model of notebook 07 (G4) on the 2D sweep-like line profile, with the
+# Langmuir frequency lowered by the heating: x_eff = x + sigma (theta - 1), x = Delta/|zeta0|.
+QS_GRID = (7001, 8001, 1e8)     # model grid: points in x, points in theta, largest theta
+_QS_CACHE = {}
+
+
+def _qs_profile():
+    """Clipped 2D line profile (u = Delta/zeta_ref, g = 2 zeta_ref P/E^2 >= 0), the exponent a
+    of |zeta| ~ theta^-a and f_inf of the 2D scan; computed once."""
+    if '_qs' not in _QS_CACHE:
+        profile = detune_profile(2)
+        gs = np.clip(profile['sweep']['P']*2*ZETA_REF_2D/profile['E_DP']**2, 0, None)
+        _QS_CACHE['_qs'] = (profile['sweep']['x'], gs, zeta_power_law()['exponent']/2,
+                            f_infinity(2)[0])
+    return _QS_CACHE['_qs']
+
+
+def quasi_static_deposit(D: float, sigma: float = 0.0, *, window: float,
+                         grid: tuple = QS_GRID) -> dict:
+    """Deposited fraction of the quasi-static Compton-balance model with a relativistic shift.
+
+    At each x = Delta/|zeta0| the temperature theta = T/T0 solves
+        theta - 1 = K theta^a g(x_eff theta^a),   x_eff = x + sigma (theta - 1),
+    with g the clipped 2D line profile, |zeta| ~ theta^-a, K = D/g_mean and
+    g_mean = pi f_inf/window (the calibration of notebook 07, G4). The root is followed
+    continuously in x: at each x the root nearest the previous theta in log. The deposit is
+    f = (1/pi) int theta^a g(x_eff theta^a) dx.
+
+    Parameters
+    ----------
+    D : float
+        Mean heating Delta T/T0 over the deposit window without shift, >= 0.
+    sigma : float
+        Relativistic shift per unit (theta - 1), (5/4) T0/(m_e c^2), in units of |zeta0|, >= 0.
+    window : float
+        Detunings over which the deposit is spread [|zeta0|] (prerecomb_estimates.WINDOW).
+    grid : tuple
+        (points in x, points in theta, largest theta); the x range is that of the scan.
+
+    Returns
+    -------
+    dict with 'f', 'theta_peak', 'xs' and 'thetas' (theta at xs).
+    """
+    for name, value in (('D', D), ('sigma', sigma), ('window', window)):
+        if not (np.isfinite(value) and value >= 0):
+            raise ValueError(f'{name} must be finite and >= 0; got {value}')
+    us, gs, a, f_inf = _qs_profile()
+    n_x, n_theta, theta_max = grid
+    xs = np.linspace(us[0], us[-1], int(n_x))
+    thetas_trial = np.logspace(0, np.log10(theta_max), int(n_theta))
+    thetas_trial_a = thetas_trial**a
+    K = D/(np.pi*f_inf/window)
+
+    thetas = np.empty_like(xs)
+    theta_prev = 1.0
+    block = 256                                    # x points per vectorised balance
+    for i0 in range(0, xs.size, block):
+        u = (xs[i0:i0 + block, None] + sigma*(thetas_trial - 1))*thetas_trial_a
+        hs = K*thetas_trial_a*np.interp(u, us, gs, left=0.0, right=0.0) - (thetas_trial - 1)
+        if np.any(hs[:, -1] >= 0):
+            raise RuntimeError(f'D = {D}, sigma = {sigma}: no balance below theta = '
+                               f'{theta_max:.0e}; raise grid[2]')
+        for k, h in enumerate(hs):
+            j = np.flatnonzero(np.sign(h[1:]) != np.sign(h[:-1]))
+            d_theta = thetas_trial[j + 1] - thetas_trial[j]
+            roots = thetas_trial[j] - h[j]*d_theta/(h[j + 1] - h[j])
+            theta_prev = roots[np.argmin(np.abs(np.log(roots/theta_prev)))]
+            thetas[i0 + k] = theta_prev
+    thetas_a = thetas**a
+    g_eff = np.interp((xs + sigma*(thetas - 1))*thetas_a, us, gs, left=0.0, right=0.0)
+    deposit = np.trapezoid(thetas_a*g_eff, xs)/np.pi
+    return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'xs': xs, 'thetas': thetas}
+
+
+def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float,
+                        tol: float = 1e-3, damping: float = 0.5, max_iter: int = 200,
+                        grid: tuple = QS_GRID) -> dict:
+    """Self-consistent weakening eps/eps_lin of a bound with relativistic self-detuning.
+
+    The budget fixes the deposit, so with F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at
+    f = f_inf), s = F/F0 scales the drive: |zeta| = zeta0 s^(2a), the mean heating
+    D = D0 s^(-2a) (the same energy spread over a wider line) and the shift per unit heating
+    sigma = sigma0 s^(-2a), sigma0 = (5/4) theta0/zeta0. Then F = (f_inf R)^-1/2 with
+    R = f(D, sigma)/f(0, 0) of quasi_static_deposit, solved by damped fixed-point iteration.
+
+    Parameters
+    ----------
+    D0, zeta0 : float
+        Mean heating Delta T/T and turbulent linewidth [omega_p] at the budget-saturating
+        eps for f = f_inf (prerecomb_estimates.compton_table(f=f_inf)).
+    theta0 : float
+        T/(m_e c^2) of the plasma at the resonance.
+    window : float
+        Detunings over which the deposit is spread [|zeta|] (prerecomb_estimates.WINDOW).
+    tol, damping, max_iter : float, float, int
+        Relative change of F at convergence, the damping of each step, the step limit.
+    grid : tuple
+        Model grid (quasi_static_deposit).
+
+    Returns
+    -------
+    dict with 'F' (eps/eps_lin), 'f' = F^-2, 'D', 'sigma', 'shift_over_width' = sigma D (the
+    shift at the mean heating over the linewidth, both at the bound), 'n_iter'.
+    """
+    for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0)):
+        if not (np.isfinite(value) and value > 0):
+            raise ValueError(f'{name} must be finite and > 0; got {value}')
+    _, _, a, f_inf = _qs_profile()
+    f_unheated = quasi_static_deposit(0.0, window=window, grid=grid)['f']
+    sigma0 = 1.25*theta0/zeta0
+    F0 = f_inf**-0.5
+
+    F = F0
+    for n_iter in range(1, max_iter + 1):
+        scale = (F/F0)**(2*a)
+        D, sigma = D0/scale, sigma0/scale
+        R = quasi_static_deposit(D, sigma, window=window, grid=grid)['f']/f_unheated
+        F_new = (f_inf*R)**-0.5
+        converged = abs(F_new/F - 1) < tol
+        F = F_new if converged else F + damping*(F_new - F)
+        if converged:
+            break
+    else:
+        raise RuntimeError(f'no convergence in {max_iter} steps (D0 = {D0}, theta0 = {theta0})')
+    scale = (F/F0)**(2*a)
+    return {'F': float(F), 'f': float(F**-2), 'D': float(D0/scale), 'sigma': float(sigma0/scale),
+            'shift_over_width': float(D0*sigma0/scale**2), 'n_iter': n_iter}
+
+
+# ---------------------------------------------------------------------------
+#  Entity (relativistic PIC) runs of the HHS comparison (notebooks 00, 10)
+# ---------------------------------------------------------------------------
+HHS_DIR = DATA_DIR / 'hhs_comparison'
+ENTITY_DECK_DIRS = (HHS_DIR, DATA_DIR.parent / 'entity_scripts')
+
+
+def load_entity(name: str) -> dict:
+    """Entity run of data/hhs_comparison: deck parameters and energies per particle.
+
+    Energies are per particle in m_e c^2 against t [1/omega_p] (Entity units, omega_p = 1).
+
+    Returns
+    -------
+    dict with 't', 'eps_E' (E_1^2/2), 'dKE_e', 'dKE_i' (changes of T00 minus the rest mass),
+    'deposit' (the sum of the three changes), 'T0' [m_e c^2], 'A0' (v_q/c), 'v' (v_q/v_th),
+    'drive'; for a sweep also 'wdot' (the effective rate [omega_p^2]: twice the deck value
+    with the literal phase omega(t) t, sweep_phase = 'naive'), 'ramp' ('as written' or
+    'literal'), 't_cross' and 'Q_lin' = pi v^2/(2 wdot) T0/2 (per particle [m_e c^2]).
+    """
+    import tomllib
+
+    decks = [d / f'{name}.toml' for d in ENTITY_DECK_DIRS if (d / f'{name}.toml').exists()]
+    if not decks:
+        raise FileNotFoundError(f'no deck {name}.toml in {[str(d) for d in ENTITY_DECK_DIRS]}')
+    with open(decks[0], 'rb') as deck:
+        setup = tomllib.load(deck)['setup']
+    T0, A0 = setup['temperatures'][0], setup['A0']
+    out = {'name': name, 'T0': T0, 'A0': A0, 'v': A0/np.sqrt(T0), 'drive': setup['drive']}
+
+    npz, csv_path = HHS_DIR / f'{name}_stats.npz', HHS_DIR / f'{name}_stats.csv'
+    if npz.exists():
+        with np.load(npz) as data:
+            for key in ('t', 'eps_E', 'dKE_e', 'dKE_i'):
+                out[key] = np.array(data[key])
+    elif csv_path.exists():
+        data = np.genfromtxt(csv_path, delimiter=',', names=True)
+        out['t'], out['eps_E'] = data['time'], data['E12']/2
+        out['dKE_e'] = data['T00_1'] - data['T00_1'][0]
+        out['dKE_i'] = data['T00_2'] - data['T00_2'][0]
+    else:
+        raise FileNotFoundError(f'no {npz.name} or {csv_path.name} in {HHS_DIR}')
+    if not np.all(np.isfinite(out['dKE_e'])):
+        raise ValueError(f'{name}: non-finite energies in the table')
+    out['deposit'] = out['eps_E'] - out['eps_E'][0] + out['dKE_e'] + out['dKE_i']
+
+    if setup['drive'] == 'landau_zener':
+        literal = setup.get('sweep_phase', 'integrated') == 'naive'
+        out['wdot'] = setup['domega_dt']*(2 if literal else 1)
+        out['ramp'] = 'literal' if literal else 'as written'
+        out['t_cross'] = (1 - setup['omega0'])/out['wdot']
+        out['Q_lin'] = np.pi*out['v']**2/(2*out['wdot'])*T0/2
+    return out

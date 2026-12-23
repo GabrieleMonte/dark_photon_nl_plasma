@@ -3,6 +3,18 @@
 
 Kinetic counterpart of zakharov.py, in the same units, so a swept
 resonance can be compared run for run. Electrons and ions, 2D2V, periodic box, GPU (cupy).
+The box is N x Ny cells of the same size dx (square by default).
+
+Quasi-1D runs (thin box, Ny << N): a field mode with ky != 0 exists only for
+|ky| = 2 pi j/(Ny dx) below the grid Nyquist wavenumber pi/dx, which is always removed. Ny = 1
+and Ny = 2 therefore keep ky = 0 alone, for any Poisson filter. Ny = 4 adds |ky| = pi/(2 dx),
+which the default filter multiplies by exp(-1.5^8)/S^2 ~ 1e-11; Ny = 8 adds |ky| = pi/(4 dx),
+where the default filter is ~1, so that box is not 1D. With ky = 0 alone E_y = 0 and E_x does
+not depend on y; the cloud-in-cell weights in y sum to one, so rho(ky = 0) does not depend on
+the y positions either. The only force along y is then the uniform field E_0y, an oscillation
+seeded by the noise of the mean velocity (amplitude ~ n_part^-1/2 v_th), which does not act
+on x. The x-dynamics is that of a 1D1V code with Ny*ppc particles per x-cell, and K_e, K_i
+carry the inert energy m <v_y^2> = 1 W_* (electrons), Ti/Te W_* (ions).
 
 Units (normalized):
     x in lambda_De,  t in 1/omega_pe,  v in v_th,e = sqrt(T_e/m_e),
@@ -72,14 +84,17 @@ me_over_mp = 1/1836.15267
 DIAG_KEYS = ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'Q_cool', 'budget_err',
              'nu_rms')
 POISSON_FILTERS = ('binom', 'raw', 'comp_pi3', 'comp_pi2', 'comp_2pi3', 'cut_pi3')
+_DEPOSIT_CHUNK = 2**26        # particles per pass of the load-time deposit (0.5 GB arrays)
 
 _PUSH_SRC = r'''
 extern "C" __global__
 void push_deposit(double* x, double* y, double* vx, double* vy,
                   const double* Ex, const double* Ey, double* dens, double* acc,
-                  const long n, const int N, const double inv_dx, const double L,
-                  const double qm_dt, const double ex0, const double ey0, const double dt)
+                  const long n, const int N, const int Ny, const double inv_dx,
+                  const double L, const double Ly, const double qm_dt, const double ex0,
+                  const double ey0, const double dt)
 {
+    // grid: N x Ny cells, flat index ix * Ny + iy; box L x Ly
     // acc: [sum vx_new, sum vy_new, sum v_new^2, sum v_old . v_new]
     double s_vx = 0.0, s_vy = 0.0, s_v2 = 0.0, s_vv = 0.0;
     for (long i = blockIdx.x * (long)blockDim.x + threadIdx.x; i < n;
@@ -88,12 +103,12 @@ void push_deposit(double* x, double* y, double* vx, double* vy,
         double gx = x[i] * inv_dx, gy = y[i] * inv_dx;
         int ix = (int)floor(gx), iy = (int)floor(gy);
         double fx = gx - ix, fy = gy - iy;
-        ix = ((ix % N) + N) % N;  iy = ((iy % N) + N) % N;
-        int jx = (ix + 1) % N, jy = (iy + 1) % N;
+        ix = ((ix % N) + N) % N;  iy = ((iy % Ny) + Ny) % Ny;
+        int jx = (ix + 1) % N, jy = (iy + 1) % Ny;
         double w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy);
         double w01 = (1 - fx) * fy,       w11 = fx * fy;
-        long a = (long)ix * N + iy, b = (long)jx * N + iy;
-        long c = (long)ix * N + jy, d = (long)jx * N + jy;
+        long a = (long)ix * Ny + iy, b = (long)jx * Ny + iy;
+        long c = (long)ix * Ny + jy, d = (long)jx * Ny + jy;
         double exp_ = w00 * Ex[a] + w10 * Ex[b] + w01 * Ex[c] + w11 * Ex[d];
         double eyp_ = w00 * Ey[a] + w10 * Ey[b] + w01 * Ey[c] + w11 * Ey[d];
 
@@ -102,19 +117,19 @@ void push_deposit(double* x, double* y, double* vx, double* vy,
         double nx = ux + qm_dt * (exp_ + ex0), ny = uy + qm_dt * (eyp_ + ey0);
         vx[i] = nx;  vy[i] = ny;
         double xn = x[i] + dt * nx, yn = y[i] + dt * ny;
-        xn -= L * floor(xn / L);  yn -= L * floor(yn / L);
+        xn -= L * floor(xn / L);  yn -= Ly * floor(yn / Ly);
         x[i] = xn;  y[i] = yn;
 
         // --- deposit at x^{n+1} (particle counts; normalized by the caller) ---
         gx = xn * inv_dx;  gy = yn * inv_dx;
         ix = (int)floor(gx);  iy = (int)floor(gy);
         fx = gx - ix;  fy = gy - iy;
-        ix = ((ix % N) + N) % N;  iy = ((iy % N) + N) % N;
-        jx = (ix + 1) % N;  jy = (iy + 1) % N;
-        atomicAdd(&dens[(long)ix * N + iy], (1 - fx) * (1 - fy));
-        atomicAdd(&dens[(long)jx * N + iy], fx * (1 - fy));
-        atomicAdd(&dens[(long)ix * N + jy], (1 - fx) * fy);
-        atomicAdd(&dens[(long)jx * N + jy], fx * fy);
+        ix = ((ix % N) + N) % N;  iy = ((iy % Ny) + Ny) % Ny;
+        jx = (ix + 1) % N;  jy = (iy + 1) % Ny;
+        atomicAdd(&dens[(long)ix * Ny + iy], (1 - fx) * (1 - fy));
+        atomicAdd(&dens[(long)jx * Ny + iy], fx * (1 - fy));
+        atomicAdd(&dens[(long)ix * Ny + jy], (1 - fx) * fy);
+        atomicAdd(&dens[(long)jx * Ny + jy], fx * fy);
 
         s_vx += nx;  s_vy += ny;  s_v2 += nx * nx + ny * ny;  s_vv += ux * nx + uy * ny;
     }
@@ -185,9 +200,9 @@ class ESPIC2D:
     Parameters
     ----------
     N : int
-        Grid cells per side.
+        Grid cells per side (along x when Ny is given).
     L : float
-        Box side [lambda_De].
+        Box side along x [lambda_De]; the cell size is dx = L/N in both directions.
     ppc : int
         Macroparticles per cell per species.
     E_DP : float
@@ -214,12 +229,16 @@ class ESPIC2D:
         of the gather and the atomic deposit, does not change the physics.
     cool_every : int
         Steps between electron thermostat applications (0 = off); see the module docstring.
+    Ny : int or None
+        Grid cells along y (box side Ly = Ny dx); None gives the square box, Ny = N. A thin
+        box is a quasi-1D run, see the module docstring.
     """
 
     def __init__(self, N: int, L: float, ppc: int, E_DP: float, mu: float = me_over_mp,
                  Ti_over_Te: float = 1.0, Delta0: float = 0.0, wdot: float = 0.0,
                  t_cross: float = 0.0, dt: float = 0.1, smooth: bool = True, seed: int = 0,
-                 sort_every: int = 0, cool_every: int = 0, poisson_filter: str = 'comp_pi3'):
+                 sort_every: int = 0, cool_every: int = 0, poisson_filter: str = 'comp_pi3',
+                 Ny: int | None = None):
         if cp is None:
             raise RuntimeError('ESPIC2D needs cupy and a GPU')
         if poisson_filter not in POISSON_FILTERS:
@@ -233,9 +252,13 @@ class ESPIC2D:
             raise ValueError(f'E_DP and wdot must be non-negative, got {E_DP}, {wdot}')
         if dt > 0.5:
             raise ValueError(f'dt = {dt} is too coarse for the plasma oscillation (use <= 0.5)')
+        if Ny is not None and (Ny != int(Ny) or Ny < 1):
+            raise ValueError(f'Ny must be a positive integer or None, got {Ny}')
 
         self.N, self.L, self.ppc = int(N), float(L), int(ppc)
         self.dx = self.L/self.N                                        # [lambda_De]
+        self.Ny = self.N if Ny is None else int(Ny)
+        self.Ly = self.L if self.Ny == self.N else self.Ny*self.dx     # [lambda_De]
         self.E_DP, self.mu, self.Ti_over_Te = float(E_DP), float(mu), float(Ti_over_Te)
         self.Delta0, self.wdot, self.t_cross = float(Delta0), float(wdot), float(t_cross)
         self.dt, self.smooth, self.seed = float(dt), bool(smooth), int(seed)
@@ -246,7 +269,8 @@ class ESPIC2D:
 
         # --- Spectral Poisson operator (k != 0), with the smoothing filter ---
         k1 = 2*np.pi*np.fft.fftfreq(self.N, d=self.dx)                 # [1/lambda_De]
-        kx, ky = np.meshgrid(k1, k1, indexing='ij')
+        k1y = 2*np.pi*np.fft.fftfreq(self.Ny, d=self.dx)
+        kx, ky = np.meshgrid(k1, k1y, indexing='ij')
         k2 = kx**2 + ky**2
         filt = poisson_filter_of_k(self.poisson_filter, kx, ky, self.dx)
         nyq = (np.abs(kx) >= np.pi/self.dx - 1e-12) | (np.abs(ky) >= np.pi/self.dx - 1e-12)
@@ -256,7 +280,7 @@ class ESPIC2D:
 
         self._kernel = cp.RawKernel(_PUSH_SRC, 'push_deposit')
         self._acc = cp.zeros(4, dtype=cp.float64)
-        self.n_part = self.ppc*self.N**2
+        self.n_part = self.ppc*self.N*self.Ny
         self._load()
 
     # --- Initial state ---
@@ -266,7 +290,7 @@ class ESPIC2D:
         rng = cp.random.default_rng(self.seed)
         n = self.n_part
         x = rng.random(n, dtype=cp.float64)*self.L
-        y = rng.random(n, dtype=cp.float64)*self.L
+        y = rng.random(n, dtype=cp.float64)*self.Ly
         sig_i = np.sqrt(self.Ti_over_Te*self.mu)                       # [v_th,e]
         self.sp = {
             'e': {'q': -1.0, 'm': 1.0, 'x': x, 'y': y.copy(),
@@ -289,23 +313,27 @@ class ESPIC2D:
     def _deposit(self, x, y):
         """Cloud-in-cell particle counts per cell divided by ppc (density in n0) -- host path
         used only at load; the time loop deposits inside the push kernel."""
-        gx, gy = x/self.dx, y/self.dx
-        ix, iy = cp.floor(gx).astype(cp.int64), cp.floor(gy).astype(cp.int64)
-        fx, fy = gx - ix, gy - iy
-        ix, iy = ix % self.N, iy % self.N
-        jx, jy = (ix + 1) % self.N, (iy + 1) % self.N
-        dens = cp.zeros(self.N*self.N, dtype=cp.float64)
-        for a, b, w in ((ix, iy, (1 - fx)*(1 - fy)), (jx, iy, fx*(1 - fy)),
-                        (ix, jy, (1 - fx)*fy), (jx, jy, fx*fy)):
-            dens += cp.bincount(a*self.N + b, weights=w, minlength=self.N*self.N)
-        return dens.reshape(self.N, self.N)/self.ppc
+        n_cells = self.N*self.Ny
+        dens = cp.zeros(n_cells, dtype=cp.float64)
+        # In passes of _DEPOSIT_CHUNK particles, to bound the temporaries of large runs:
+        for start in range(0, x.size, _DEPOSIT_CHUNK):
+            xc, yc = x[start:start + _DEPOSIT_CHUNK], y[start:start + _DEPOSIT_CHUNK]
+            gx, gy = xc/self.dx, yc/self.dx
+            ix, iy = cp.floor(gx).astype(cp.int64), cp.floor(gy).astype(cp.int64)
+            fx, fy = gx - ix, gy - iy
+            ix, iy = ix % self.N, iy % self.Ny
+            jx, jy = (ix + 1) % self.N, (iy + 1) % self.Ny
+            for a, b, w in ((ix, iy, (1 - fx)*(1 - fy)), (jx, iy, fx*(1 - fy)),
+                            (ix, jy, (1 - fx)*fy), (jx, jy, fx*fy)):
+                dens += cp.bincount(a*self.Ny + b, weights=w, minlength=n_cells)
+        return dens.reshape(self.N, self.Ny)/self.ppc
 
     def sort_particles(self):
         """Reorder each species by cell index (row-major, x slow)."""
         for s in self.sp.values():
             ix = cp.floor(s['x']/self.dx).astype(cp.int64) % self.N
-            iy = cp.floor(s['y']/self.dx).astype(cp.int64) % self.N
-            order = cp.argsort(ix*self.N + iy)
+            iy = cp.floor(s['y']/self.dx).astype(cp.int64) % self.Ny
+            order = cp.argsort(ix*self.Ny + iy)
             for key in ('x', 'y', 'vx', 'vy'):
                 s[key] = s[key][order]
 
@@ -382,12 +410,13 @@ class ESPIC2D:
         threads, blocks = 256, 2048
         for name, s in self.sp.items():
             self._acc.fill(0)
-            dens = cp.zeros((N, N), dtype=cp.float64)
+            dens = cp.zeros((N, self.Ny), dtype=cp.float64)
             qm_dt = s['q']/s['m']*dt
             self._kernel((blocks,), (threads,),
                          (s['x'], s['y'], s['vx'], s['vy'], Ex, Ey, dens, self._acc,
-                          np.int64(self.n_part), np.int32(N), np.float64(1/self.dx),
-                          np.float64(self.L), np.float64(qm_dt),
+                          np.int64(self.n_part), np.int32(N), np.int32(self.Ny),
+                          np.float64(1/self.dx), np.float64(self.L), np.float64(self.Ly),
+                          np.float64(qm_dt),
                           np.float64(E0_n[0] + E_ext), np.float64(E0_n[1]), np.float64(dt)))
             s['dens'] = dens/self.ppc
             acc = self._acc.get()/self.n_part
@@ -447,7 +476,8 @@ class ESPIC2D:
         arrays = {'t': self.t, 'step_count': self.step_count, 'E0': self.E0,
                   'Q_in': self.Q_in, 'E_tot0': np.nan if self.E_tot0 is None else self.E_tot0,
                   'Q_ref': self.Q_ref, 'Q_cool': self.Q_cool, 'Q_cool_ref': self.Q_cool_ref,
-                  'K_th_target': self.K_th_target, 'poisson_filter': self.poisson_filter}
+                  'K_th_target': self.K_th_target, 'poisson_filter': self.poisson_filter,
+                  'N': self.N, 'Ny': self.Ny}
         for name, s in self.sp.items():
             for key in ('x', 'y', 'vx', 'vy'):
                 arrays[f'{name}_{key}'] = cp.asnumpy(s[key])
@@ -455,11 +485,15 @@ class ESPIC2D:
         savez_atomic(path, **arrays)
 
     def load_state(self, path):
-        """Restore a state written by save_state. A checkpoint that records its Poisson filter
-        must match this solver's; older checkpoints carry no record and are accepted."""
+        """Restore a state written by save_state. A checkpoint that records its grid and
+        Poisson filter must match this solver's; older checkpoints carry no record and are
+        accepted."""
         z = np.load(path)
         if z['e_x'].size != self.n_part:
             raise ValueError(f'{path}: {z["e_x"].size} particles, expected {self.n_part}')
+        if 'Ny' in z and (int(z['N']), int(z['Ny'])) != (self.N, self.Ny):
+            raise ValueError(f'{path}: grid {int(z["N"])} x {int(z["Ny"])}, this solver has '
+                             f'{self.N} x {self.Ny}')
         if 'poisson_filter' in z and str(z['poisson_filter']) != self.poisson_filter:
             raise ValueError(f'{path}: written with poisson_filter = {str(z["poisson_filter"])!r}, '
                              f'this solver uses {self.poisson_filter!r}')

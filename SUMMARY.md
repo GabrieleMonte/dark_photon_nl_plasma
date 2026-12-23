@@ -1,9 +1,10 @@
 # Summary: what a slow dark-photon resonance crossing deposits in a nonlinear plasma
 
-> **Status (2026-12-21): work in progress, not for circulation.**
-> - All planned runs are done: the weak-drive test below the ion-acoustic line (`E_DP = 1e-6`,
->   check H3) and the pre-recombination checks of heating and collisions (G4, G5).
-> - Open: a proper spectral-distortion calculation (notebook 09 uses a crude energy budget).
+> **Status (2026-12-22): work in progress, not for circulation.**
+> - All planned runs are done, including the pre-recombination checks of heating, collisions and
+>   relativistic self-detuning (G4–G6) and a direct comparison with HHS's own setup (notebook 10).
+> - Open: a proper spectral-distortion calculation (notebook 09 rescales the published linear
+>   bounds), and the cause of HHS's swept-case result, which we do not reproduce.
 > - Every number quoted below is recomputed in the notebooks named next to it.
 
 ## The question
@@ -29,11 +30,11 @@ resonant growth: the field saturates early. They differ on what happens after th
 
 | | HHS | Li et al. | This work |
 |---|---|---|---|
-| Simulations | 1D3V PIC, fixed resonance and one fast sweep, strong drive (`v_q/v_th = 1e-3–1`) | 2D Zakharov at fixed resonance; one undriven 2D PIC collapse | Slow sweeps at weak drive (`E_DP = 1e-6–3e-4`): Zakharov in 1D, 2D, 3D, and 2D ES PIC |
+| Simulations | 1D1V PIC at `T0 = 10⁻³ m_e c²`, fixed resonance and one fast sweep, strong drive (`v_q/v_th = 1e-3–1`) | 2D Zakharov at fixed resonance; one undriven 2D PIC collapse | Slow sweeps at weak drive (`E_DP = 1e-6–3e-4`): Zakharov in 1D, 2D, 3D, and 2D ES PIC |
 | After saturation | Absorption shuts off once the deposit is about the electron thermal energy, `O(1–100) ε_th` | Absorption continues: a steady turbulent state in which the drive keeps feeding collapse, which dissipates the energy. HHS miss it because this channel is absent in 1D | Confirms Li: steady absorption in 2D and 3D, absent in 1D, with no fading over time |
 | Deposit per crossing | Capped near the thermal energy | `Q_Li = P_ss (1.5/ω̇)^{1/2}`: the steady power times the **linear** resonance time; by their own statement below linear response | `f Q_lin` with `f ≈ 0.57`, i.e. `κ A f ≈ 8–76` times `Q_Li`: the drive stays inside the wide turbulent line for `~A` linear resonance times |
 | Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative: it moves to within ~1.3 of their own linear-response curve |
-| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short | Not discussed | Reopened: no shutoff with heat removed by Compton cooling (`z ≳ 10⁵`) or with the plasma heated 6–35× (tested; `z ≲ 3×10⁴` needs 7–1200×); heating raises `f` |
+| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short (`ε` weakened ≥ 3000×) | Not discussed | Alive: `ε` weakened by `1.3×` for `m ≳ 3×10⁻⁶ eV`, growing to `~6×` at `3×10⁻⁹ eV` and `~10×` at `10⁻⁹ eV` as relativistic self-detuning sets in at low redshift |
 
 In one line: HHS read field saturation as the end of absorption. Li showed that absorption goes
 on, but counted it only over the linear resonance time. We measure it over the whole sweep and
@@ -41,12 +42,23 @@ find it close to the linear answer.
 
 **Why this matters before recombination.** HHS's cap is set by how much heat the plasma can
 hold. For `z ≳ 10⁵` Compton cooling removes the heat at least 150× faster than it arrives, so the
-plasma never holds more than a fraction of its thermal energy. Our thermostatted kinetic run
-reproduces this setup and absorbs steadily with no shutoff. For `z ≲ 3×10⁴` the plasma must
-itself heat 7–1200× during the crossing. That is HHS's question head-on. A fluid model whose
-temperature follows the absorbed energy answers it up to 6–35× heating: the absorption does not
-shut off, it rises by about a third (notebook 07, G4). Collisions at their pre-recombination
-strength leave `f` unchanged within the run-to-run scatter (G5).
+plasma never holds more than a fraction of its thermal energy, and our thermostatted kinetic run,
+which reproduces this setup, absorbs steadily with no shutoff. At lower redshift the plasma must
+itself heat during the crossing, by `7–1200×` at `z = 3×10⁴–3×10³` before self-limitation, and
+heating matters through one channel that we initially overlooked: a hotter plasma has a lower
+plasma frequency, `ω_p,eff ≈ ω_p [1 − (5/4) T/m_e c²]`. While the temperature itself only
+relabels the resonance redshift, its change during the crossing shifts the resonance by
+`(5/4) ΔT/m_e c²`, which is tiny in absolute terms but must be compared with the turbulent
+linewidth `|ζ| ~ 10⁻⁵ ω_p`. Since heating lowers `ω_p,eff` in the same direction as the
+cosmological sweep, the plasma slides through its own line faster and limits its own heating
+(notebook 07, G6). A fluid model with this shift, validated against simulations at shift-to-
+linewidth ratios of 2, 10 and 50 (deposit reduced to 0.41, 0.15 and 0.05 of the unheated value),
+gives a bound on `ε` weaker than the linear one by `1.3×` for `z ≳ 3×10⁵`, `1.6×` at `z = 10⁵`,
+and `2.5×`, `3.8×` and `6.5×` at `z = 3×10⁴`, `10⁴` and `3×10³`, reaching `~10×` at the lowest
+mass of the FIRAS range, `10⁻⁹ eV` (notebook 09, I3). Without the
+shift, heating by `6–35×` raises `f` by about a third (G4), which applies only where the shift
+stays well below the linewidth. Collisions at their pre-recombination strength leave `f`
+unchanged within the run-to-run scatter (G5).
 
 ### Where the argument of HHS breaks down
 
@@ -86,15 +98,23 @@ kinetic simulation, with a slow-sweep limit `f_∞ ≈ 0.57` (notebooks 03 and 0
 holds only if the broadened line keeps dissipating what it absorbs, which is where dimension
 enters.
 
-**(iv) One spatial dimension captures the dynamics.** It does not, and this explains why the
-simulations of HHS show a shutoff. In one dimension the modulational instability produces stable
-Langmuir solitons, which trap the absorbed energy in coherent structures without dissipating it,
-so that the line stops absorbing. In two and three dimensions wave packets instead collapse to
-small scales, where Landau damping removes their energy, providing a continuous sink that
-sustains a steady absorbing state. The same Zakharov solver at identical parameters gives
-`f = 0.10–0.25` in 1D and `f = 0.54–0.75` in 2D and 3D (notebook 03), isolating dimension as the
-origin of the shutoff. A direct test with the same particle-in-cell code at the sweep parameters
-of HHS, quasi-1D against 2D, is in progress.
+**(iv) The simulations of HHS capture the cosmological dynamics.** They do not, for two
+reasons that we establish by reproducing their setup directly (notebook 10). First, dimension: at
+the weak, slow drives that set bounds, the modulational instability in one dimension produces
+stable Langmuir solitons that trap the absorbed energy, whereas in two and three dimensions wave
+packets collapse to scales where Landau damping removes it, and the same Zakharov solver gives
+`f = 0.10–0.25` in 1D against `0.54–0.75` in 2D and 3D (notebook 03). Second, and dominant in
+their own runs, relativity: HHS start from `T0 = 10⁻³ m_e c²` and drive strongly, so the electrons
+heat to a sizeable fraction of `m_e c²` and the plasma detunes itself. Specifically, the
+relativistic code Entity, which reproduces their fixed-resonance results (their Fig. 2), gives at
+their swept parameters `f = 0.34` at `T0 = 10⁻³ m_e c²` against `f = 0.71` at `T0 = 10⁻⁴ m_e c²`
+for `v_q/v_th = 0.1`, and `f ≈ 0.01–0.02` for `v_q/v_th = 1`, whereas our non-relativistic PIC
+agrees with Entity once relativity is negligible. Even so, Entity does not reproduce the absence
+of any transfer in HHS's own `v_q/v_th = 0.1` sweep, which it exceeds by roughly two orders of
+magnitude, and the description of their frequency ramp is internally inconsistent, so that the
+origin of that result remains open. Before recombination the same relativistic mechanism enters
+only through heating, at a strength set by the ratio of the heating-induced shift to `|ζ|`, which
+yields the mass-dependent weakening given above rather than the suppression seen in their runs.
 
 Together, these steps account for the difference between the cap of HHS and our result. The
 `10⁻⁸` of the radiation energy that HHS identify as the maximum injection is roughly the thermal
@@ -102,19 +122,22 @@ energy of the electrons relative to the radiation, and would act as a ceiling on
 had to retain the absorbed energy or stopped absorbing once heated. Instead, the energy flows
 through the plasma, from the waves into heat and, via Compton scattering, into the photons, so
 that the total deposit is the absorbed power integrated over the time spent in the broadened
-line, which is `f ≈ 0.6` of the linear deposit. The `10⁻⁴` required by FIRAS is therefore reached
-at a coupling only `f^{-1/2} ≈ 1.1–1.4` times larger than in the linear analysis (notebook 09, I3),
-rather than the factor of at least 3000 quoted by HHS.
+line, which is `f ≈ 0.6` of the linear deposit where heating is negligible. The `10⁻⁴` required by
+FIRAS is therefore reached at a coupling `1.3×` larger than in the linear analysis at high mass,
+and up to `~10×` larger at the lowest masses where relativistic self-detuning reduces `f`
+(notebook 09, I3), rather than the factor of at least 3000 quoted by HHS.
 
 ### Which constraints this restores
 
-The factor `f` rescales the deposited energy, so that a bound on the coupling weakens only by
-`f^{-1/2}`, i.e., by `1.1–1.4` for `f ≈ 0.5–0.85`, wherever the bound arises from the heating of a
-homogeneous, ionized plasma by a weak and slowly swept drive and the deposit is linear in `ε²` at
-the bound. This covers the two cases we have checked explicitly: the pre-recombination FIRAS
-bounds of Arias et al. (arXiv:1201.5902) and McDermott & Witte (arXiv:1911.05086) between
-`10⁻⁹` and `5×10⁻⁵ eV` (notebook 09, I3), and the Lyman-α bound of Li et al. at `z = 2–6`, which
-becomes stronger rather than weaker since their deposit falls below ours by `κ A f`. While it is
+The factor `f` rescales the deposited energy, so that a bound on the coupling weakens by
+`f^{-1/2}` wherever the bound arises from the heating of a homogeneous, ionized plasma by a weak
+and slowly swept drive and the deposit is linear in `ε²` at the bound. This covers the two cases
+we have checked explicitly. For the pre-recombination FIRAS bounds of Arias et al.
+(arXiv:1201.5902) and McDermott & Witte (arXiv:1911.05086), the weakening is `1.3×` between
+`3×10⁻⁶` and `5×10⁻⁵ eV` and grows towards lower masses, to `~10×` at `10⁻⁹ eV`, as relativistic
+self-detuning reduces `f` (notebook 09, I3). The Lyman-α bound of Li et al. at `z = 2–6` instead
+becomes stronger, since their deposit falls below ours by `κ A f` and the heating-induced shift
+there stays below the linewidth. While it is
 tempting to conclude that every resonant-conversion bound survives up to this rescaling, several
 classes lie outside what we have tested. Specifically, (i) bounds from the dark ages between
 recombination and reionization, such as those from CMB anisotropies and 21-cm observations,
@@ -136,6 +159,8 @@ well, but establishing this requires dedicated simulations, which we leave to fu
 | The condition: collapse must start before the crossing. If it starts after, the pump stores the linear deposit and dumps it (`f ≈ 1`). Cosmological sweeps are deep in the collapse-first class. | 04 |
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run grows strong electron tails and still absorbs at the same rate. | 06 |
 | Heating does not shut the absorption off. Kinetic, electrons heated 4.6×: effect `0 ± ~15%`. Fluid, plasma heated 6–35× as before recombination (Compton-balanced, two seeds): `f` rises by ~1/3. | 07 |
+| Relativistic self-detuning: heating lowers `ω_p,eff` by `(5/4) ΔT/m_e c²`; once this exceeds the turbulent linewidth the plasma slides off its line, reducing `f` to 0.41, 0.15, 0.05 of the unheated value at shift/linewidth 2, 10, 50, as a quasi-static model predicts. Before recombination this matters for `z ≲ 10⁵`. | 07 |
+| HHS's setup reproduced: their fixed-resonance results agree with Entity; their swept-case shutoff does not (Entity: `f = 0.34` at their parameters, `0.71` with relativity reduced), and relativity, not dimension, dominates their runs. | 10 |
 | Coulomb collisions at their pre-recombination strength (damping ~1% of the turbulent linewidth) do not change `f` beyond the run-to-run scatter; strong collisions only push it towards the linear value. | 07 |
 | `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 2–5× of the drives that set the bounds. | 08 |
 
@@ -190,27 +215,28 @@ resonance, in two or three dimensions.
      kinetic run supports steady absorption. Coulomb collisions, absent from all these
      simulations (and from HHS's and Li's), damp the waves by only ~1% of the turbulent
      linewidth; adding them leaves `f` unchanged within the scatter.
-   - `z ≲ 3×10⁴` (`m ≲ 1e-7 eV`): the plasma must heat 7–1200× during the crossing, which is
-     where HHS's shutoff could have applied. In a fluid model whose temperature follows the
-     absorbed energy, heating by 6–35× raises `f` by about a third instead (two seeds), and a
-     quasi-static model built on the measured line shape, which matches the runs, keeps that
-     trend to 1200×. At ~30× the simulation boxes are already marginal and beyond it too
-     small, so the largest heating rests on that model.
+   - `z ≲ 10⁵` (`m ≲ 6e-7 eV`): the plasma heats during the crossing, and the heating-induced
+     relativistic shift of the plasma frequency exceeds the turbulent linewidth, so the plasma
+     detunes itself and `f` falls. A fluid model with this shift, validated against simulations
+     at shift-to-linewidth ratios of 2–50, gives `ε` weaker than the linear bound by `1.6×` at
+     `z = 10⁵`, `2.5×` at `3×10⁴`, `3.8×` at `10⁴`, `6.5×` at `3×10³` and `~10×` at the lowest
+     mass of the FIRAS range, `10⁻⁹ eV`.
 7. **Tools.**
    - A driven Zakharov code with a swept drive (1D/2D/3D, GPU). It is validated against
      analytic growth rates and closes its energy budget to `10⁻⁴–10⁻⁹`.
    - A 2D electrostatic PIC code built for this problem: resonance-centred leapfrog drive,
      shape-compensated field solve chosen by a filter scan, and an electron thermostat that
      mimics Compton drag.
-   - This repository: 62 runs, ten notebooks that recompute every number, and an Entity build
+   - This repository: 84 runs, eleven notebooks that recompute every number, and an Entity build
      recipe for electromagnetic PIC follow-ups.
 
 **Confirmation rather than new.**
 - Li's fixed-resonance turbulent state: the shape of their Eq. 14, with amplitude 3.0–3.5×
   higher.
 - The linewidth scaling `|ζ| ∝ E^{0.71}`.
-- HHS's strong-drive shutoff: not overturned, but shown to belong to a different regime from
-  the one that sets bounds.
+- HHS's fixed-resonance results, reproduced with Entity. Their swept-case shutoff is not
+  reproduced; in their setup relativistic detuning dominates, a real effect that enters
+  cosmology only at low redshift and much more weakly.
 
 ## What it rests on, and what is open
 
@@ -224,15 +250,17 @@ resonance, in two or three dimensions.
   single runs are not resolved. ES PIC runs are single-seed.
 - **Before recombination** (07, 09). A proper distortion calculation (Green's function, FIRAS
   `μ` and `y`, helium recombination in the mass–redshift map) to turn the deposit into a bound.
-  Heating beyond ~35× rests on a quasi-static model. The heated fluid runs use a reduced heat
-  capacity (faster heating than nature: a harsher test) and lack the kinetic tails, which
-  collisions would erase before recombination anyway.
+  The low-mass weakening rests on a quasi-static model with relativistic self-detuning,
+  validated against fluid simulations at shift/linewidth 2–50 (agreement within a few percent at
+  2 and 10; the model is optimistic by ~25% at 50) but not in a kinetic, relativistic code at the
+  cosmological ratio of drive to temperature. The heated fluid runs use a reduced heat capacity
+  and lack the kinetic tails, which collisions would erase before recombination anyway.
 - **Numerical settings** (01). Time step, grid spacing and box size move `f` by less than ~5%.
 
 ## How to read the notebooks
 
-Start with `notebooks/00_overview.ipynb`: the 34 checks, the headline figure, the run
-inventory. Then go to the notebook of each class.
+Start with `notebooks/00_overview.ipynb`: all checks, the headline figure, the run inventory.
+Then go to the notebook of each class; `10_hhs_comparison` compares directly with HHS's setup.
 
 Each notebook ends with a table comparing its recomputed values with those of our working
 write-up, "the note" (`DPDM_SWEPT_RESONANCE.md`, not included here). The note's values are in

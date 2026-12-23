@@ -1,0 +1,74 @@
+# Relativity test of HHS's swept (Landau-Zener) shutoff, run 'lzT4' (2026-12-22).
+# 1D1V, HHS's literal drive cos(omega(t) t) with omega(t) = 0.8 + 2e-5 t ("naive": crossing at
+# omega_p t = 5000, omega = 1.2 omega_p at 1e4), v_q/v_th = 0.1, box 1265 lambda_De, 1000 cells.
+# Only T0 differs between lzT3 (T0 = 1e-3 m_e c^2, HHS) and lzT4 (T0 = 1e-4 m_e c^2): all
+# lengths scale with lambda_De, so the two runs are identical non-relativistically. If the
+# shutoff is relativistic detuning, lzT3 deposits far less than lzT4. ppc0 = 500 (noise barely
+# matters here: the ES PIC gave f = 0.53 noisy vs 0.58 quiet).
+# Written by hand from runs/lz_shear/lz1p0n (dpdm_data/); T0 = 0.0001, lambda_De = 0.01,
+# L = 12.65 c/omega_p, A0 = v_q/c = 0.001.
+[simulation]
+  name    = "lzT4"
+  engine  = "srpic"
+  runtime = 10000.0
+[grid]
+  resolution = [1000]
+  extent     = [[0.0, 12.650000]]
+  [grid.metric]
+    metric = "minkowski"
+  [grid.boundaries]
+    fields    = [["PERIODIC"]]
+    particles = [["PERIODIC"]]
+[scales]
+  skindepth0 = 1.0
+  larmor0    = 1.0
+[algorithms]
+  current_filters = 0
+  [algorithms.timestep]
+    CFL = 0.5
+[particles]
+  ppc0 = 500.0
+  [[particles.species]]
+    label = "e-"
+    mass = 1.0
+    charge = -1.0
+    maxnpart = 6.0e5
+    pusher = "Vay"
+  [[particles.species]]
+    label = "i+"
+    mass = 1836.0
+    charge = 1.0
+    maxnpart = 6.0e5
+    pusher = "Vay"
+[setup]
+  densities    = [2.0]
+  temperatures = [1.0e-04, 1.0e-04]
+  drive        = "landau_zener"
+  loading      = "quiet"
+  one_v        = true
+  A0           = 1.000000e-03
+  sweep_phase  = "naive"
+  omega0       = 0.8
+  domega_dt    = 2.0e-5
+[diagnostics]
+  interval       = 5000
+  log_level      = "WARNING"
+  colored_stdout = false
+[output]
+  interval_time = 500.0
+  [output.fields]
+    quantities = ["E", "N_1", "N_2", "T00_1", "T00_2"]
+  [output.particles]
+    species       = [1]
+    stride        = 50
+    interval_time = 2500.0
+  [output.stats]
+    enable        = true
+    interval_time = 2.0
+    quantities    = ["E^2", "T00_1", "T00_2", "J.E"]
+    custom        = ["e_ext"]
+  [output.spectra]
+    enable = false
+[checkpoint]
+  interval_time = 1000.0
+  keep          = 2

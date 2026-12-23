@@ -16,18 +16,18 @@ arXiv:2510.13956 ("HHS").
 | `notebooks/` | `00_overview` and one notebook per class of checks (A–I), stored executed, and the style sheet `mine.mplstyle`. |
 | `python/` | Solvers, run drivers, validation, analysis library, data builder, estimates (below). |
 | `entity_scripts/` | Entity (EM PIC) inputs for the overlap test. Gate `g0` ran; production was held. |
-| `data/` | Compact products the notebooks read, and `raw`, a link to the full run archive. |
+| `data/` | Compact products the notebooks read (including `literature/` curves and the Entity runs in `hhs_comparison/`), and `raw`, a link to the full run archive. |
 | `figures/` | Every notebook figure as `{notebook number}_{name}_v1.png` and `.pdf`. |
 
 ## Code (`python/`)
 
 | File | Role |
 |---|---|
-| `zakharov.py` | Driven Zakharov solver (1D, 2D, 3D; NumPy or CuPy); `HeatedZakharov`: temperature that follows the absorbed energy, Compton-like cooling, collisional damping. |
+| `zakharov.py` | Driven Zakharov solver (1D, 2D, 3D; NumPy or CuPy); `HeatedZakharov`: temperature that follows the absorbed energy, Compton-like cooling, collisional damping, relativistic frequency shift. |
 | `run_zakharov.py` | Zakharov run driver; registry `CASES`, selected with `ZAK_LABELS`. |
 | `detune_scan.py` | Fixed-detuning scans (2D, 3D) for the slow-sweep limit `f_∞`. |
 | `validate_zakharov.py` | Zakharov solver tests, written to `data/validation/zakharov_validation.json`. |
-| `espic.py` | 2D2V electrostatic PIC code (ES PIC). |
+| `espic.py` | 2D2V electrostatic PIC code (ES PIC); rectangular boxes down to a quasi-1D strip. |
 | `run_espic.py` | ES PIC run driver; registry `CASES`, selected with `ESP_LABELS`. |
 | `validate_espic.py` | ES PIC tests and numerics scans: `espic_validation.json`, `espic_numerics.json`. |
 | `submit.sh` | Slurm wrapper for every script above; copies job outputs to the archive. |
@@ -51,6 +51,7 @@ The notebooks load `notebooks/mine.mplstyle`.
 | G | `07_heating_and_compton` | Compton coupling and strong heating during the crossing. |
 | H | `08_weak_drive` | Does `f` survive towards the weak drives that set the bounds? |
 | I | `09_consequences_for_bounds` | What this means for Li's bound and before recombination. |
+| J | `10_hhs_comparison` | Does our code reproduce Hook, Huang & Shalaby's setup, and why do the results differ? |
 
 ## Units and definitions
 
@@ -100,12 +101,14 @@ the checks that use it.
 
 ## Run status
 
-All 75 runs have tables (the last, the heating and collision runs of check G4–G5,
-finished on 2026-12-21).
+All 84 runs have tables (the last, the relativistic self-detuning runs of check G6 and
+the comparison with HHS of checks J2–J3, finished on 2026-12-22). The Entity runs of the
+comparison are in `data/hhs_comparison/` (see its README).
 
-Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 27 Slurm jobs, 242.2
-GPU-hours of wall time, 60.5 node-hours charged to `m3166_g`. The 13 early runs made on the
-login-node GPU (`job = login`) were not charged and have no recorded cost.
+Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 32 Slurm jobs, 254.5
+GPU-hours of wall time, 63.6 node-hours charged to `m3166_g`. The 13 early runs made on the
+login-node GPU (`job = login`) were not charged and have no recorded cost. The two Entity runs of
+the HHS comparison (`lzT3`, `lzT4`: 0.3 h and 0.9 h) are not in the manifest.
 
 ## Data and storage
 

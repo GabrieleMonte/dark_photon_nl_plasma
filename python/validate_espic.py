@@ -32,7 +32,13 @@ Workflow (the stages listed in STAGES run in this order):
                 electron thermostat (cool_every = COOL_EVERY) and without it. With it the
                 electron thermal energy should return to its target at every application
                 and the budget with Q_cool should close; without it K_e should rise.
-The last three stages are measurements: they report numbers and set no pass/fail flag.
+  'thinbox'     Quasi-1D box of NY_THIN cells along y (the geometry of the HHS1D case of
+                run_espic.py): the V1 Landau runs with the same number of particles, and the
+                V5 driven run, on which the change of v_y must be the same for all electrons
+                (the uniform E_0y oscillation), E_y and the y-variation of E_x must vanish,
+                Q_in must follow E_DP^2 t^2/4 and the budget must close.
+The last four stages are measurements: they report numbers and set no pass/fail flag.
+STAGES can be set from the environment, e.g. ESP_STAGES=thinbox.
 
 Units: x [lambda_De], t [1/omega_pe], energies [W_*], frequencies and damping rates [omega_pe],
 heating rates [W_* omega_pe].
@@ -64,7 +70,10 @@ from espic import ESPIC2D, POISSON_FILTERS
 
 
 # ---- configuration --------------------------------------------------
-STAGES = ('tests', 'filters', 'grid', 'thermostat')    # stages to run; 'tests' is V1-V5
+# Stages to run ('tests' is V1-V5); a job script may override them with ESP_STAGES
+# (comma-separated).
+STAGES = tuple((os.environ.get('ESP_STAGES')
+                or 'tests,filters,grid,thermostat,thinbox').split(','))
 
 DT = 0.1                      # [1/omega_pe]
 # mode m in L = 62.83: (omega, gamma, end of fit window [1/omega_pe], omega tolerance). The
@@ -102,6 +111,9 @@ COOL_EVERY = 100              # thermostat period [steps], as in the production 
 # that ends with a rescaling, so every row's budget is consistent.
 DIAG_THERMO = 50
 
+NY_THIN = 4                   # cells along y of the quasi-1D box, as HHS1D in run_espic.py
+PPC_THIN = 8192               # its particles per cell on the L_K0 box: the V5 particle number
+
 N_HEAD = 2000                 # steps of the raw uniform-mode series stored for the figure
 N_STAGE1_SERIES = 10          # V5: steps between stored period averages
 
@@ -112,7 +124,7 @@ K0_KEYS = ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'Q_in', 'Q_cool', 'budget_err')
 UNITS = ('x [lambda_De], t [1/omega_pe], energies [W_*], frequencies and damping rates '
          '[omega_pe], heating rates [W_* omega_pe]')
 
-ALL_STAGES = ('tests', 'filters', 'grid', 'thermostat')
+ALL_STAGES = ('tests', 'filters', 'grid', 'thermostat', 'thinbox')
 unknown = [stage for stage in STAGES if stage not in ALL_STAGES]
 if unknown:
     raise ValueError(f'unknown stages {unknown}; choose from {ALL_STAGES}')
@@ -186,10 +198,11 @@ def fit_damped(t, y, t_lo, t_hi=np.inf):
 
 
 def run_k0(dx, ppc, E0x, E_DP, t_end, seed, diag_every=50, sort_every=0,
-           poisson_filter='comp_pi3'):
-    """Uniform-mode run on the V2-V4 box; returns times, E0x series and the diagnostics."""
+           poisson_filter='comp_pi3', Ny=None):
+    """Uniform-mode run on the V2-V4 box (Ny cells along y, None = square); returns times,
+    E0x series and the diagnostics."""
     pic = ESPIC2D(int(round(L_K0/dx)), L_K0, ppc, E_DP=E_DP, dt=DT, seed=seed,
-                  sort_every=sort_every, poisson_filter=poisson_filter)
+                  sort_every=sort_every, poisson_filter=poisson_filter, Ny=Ny)
     pic.set_uniform_field(E0x)
     t, e0 = [], []
     out = {key: [] for key in K0_KEYS}
@@ -204,7 +217,7 @@ def run_k0(dx, ppc, E0x, E_DP, t_end, seed, diag_every=50, sort_every=0,
     return pic, np.array(t), np.array(e0), {k: np.array(v) for k, v in out.items()}
 
 
-def landau_run(dx, mode, t_hi, poisson_filter='comp_pi3'):
+def landau_run(dx, mode, t_hi, poisson_filter='comp_pi3', Ny=None, ppc=PPC_LANDAU):
     """V1 run: decay of the Langmuir wave of box harmonic `mode` (k = 2 pi mode/L_LANDAU).
 
     Returns
@@ -215,8 +228,8 @@ def landau_run(dx, mode, t_hi, poisson_filter='comp_pi3'):
         field energy of that standing wave [W_*]; the fit 't_pk', 'peaks', 'lnA0' in the
         units of rho_k; 'k', 'dx', 'N'.
     """
-    pic = ESPIC2D(int(round(L_LANDAU/dx)), L_LANDAU, PPC_LANDAU, E_DP=0.0, dt=DT,
-                  seed=10 + mode, poisson_filter=poisson_filter)
+    pic = ESPIC2D(int(round(L_LANDAU/dx)), L_LANDAU, ppc, E_DP=0.0, dt=DT,
+                  seed=10 + mode, poisson_filter=poisson_filter, Ny=Ny)
     pic.perturb_electrons(ALPHA, mode)
     t, rk = [], []
     while pic.t < t_hi:
@@ -227,10 +240,10 @@ def landau_run(dx, mode, t_hi, poisson_filter='comp_pi3'):
     omega, gamma, fit = fit_damped(np.array(t), np.array(rk), 2.0)
 
     k = 2*np.pi*mode/L_LANDAU
-    norm = 2/pic.N**2                                    # FFT sum -> cosine amplitude
+    norm = 2/(pic.N*pic.Ny)                                    # FFT sum -> cosine amplitude
     rho_k = norm*np.array(rk)
     run = {'omega': omega, 'gamma': gamma, 'k': k, 'mode': mode, 'dx': pic.dx, 'N': pic.N,
-           'ppc': PPC_LANDAU, 't': np.array(t), 'rho_k': rho_k, 'U_k': rho_k**2/(2*k**2),
+           'ppc': ppc, 'Ny': pic.Ny, 't': np.array(t), 'rho_k': rho_k, 'U_k': rho_k**2/(2*k**2),
            't_fit_min': 2.0, 't_pk': fit['t_pk'], 'peaks': norm*fit['peaks'],
            'lnA0': fit['lnA0'] + np.log(norm)}
     del pic
@@ -509,6 +522,70 @@ def stage_thermostat():
     return {**stamp(), 'config': config, 'runs': runs}
 
 
+# ---- stage 'thinbox' ------------------------------------------------
+def stage_thinbox():
+    """Quasi-1D box: Landau damping along x, and the V5 driven run with the y-decoupling
+    and budget measurements."""
+    dx = GRIDS[0][0]
+
+    # --- Landau damping with the particle number of V1 ---
+    N = int(round(L_LANDAU/dx))
+    ppc_landau = PPC_LANDAU*N//NY_THIN
+    landau = {}
+    for mode, (omega_th, gamma_th, t_hi, _) in LANDAU.items():
+        run = landau_run(dx, mode, t_hi, Ny=NY_THIN, ppc=ppc_landau)
+        landau[f'{run["k"]:.2f}'] = {**pick(run, ('omega', 'gamma', 't', 'rho_k', 't_pk',
+                                                  'peaks', 'lnA0')),
+                                     'omega_err': run['omega']/omega_th - 1,
+                                     'gamma_err': run['gamma']/gamma_th - 1}
+        print(f'thinbox k = {run["k"]:.2f}: omega = {run["omega"]:.4f} ({omega_th}), '
+              f'gamma = {run["gamma"]:.4f} ({gamma_th})', flush=True)
+
+    # --- Driven run on resonance: y-decoupling, Stage I law, budget ---
+    t0 = time.perf_counter()
+    pic, t, e0, out = run_k0(dx, PPC_THIN, 0.0, E_DP_STAGE1, T_STAGE1, seed=SEED_THERMO,
+                             diag_every=1, Ny=NY_THIN)
+    wall = time.perf_counter() - t0
+    start = ESPIC2D(pic.N, L_K0, PPC_THIN, E_DP=E_DP_STAGE1, dt=DT, seed=SEED_THERMO,
+                    Ny=NY_THIN)                          # the same loading, not advanced
+    dvy = pic.sp['e']['vy'] - start.sp['e']['vy']
+    dvy_mean = float(dvy.mean())                         # kick by the uniform E_0y
+    dvy_max = float(cp.abs(dvy - dvy_mean).max())        # anything else is a leak
+    Ex, Ey, _ = pic.grid_field()
+    Ex_rms = float(cp.sqrt((Ex**2).mean()))
+    Ey_max = float(cp.abs(Ey).max())
+    Ex_dy_max = float(cp.abs(Ex - Ex.mean(axis=1, keepdims=True)).max())
+
+    n_per = int(round(2*np.pi/DT))
+    box = np.ones(n_per)/n_per
+    law_avg = np.convolve(E_DP_STAGE1**2*out['t']**2/4, box, mode='valid')
+    t_avg = out['t'][n_per//2:n_per//2 + len(law_avg)]
+    late = t_avg > T_STAGE1_FIT
+    ratio_Q = (np.convolve(out['Q_in'], box, mode='valid')/law_avg)[late]
+    budget = np.abs(out['budget_err']).max()/out['Q_in'][-1]
+    ns = wall/(T_STAGE1/DT)/(2*pic.n_part)*1e9
+    print(f'thinbox driven: v_y change {dvy_mean:+.1e} (uniform) +- {dvy_max:.1e} (max '
+          f'deviation), max |E_y| = {Ey_max:.1e}, '
+          f'max y-variation of E_x = {Ex_dy_max:.1e} (rms E_x = {Ex_rms:.1e}); '
+          f'<Q_in>/<E^2 t^2/4> = {ratio_Q.min():.4f}..{ratio_Q.max():.4f}; '
+          f'max |budget_err|/Q_in = {budget:.1e}  [{ns:.2f} ns]', flush=True)
+
+    driven = {'dvy_mean': dvy_mean, 'dvy_max': dvy_max, 'Ey_max': Ey_max,
+              'Ex_dy_max': Ex_dy_max, 'Ex_rms': Ex_rms,
+              'ratio_Q_min': ratio_Q.min(), 'ratio_Q_max': ratio_Q.max(),
+              'budget_err_max_over_Q_in': budget, 'Q_in_end': out['Q_in'][-1],
+              'K_e_start': out['K_e'][0], 'K_e_end': out['K_e'][-1], 'ns': ns,
+              'N': pic.N, 'Ny': pic.Ny, 'ppc': PPC_THIN}
+    del pic, start, dvy
+    config = {'NY_THIN': NY_THIN, 'PPC_THIN': PPC_THIN, 'ppc_landau': ppc_landau, 'dx': dx,
+              'L_K0': L_K0, 'L_LANDAU': L_LANDAU, 'ALPHA': ALPHA, 'E_DP': E_DP_STAGE1,
+              'T': T_STAGE1, 't_fit_min': T_STAGE1_FIT, 'seed': SEED_THERMO, 'DT': DT,
+              'poisson_filter': 'comp_pi3',
+              'landau_th': {f'{2*np.pi*mode/L_LANDAU:.2f}': {'omega': val[0], 'gamma': val[1]}
+                            for mode, val in LANDAU.items()}}
+    return {**stamp(), 'config': config, 'landau': landau, 'driven': driven}
+
+
 # ---- main -----------------------------------------------------------
 failures = []
 wall_start = time.perf_counter()
@@ -519,7 +596,8 @@ if 'tests' in STAGES:
     write_json(OUT_TESTS, record)
     print(f'Wrote {OUT_TESTS}  ({record["wall_s"]:.0f} s)', flush=True)
 
-NUMERICS = (('filters', stage_filters), ('grid', stage_grid), ('thermostat', stage_thermostat))
+NUMERICS = (('filters', stage_filters), ('grid', stage_grid),
+            ('thermostat', stage_thermostat), ('thinbox', stage_thinbox))
 for stage, stage_func in NUMERICS:
     if stage not in STAGES:
         continue
