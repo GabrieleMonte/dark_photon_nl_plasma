@@ -1,6 +1,6 @@
 # Summary: what a slow dark-photon resonance crossing deposits in a nonlinear plasma
 
-> **Status (2026-12-22): work in progress, not for circulation.**
+> **Status (2026-12-23): work in progress, not for circulation.**
 > - All planned runs are done, including the pre-recombination checks of heating, collisions and
 >   relativistic self-detuning (G4–G6) and a direct comparison with HHS's own setup (notebook 10).
 > - Open: a proper spectral-distortion calculation (notebook 09 rescales the published linear
@@ -164,7 +164,8 @@ well, but establishing this requires dedicated simulations, which we leave to fu
 |---|---|
 | A slow sweep deposits `f ≈ 0.5–0.75` of `Q_lin` in 2D and 3D, fluid and kinetic. | 03, 05 |
 | `f` depends on the adiabaticity `A = |ζ|/ω̇^{1/2}`, not on the drive. Its slow-sweep limit is `f_∞ ≈ 0.57` in both 2D and 3D. | 03, 05 |
-| 1D does not follow the sweep (`f = 0.10–0.25`): collapse needs two or more dimensions. | 03 |
+| 1D does not follow the sweep (`f = 0.10–0.25`). At resonance the 1D nonlinearity is almost purely a frequency shift (damping/linewidth 0.07, against 0.7–0.94 in 2D and 3D): solitons store energy instead of collapsing and dissipating it. | 03 |
+| An analytic deposit. The mean-field closure gives `f = 1 − p/2` for a linewidth `|ζ| ∝ E^p`; the measured `p ≈ 0.7` in both 2D and 3D gives 0.645, and the quiet approach before the turbulence ignites lowers it to 0.59, against the measured 0.57. The same model gives 0.34 for a reversed sweep, as measured (0.337); the cosmological direction is the favourable one. | 03 |
 | Li's estimate is low by `κ A f` with `κ ≈ 3`, a factor of 8–76 in our collapse-first runs and growing with `A`. Their mechanism is right and their bound is safe; with `f ≈ 0.6` it moves to within ~1.3 of their own linear-response curve. | 03, 09 |
 | The condition: collapse must start before the crossing. If it starts after, the pump stores the linear deposit and dumps it (`f ≈ 1`). Cosmological sweeps are deep in the collapse-first class. | 04 |
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run grows strong electron tails and still absorbs at the same rate. | 06 |
@@ -231,13 +232,27 @@ resonance, in two or three dimensions.
      at shift-to-linewidth ratios of 2–50, gives `ε` weaker than the linear bound by `1.6×` at
      `z = 10⁵`, `2.5×` at `3×10⁴`, `3.8×` at `10⁴`, `6.5×` at `3×10³` and `~10×` at the lowest
      mass of the FIRAS range, `10⁻⁹ eV`.
-7. **Tools.**
+7. **An analytic understanding of `f`.**
+   - The mean-field derivation (Li's closure) gives `f = (2+D)/(4+D)`; it generalizes to
+     `f = 1 − p/2` for any linewidth scaling `|ζ| ∝ E^p`, so the linear line (`p = 0`)
+     deposits everything and a line that narrows at weaker drive loses part of its wings.
+   - A second 3D drive gives `p_3D = 0.69–0.72`, the same as 2D (0.709) and not Li's 3D
+     closure (4/7). This is why the 3D slow-sweep limit equals the 2D one.
+   - A single-valued frequency shift leaves `f` unchanged, but the plasma arrives quiet and
+     the turbulence ignites only near the resonance. With the measured shift of the
+     turbulent line (`+0.54|ζ|`) and ignition point (`∓0.55|ζ|`), the model gives 0.59 for
+     the forward sweep (measured 0.57) and 0.34 for the reversed one (measured 0.337, both
+     1D and 2D halve on reversal). The shift and the ignition point are measured, not yet
+     derived.
+   - 1D and relativistic self-detuning are the same failure: a frequency shift that
+     exceeds the damping (14× in 1D).
+8. **Tools.**
    - A driven Zakharov code with a swept drive (1D/2D/3D, GPU). It is validated against
      analytic growth rates and closes its energy budget to `10⁻⁴–10⁻⁹`.
    - A 2D electrostatic PIC code built for this problem: resonance-centred leapfrog drive,
      shape-compensated field solve chosen by a filter scan, and an electron thermostat that
      mimics Compton drag.
-   - This repository: 84 runs, eleven notebooks that recompute every number, and an Entity build
+   - This repository: 87 runs, eleven notebooks that recompute every number, and an Entity build
      recipe for electromagnetic PIC follow-ups.
 
 **Confirmation rather than new.**
@@ -266,6 +281,12 @@ resonance, in two or three dimensions.
   2 and 10; the model is optimistic by ~25% at 50) but not in a kinetic, relativistic code at the
   cosmological ratio of drive to temperature. The heated fluid runs use a reduced heat capacity
   and lack the kinetic tails, which collisions would erase before recombination anyway.
+- **The analytic model** (03). `f = 1 − p/2` with an ignition point reproduces both sweep
+  directions, but two of its inputs are measured from the detuning scan, not derived: the
+  upward shift of the turbulent line (the reactive part of the closure) and the ignition
+  point (modulational growth against damping, sweep time and noise level). The reversed
+  prediction is sensitive to these inputs (0.34–0.43). The 3D exponent rests on two drives
+  from two different seeds, and the reversed sweeps are single runs at `A ≈ 5`.
 - **Numerical settings** (01). Time step, grid spacing and box size move `f` by less than ~5%.
 
 ## How to read the notebooks

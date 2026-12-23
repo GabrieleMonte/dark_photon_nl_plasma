@@ -5,7 +5,8 @@ Every notebook computes its numbers through this module, from the products that 
 writes to data/ (manifest.csv, tables/, fdist/, snaps/), from the detuning scans in
 data/detune/, from the validation records in data/validation/ and from the Entity runs of
 data/hhs_comparison/. Nothing runs at import; plain numpy (z_of_heating imports scipy and
-prerecomb_estimates, load_entity imports tomllib, when called).
+prerecomb_estimates, closure_damping and closure_deposit import scipy, load_entity
+imports tomllib, when called).
 
 Units: t [1/omega_p], energies [W_* = n0 T_e/2], powers [omega_p W_*], linewidth zeta and
 detuning Delta = wdot (t - t_cross) [omega_p], sweep rate wdot [omega_p^2], drive
@@ -705,6 +706,8 @@ def detune_profile(ndim: int) -> dict:
           'hot'    started from the turbulent on-resonance state,
           'cold'   started from quiet plasma,
           'sweep'  sweep-like: the cold branch for Delta < 0, the hot branch for Delta >= 0,
+          'reversed'  the order a sweep from above meets: cold for Delta > 0, hot for
+                   Delta <= 0 (in 3D a single point, each branch was run on one side only),
         with 'x', 'P' (late-half mean P_in [omega_p W_*]), 'P_err' (block error), 'W0' (late
         <W0> [W_*]), 'trend' (last/first block mean), 'branch' (the branch of each point)
         and 'weight' (trapezoid weights in Delta [omega_p]: sum(weight P) = trapz(P, Delta),
@@ -738,13 +741,14 @@ def detune_profile(ndim: int) -> dict:
     hot = [key for key in results if key[0] == 'hot']
     cold = [key for key in results if key[0] == 'cold']
     sweep = [key for key in cold if key[1] < 0] + [key for key in hot if key[1] >= 0]
+    reversed_ = [key for key in hot if key[1] <= 0] + [key for key in cold if key[1] > 0]
     if not hot or not cold:
         raise ValueError(f'{path.name}: missing branch (hot: {len(hot)}, cold: {len(cold)})')
 
     return {'ndim': ndim, 'E_DP': DETUNE_E_DP, 'zeta_ref': zeta_ref,
             'norm': np.pi*DETUNE_E_DP**2/2, 'P_linear_peak': DETUNE_E_DP**2/(2*zeta_ref),
             'hot': branch_arrays(hot), 'cold': branch_arrays(cold),
-            'sweep': branch_arrays(sweep)}
+            'sweep': branch_arrays(sweep), 'reversed': branch_arrays(reversed_)}
 
 
 def f_infinity(ndim: int, profile: str = 'sweep') -> tuple[float, float]:
@@ -758,8 +762,9 @@ def f_infinity(ndim: int, profile: str = 'sweep') -> tuple[float, float]:
     ndim : int
         2 or 3.
     profile : str
-        'sweep' (cold branch for Delta < 0, hot for Delta >= 0; the default), 'hot' or
-        'cold'. In 3D each branch was run only on its own side of the resonance.
+        'sweep' (cold branch for Delta < 0, hot for Delta >= 0; the default), 'hot', 'cold'
+        or 'reversed' (cold for Delta > 0, hot for Delta <= 0: a sweep from above). In 3D
+        each branch was run only on its own side of the resonance.
 
     Returns
     -------
@@ -767,8 +772,9 @@ def f_infinity(ndim: int, profile: str = 'sweep') -> tuple[float, float]:
         The limit and its error, the per-point block errors propagated through the
         trapezoid weights.
     """
-    if profile not in ('sweep', 'hot', 'cold'):
-        raise ValueError(f'unknown profile {profile!r}; choose \'sweep\', \'hot\' or \'cold\'')
+    if profile not in ('sweep', 'hot', 'cold', 'reversed'):
+        raise ValueError(f'unknown profile {profile!r}; choose \'sweep\', \'hot\', \'cold\' '
+                         f'or \'reversed\'')
     scan = detune_profile(ndim)
     branch = scan[profile]
     if branch['x'].size < 2:
@@ -777,6 +783,154 @@ def f_infinity(ndim: int, profile: str = 'sweep') -> tuple[float, float]:
     f_inf = np.sum(branch['weight']*branch['P'])/scan['norm']
     f_err = np.sqrt(np.sum((branch['weight']*branch['P_err'])**2))/scan['norm']
     return float(f_inf), float(f_err)
+
+
+# ---------------------------------------------------------------------------
+#  Analytic deposit of the damping closure (notebook 03, C7-C8)
+# ---------------------------------------------------------------------------
+# Spatially averaged pump with the closure -(i/2)<nu E>/<E> = -gamma (shift dropped) and
+# gamma = g W0^q: at x = Delta/gamma0 the damping gamma/gamma0 solves gamma (gamma^2 + x^2)^q = 1,
+# and a sweep that sits on this line from x_on onwards deposits
+#   f(x_on) = (1/pi) int_{x_on}^inf gamma/(gamma^2 + x^2) dx,  f(-inf) = (1 + q)/(1 + 2q).
+# The fixed-resonance linewidth then scales as |zeta| ~ E_DP^p, p = 2q/(1 + 2q), so f = 1 - p/2.
+IGNITION_FRAC = 0.5           # the quiet branch ignites where it first reaches this share of
+                              # its peak, approaching from outside the line (linear interp.)
+
+
+def closure_q(p):
+    """Exponent q of gamma ~ W0^q from the linewidth exponent p of |zeta| ~ E_DP^p,
+    q = p/(2 (1 - p)); 0 <= p < 1."""
+    p = np.asarray(p, dtype=float)
+    if np.any((p < 0) | (p >= 1)):
+        raise ValueError(f'the linewidth exponent must satisfy 0 <= p < 1; got {p}')
+    return p/(2*(1 - p))
+
+
+def closure_damping(x, q: float, K: float = 1.0) -> float:
+    """Self-consistent damping gamma > 0 solving gamma (gamma^2 + x^2)^q = K at detuning x
+    (any unit; with K = 1, x and gamma are in units of the line-centre damping gamma0)."""
+    from scipy.optimize import brentq
+
+    if not (q >= 0 and K > 0 and np.isfinite(x)):
+        raise ValueError(f'need q >= 0, K > 0 and finite x; got q = {q}, K = {K}, x = {x}')
+    gamma_hi = K**(1/(1 + 2*q))                   # the root at x = 0 bounds it from above
+    if q == 0:
+        return float(K)
+    return float(brentq(lambda gamma: gamma*(gamma**2 + x**2)**q - K, 0.0, gamma_hi*(1 + 1e-12),
+                        xtol=1e-14*gamma_hi, rtol=1e-13))
+
+
+def closure_deposit(q: float, x_on: float = -np.inf, K: float = 1.0) -> float:
+    """Deposited fraction f = (1/pi) int_{x_on}^inf gamma/(gamma^2 + x^2) dx on the closure
+    line, gamma from closure_damping(x, q, K); x_on in the units of x (gamma0 when K = 1).
+    The full line (x_on = -inf) gives (1 + q)/(1 + 2q) for any K."""
+    from scipy.integrate import quad
+
+    def integrand(x):
+        gamma = closure_damping(x, q, K)
+        return gamma/(gamma**2 + x**2)
+
+    x_c = K**(1/(1 + 2*q))                        # split at the line centre and its width
+    pieces = [(-np.inf, -x_c), (-x_c, 0.0), (0.0, x_c), (x_c, np.inf)]
+    total = 0.0
+    for lo, hi in pieces:
+        lo = max(lo, x_on)
+        if hi <= lo:
+            continue
+        value, err = quad(integrand, lo, hi, limit=200, epsabs=1e-12, epsrel=1e-10)
+        if not (np.isfinite(value) and err < 1e-7):
+            raise RuntimeError(f'q = {q}, K = {K}: quadrature on [{lo}, {hi}] gave {value} '
+                               f'+- {err}')
+        total += value
+    return float(total/np.pi)
+
+
+def ignition_point(branch: dict, side: int, frac: float = IGNITION_FRAC) -> float:
+    """Detuning x = Delta/zeta_ref at which a scan branch first reaches frac of its peak power,
+    coming from x -> -inf (side = -1, a forward sweep) or x -> +inf (side = +1, a reversed
+    sweep); linear interpolation between the scan points."""
+    if side not in (-1, 1):
+        raise ValueError(f'side must be -1 (from below) or +1 (from above); got {side}')
+    if not 0 < frac < 1:
+        raise ValueError(f'frac must lie in (0, 1); got {frac}')
+    order = np.argsort(side*branch['x'])[::-1]    # from the far approach side inwards
+    xs, Ps = branch['x'][order], branch['P'][order]
+    threshold = frac*Ps.max()
+    above = np.flatnonzero(Ps >= threshold)
+    if above.size == 0 or above[0] == 0:
+        raise ValueError(f'branch reaches {frac} of its peak at its outermost point; the '
+                         f'ignition is not bracketed')
+    j = above[0]
+    return float(xs[j - 1] + (threshold - Ps[j - 1])*(xs[j] - xs[j - 1])/(Ps[j] - Ps[j - 1]))
+
+
+def line_centre(branch: dict, method: str = 'vertex', x_max: float = 2.0) -> float:
+    """Centre x = Delta/zeta_ref of a scan line: 'vertex' of the parabola through the highest
+    point and its two neighbours, 'peak' (the highest scan point) or 'moment' (first moment
+    of P over |x| <= x_max with the trapezoid weights)."""
+    xs, Ps = branch['x'], branch['P']
+    i = int(np.argmax(Ps))
+    if method == 'peak':
+        return float(xs[i])
+    if method == 'vertex':
+        if i == 0 or i == xs.size - 1:
+            raise ValueError('the highest point is at the edge of the scan; no vertex')
+        c2, c1, _ = np.polyfit(xs[i - 1:i + 2], Ps[i - 1:i + 2], 2)
+        return float(-c1/(2*c2))
+    if method == 'moment':
+        core = np.abs(xs) <= x_max
+        weights = branch['weight'][core]*Ps[core]
+        return float(np.sum(weights*xs[core])/np.sum(weights))
+    raise ValueError(f'unknown method {method!r}; choose \'vertex\', \'peak\' or \'moment\'')
+
+
+def ignition_prediction(ndim: int = 2, q: float | None = None, frac: float = IGNITION_FRAC,
+                        centre: str = 'vertex', width: str = 'zeta_ref') -> dict:
+    """Deposit of a sweep that ignites on the closure line, both directions, from a detuning
+    scan.
+
+    The hot (turbulent) profile gives the line centre (line_centre) and the cold profile the
+    ignition points on either approach side (ignition_point). With
+    x_on = (Delta_on - centre)/width, a forward sweep deposits closure_deposit(q, x_on), and a
+    reversed one, igniting at x_on' above the centre, closure_deposit(q, -x_on') (the line is
+    even in x).
+
+    Parameters
+    ----------
+    ndim : int
+        2 (the scan with both branches on both sides).
+    q : float, optional
+        Closure exponent; default closure_q of the 2D linewidth exponent (zeta_power_law).
+    frac, centre : as in ignition_point and line_centre.
+    width : str
+        'zeta_ref' (the scan's reference linewidth) or 'peak' (E_DP^2/(2 P_peak) of the hot
+        profile, the line-centre damping of the closure line with the same peak).
+
+    Returns
+    -------
+    dict with 'q', 'centre', 'width' (both in zeta_ref), 'on_forward', 'on_reversed' (ignition
+    points in zeta_ref), 'x_on', 'x_on_rev' (in line widths, from the centre), 'f_forward',
+    'f_reversed'.
+    """
+    scan = detune_profile(ndim)
+    hot, cold = scan['hot'], scan['cold']
+    if cold['x'].min() >= 0 or cold['x'].max() <= 0:
+        raise ValueError(f'{ndim}D scan: the cold branch does not cover both sides')
+    if q is None:
+        q = float(closure_q(zeta_power_law()['exponent']))
+
+    x_c = line_centre(hot, centre)
+    if width == 'zeta_ref':
+        w = 1.0
+    elif width == 'peak':
+        w = float(scan['E_DP']**2/(2*hot['P'].max())/scan['zeta_ref'])
+    else:
+        raise ValueError(f'unknown width {width!r}; choose \'zeta_ref\' or \'peak\'')
+    on_forward, on_reversed = ignition_point(cold, -1, frac), ignition_point(cold, +1, frac)
+    x_on, x_on_rev = (on_forward - x_c)/w, (on_reversed - x_c)/w
+    return {'q': q, 'centre': x_c, 'width': w, 'on_forward': on_forward,
+            'on_reversed': on_reversed, 'x_on': x_on, 'x_on_rev': x_on_rev,
+            'f_forward': closure_deposit(q, x_on), 'f_reversed': closure_deposit(q, -x_on_rev)}
 
 
 # ---------------------------------------------------------------------------

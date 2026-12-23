@@ -101,12 +101,12 @@ the checks that use it.
 
 ## Run status
 
-All 84 runs have tables (the last, the relativistic self-detuning runs of check G6 and
-the comparison with HHS of checks J2–J3, finished on 2026-12-22). The Entity runs of the
+All 87 runs have tables (the last, the second 3D drive and the reversed sweeps of checks
+C7–C8, finished on 2026-12-23). The Entity runs of the
 comparison are in `data/hhs_comparison/` (see its README).
 
-Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 32 Slurm jobs, 254.5
-GPU-hours of wall time, 63.6 node-hours charged to `m3166_g`. The 13 early runs made on the
+Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 34 Slurm jobs, 257.5
+GPU-hours of wall time, 64.4 node-hours charged to `m3166_g`. The 13 early runs made on the
 login-node GPU (`job = login`) were not charged and have no recorded cost. The two Entity runs of
 the HHS comparison (`lzT3`, `lzT4`: 0.3 h and 0.9 h) are not in the manifest.
 

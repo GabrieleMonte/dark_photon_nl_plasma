@@ -141,6 +141,8 @@ JOBS = {
     '63632856': ('esp_HHS1D', 7.114),         # HHS-parameter sweep, quasi-1D, quiet (check J2)
     '63695756': ('esp_HHSchk', 0.373),        # v = 1 and literal-ramp cross-checks (check J3)
     '63717862': ('zak_rel', 1.021),           # relativistic self-detuning (check G6)
+    '63766309': ('zak_3e3', 2.385),           # 3D linewidth at a second drive (check C7)
+    '63766310': ('zak_rev', 0.569),           # reversed sweeps, 1D and 2D (check C8)
     '63433092': ('zak_Znum', 2.049),          # numerical-settings reruns (check A3)
 }
 
@@ -275,6 +277,11 @@ RUNS = [
     ('ZheatL-C30', 'zakharov', f'{_ZH1536}_C0.0083_nur0.0002_wdot1e-08_seed0_v0', '63575853',
      'G4'),
     ('ZheatL-acc30', 'zakharov', f'{_ZH1536}_C0.29_wdot1e-08_seed0_v0', '63575853', 'G4'),
+    # Analytic f (notebook 03, C7-C8): 3D linewidth at a second drive; sweeps in reverse (wdot < 0)
+    ('Z3e3-fixed', 'zakharov', 'zak3d_Edp3e-04_N256_L512_nus0.5_wdot0e+00_seed0_v0', '63766309',
+     'C7'),
+    ('Zrev-1D', 'zakharov', f'{_Z1}_wdot-1e-08_seed0_v0', '63766310', 'C8'),
+    ('Zrev-2D', 'zakharov', f'{_ZP}_wdot-1e-08_seed0_v0', '63766310', 'C8'),
     # Relativistic self-detuning (G6): Zheat-C10 with rel_shift for shift/linewidth = 2, 10, 50
     *[(f'Zrel-{R}', 'zakharov', f'{_ZH768}_C0.025_nur0.0002_rel{rs}_wdot1e-08_seed0_v0',
        '63717862', 'G6') for R, rs in (('2', '0.0003416'), ('10', '0.0017081'),

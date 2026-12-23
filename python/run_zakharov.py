@@ -179,6 +179,14 @@ CASES = [
     # the deposit window) with rel_shift chosen so that rel_shift D/|zeta0| = 2, 10 and 50, the
     # ratio of heating-induced shift to turbulent linewidth before recombination at z ~ 1e5,
     # 3e4 and 1e4 (rel_shift = R |zeta0|/D with |zeta0| = 1.264e-3, D = 7.4).
+    # Analytic f = 1 - p/2 (notebook 03): the 3D linewidth exponent p needs a second 3D drive.
+    # Fixed resonance at 3e-4 on the Z3long grid; |zeta| from the late half.
+    ('Z3e3', 3, 256, 512.0, 3e-4, 0.0, 0.0, 1e5, 2.0),
+    # Sweep direction (notebook 03): a fold in the response makes the deposit depend on the
+    # direction of the sweep. Mirror images of Z2d-1D-w1e-8 (1D, f = 0.25) and Zp (2D, 0.716)
+    # with wdot < 0: 1D (shift-dominated, gamma/|zeta| = 0.07) should change, 2D (0.7-0.8) not.
+    ('Zrev', 1, 512, 1024.0, 1e-4, -1e-8, 4e-3/1e-8, 8e-3/1e-8, 1.0),
+    ('Zrev', 2, 256, 512.0, 1e-4, -1e-8, 2e-3/1e-8, 4e-3/1e-8, 1.0),
     *[('Zrel', 2, 768, 1536.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
        {'heat_capacity': 0.025, 'relax_rate': 2e-4, 'rel_shift': round(R*1.264e-3/7.4, 7)})
       for R in (2, 10, 50)],
