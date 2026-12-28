@@ -60,7 +60,7 @@ cosmological sweep, the plasma slides through its own line faster and limits its
 (notebook 07, G6). A quasi-static fluid model with this shift, tested against six heated sweeps
 at heating `D = 0.5–7.3` and shift/linewidth `1.7–48` (model/run `0.99–1.26`), gives a bound on
 `ε` weaker than the linear one by `1.3×` for `z ≳ 3×10⁵` and `2.2×` at `z = 10⁵`, where a heated
-sweep at the solved point gives `2.25` (notebook 09, I3). At `z = 3×10⁴` the solution needs
+sweep at the solved point gives `2.27` (notebook 09, I3). At `z = 3×10⁴` the solution needs
 `D ≈ 43`, outside the tested range (`≈ 4.7×`, model only); at `z = 10⁴` only a lower limit
 (`≥ 5×`) follows; below `10⁻⁸ eV` (`z ≲ 6000`) recombination and helium ionization, absent from
 the model, prevent any quantitative statement. Without the
@@ -184,7 +184,7 @@ well, but establishing this requires dedicated simulations, which we leave to fu
 | Relativistic self-detuning: heating lowers `ω_p,eff` by `(5/4) ΔT/m_e c²`; once this exceeds the turbulent linewidth the plasma slides off its line, reducing `f` to 0.41, 0.15, 0.05 of the unheated value at shift/linewidth 2, 10, 50. A quasi-static model follows six such runs (model/run 0.99–1.26; 0.61–0.93 without wing points consistent with zero) and is untested beyond heating `D = 7.3`. Before recombination this matters for `z ≲ 10⁵`. | 07, 09 |
 | HHS's setup. Fixed resonance (their Fig. 2): reproduced qualitatively, with Entity putting somewhat less energy into the `k ≠ 0` channels. Swept at `v_q/v_th = 1`: reproduced qualitatively (`+8%` across the crossing in both; Entity heats ~4× more). Swept at `0.1`: agreement to `ω_p t = 3000`, then a factor ~390, unexplained. Relativity dominates the Entity runs, not HHS's own. | 10 |
 | Coulomb collisions at their pre-recombination strength (damping ~1% of the turbulent linewidth) do not change `f` beyond the run-to-run scatter; strong collisions only push it towards the linear value. | 07 |
-| `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 1.3–4.5× of the drives that set the bounds. With the pump peak included, `f` shows no trend with drive (slope `0.001 ± 0.012`). | 08 |
+| `f` holds below the line where the turbulence turns subsonic: `f ≈ 0.56` at `E_DP = 1e-6`, within 1.2–4.3× of the drives that set the bounds (`2.3–8.2×10⁻⁷` at `f_∞`). `f` follows the pump peak (`r = 0.86`); with it included, `f` shows no trend with drive (slope `0.001 ± 0.012`). | 08 |
 
 ## What is new
 
@@ -234,9 +234,10 @@ resonance, in two or three dimensions.
    - Towards the drives of the bounds the collapse turns from supersonic to subsonic near
      `E_DP ≈ 5e-6`.
    - At `3e-6` (at the line) and `1e-6` (below it), `f = 0.578` and `0.563`.
-   - The apparent decline `f ∝ E^{0.044}` is a mix of regimes: with the pump peak included the
-     slope is `0.001 ± 0.012`. One run each at `3e-5`, `3e-6`, `1e-6` supports a constant `f`;
-     the cosmological corner (`E_DP ≲ 10⁻⁶`, `A ≫ 20`) has no run.
+   - The apparent decline `f ∝ E^{0.044}` is a mix of regimes: with the pump peak included the slope
+     is `0.001 ± 0.012`. One run each at `3e-5`, `3e-6`, `1e-6` (none at `1e-5`) supports a constant
+     `f`, and the `E^{0.044}` trend is disfavoured at 1.8–3.3σ, not excluded; the cosmological
+     corner (`E_DP ≲ 10⁻⁶`, `A ≫ 20`) has no run.
 6. **A pre-recombination constraint region reopens, in part.** HHS's argument made the resonant
    spectral-distortion constraints look dead, and our own earlier work agreed. With the
    measured `f`, a crude distortion budget is met at `ε ≈ 1.2e-10` at `z = 10⁶`. Two regimes
@@ -250,7 +251,7 @@ resonance, in two or three dimensions.
      relativistic shift of the plasma frequency exceeds the turbulent linewidth, so the plasma
      detunes itself and `f` falls. A fluid model with this shift, tested at heating `D ≤ 7.3`
      and shift/linewidth `≤ 48`, gives `ε` weaker than the linear bound by `2.2×` at `z = 10⁵`
-     (a heated run at that point: `2.25`), `≈ 4.7×` at `3×10⁴` (model only), and at least `5×`
+     (a heated run at that point: `2.27`), `≈ 4.7×` at `3×10⁴` (model only), and at least `5×`
      at `10⁴`. Below `10⁻⁸ eV` (`z ≲ 6000`) recombination and helium ionization, absent from
      the model, leave the weakening unknown.
 7. **An analytic understanding of `f`.**
@@ -284,10 +285,11 @@ resonance, in two or three dimensions.
 
 ## What it rests on, and what is open
 
-- **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 1e-6–3e-4`; the
-  bounds need `2–8e-7`. With the pump peak included, `f` shows no trend with drive; the
-  earlier `E^{0.044}` decline (`f ≈ 0.54` at the bounds) mixed regimes. The weak drives have one
-  run each, and every sweep starts abruptly from zero field. Notebook 08 still shows the old fit.
+- **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 1e-6–3e-4`; the bounds
+  need `2.3–8.2e-7`. With the pump peak included, `f` shows no trend with drive; the earlier
+  `E^{0.044}` decline (`f ≈ 0.54` at the bounds) mixed regimes. The weak drives have one run each,
+  and every sweep starts abruptly from zero field. Notebook 08 now shows `f` against the pump peak
+  and the slow class against drive; the bounds use `f_∞`.
 - **Extrapolation in `A`** (03, 05). It is tested to `A ≈ 35`, and the slow-sweep limit from
   adiabatic holds covers `A → ∞` in 2D at one drive. Cosmological `A` is `2–3×10⁴`.
 - **Statistics** (05). A single run scatters by 6–12% in `f`; differences below ~15% between

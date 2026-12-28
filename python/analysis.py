@@ -1093,7 +1093,8 @@ QS_F_STEP = 1.5                 # ratio of successive trial F in the bracket sea
 
 
 def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float,
-                        tol: float = 1e-3, F_max: float = QS_F_MAX, grid: tuple = QS_GRID,
+                        f_inf: float | None = None, tol: float = 1e-3,
+                        F_max: float = QS_F_MAX, grid: tuple = QS_GRID,
                         D_tested: float = QS_D_TESTED,
                         shift_tested: float = QS_SHIFT_TESTED) -> dict:
     """Self-consistent weakening eps/eps_lin of a bound with relativistic self-detuning.
@@ -1125,6 +1126,11 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
         T/(m_e c^2) of the plasma at the resonance.
     window : float
         Detunings over which the deposit is spread [|zeta|] (prerecomb_estimates.WINDOW).
+    f_inf : float or None
+        Absolute slow-sweep deposit of the unheated bound, used for F0 = f_inf^-1/2 and the
+        root f_inf R F^2 = 1. None takes the adiabatic holds value adiabatic_f_infinity()['f']
+        (first review, #3). The line profile inside quasi_static_deposit keeps its own scan
+        normalisation; R is a ratio and does not depend on it.
     tol : float
         Tolerance on log10 F.
     F_max : float
@@ -1150,7 +1156,11 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
             raise ValueError(f'{name} must be finite and > 0; got {value}')
     from scipy.optimize import brentq
 
-    _, _, a, f_inf = _qs_profile()
+    if f_inf is None:
+        f_inf = adiabatic_f_infinity()['f']
+    if not (np.isfinite(f_inf) and 0 < f_inf <= 1):
+        raise ValueError(f'f_inf must be finite and in (0, 1]; got {f_inf}')
+    a = _qs_profile()[2]
     f_unheated = quasi_static_deposit(0.0, window=window, grid=grid)['f']
     sigma0 = 1.25*theta0/zeta0
     F0 = f_inf**-0.5
