@@ -1086,16 +1086,35 @@ def quasi_static_deposit(D: float, sigma: float = 0.0, *, window: float,
     return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'xs': xs, 'thetas': thetas}
 
 
+QS_D_TESTED = 7.3               # largest mean heating D at which the shifted model meets a run
+QS_SHIFT_TESTED = 50.0          # largest shift/linewidth sigma D tested (Zrel-*: 48)
+QS_F_MAX = 300.0                # largest eps/eps_lin searched by self_detuned_factor
+QS_F_STEP = 1.5                 # ratio of successive trial F in the bracket search
+
+
 def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float,
-                        tol: float = 1e-3, damping: float = 0.5, max_iter: int = 200,
-                        grid: tuple = QS_GRID) -> dict:
+                        tol: float = 1e-3, F_max: float = QS_F_MAX, grid: tuple = QS_GRID,
+                        D_tested: float = QS_D_TESTED,
+                        shift_tested: float = QS_SHIFT_TESTED) -> dict:
     """Self-consistent weakening eps/eps_lin of a bound with relativistic self-detuning.
 
-    The budget fixes the deposit, so with F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at
-    f = f_inf), s = F/F0 scales the drive: |zeta| = zeta0 s^(2a), the mean heating
-    D = D0 s^(-2a) (the same energy spread over a wider line) and the shift per unit heating
-    sigma = sigma0 s^(-2a), sigma0 = (5/4) theta0/zeta0. Then F = (f_inf R)^-1/2 with
-    R = f(D, sigma)/f(0, 0) of quasi_static_deposit, solved by damped fixed-point iteration.
+    With F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at f = f_inf), s = F/F0 scales the
+    drive: E_DP ~ s, |zeta| = zeta0 s^(2a), the shift per unit heating sigma = sigma0 s^(-2a)
+    with sigma0 = (5/4) theta0/zeta0, and the mean heating without shift
+    D = D0 s^(2 - 2a). quasi_static_deposit defines D through K = D/g_mean ~ E^2/|zeta|, so
+    D carries the drive energy s^2 as well as the wider line s^(-2a) (REVIEW_2 H1; the
+    earlier D0 s^(-2a) held the deposit fixed and was low by s^2). The bound solves
+    f_inf R(D, sigma) F^2 = 1 with R = f(D, sigma)/f(0, 0), by brentq on log10 F after a
+    geometric bracket search from F0/2.
+
+    The model is tested against runs up to D = D_tested and shift/linewidth sigma D =
+    shift_tested (notebook 07 G6 and REVIEW_2's heat-* runs). Where the solution lies outside,
+    a lower limit F_lower is solved with the inputs clipped to that range,
+    D -> min(D, D_tested) and sigma D -> min(sigma D, shift_tested): since the model's f falls
+    with the heating at fixed shift and with the shift at fixed heating (REVIEW_2 M4), the
+    clipped model over-predicts the deposit, so its F lies below the model's, while it uses
+    the model only where it was tested. The model lies 8-14% above the heated runs, which
+    makes both F and F_lower low rather than high.
 
     Parameters
     ----------
@@ -1106,39 +1125,90 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
         T/(m_e c^2) of the plasma at the resonance.
     window : float
         Detunings over which the deposit is spread [|zeta|] (prerecomb_estimates.WINDOW).
-    tol, damping, max_iter : float, float, int
-        Relative change of F at convergence, the damping of each step, the step limit.
+    tol : float
+        Tolerance on log10 F.
+    F_max : float
+        Largest F searched; no solution below it gives F = nan.
     grid : tuple
         Model grid (quasi_static_deposit).
+    D_tested, shift_tested : float
+        Tested range of the model: mean heating and shift/linewidth.
 
     Returns
     -------
-    dict with 'F' (eps/eps_lin), 'f' = F^-2, 'D', 'sigma', 'shift_over_width' = sigma D (the
-    shift at the mean heating over the linewidth, both at the bound), 'n_iter'.
+    dict with
+        'F' (eps/eps_lin of the model, nan if not found below F_max or if the model has no
+        balance on the grid), 'f' = F^-2;
+        'D', 'sigma', 'shift_over_width' = sigma D at F (nan with F);
+        'in_tested_range': D <= D_tested and sigma D <= shift_tested at F;
+        'F_lower': F if in the tested range, else the clipped-input lower limit;
+        'n_eval': model evaluations; 'message'.
     """
-    for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0)):
+    for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0), ('F_max', F_max),
+                        ('D_tested', D_tested), ('shift_tested', shift_tested)):
         if not (np.isfinite(value) and value > 0):
             raise ValueError(f'{name} must be finite and > 0; got {value}')
+    from scipy.optimize import brentq
+
     _, _, a, f_inf = _qs_profile()
     f_unheated = quasi_static_deposit(0.0, window=window, grid=grid)['f']
     sigma0 = 1.25*theta0/zeta0
     F0 = f_inf**-0.5
+    n_eval = [0]
 
-    F = F0
-    for n_iter in range(1, max_iter + 1):
-        scale = (F/F0)**(2*a)
-        D, sigma = D0/scale, sigma0/scale
-        R = quasi_static_deposit(D, sigma, window=window, grid=grid)['f']/f_unheated
-        F_new = (f_inf*R)**-0.5
-        converged = abs(F_new/F - 1) < tol
-        F = F_new if converged else F + damping*(F_new - F)
-        if converged:
-            break
+    def inputs(F, clip):
+        """(D, sigma) at trial F; clipped to the tested range if clip."""
+        s = F/F0
+        D, sigma = D0*s**(2 - 2*a), sigma0*s**(-2*a)
+        if clip:
+            shift = min(sigma*D, shift_tested)
+            D = min(D, D_tested)
+            sigma = shift/D
+        return D, sigma
+
+    def excess(log_F, clip):
+        """log10 of deposit over budget at F = 10^log_F; nan where the model has no balance."""
+        n_eval[0] += 1
+        D, sigma = inputs(10**log_F, clip)
+        try:
+            R = quasi_static_deposit(D, sigma, window=window, grid=grid)['f']/f_unheated
+        except RuntimeError:
+            return np.nan
+        return np.log10(f_inf*R) + 2*log_F
+
+    def solve(clip):
+        """log10 F at which the deposit meets the budget, or nan and a message."""
+        lo = np.log10(F0/2)
+        h_lo = excess(lo, clip)
+        if not h_lo < 0:
+            return np.nan, f'deposit at F = {F0/2:.3g} is not below the budget'
+        while lo < np.log10(F_max):
+            hi = min(lo + np.log10(QS_F_STEP), np.log10(F_max))
+            h_hi = excess(hi, clip)
+            if np.isnan(h_hi):
+                return np.nan, f'no model balance at F = {10**hi:.3g} (raise grid[2])'
+            if h_hi >= 0:
+                return brentq(excess, lo, hi, args=(clip,), xtol=tol), 'converged'
+            lo = hi
+        return np.nan, f'deposit below the budget up to F_max = {F_max:g}'
+
+    log_F, message = solve(clip=False)
+    if np.isfinite(log_F):
+        F = 10**log_F
+        D, sigma = inputs(F, clip=False)
+        in_range = bool(D <= D_tested and sigma*D <= shift_tested)
     else:
-        raise RuntimeError(f'no convergence in {max_iter} steps (D0 = {D0}, theta0 = {theta0})')
-    scale = (F/F0)**(2*a)
-    return {'F': float(F), 'f': float(F**-2), 'D': float(D0/scale), 'sigma': float(sigma0/scale),
-            'shift_over_width': float(D0*sigma0/scale**2), 'n_iter': n_iter}
+        F, D, sigma, in_range = np.nan, np.nan, np.nan, False
+
+    if in_range:
+        F_lower = F
+    else:
+        log_F_lower, message_lower = solve(clip=True)
+        F_lower = 10**log_F_lower
+        message += f'; outside the tested range, lower limit {message_lower}'
+    return {'F': float(F), 'f': float(F**-2), 'D': float(D), 'sigma': float(sigma),
+            'shift_over_width': float(sigma*D), 'in_tested_range': in_range,
+            'F_lower': float(F_lower), 'n_eval': n_eval[0], 'message': message}
 
 
 # ---------------------------------------------------------------------------
@@ -1194,3 +1264,270 @@ def load_entity(name: str) -> dict:
         out['t_cross'] = (1 - setup['omega0'])/out['wdot']
         out['Q_lin'] = np.pi*out['v']**2/(2*out['wdot'])*T0/2
     return out
+
+
+# ---------------------------------------------------------------------------
+#  Verification runs of the reviews (data/verification/, notebook 03)
+# ---------------------------------------------------------------------------
+# Copied from review/round2/lead (REVIEW_2.md, 2026-12-26) and review/out (REVIEW.md, #3); see
+# data/verification/README.md. All at E_DP = 1e-4, with the repository's solver unmodified.
+VERIFICATION_DIR = DATA_DIR / 'verification'
+_EXT1D_FIXED = dict(ndim=1, E_DP=1e-4, X_start=4e-3)    # window start |Delta| [omega_p]
+# 1D sweeps continued to |Delta| = 1.2e-2 after the crossing: label -> (file, production label
+# with the same settings or None, variant). Production end: |Delta| = 4e-3 after the crossing.
+EXT1D_RUNS = {
+    'ext-Z2d-1D-w1e-7': ('ext1d_wdot1e-07_dt1_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w1e-7',
+                         'stored settings'),
+    'ext-Z2d-1D-w1e-8': ('check_1d_window_seed0.npz', 'Z2d-1D-w1e-8',
+                         'stored settings (seed 0)'),
+    'ext-Z2d-1D-w1e-8-s1': ('ext1d_wdot1e-08_dt1_N512_L1024_seed1_end0.012.npz', None, 'seed 1'),
+    'ext-Z2d-1D-w1e-8-s2': ('ext1d_wdot1e-08_dt1_N512_L1024_seed2_end0.012.npz', None, 'seed 2'),
+    'ext-Z2d-1D-w1e-8-L2048': ('ext1d_wdot1e-08_dt1_N1024_L2048_seed0_end0.012.npz', None,
+                               'box and grid doubled'),
+    'ext-Z2d-1D-w3e-9': ('ext1d_wdot3e-09_dt2_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w3e-9',
+                         'stored settings (dt = 2)'),
+    'ext-Z2d-1D-w3e-9-dt1': ('ext1d_wdot3e-09_dt1_N512_L1024_seed0_end0.012.npz', None, 'dt = 1'),
+    'ext-Z2d-1D-w1e-9': ('ext1d_wdot1e-09_dt2_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w1e-9',
+                         'stored settings (dt = 2)'),
+    'ext-Zrev-1D': ('ext1d_wdot-1e-08_dt1_N512_L1024_seed0_end0.012.npz', 'Zrev-1D',
+                    'stored settings'),
+}
+# check_1d_window.py stored no parameters; these are its settings
+_CHECK_1D_PARS = dict(wdot=1e-8, dt=1.0, seed=0, N=512, L=1024.0, t_cross=4e5)
+# 2D GPU runs: label -> production label it continues (spliced in front), or None (new sweep)
+GPU_RUNS = {'cont-Z2d-w1e-8': 'Z2d-w1e-8', 'cont-Zrev-2D': 'Zrev-2D', 'rev-w3e-9': None,
+            'rev-w1e-9': None}
+_SERIES = ('t', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err', 'nu_rms')
+
+WS_IGNITED = 1e-3             # a sweep has ignited where Ws first exceeds this [W_*]
+NU_QUIET = 1e-3               # a scan point stayed linear if its max nu_rms is below this
+SCAN_T_RUN = 3e4              # run length of each detuning-scan point [1/omega_p]
+HOLD_WS_SATURATED = 1e-3      # a hold has ignited once Ws exceeds this [W_*]
+HOLD_T_SETTLE = 6e4           # burst after ignition, left out of a hold's mean [1/omega_p]
+HOLD_WS_ON = 1e-7             # a hold whose final Ws exceeds this absorbs [W_*]
+X_TH_BOX = -0.685             # linear ignition threshold of the L = 512 box [zeta_ref]
+                              # (review/check_ignition_threshold.py)
+
+
+def load_verification(label: str) -> dict:
+    """Time series of one verification sweep, in the layout of load_run.
+
+    Parameters
+    ----------
+    label : str
+        A key of EXT1D_RUNS (1D, continued to |Delta| = 1.2e-2) or of GPU_RUNS (2D). The
+        'cont-*' runs restart from the archived checkpoint at the production end; their
+        production table is put in front, so the series starts at the beginning of the sweep.
+
+    Returns
+    -------
+    run : dict
+        Columns 't', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err', 'nu_rms'
+        (units as in load_run), 'Delta' = wdot (t - t_cross) [omega_p], and 'label', 'ndim',
+        'E_DP', 'wdot' [omega_p^2] (< 0 for a reversed sweep), 't_cross', 'N', 'L', 'dt',
+        'seed', 'Q_lin' (with |wdot|), 'production' (manifest label with the same settings,
+        or None), 'variant'; for 'cont-*' also 't_join' (first time of the continuation).
+    """
+    if label in EXT1D_RUNS:
+        name, production, variant = EXT1D_RUNS[label]
+        path = VERIFICATION_DIR / name
+        if not path.exists():
+            raise FileNotFoundError(f'{path} does not exist; see data/verification/README.md')
+        with np.load(path) as data:
+            run = {key: np.array(data[key], dtype=float) for key in _SERIES}
+            pars = (dict(_CHECK_1D_PARS) if 'wdot' not in data.files else
+                    {key: float(data[key]) for key in ('wdot', 'dt', 'seed', 'N', 'L',
+                                                       't_cross')})
+        run.update(ndim=1, E_DP=_EXT1D_FIXED['E_DP'], wdot=pars['wdot'], dt=pars['dt'],
+                   seed=int(pars['seed']), N=int(pars['N']), L=pars['L'],
+                   t_cross=pars['t_cross'])
+        if not np.isclose(run['t_cross']*abs(run['wdot']), _EXT1D_FIXED['X_start']):
+            raise ValueError(f'{label}: window start {run["t_cross"]*abs(run["wdot"])} differs '
+                             f'from {_EXT1D_FIXED["X_start"]} omega_p')
+    elif label in GPU_RUNS:
+        production, variant = GPU_RUNS[label], 'continued' if GPU_RUNS[label] else 'new sweep'
+        path = VERIFICATION_DIR / f'{label}.npz'
+        if not path.exists():
+            raise FileNotFoundError(f'{path} does not exist; see data/verification/README.md')
+        with np.load(path) as data:
+            run = {key: np.array(data[key], dtype=float) for key in _SERIES}
+            pars = {key[4:]: float(data[key]) for key in data.files
+                    if key.startswith('par_') and key != 'par_start'}
+        run.update(ndim=int(pars['ndim']), E_DP=pars['E_DP'], wdot=pars['wdot'], dt=pars['dt'],
+                   seed=int(pars['seed']), N=int(pars['N']), L=pars['L'],
+                   t_cross=pars['t_cross'])
+        if production is not None:
+            run = _splice_production(run, load_run(production), label)
+    else:
+        raise KeyError(f'unknown verification run {label!r}; choose one of '
+                       f'{sorted(EXT1D_RUNS) + sorted(GPU_RUNS)}')
+
+    run.update(label=label, production=production, variant=variant,
+               Q_lin=float(Q_lin(run['E_DP'], abs(run['wdot']))))
+    run['Delta'] = run['wdot']*(run['t'] - run['t_cross'])
+    if not np.all(np.isfinite(run['Q_in'])):
+        raise ValueError(f'{label}: non-finite Q_in')
+    return run
+
+
+def _splice_production(cont, prod, label):
+    """Production table rows before the continuation, then the continuation; checks that
+    both describe the same sweep and that Q_in joins (relative jump < 1e-3)."""
+    for key in ('ndim', 'E_DP', 'wdot', 't_cross', 'N', 'L'):
+        if not np.isclose(float(prod[key]), float(cont[key])):
+            raise ValueError(f'{label}: {key} = {cont[key]} differs from the production run '
+                             f'{prod["label"]!r} ({prod[key]})')
+    t_join = cont['t'][0]
+    before = prod['t'] < t_join
+    jump = abs(cont['Q_in'][0] - prod['Q_in'][before][-1])/abs(prod['Q_in'][before][-1])
+    if jump > 1e-3:
+        raise ValueError(f'{label}: Q_in jumps by {jump:.1e} (relative) at the join, t = '
+                         f'{t_join}')
+    out = {key: np.concatenate([prod[key][before], cont[key]]) for key in _SERIES}
+    out.update({key: cont[key] for key in cont if key not in _SERIES})
+    out['t_join'] = float(t_join)
+    return out
+
+
+def ignition_detuning(run, ws_on: float = WS_IGNITED) -> float:
+    """Detuning Delta [omega_p] at which a sweep's sideband energy Ws first exceeds ws_on
+    [W_*]; np.nan if it never does. run: a load_run or load_verification dict, or a label of
+    the manifest."""
+    run = run if isinstance(run, dict) else load_run(run)
+    Delta = run['Delta'] if 'Delta' in run else detuning(run)
+    lit = np.flatnonzero(run['Ws'] > ws_on)
+    return float(Delta[lit[0]]) if lit.size else np.nan
+
+
+def scan_quiet_points(ndim: int, nu_quiet: float = NU_QUIET) -> dict:
+    """Scan points whose plasma stayed linear, and the linear beat they then record.
+
+    A quiet, undamped plasma switched on at t = 0 at detuning Delta absorbs
+    P(t) = E_DP^2 sin(Delta t)/(2 Delta), whose late-half mean over [T/2, T], T = SCAN_T_RUN, is
+    E_DP^2 [cos(Delta T/2) - cos(Delta T)]/(Delta^2 T) [omega_p W_*] (first review, #3).
+
+    Returns
+    -------
+    dict {(branch, x): {'nu_max', 'quiet' (nu_max < nu_quiet), 'P' (stored late-half mean),
+    'beat' (np.nan at x = 0)}}, x = Delta/zeta_ref.
+    """
+    if ndim not in DETUNE_FILES:
+        raise ValueError(f'detuning scans exist for ndim = 2 and 3; got {ndim}')
+    with np.load(DETUNE_DIR / DETUNE_FILES[ndim], allow_pickle=True) as data:
+        results = dict(data['results'].item())
+        zeta_ref = float(data['zeta_ref']) if 'zeta_ref' in data.files else ZETA_REF_2D
+
+    out = {}
+    for (branch, x), stats in results.items():
+        Delta, T = x*zeta_ref, SCAN_T_RUN
+        beat = (DETUNE_E_DP**2*(np.cos(Delta*T/2) - np.cos(Delta*T))/(Delta**2*T) if x != 0
+                else np.nan)
+        out[(branch, float(x))] = {'nu_max': float(stats['nu_max']),
+                                   'quiet': float(stats['nu_max']) < nu_quiet,
+                                   'P': float(stats['P']), 'beat': float(beat)}
+    return out
+
+
+def _hold_late_power(t, P, Ws, t_start):
+    """Late-half mean and block error of P_in [omega_p W_*] after t_start; a hold that ignites
+    is averaged only from HOLD_T_SETTLE after Ws first exceeds HOLD_WS_SATURATED."""
+    t_late = t_start + 0.5*(t[-1] - t_start)
+    lit = np.flatnonzero((t > t_start) & (Ws > HOLD_WS_SATURATED))
+    if lit.size:
+        t_late = max(t_late, t[lit[0]] + HOLD_T_SETTLE)
+    late = t > t_late
+    if late.sum() < 10*N_BLOCKS:
+        raise RuntimeError(f'only {late.sum()} samples after the state settled')
+    blocks = np.array([b.mean() for b in np.array_split(P[late], N_BLOCKS)])
+    return float(P[late].mean()), float(blocks.std(ddof=1)/np.sqrt(N_BLOCKS))
+
+
+def load_holds() -> dict:
+    """Ramp-and-hold runs (2D, E_DP = 1e-4, N = 256, L = 512): the detuning is ramped slowly to
+    x = Delta/zeta_ref < 0 and held, so the pump arrives adiabatically (first review, #3).
+
+    Returns
+    -------
+    dict {x: {'P', 'P_err' (late mean and block error [omega_p W_*]), 'Ws_end' [W_*],
+    'ignited' (Ws_end > HOLD_WS_ON), 'file'}}, sorted in x.
+    """
+    paths = (sorted(VERIFICATION_DIR.glob('rhold_x*_L512_seed0.npz'))
+             + sorted(VERIFICATION_DIR.glob('hold_x*.npz')))
+    if not paths:
+        raise FileNotFoundError(f'no hold runs in {VERIFICATION_DIR}')
+    holds = {}
+    for path in paths:
+        with np.load(path) as data:
+            x, t_ramp = float(data['x_hold']), float(data['t_ramp'])
+            if not np.isclose(float(data['E_DP']), DETUNE_E_DP):
+                raise ValueError(f'{path.name}: E_DP = {float(data["E_DP"])}')
+            t, P, Ws = data['t'], data['P_in'], data['Ws']
+        P_mean, P_err = _hold_late_power(t, P, Ws, t_ramp)
+        holds[x] = {'P': P_mean, 'P_err': P_err, 'Ws_end': float(Ws[-1]),
+                    'ignited': float(Ws[-1]) > HOLD_WS_ON, 'file': path.name}
+    return dict(sorted(holds.items()))
+
+
+def load_long_hot() -> dict:
+    """Hot-start runs at fixed detuning, ten times the scan length (3e5/omega_p; 2D, E_DP =
+    1e-4, scan grid): {x: {'P', 'P_err'}} over the late half [omega_p W_*]."""
+    out = {}
+    for path in sorted(VERIFICATION_DIR.glob('long_hot_x*.npz')):
+        with np.load(path) as data:
+            if str(data['branch']) != 'hot':
+                raise ValueError(f'{path.name}: branch {str(data["branch"])!r}')
+            x, t, P, Ws = float(data['x']), data['t'], data['P_in'], data['Ws']
+        P_mean, P_err = _hold_late_power(t, P, Ws, 0.0)
+        out[x] = {'P': P_mean, 'P_err': P_err}
+    if not out:
+        raise FileNotFoundError(f'no long hot runs in {VERIFICATION_DIR}')
+    return out
+
+
+def adiabatic_f_infinity(x_th: float = X_TH_BOX) -> dict:
+    """Slow-sweep limit rebuilt from the states a slow forward sweep meets (first review, #3).
+
+    Profile in x = Delta/zeta_ref: quiet (P = 0) below the ignition threshold x_th; the ignited
+    holds between x_th and the resonance (at x_th the power of the nearest ignited hold); above
+    it the hot branch of the 2D scan, with the long runs at +0.5 and +1 and the late half of
+    Zlong at 0. f_inf = trapz(P, Delta)/(pi E_DP^2/2), block errors propagated.
+
+    Returns
+    -------
+    dict with 'f', 'f_err', 'x', 'P', 'P_err' (the profile), 'f_above', 'f_above_err' (the
+    part from x >= 0).
+    """
+    scan = detune_profile(2)
+    hot, zeta_ref = scan['hot'], scan['zeta_ref']
+    points = {float(x): (float(P), float(err))
+              for x, P, err in zip(hot['x'], hot['P'], hot['P_err']) if x >= 0}
+    for x, d in load_long_hot().items():
+        if x not in points:
+            raise ValueError(f'long run at x = {x} has no scan point to replace')
+        points[x] = (d['P'], d['P_err'])
+    zlong = load_run('Zlong')
+    points[0.0] = late_power(zlong)[:2]
+    above = dict(points)
+
+    ignited = {x: d for x, d in load_holds().items() if d['ignited'] and x > x_th}
+    if not ignited:
+        raise RuntimeError(f'no ignited hold above the threshold x = {x_th}')
+    x_first = min(ignited)
+    points[x_th] = (ignited[x_first]['P'], ignited[x_first]['P_err'])
+    points.update({x: (d['P'], d['P_err']) for x, d in ignited.items()})
+
+    def trapezoid(pts):
+        xs = np.array(sorted(pts))
+        Ps = np.array([pts[x][0] for x in xs])
+        errs = np.array([pts[x][1] for x in xs])
+        weights = np.zeros_like(xs)
+        weights[:-1] += np.diff(xs)/2
+        weights[1:] += np.diff(xs)/2
+        weights *= zeta_ref
+        return (xs, Ps, errs, float(np.sum(weights*Ps)/scan['norm']),
+                float(np.sqrt(np.sum((weights*errs)**2))/scan['norm']))
+
+    xs, Ps, errs, f, f_err = trapezoid(points)
+    f_above, f_above_err = trapezoid(above)[3:]
+    return {'f': f, 'f_err': f_err, 'x': xs, 'P': Ps, 'P_err': errs, 'f_above': f_above,
+            'f_above_err': f_above_err}

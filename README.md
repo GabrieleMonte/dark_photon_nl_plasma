@@ -105,6 +105,10 @@ All 87 runs have tables (the last, the second 3D drive and the reversed sweeps o
 C7–C8, finished on 2026-12-23). The Entity runs of the
 comparison are in `data/hhs_comparison/` (see its README).
 
+The verification runs of the second review (completed 1D sweeps, continued and slower
+reversed 2D sweeps, adiabatic holds) are in `data/verification/` (see its README); they are
+not in the manifest. The reviews, with their scripts and logs, are in `review/`.
+
 Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 34 Slurm jobs, 257.5
 GPU-hours of wall time, 64.4 node-hours charged to `m3166_g`. The 13 early runs made on the
 login-node GPU (`job = login`) were not charged and have no recorded cost. The two Entity runs of

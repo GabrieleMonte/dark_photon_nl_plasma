@@ -1,6 +1,7 @@
 % Notes on the analytic prediction of Sec. II A, to follow it in notes.tex via
 %   \input{sec_analytic_notes}
-% Numbers are from notebooks/03_swept_deposit.ipynb (checks C7-C9).
+% Numbers are from notebooks/03_swept_deposit.ipynb (checks C2, C4, C7-C9), corrected after
+% review/REVIEW.md and review/REVIEW_2.md with the runs in data/verification/.
 
 \section{Notes on the analytic prediction}
 \label{sec:analytic_notes}
@@ -34,12 +35,15 @@ closure, $q = 2/D$, gives $p = 4/(4+D)$ and recovers Eq.~\eqref{eq:f_D}, while a
 quantity measurable at fixed resonance: a line that narrows at weaker drive loses part of its wings,
 since off resonance the plasma responds as if driven more weakly.
 
-We measure $p = 0.709 \pm 0.007$ in 2D over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$ and $p =
-0.69$--$0.72$ in 3D from two drives, so that Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$ in
-both, rather than $2/3$ and $5/7$. Our 3D turbulence therefore does not follow Li's 3D collapse
-scaling, which explains why the measured slow-sweep limits coincide, $f_\infty = 0.567 \pm 0.124$
-(2D) and $0.569 \pm 0.079$ (3D). The remaining offset from $0.645$ is set by the history of the
-sweep, as discussed below.
+In 2D we measure $p = 0.709 \pm 0.007$ over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$, so that
+Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$, above the slow-sweep limit $f_\infty = 0.559 \pm
+0.055$ that we rebuild from runs in which the drive arrives adiabatically (the earlier $0.567 \pm
+0.124$ rested on quiet scan points that only record the linear beat of a plasma switched on at fixed
+detuning). In 3D we find $p = 0.69$--$0.72$, but from two drives only, and the same pair of drives
+in 2D gives $p = 0.63$ or $0.86$ depending on the box, so the 3D exponent does not exclude Li's
+$4/7$. In addition, the only 3D sweep ignites at the crossing with $21\%$ of $Q_{\rm lin}$ in the
+pump and is therefore transitional rather than slow, leaving both the 3D exponent and the 3D
+slow-sweep limit open.
 
 \subsection{Damping versus frequency shift}
 
@@ -50,8 +54,16 @@ $\delta\omega$ neglected in Eq.~\eqref{eq:mean_field}. We find $\gamma/|\zeta| =
 compared with $0.68$--$0.86$ in 2D and $0.90$--$0.94$ in 3D, while the nonuniform energy exceeds the
 uniform one by a factor of $15$ in 1D and $3$--$5$ in 2D and 3D. In 1D the modulational instability
 produces Langmuir solitons that store energy without dissipating it, so the closure of
-Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response is almost
-purely a frequency shift, leading to the much smaller measured deposit, $f = 0.10$--$0.25$.
+Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response at fixed
+resonance is almost purely a frequency shift.
+
+This does not make the 1D deposit smaller. The stored 1D sweeps, $f = 0.10$--$0.25$, end at
+$\Delta = +4\times10^{-3}\,\omega_p$ while still absorbing, and once continued to
+$1.2\times10^{-2}\,\omega_p$ the slow ones deposit $f = 0.65$--$0.99$, with as much scatter between
+seeds as between sweep rates, whereas the 2D deposit is complete at the same point ($0.673 \to
+0.672$). Most of the 1D deposit arrives late, $7$--$15$ linewidths past the crossing, through an
+absorption band that the 2D runs do not have, while the solitons still hold $W_s \simeq
+0.13\,W_*$, a few hundred times the 2D value.
 
 \subsection{Frequency shift and sweep history}
 
@@ -66,27 +78,36 @@ $\Delta_{\rm on}$, so that
     \qquad x_{\rm on} = \frac{\Delta_{\rm on}-\Delta_c}{|\zeta|}\,,
 \label{eq:f_ignition}
 \end{equation}
-where $\Delta_c$ is the center of the turbulent line and $x$ is measured from it. Our detuning scans
-give $\Delta_c \simeq +0.54\,|\zeta|$ and ignition at $\Delta_{\rm on} \simeq -0.55\,|\zeta|$
-($+0.60\,|\zeta|$) for a plasma approaching from below (above). For the forward sweep, the
-cosmological direction, Eq.~\eqref{eq:f_ignition} gives $x_{\rm on} \simeq -1.1$ and $f \simeq
-0.59$, compared with the measured $0.57$. For a reversed sweep, ignition falls close to the line
-center and the deposit roughly halves, $f \simeq 0.34$, consistent with the reversed 2D sweep at $A
-\simeq 5$, $f = 0.337$, and the reversed 1D sweep, which drops from $0.25$ to $0.14$. Reasonable
-alternative definitions of $\Delta_c$ and $\Delta_{\rm on}$ move these predictions within
-$0.57$--$0.62$ and $0.34$--$0.43$, respectively.
+where $\Delta_c \simeq +0.54\,|\zeta|$ is the center of the turbulent line of the 2D detuning scan
+and $x$ is measured from it. A sweep from above that ignites at $\Delta'_{\rm on}$ deposits the same
+integral from $-x'_{\rm on}$, with $x'_{\rm on} = (\Delta'_{\rm on}-\Delta_c)/|\zeta|$.
 
-The same mechanism links the two failures we have encountered: a shift that exceeds the damping
-folds the response curve and lets the plasma slide off its line, either through solitons in 1D
-($|\delta\omega|/\gamma \simeq 14$) or through the relativistic decrease of the plasma frequency as
-the plasma heats, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e c^2)\,\omega_p$.
+This picture explains the direction dependence we measure at $A \lesssim 12$, but only
+qualitatively. A reversed 2D sweep at $|\dot\omega| = 10^{-8}\,\omega_p^2$ ignites near the line
+center, at $+0.36\,|\zeta|$, and deposits $f = 0.337$, against $0.63$--$0.72$ forward. Slower
+reversed sweeps ignite earlier, at $+0.77\,|\zeta|$ and $+1.17\,|\zeta|$, and deposit $0.440$ and
+$0.556$, so that at $A \simeq 20$ the two directions agree ($0.556$ against $0.578$) within the box
+and seed systematic of about $0.05$, and the reversed deposit approaches the common limit rather
+than the slow reversed limit $1-p/2 = 0.645$ of Eq.~\eqref{eq:f_ignition}. Entered at each run's own
+ignition point, Eq.~\eqref{eq:f_ignition} falls $0.05$--$0.07$ below the reversed sweeps and gives
+$0.50$ for the forward sweeps at $A \simeq 5$, which ignite at the crossing and deposit $0.68$,
+while off resonance the closure overestimates the damping on the scan by factors of $2$--$4.5$. The
+close agreement we quoted earlier for both directions used ignition points interpolated between beat
+values of the scan and was therefore a coincidence of inputs. The cosmological sweeps have $A \simeq
+2$--$3\times10^4$, so we expect the direction of the sweep not to affect the deposit at the bounds.
+
+A shift larger than the damping is not sufficient to reduce the deposit either: the 1D plasma, with
+$|\delta\omega|/\gamma \simeq 14$ on resonance, deposits at least as much as 2D once its sweeps are
+complete, while the relativistic self-detuning, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e
+c^2)\,\omega_p$, whose shift grows with the heating along the sweep, does reduce it.
 
 \subsection{Open questions}
 
-Equation~\eqref{eq:f_ignition} reproduces both sweep directions, but two of its inputs are measured
-rather than derived. The shift $\Delta_c$ should follow from the reactive part of the closure,
-$\delta\omega$ in Eq.~\eqref{eq:gamma_domega}, and the ignition point from the modulational growth
-rate weighed against damping, the time left in the sweep and the noise level, which would also
-explain why the noisier PIC plasma absorbs 10--25\% less than the fluid. In addition, the adiabatic
-limit taken here should be extended to finite $A = |\zeta|/\dot\omega^{1/2}$, where the measured $f$
-approaches $f_\infty$ from above, and the 3D exponent rests on two drives only.
+Three questions remain open. First, the 2D slow-sweep limit, $f_\infty = 0.56$, lies below the
+closure value $1-p/2 = 0.645$, which suggests that the damping depends on more than the pump
+amplitude off resonance, as the scan indicates, and that the plasma ignites only at the linear
+threshold $|\Delta| = (E_{\rm DP}/8)^{2/3}$ below the resonance; a derivation of both would turn
+Eq.~\eqref{eq:f_ignition} into a prediction. Second, the late 1D absorption band, $7$--$15$
+linewidths past the crossing, has no explanation yet, and it remains to be seen whether kinetic 1D
+plasmas, whose strong-drive sweeps deposit $0.53$--$0.58$, share it. Finally, the 3D exponent and
+the 3D slow-sweep limit require more drives and a slow 3D sweep.

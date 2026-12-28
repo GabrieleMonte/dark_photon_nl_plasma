@@ -11,7 +11,8 @@ Workflow:
   4. Budget: Delta rho <= DRHO_MAX rho_gamma (FIRAS mu, y), in eps_th.
   5. Adiabaticity A = |zeta|/sqrt(wdot) for (i) collisional line, |zeta| = nu_ei/(2 omega_p), and
      (ii) the 2D-Zakharov turbulent line, |zeta| = 6.3e-4 (E_DP/1e-4)^0.70.
-  6. eps at which f Q_lin meets the budget, for f = 1, 0.6 (2D following), 1D-like f(A).
+  6. eps at which f Q_lin meets the budget, for f = 1, 0.6 (2D following) and the range
+     F_1D_DONE of the completed slow 1D sweeps.
   7. Compton coupling at the budget-saturating eps: drag nu_C = 4 sigma_T rho_gamma/(3 m_e c)
      against the turbulent width, and the electron heating Delta T_e/T_gamma when the deposit
      is spread over WINDOW |zeta| of sweep and T_e relaxes to T_gamma at 2 nu_C.
@@ -38,8 +39,12 @@ LNL = 20.0                     # Coulomb log (as cosmo_rates.py)
 DRHO_MAX = 6e-5                # FIRAS: mu < 9e-5 (drho/rho = mu/1.4), y < 1.5e-5 (4y)
 ZETA_1E4, ZETA_EXP = 6.3e-4, 0.70   # 2D Zakharov |zeta| at E_DP = 1e-4, and exponent
 F_2D = 0.6                     # swept deposit / Q_lin, 2D following (A >~ 5)
-F_1D_REF, A_1D_REF = 0.10, 18.4     # 1D: Q_in/Q_lin at A = 18.4 (E_DP = 1e-4)
-S_1D = (0.43, 0.60)            # 1D Q_in ~ wdot^-s (all points, slow points)
+# 1D: Q_in/Q_lin of the slow 1D fluid sweeps (E_DP = 1e-4, wdot = 1e-8 to 1e-9, four seeds,
+# doubled box, halved step) continued to Delta = +1.2e-2 (review/round2/lead/
+# verification_summary.txt). It replaces F_1D_REF = 0.10 at A = 18.4 and Q_in ~ wdot^-s with
+# s = 0.43-0.60, read off windows that ended before the deposit was complete (REVIEW_2 H2):
+# completed, f shows no decline with A, so it is held constant like the 2D f.
+F_1D_DONE = (0.65, 0.99)
 EPS_OLD = 1e-8                 # kinetic mixing used in the old verdict (cosmo_rates.py)
 Z_LIST = [1e6, 3e5, 1e5, 3e4, 1e4, 3e3]
 
@@ -70,11 +75,6 @@ def deposit(eps, z):
     Q_lin = np.pi*E_DP**2/(2*wdot)*(n_e*T_e/2)/eps_th       # [eps_th]
     P_LZ = np.pi*eps**2*omega_p/(3*H)                       # m_A' = omega_p (rad/s cancels)
     return E_DP, wdot, Q_lin, P_LZ, DRHO_MAX*rho_gam/eps_th, rho_DM/eps_th
-
-
-def f_1D(A, s):
-    """1D swept fraction of Q_lin extrapolated in A at fixed drive: f ~ A^(-2(1-s))."""
-    return F_1D_REF*(A_1D_REF/A)**(2*(1 - s))
 
 
 def _check_redshifts(zs):
@@ -139,8 +139,8 @@ def swept_table(f=F_2D, zs=Z_LIST):
         'zeta_col', 'A_col': collisional line nu_ei/(2 omega_p) and its adiabaticity;
         'zeta_nl', 'A_nl': 2D-Zakharov turbulent line at E_DP and its adiabaticity;
         'W0_nl': steady uniform mode E_DP^2/(4 zeta_nl^2) [W_*];
-        'f_1D', 'eps_1D': shape (n, 2), the 1D-like fraction f(A_nl) and the eps that meets
-        the budget with it, for the two exponents S_1D.
+        'f_1D', 'eps_1D': shape (n, 2), the two ends of F_1D_DONE (the completed 1D
+        sweeps) and the eps that meets the budget with each.
     """
     _check_positive('f', f)
     rows, f_1Ds, eps_1Ds = [], [], []
@@ -154,14 +154,8 @@ def swept_table(f=F_2D, zs=Z_LIST):
         zeta_nl = ZETA_1E4*(E_DP/1e-4)**ZETA_EXP
         A_col, A_nl = zeta_col/np.sqrt(wdot), zeta_nl/np.sqrt(wdot)
         W0_nl = E_DP**2/(4*zeta_nl**2)                          # steady uniform mode [W_*]
-        f1 = [f_1D(A_nl, s) for s in S_1D]
-        # 1D: f depends on eps through A ~ E^0.7 ~ eps^0.7, so solve f(eps) eps^2 Q1 = budget
-        eps_1D = []
-        for s in S_1D:
-            p = 2 - 0.7*2*(1 - s)                              # deposit ~ eps^p
-            e_ref = eps_f
-            f_ref = f_1D(A_nl, s)
-            eps_1D.append(e_ref*(budget/(f_ref*e_ref**2*Q1))**(1/p))
+        f1 = list(F_1D_DONE)
+        eps_1D = [np.sqrt(budget/(f_1*Q1)) for f_1 in F_1D_DONE]
 
         rows.append((z, omega_p*hbar, eps_1, eps_f, E_DP, np.sqrt(wdot), zeta_col, A_col,
                      zeta_nl, A_nl, W0_nl))
