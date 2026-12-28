@@ -1,0 +1,8 @@
+  t =     50000.0  W0 = 2.099e-02  Ws = 2.223e-13  Q_in = 2.099e-02  [129 steps/s]
+  t =    100000.0  W0 = 6.941e-05  Ws = 2.621e-12  Q_in = 6.941e-05  [131 steps/s]
+  t =    150000.0  W0 = 2.085e-02  Ws = 6.395e-10  Q_in = 2.085e-02  [133 steps/s]
+  t =    200000.0  W0 = 2.768e-04  Ws = 1.030e-07  Q_in = 2.769e-04  [126 steps/s]
+  t =    250000.0  W0 = 2.040e-02  Ws = 2.536e-05  Q_in = 2.042e-02  [120 steps/s]
+  t =    300000.0  W0 = 1.444e-03  Ws = 7.451e-06  Q_in = 1.452e-03  [116 steps/s]
+cold x = -1.00: block means of P_in [1e-6 omega_p W_*]: 1.12 -0.22 -0.85 1.25 -0.65 -0.46 1.21 -0.99 -0.02 1.01 -1.20 0.43 0.68 -1.25 0.82 0.25 -1.13 1.08 -0.38 -0.61
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/long_cold_x-1.00.npz

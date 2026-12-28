@@ -1,0 +1,43 @@
+line profile (core, x <= 2.0): f(0) = 0.563, peak g = 1.40, span above 5% of the peak = 2.16 zeta_ref; with the clipped far wing f(0) = 0.582
+    R    f(R)  f/f(0) with wing  span/R  sweep speed-up at peak
+  0.3   0.516   0.917     0.919   7.198                     1.1
+  1.0   0.434   0.770     0.778   2.160                     1.4
+  3.0   0.302   0.536     0.551   0.720                     2.3
+  9.0   0.162   0.288     0.310   0.240                     5.0
+ 30.0   0.065   0.115     0.140   0.072                    14.4
+100.0   0.022   0.040     0.062   0.022                    45.5
+
+--- Lyman-alpha regime ---
+  z    m [eV]   eps_lin  MW curve  R_lin t_cross/t_H t_Compton/t_H eps_sd/eps_lin f at bound R at bound with wing
+  2  8.74e-14  3.07e-15  2.53e-15    9.1     1.4e-07           6.7            7.2     0.0192        118       4.6
+  4  1.88e-13  3.03e-15  2.48e-15    9.2     1.4e-07           1.8            7.3     0.0188        121       4.6
+  6  3.11e-13  3.02e-15  2.19e-14    9.2     1.4e-07           0.8            7.3     0.0187        122       4.6
+without the shift the bound is f(0)^-1/2 = 1.33 eps_lin
+
+--- accumulated-heat sweeps ---
+run                            A    R      f  f/f_ref  model shift_end  theta-1 maxW0/Qlin   budget
+acc_ZhA25_R0_seed0          25.3    0  0.614    1.000  1.000      0.00   0.0000      0.001 -6.7e-04
+acc_ZhA25_R9_seed0          25.3    9  0.191    0.310  0.288      1.71   0.0761      0.001 -6.8e-04
+acc_Zh_R1_seed0             12.6    1  0.467    0.771  0.770      0.47   0.1864      0.006 -4.9e-05
+acc_Zh_R1_seed1             12.6    1  0.460    0.759  0.770      0.46   0.1836      0.005 -4.8e-05
+acc_Zh_R30_seed0            12.6   30  0.079    0.130  0.115      2.34   0.0312      0.005 -6.3e-05
+acc_Zh_R30_seed1            12.6   30  0.076    0.126  0.115      2.26   0.0301      0.004 -5.2e-05
+acc_Zh_R3_seed0             12.6    3  0.355    0.587  0.536      1.06   0.1417      0.006 -5.0e-05
+acc_Zh_R3_seed1             12.6    3  0.321    0.531  0.536      0.96   0.1282      0.004 -4.8e-05
+acc_Zh_R9_seed0             12.6    9  0.186    0.307  0.288      1.67   0.0742      0.005 -5.2e-05
+acc_Zh_R9_seed1             12.6    9  0.195    0.322  0.288      1.75   0.0779      0.004 -4.6e-05
+acc_Zw3e-5_R3_seed0          5.6    3  0.381    0.543  0.536      1.14   0.1521      0.189 -7.5e-04
+acc_Zw3e-5_R9_seed0          5.6    9  0.242    0.345  0.288      2.17   0.0963      0.189 -9.2e-04
+references (unshifted f): Zh 0.605, Zw3e-5 0.702, ZhA25 0.614
+
+--- Entity, v_q/v_th = 0.1, literal ramp ---
+Traceback (most recent call last):
+  File "/tmp/claude-115361/s/359166081400/scratchpad/audit/rc/review/check_accumulated_shift.py", line 171, in <module>
+    run = an.load_entity(name)
+  File "/tmp/claude-115361/s/359166081400/scratchpad/audit/rc/python/analysis.py", line 1168, in load_entity
+    raise FileNotFoundError(f'no deck {name}.toml in {[str(d) for d in ENTITY_DECK_DIRS]}')
+FileNotFoundError: no deck lzT4.toml in ['/tmp/claude-115361/s/359166081400/scratchpad/audit/rc/data/hhs_comparison', '/tmp/claude-115361/s/359166081400/scratchpad/audit/rc/entity_scripts']
+
+real	0m1.312s
+user	0m0.842s
+sys	0m0.282s

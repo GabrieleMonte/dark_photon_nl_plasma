@@ -1,0 +1,14 @@
+acc_Zh_R3_seed1: E_DP = 0.0003, wdot = 1e-08, A = 12.6, Q_lin = 14.14 W_*, C = 35.34 W_*, rel_shift = 0.00948, 568800 steps
+  t =     50000.0  W0 = 3.976e-03  Ws = 3.804e-12  Q_in = 3.976e-03  [81 steps/s]
+  t =    100000.0  W0 = 2.919e-02  Ws = 2.284e-05  Q_in = 2.921e-02  [81 steps/s]
+  t =    150000.0  W0 = 1.106e-02  Ws = 4.536e-02  Q_in = 7.880e-01  [81 steps/s]
+  t =    200000.0  W0 = 2.388e-02  Ws = 1.044e-01  Q_in = 2.336e+00  [81 steps/s]
+  t =    250000.0  W0 = 3.774e-02  Ws = 7.765e-02  Q_in = 4.129e+00  [81 steps/s]
+  t =    300000.0  W0 = 1.426e-03  Ws = 2.560e-02  Q_in = 4.518e+00  [81 steps/s]
+  t =    350000.0  W0 = 5.264e-03  Ws = 8.798e-03  Q_in = 4.532e+00  [81 steps/s]
+  t =    400000.0  W0 = 5.107e-03  Ws = 3.873e-03  Q_in = 4.535e+00  [81 steps/s]
+  t =    450000.0  W0 = 1.253e-03  Ws = 6.431e-03  Q_in = 4.538e+00  [81 steps/s]
+  t =    500000.0  W0 = 8.402e-03  Ws = 3.581e-03  Q_in = 4.542e+00  [81 steps/s]
+  t =    550000.0  W0 = 5.711e-03  Ws = 4.089e-03  Q_in = 4.542e+00  [81 steps/s]
+acc_Zh_R3_seed1: f = 0.3214, theta_end - 1 = 0.1282, final shift = 0.96 zeta0, max W0/Q_lin = 0.004, budget_err/Q_in = -4.8e-05, heat closure -7.1e-12, wall 1.94 h
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/acc_Zh_R3_seed1.npz

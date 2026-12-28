@@ -28,7 +28,7 @@ import numpy as np
 h = 0.674
 Om_c_h2 = 0.120
 Om_m, Om_rad = 0.315, 9.2e-5
-H0 = 2.13e-18*h                # [1/s]
+H0 = 3.2408e-18*h              # [1/s], 100 h km/s/Mpc
 nb0 = 2.503e-7                 # [cm^-3]
 rho_c0_h2 = 1.0537e4           # critical density / h^2 [eV cm^-3]
 rho_gam0 = 0.2606              # [eV cm^-3]

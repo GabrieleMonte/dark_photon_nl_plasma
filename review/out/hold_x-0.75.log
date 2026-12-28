@@ -1,0 +1,10 @@
+  t =     50000.0  W0 = 6.423e-04  Ws = 2.515e-13  Q_in = 6.423e-04  [97 steps/s]
+  t =    100000.0  W0 = 6.926e-03  Ws = 2.374e-13  Q_in = 6.926e-03  [100 steps/s]
+  t =    150000.0  W0 = 9.728e-03  Ws = 2.039e-13  Q_in = 9.728e-03  [106 steps/s]
+  t =    200000.0  W0 = 1.257e-02  Ws = 1.850e-13  Q_in = 1.257e-02  [115 steps/s]
+  t =    250000.0  W0 = 1.395e-02  Ws = 1.709e-13  Q_in = 1.395e-02  [122 steps/s]
+  t =    300000.0  W0 = 1.315e-02  Ws = 1.596e-13  Q_in = 1.315e-02  [127 steps/s]
+  t =    350000.0  W0 = 1.059e-02  Ws = 1.501e-13  Q_in = 1.059e-02  [130 steps/s]
+  t =    400000.0  W0 = 7.613e-03  Ws = 1.421e-13  Q_in = 7.613e-03  [133 steps/s]
+hold at x = -0.75: <W0> = 9.844e-03 (adiabatic 9.335e-03), W0 range 5.627e-03..1.398e-02, Ws start/end of hold 2.37e-13/1.42e-13, max nu_rms 2.85e-10
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/hold_x-0.75.npz

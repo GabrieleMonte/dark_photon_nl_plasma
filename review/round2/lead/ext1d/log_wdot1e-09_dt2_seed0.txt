@@ -1,0 +1,68 @@
+ext1d_wdot1e-09_dt2_N512_L1024_seed0_end0.012: 8000000 steps, t_cross = 4e+06, T_end = 1.6e+07
+  x = -3.00e-03  f = 0.0000  loss = 0.0000  [314 s]
+  x = -2.00e-03  f = 0.0000  loss = 0.0000  [631 s]
+  x = -1.00e-03  f = 0.0002  loss = 0.0000  [951 s]
+  x = +0.00e+00  f = 0.0040  loss = 0.0020  [1273 s]
+  x = +1.00e-03  f = 0.0152  loss = 0.0116  [1599 s]
+  x = +2.00e-03  f = 0.0316  loss = 0.0263  [1929 s]
+  x = +3.00e-03  f = 0.0506  loss = 0.0436  [2254 s]
+  x = +4.00e-03  f = 0.1000  loss = 0.0920  [2591 s]
+  x = +5.00e-03  f = 0.2205  loss = 0.2112  [2931 s]
+  x = +6.00e-03  f = 0.4291  loss = 0.4179  [3264 s]
+  x = +7.00e-03  f = 0.5459  loss = 0.5351  [3585 s]
+  x = +8.00e-03  f = 0.7625  loss = 0.7564  [3904 s]
+  x = +9.00e-03  f = 0.7642  loss = 0.7600  [4255 s]
+  x = +1.00e-02  f = 0.7674  loss = 0.7627  [4585 s]
+  x = +1.10e-02  f = 0.7754  loss = 0.7720  [4925 s]
+  x = +1.20e-02  f = 0.7754  loss = 0.7724  [5266 s]
+done in 5266 s; budget_err/Q_in = -1.7e-05
+ |Delta| after crossing   f = Q_in/Q_lin   Q_loss/Q_lin   Ws [W_*]   production f
+      -1.0e-03            0.0002         0.0000      1.23e-13     0.0002
+      +0.0e+00            0.0040         0.0020      2.95e-02     0.0040
+      +1.0e-03            0.0152         0.0116      3.94e-02     0.0152
+      +2.0e-03            0.0316         0.0263      8.02e-02     0.0316
+      +3.0e-03            0.0506         0.0436      1.05e-01     0.0506
+      +4.0e-03            0.1000         0.0920      1.18e-01     0.1000
+      +5.0e-03            0.2205         0.2112      1.43e-01     -
+      +6.0e-03            0.4291         0.4179      1.75e-01     -
+      +7.0e-03            0.5459         0.5351      1.64e-01     -
+      +8.0e-03            0.7625         0.7564      7.01e-02     -
+      +9.0e-03            0.7642         0.7600      6.04e-02     -
+      +1.0e-02            0.7674         0.7627      7.24e-02     -
+      +1.1e-02            0.7754         0.7720      4.99e-02     -
+      +1.2e-02            0.7754         0.7724      3.87e-02     -
+Exception ignored in atexit callback <bound method PyMon.report_modules_matched of <nersc_pymon.PyMon object at 0x7f4b19a77230>>:
+Traceback (most recent call last):
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 224, in report_modules_matched
+    self._report_modules("module-match", self.modules)
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 213, in _report_modules
+    dict(name=name, version=_get_module_version(name))
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 65, in _get_module_version
+    version = sys.modules[name].__version__
+  File "<frozen importlib.util>", line 209, in __getattribute__
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/__init__.py", line 10, in <module>
+    from cupyx import linalg  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/__init__.py", line 4, in <module>
+    from cupyx.linalg import sparse  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/sparse/__init__.py", line 5, in <module>
+    from cupyx.linalg.sparse._solve import lschol  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/sparse/_solve.py", line 8, in <module>
+    from cupyx.scipy import sparse
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/scipy/__init__.py", line 10, in <module>
+    import scipy as _scipy
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/__init__.py", line 83, in <module>
+    from scipy._lib._ccallback import LowLevelCallable
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/_lib/__init__.py", line 12, in <module>
+    from scipy._lib._testutils import PytestTester
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/_lib/_testutils.py", line 14, in <module>
+    from concurrent.futures import ThreadPoolExecutor
+  File "<frozen importlib._bootstrap>", line 1429, in _handle_fromlist
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/concurrent/futures/__init__.py", line 50, in __getattr__
+    from .thread import ThreadPoolExecutor as te
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/concurrent/futures/thread.py", line 37, in <module>
+    threading._register_atexit(_python_exit)
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/threading.py", line 1506, in _register_atexit
+    raise RuntimeError("can't register atexit after shutdown")
+RuntimeError: can't register atexit after shutdown

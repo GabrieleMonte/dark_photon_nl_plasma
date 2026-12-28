@@ -1,0 +1,22 @@
+holds (L = 512), late half:
+  x = -1.00: P =   0.01 +- 0.06 e-6, Ws(end) = 1.7e-13, quiet   hold_x-1.00.npz
+  x = -0.75: P =  -0.04 +- 0.09 e-6, Ws(end) = 1.4e-13, quiet   hold_x-0.75.npz
+  x = -0.72: P =  -0.01 +- 0.03 e-6, Ws(end) = 1.4e-13, quiet   rhold_x-0.72_L512_seed0.npz
+  x = -0.65: P =   0.38 +- 0.14 e-6, Ws(end) = 3.9e-03, ignited   rhold_x-0.65_L512_seed0.npz
+  x = -0.55: P =   0.41 +- 0.01 e-6, Ws(end) = 9.0e-03, ignited   rhold_x-0.55_L512_seed0.npz
+  x = -0.40: P =   4.15 +- 0.38 e-6, Ws(end) = 1.2e-02, ignited   rhold_x-0.40_L512_seed0.npz
+  x = -0.25: P =   5.20 +- 0.43 e-6, Ws(end) = 2.3e-02, ignited   rhold_x-0.25_L512_seed0.npz
+  hot, x = +0.5: scan 10.14, long run 8.71 +- 0.50 e-6 (long run used)
+  hot, x = +1.0: scan 6.95, long run 7.21 +- 0.57 e-6 (long run used)
+  hot, x = +0.0: scan 5.66, Zlong late half 6.84 e-6 (Zlong used)
+
+slow-sweep limit f_inf, 2D, E_DP = 1e-4:
+  ignition at the box threshold              (x = -0.685): 0.559 +- 0.055
+  ignition at the infinite-plasma threshold  (x = -0.781): 0.561 +- 0.055
+  part above the resonance (x >= 0): 0.445 +- 0.055
+  stored (cold below, hot above): 0.567 +- 0.124
+  slowest sweeps: Z2d-w3e-9 0.540, Z2d-w1e-9 0.578, ZA40 0.573
+
+real	0m0.519s
+user	0m0.344s
+sys	0m0.121s

@@ -35,17 +35,17 @@ resonant growth: the field saturates early. They differ on what happens after th
 | After saturation | Absorption shuts off once the deposit is about the electron thermal energy, `O(1–100) ε_th` | Absorption continues: a steady turbulent state in which the drive keeps feeding collapse, which dissipates the energy. HHS miss it because this channel is absent in 1D | Confirms Li: steady absorption in 2D and 3D, absent in 1D, with no fading over time |
 | Deposit per crossing | Capped near the thermal energy | `Q_Li = P_ss (1.5/ω̇)^{1/2}`: the steady power times the **linear** resonance time; by their own statement below linear response | `f Q_lin` with `f ≈ 0.57`, i.e. `κ A f ≈ 8–76` times `Q_Li`: the drive stays inside the wide turbulent line for `~A` linear resonance times |
 | Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative: it moves to within ~1.3 of their own linear-response curve |
-| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short (`ε` weakened ≥ 3000×) | Not discussed | Alive: `ε` weakened by `1.3×` for `m ≳ 3×10⁻⁶ eV`, growing to `~6×` at `3×10⁻⁹ eV` and `~10×` at `10⁻⁹ eV` as relativistic self-detuning sets in at low redshift |
+| Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short (`ε` weakened ≥ 3000×) | Not discussed | Alive: `ε` weakened by `1.3×` for `m ≳ 3×10⁻⁶ eV`, growing to `~7×` at `3×10⁻⁹ eV` and `~10×` at `10⁻⁹ eV` as relativistic self-detuning sets in at low redshift |
 
 In one line: HHS read field saturation as the end of absorption. Li showed that absorption goes
 on, but counted it only over the linear resonance time. We measure it over the whole sweep and
 find it close to the linear answer.
 
 **Why this matters before recombination.** HHS's cap is set by how much heat the plasma can
-hold. For `z ≳ 10⁵` Compton cooling removes the heat at least 150× faster than it arrives, so the
+hold. For `z ≳ 10⁵` Compton cooling removes the heat at least 110× faster than it arrives, so the
 plasma never holds more than a fraction of its thermal energy, and our thermostatted kinetic run,
 which reproduces this setup, absorbs steadily with no shutoff. At lower redshift the plasma must
-itself heat during the crossing, by `7–1200×` at `z = 3×10⁴–3×10³` before self-limitation, and
+itself heat during the crossing, by `9–1600×` at `z = 3×10⁴–3×10³` before self-limitation, and
 heating matters through one channel that we initially overlooked: a hotter plasma has a lower
 plasma frequency, `ω_p,eff ≈ ω_p [1 − (5/4) T/m_e c²]`. While the temperature itself only
 relabels the resonance redshift, its change during the crossing shifts the resonance by
@@ -54,8 +54,8 @@ linewidth `|ζ| ~ 10⁻⁵ ω_p`. Since heating lowers `ω_p,eff` in the same di
 cosmological sweep, the plasma slides through its own line faster and limits its own heating
 (notebook 07, G6). A fluid model with this shift, validated against simulations at shift-to-
 linewidth ratios of 2, 10 and 50 (deposit reduced to 0.41, 0.15 and 0.05 of the unheated value),
-gives a bound on `ε` weaker than the linear one by `1.3×` for `z ≳ 3×10⁵`, `1.6×` at `z = 10⁵`,
-and `2.5×`, `3.8×` and `6.5×` at `z = 3×10⁴`, `10⁴` and `3×10³`, reaching `~10×` at the lowest
+gives a bound on `ε` weaker than the linear one by `1.3×` for `z ≳ 3×10⁵`, `1.7×` at `z = 10⁵`,
+and `2.6×`, `3.9×` and `6.9×` at `z = 3×10⁴`, `10⁴` and `3×10³`, reaching `~10×` at the lowest
 mass of the FIRAS range, `10⁻⁹ eV` (notebook 09, I3). Without the
 shift, heating by `6–35×` raises `f` by about a third (G4), which applies only where the shift
 stays well below the linewidth. Collisions at their pre-recombination strength leave `f`
@@ -220,7 +220,7 @@ resonance, in two or three dimensions.
    - A mild decline, `f ∝ E^{0.044}`, gives `f ≈ 0.54` at the bounds' drives: ~5% in `ε`.
 6. **A pre-recombination constraint region reopens, in part.** HHS's argument made the resonant
    spectral-distortion constraints look dead, and our own earlier work agreed. With the
-   measured `f`, a crude distortion budget is met at `ε ≈ 1e-10` (`z = 10⁶`) to `1.5e-12`
+   measured `f`, a crude distortion budget is met at `ε ≈ 1.2e-10` (`z = 10⁶`) to `1.9e-12`
    (`z = 3×10³`). Two regimes differ:
    - `z ≳ 10⁵` (`m ≳ 6e-7 eV`): Compton cooling carries the heat away, and the thermostatted
      kinetic run supports steady absorption. Coulomb collisions, absent from all these
@@ -229,8 +229,8 @@ resonance, in two or three dimensions.
    - `z ≲ 10⁵` (`m ≲ 6e-7 eV`): the plasma heats during the crossing, and the heating-induced
      relativistic shift of the plasma frequency exceeds the turbulent linewidth, so the plasma
      detunes itself and `f` falls. A fluid model with this shift, validated against simulations
-     at shift-to-linewidth ratios of 2–50, gives `ε` weaker than the linear bound by `1.6×` at
-     `z = 10⁵`, `2.5×` at `3×10⁴`, `3.8×` at `10⁴`, `6.5×` at `3×10³` and `~10×` at the lowest
+     at shift-to-linewidth ratios of 2–50, gives `ε` weaker than the linear bound by `1.7×` at
+     `z = 10⁵`, `2.6×` at `3×10⁴`, `3.9×` at `10⁴`, `6.9×` at `3×10³` and `~10×` at the lowest
      mass of the FIRAS range, `10⁻⁹ eV`.
 7. **An analytic understanding of `f`.**
    - The mean-field derivation (Li's closure) gives `f = (2+D)/(4+D)`; it generalizes to
@@ -267,7 +267,7 @@ resonance, in two or three dimensions.
 ## What it rests on, and what is open
 
 - **Extrapolation in drive strength** (notebook 08). The runs span `E_DP = 1e-6–3e-4`; the
-  bounds need `2–6e-7`. `f` declines mildly towards weak drive. No single step is resolved,
+  bounds need `2–8e-7`. `f` declines mildly towards weak drive. No single step is resolved,
   but a fit over all drives prefers the decline; extrapolated to the bounds it gives
   `f ≈ 0.54`, which moves `ε` by ~5%.
 - **Extrapolation in `A`** (03, 05). It is tested to `A ≈ 35`, and the slow-sweep limit from

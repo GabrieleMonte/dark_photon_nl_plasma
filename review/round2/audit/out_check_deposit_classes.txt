@@ -1,0 +1,66 @@
+stored 2D fluid sweeps, standard parameters
+run                                     E_DP     A*   start  ignition pump peak       f
+Zp                                     1e-04    5.4   -3.71     -0.05     0.179   0.716
+Zp-s1                                  1e-04    5.4   -3.71     -0.04     0.181   0.687
+Zp-s2                                  1e-04    5.4   -3.71     -0.06     0.170   0.632
+Z2d-w1e-8                              1e-04    5.4   -7.43     -0.07     0.178   0.673
+Znum-dt2-s0                            1e-04    5.4   -3.71     -0.05     0.179   0.694
+Znum-dt2-s1                            1e-04    5.4   -3.71     -0.04     0.181   0.722
+Znum-dt2-s2                            1e-04    5.4   -3.71     -0.06     0.170   0.652
+Znum-dx3-s0                            1e-04    5.4   -3.71     -0.07     0.157   0.664
+Znum-dx3-s1                            1e-04    5.4   -3.71     -0.05     0.178   0.673
+Znum-dx3-s2                            1e-04    5.4   -3.71     -0.07     0.156   0.619
+Z2d-w3e-9                              1e-04    9.8   -7.43     -0.42     0.009   0.540
+Z2d-w1e-9                              1e-04   17.0   -7.43     -0.61     0.002   0.578
+ZA40                                   1e-04   38.1   -3.71     -0.72     0.001   0.573
+Zw3e-5-A6                              3e-05    5.1   -7.46     -0.05     0.189   0.706
+Zw3e-5-A6-s1                           3e-05    5.1   -7.46     -0.06     0.180   0.698
+Zw3e-5-A11                             3e-05   10.3   -7.46     -0.46     0.006   0.584
+Zw1e-5-A6                              1e-05    5.2   -7.41     -0.11     0.131   0.644
+Zw3e-6-A6                              3e-06    5.9   -1.53     -0.53     0.025   0.578
+Zw1e-6-A6                              1e-06    6.3   -1.43     -0.59     0.019   0.563
+Zh                                     3e-04   11.2   -1.69     -0.82     0.005   0.632
+Zh-s1                                  3e-04   11.2   -1.69     -0.77     0.005   0.659
+Zh-s2                                  3e-04   11.2   -1.69     -0.88     0.004   0.526
+Zheat-ref                              3e-04   11.2   -1.69     -0.82     0.004   0.575
+Zheat-ref-s1                           3e-04   11.2   -1.69     -0.82     0.004   0.570
+ZheatL-ref                             3e-04   11.2   -1.69     -0.83     0.004   0.578
+
+test sweeps (E_DP = 1e-4, wdot = 1e-8, the Zp grid)
+run                                     E_DP     A*   start  ignition pump peak       f
+sweep_start-1.50_Ws1e-12_seed0         1e-04    5.4   -1.50     -0.11     0.134   0.628
+sweep_start-1.50_Ws1e-12_seed1         1e-04    5.4   -1.50     -0.11     0.129   0.662
+sweep_start-1.50_Ws1e-12_seed2         1e-04    5.4   -1.50     -0.12     0.136   0.621
+sweep_start-3.71_Ws1e-06_seed0         1e-04    5.4   -3.71      +nan     0.068   0.682
+sweep_start-3.71_Ws1e-06_seed1         1e-04    5.4   -3.71      +nan     0.072   0.600
+sweep_start-3.71_Ws1e-06_seed2         1e-04    5.4   -3.71      +nan     0.068   0.575
+sweep_start-3.71_Ws1e-12_seed0         1e-04    5.4   -3.71     -0.04     0.179   0.694
+
+kinetic sweeps (2D PIC)
+run                                     E_DP     A*   start  ignition pump peak       f
+P1                                     1e-04    5.4   -3.71      +nan     0.016   0.604
+H3                                     3e-04   11.2   -1.69      +nan     0.003   0.504
+H3-cool                                3e-04   11.2   -1.69      +nan     0.002   0.454
+
+fluid runs with E_DP <= 1e-4, grouped by pump peak [Q_lin]: mean f +- scatter
+  pump peak 0.15 to 1.00: 0.679 +- 0.031 (n = 13)
+  pump peak 0.10 to 0.15: 0.639 +- 0.018 (n = 4)
+  pump peak 0.03 to 0.10: 0.619 +- 0.056 (n = 3)
+  pump peak 0.00 to 0.03: 0.569 +- 0.016 (n = 6)
+
+plateau (pump peak < 0.03 Q_lin), fluid, by drive:
+  E_DP = 3e-04: 0.590 +- 0.048 (n = 6)
+  E_DP = 1e-04: 0.564 +- 0.020 (n = 3)
+  E_DP = 3e-05: 0.584 +- nan (n = 1)
+  E_DP = 3e-06: 0.578 +- nan (n = 1)
+  E_DP = 1e-06: 0.563 +- nan (n = 1)
+  all with E_DP <= 1e-4: 0.569 +- 0.016 (n = 6)
+
+kinetic runs against fluid runs of the same drive:
+  P1       f = 0.604, pump peak 0.016; fluid at the same sweep rate 0.673 +- 0.033 (n = 10); fluid of the same class 0.564 +- 0.020 (n = 3): +2.0 sigma
+  H3       f = 0.504, pump peak 0.003; fluid at the same sweep rate 0.590 +- 0.048 (n = 6); fluid of the same class 0.590 +- 0.048 (n = 6): -1.8 sigma
+  H3-cool  f = 0.454, pump peak 0.002; fluid at the same sweep rate 0.590 +- 0.048 (n = 6); fluid of the same class 0.590 +- 0.048 (n = 6): -2.9 sigma
+
+real	0m0.649s
+user	0m0.497s
+sys	0m0.117s

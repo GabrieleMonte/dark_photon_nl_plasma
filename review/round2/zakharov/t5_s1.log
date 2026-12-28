@@ -1,0 +1,48 @@
+done in 370 s; budget_err/Q_in = -3.0e-05
+Delta = -1.0e-03 ( -1.72 zeta_1D): f = Q_in/Q_lin = 0.0001, Q_loss/Q_lin = 0.0000, W0 = 9.97e-05, Ws = 5.48e-13, nu_rms = 3.57e-11
+Delta = +0.0e+00 ( +0.00 zeta_1D): f = Q_in/Q_lin = 0.1043, Q_loss/Q_lin = 0.0425, W0 = 1.60e-03, Ws = 9.54e-02, nu_rms = 1.20e-02
+Delta = +1.0e-03 ( +1.72 zeta_1D): f = Q_in/Q_lin = 0.1127, Q_loss/Q_lin = 0.0668, W0 = 8.69e-04, Ws = 7.11e-02, nu_rms = 8.56e-03
+Delta = +2.0e-03 ( +3.44 zeta_1D): f = Q_in/Q_lin = 0.1350, Q_loss/Q_lin = 0.0821, W0 = 3.93e-03, Ws = 7.92e-02, nu_rms = 9.14e-03
+Delta = +3.0e-03 ( +5.16 zeta_1D): f = Q_in/Q_lin = 0.1770, Q_loss/Q_lin = 0.1026, W0 = 1.76e-02, Ws = 9.93e-02, nu_rms = 9.80e-03
+Delta = +4.0e-03 ( +6.88 zeta_1D): f = Q_in/Q_lin = 0.2076, Q_loss/Q_lin = 0.1285, W0 = 1.27e-02, Ws = 1.12e-01, nu_rms = 1.07e-02
+Delta = +5.0e-03 ( +8.60 zeta_1D): f = Q_in/Q_lin = 0.2659, Q_loss/Q_lin = 0.1760, W0 = 5.22e-03, Ws = 1.36e-01, nu_rms = 1.20e-02
+Delta = +6.0e-03 (+10.33 zeta_1D): f = Q_in/Q_lin = 0.4162, Q_loss/Q_lin = 0.3153, W0 = 3.61e-02, Ws = 1.22e-01, nu_rms = 1.36e-02
+Delta = +7.0e-03 (+12.05 zeta_1D): f = Q_in/Q_lin = 0.6797, Q_loss/Q_lin = 0.5675, W0 = 1.89e-02, Ws = 1.57e-01, nu_rms = 1.44e-02
+Delta = +8.0e-03 (+13.77 zeta_1D): f = Q_in/Q_lin = 0.7270, Q_loss/Q_lin = 0.6527, W0 = 4.74e-05, Ws = 1.17e-01, nu_rms = 9.60e-03
+Delta = +9.0e-03 (+15.49 zeta_1D): f = Q_in/Q_lin = 0.7283, Q_loss/Q_lin = 0.6684, W0 = 3.43e-03, Ws = 9.06e-02, nu_rms = 8.69e-03
+Delta = +1.0e-02 (+17.21 zeta_1D): f = Q_in/Q_lin = 0.7286, Q_loss/Q_lin = 0.6793, W0 = 2.59e-03, Ws = 7.47e-02, nu_rms = 7.96e-03
+Exception ignored in atexit callback <bound method PyMon.report_modules_matched of <nersc_pymon.PyMon object at 0x7f0d61167230>>:
+Traceback (most recent call last):
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 224, in report_modules_matched
+    self._report_modules("module-match", self.modules)
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 213, in _report_modules
+    dict(name=name, version=_get_module_version(name))
+  File "/opt/nersc/pymon/nersc_pymon/__init__.py", line 65, in _get_module_version
+    version = sys.modules[name].__version__
+  File "<frozen importlib.util>", line 209, in __getattribute__
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/__init__.py", line 10, in <module>
+    from cupyx import linalg  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/__init__.py", line 4, in <module>
+    from cupyx.linalg import sparse  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/sparse/__init__.py", line 5, in <module>
+    from cupyx.linalg.sparse._solve import lschol  # NOQA
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/linalg/sparse/_solve.py", line 8, in <module>
+    from cupyx.scipy import sparse
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/cupyx/scipy/__init__.py", line 10, in <module>
+    import scipy as _scipy
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/__init__.py", line 83, in <module>
+    from scipy._lib._ccallback import LowLevelCallable
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/_lib/__init__.py", line 12, in <module>
+    from scipy._lib._testutils import PytestTester
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/site-packages/scipy/_lib/_testutils.py", line 14, in <module>
+    from concurrent.futures import ThreadPoolExecutor
+  File "<frozen importlib._bootstrap>", line 1429, in _handle_fromlist
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/concurrent/futures/__init__.py", line 50, in __getattr__
+    from .thread import ThreadPoolExecutor as te
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/concurrent/futures/thread.py", line 37, in <module>
+    threading._register_atexit(_python_exit)
+  File "/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/lib/python3.13/threading.py", line 1506, in _register_atexit
+    raise RuntimeError("can't register atexit after shutdown")
+RuntimeError: can't register atexit after shutdown

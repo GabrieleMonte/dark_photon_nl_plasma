@@ -1,0 +1,16 @@
+Z0 validation of zakharov.py
+  [PASS] V1 Stage I t^2 law: max rel err W0 = 5.7e-14, P_in = 2.9e-14
+  [PASS] V2 plasmon number: relative drift 4.0e-12 over t = 3000 (nu_rms = 1.1e-04)
+  [PASS] V3 budget identity: max |budget_err|/Q_in = 3.5e-04 (dt=1), 2.7e-05 (dt=0.5), order 3.7; Q_in = 5.826e+00, Q_loss = 5.552e+00, max Ws = 6.51e-01
+  [PASS] V4 MI growth rate (1D): k = 0.0275, analytic 8.3778e-04, measured 8.3769e-04 (0.0%)
+  [PASS] V4 MI growth rate (2D): k = 0.0275, analytic 8.3778e-04, measured 8.3769e-04 (0.0%)
+  [PASS] V5 perpendicular mode inert: amplitude ratio after 12 parallel e-folds: 1.000
+6/6 passed
+  MI scan: m =  4, k = 0.0157, analytic 6.2918e-04, measured 6.2917e-04 (-0.00%)
+  MI scan: m =  5, k = 0.0196, analytic 7.3715e-04, measured 7.3721e-04 (+0.01%)
+  MI scan: m =  6, k = 0.0236, analytic 8.1004e-04, measured 8.1013e-04 (+0.01%)
+  MI scan: m =  7, k = 0.0275, analytic 8.3778e-04, measured 8.3769e-04 (-0.01%)
+  MI scan: m =  8, k = 0.0314, analytic 8.0630e-04, measured 8.0640e-04 (+0.01%)
+  MI scan: m =  9, k = 0.0353, analytic 6.8997e-04, measured 6.9004e-04 (+0.01%)
+  MI scan: m = 10, k = 0.0393, analytic 4.0447e-04, measured 4.0448e-04 (+0.00%)
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/zakharov_validation_rerun.json  (1412 s)

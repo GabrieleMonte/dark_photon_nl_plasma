@@ -1,0 +1,30 @@
+1. 1D sweeps continued to |Delta| = 1.2e-2 after the crossing (E_DP = 1e-4); columns at |Delta| = 4e-3 (production end), 8e-3 and the end
+   wdot      dt  seed     L   f(4e-3)   stored   f(8e-3)   f(end)  loss(end)  budget
+   +1e-08  1   0    1024   0.2509   0.2509    0.6462   0.6511   0.6099   -3e-06
+   -1e-08  1   0    1024   0.1360   0.1360    0.4485   0.9420   0.9126   -1e-06
+   +1e-07  1   0    1024   1.2518   1.2518    1.4788   1.5009   0.8625   -1e-06
+   +1e-08  1   0    2048   0.2544      -      0.7417   0.7445   0.7049   -3e-06
+   +1e-08  1   1    1024   0.2880      -      0.7986   0.8018   0.7594   -4e-06
+   +1e-08  1   2    1024   0.2799      -      0.9459   0.9527   0.9137   -3e-06
+   +1e-09  2   0    1024   0.1000   0.1000    0.7625   0.7754   0.7724   -2e-05
+   +3e-09  1   0    1024   0.1247   0.1253    0.7751   0.7804   0.7701   -7e-07
+   +3e-09  2   0    1024   0.1253   0.1253    0.7615   0.9880   0.9797   -2e-05
+
+2. 2D sweeps continued from the production checkpoints
+   cont-Z2d-w1e-8: f = 0.6730 at |Delta| = 4e-03 (production end), 0.6723 at 1.2e-02; range over the continuation 0.6720 to 0.6730
+   cont-Zrev-2D: f = 0.3374 at |Delta| = 2e-03 (production end), 0.3357 at 1.2e-02; range over the continuation 0.3345 to 0.3382
+
+3. Reversed 2D sweeps (N = 256, L = 512, start at Delta = +2e-3)
+   wdot      A     ignition [zeta]   f(-2e-3)   f(end)   end Delta
+   -1e-08   6.3      +0.40         0.3375    0.3375   -2.0e-03   Zrev-2D (stored)
+   -3e-09  11.5      +0.85         0.4402    0.4404   -4.0e-03   rev-w3e-9
+   -1e-09  19.9      +1.28         0.5555    0.5555   -2.0e-03   rev-w1e-9
+
+4. Heated sweeps with the relativistic shift (E_DP = 3e-4, wdot = 1e-8)
+   unheated reference f_ref = 0.5724 (two seeds); model f(0, 0) = 0.6008
+   heat-twin: f = 0.6860, f/f_ref = 1.198, measured D = 1.125, theta_max = 3.21; model f/f(0) = 1.173
+   case         D      sigma   sigma D   f       f/f_ref   model    model/run
+   heat-z1e5    1.125   2.786    3.13   0.1992  0.348     0.374    1.08
+   heat-coded   0.501   3.315    1.66   0.3123  0.546     0.624    1.14
+   heat-R25     7.289   3.430   25.00   0.0479  0.084     0.094    1.12
+   weakening at z = 1e5 implied by the run at the corrected point: (f_inf f/f_ref)^-1/2 = 2.25 (corrected solve 2.16, as coded 1.69; sigma = 2.786)

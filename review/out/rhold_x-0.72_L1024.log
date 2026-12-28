@@ -1,0 +1,14 @@
+  t = 5.000e+04 of 6.438e+05, Ws = 2.46e-13, 75 steps/s
+  t = 1.000e+05 of 6.438e+05, Ws = 2.36e-13, 75 steps/s
+  t = 1.500e+05 of 6.438e+05, Ws = 2.12e-13, 75 steps/s
+  t = 2.000e+05 of 6.438e+05, Ws = 1.88e-13, 75 steps/s
+  t = 2.500e+05 of 6.438e+05, Ws = 1.76e-13, 75 steps/s
+  t = 3.000e+05 of 6.438e+05, Ws = 3.85e-13, 75 steps/s
+  t = 3.500e+05 of 6.438e+05, Ws = 1.22e-11, 77 steps/s
+  t = 4.000e+05 of 6.438e+05, Ws = 6.31e-10, 80 steps/s
+  t = 4.500e+05 of 6.438e+05, Ws = 3.21e-08, 78 steps/s
+  t = 5.000e+05 of 6.438e+05, Ws = 1.60e-06, 77 steps/s
+  t = 5.500e+05 of 6.438e+05, Ws = 1.02e-04, 76 steps/s
+  t = 6.000e+05 of 6.438e+05, Ws = 1.63e-02, 75 steps/s
+hold at x = -0.72, L = 1024: W0 at start of hold 1.105e-02 (adiabatic 1.013e-02), Ws start/end of hold 2.15e-13/1.48e-02, late-half <P_in> = 8.562e-07, max nu_rms 9.34e-03, wall 2.35 h
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/rhold_x-0.72_L1024_seed0.npz

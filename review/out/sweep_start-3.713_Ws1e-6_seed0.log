@@ -1,0 +1,5 @@
+  t =    100000.0  W0 = 1.389e-03  Ws = 2.306e-07  Q_in = 1.389e-03  [96 steps/s]
+  t =    200000.0  W0 = 2.581e-02  Ws = 3.350e-02  Q_in = 1.878e-01  [97 steps/s]
+  t =    300000.0  W0 = 4.566e-03  Ws = 3.813e-02  Q_in = 1.012e+00  [98 steps/s]
+start -3.71 Delta_th, Ws0 = 1e-06, seed 0: f = 0.6821, max W0/Q_lin = 0.068, budget_err/Q_in = -5.4e-05, wall 1.04 h
+Wrote /global/u1/g/gab97/entity/dark_photon_nl_plasma/review/out/sweep_start-3.71_Ws1e-06_seed0.npz

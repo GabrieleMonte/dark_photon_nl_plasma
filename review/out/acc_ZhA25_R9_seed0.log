@@ -1,0 +1,23 @@
+acc_ZhA25_R9_seed0: E_DP = 0.0003, wdot = 2.5e-09, A = 25.3, Q_lin = 56.55 W_*, C = 141.4 W_*, rel_shift = 0.02844, 1137600 steps
+  t =    113760.0  Q_in/Q_lin = 0.0003  theta - 1 = 0.0000  [8 min]
+  t =    227520.0  Q_in/Q_lin = 0.0001  theta - 1 = 0.0000  [16 min]
+  t =    341280.0  Q_in/Q_lin = 0.0010  theta - 1 = 0.0000  [23 min]
+  t =    455040.0  Q_in/Q_lin = 0.0334  theta - 1 = 0.0128  [31 min]
+  t =    568800.0  Q_in/Q_lin = 0.1003  theta - 1 = 0.0393  [39 min]
+  t =    682560.0  Q_in/Q_lin = 0.1702  theta - 1 = 0.0674  [47 min]
+  t =    796320.0  Q_in/Q_lin = 0.1885  theta - 1 = 0.0751  [55 min]
+  t =    910080.0  Q_in/Q_lin = 0.1900  theta - 1 = 0.0759  [62 min]
+  t =   1023840.0  Q_in/Q_lin = 0.1902  theta - 1 = 0.0759  [70 min]
+  t =   1137600.0  Q_in/Q_lin = 0.1901  theta - 1 = 0.0759  [78 min]
+  t =   1251360.0  Q_in/Q_lin = 0.1902  theta - 1 = 0.0759  [86 min]
+  t =   1365120.0  Q_in/Q_lin = 0.1900  theta - 1 = 0.0759  [93 min]
+  t =   1478880.0  Q_in/Q_lin = 0.1903  theta - 1 = 0.0760  [101 min]
+  t =   1592640.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [109 min]
+  t =   1706400.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [116 min]
+  t =   1820160.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [124 min]
+  t =   1933920.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [131 min]
+  t =   2047680.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [139 min]
+  t =   2161440.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [146 min]
+  t =   2275200.0  Q_in/Q_lin = 0.1906  theta - 1 = 0.0761  [153 min]
+acc_ZhA25_R9_seed0: f = 0.1906, theta_end - 1 = 0.0761, final shift = 1.71 zeta0, max W0/Q_lin = 0.001, budget_err/Q_in = -6.8e-04, heat closure -5.1e-12, wall 2.56 h
+Wrote /pscratch/sd/g/gab97/dark_photon_nl_plasma/review/acc_ZhA25_R9_seed0.npz

@@ -1,0 +1,8 @@
+T3 static 1D soliton
+  [PASS] T3 soliton: Omega = 1.40625e-03 (analytic 1.40625e-03, +0.00%), max shape error 3.5e-12 of the amplitude after Omega t = 8.4
+T2 (gamma = 1 |zeta0| only) on the Zh window
+  [PASS] T2 gamma = 1 |zeta0|: f = 0.7106, truncated Lorentzian 0.7104 (276 s)
+
+real	4m42.245s
+user	4m41.499s
+sys	0m0.457s

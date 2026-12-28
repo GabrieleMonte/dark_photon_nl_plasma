@@ -1,0 +1,2 @@
+T1 undamped linear sweep against the Fresnel integral
+  [PASS] T1 Z2d-w1e-7: W0(end)/Q_lin = 0.925789, Q_in(end)/Q_lin = 0.925789, Fresnel 0.925789 (window -13..+13 sqrt(wdot))

@@ -1,0 +1,295 @@
+{
+ "H0": 1.43562e-18,
+ "00_overview": [
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "42 sweeps with a table; 36 start their collapse before the crossing (max W0/Q_lin <= 0.25).\nHeadline:\n  zak2d: 29 collapse-first sweeps, f = 0.526 to 0.747 at A = 4.9 to 34.9\n  zak3d: 1 collapse-first sweeps, f = 0.614 to 0.614 at A = 4.6 to 4.6\n  espic: 3 collapse-first sweeps, f = 0.454 to 0.604 at A = 7.0 to 12.6\n  zak1d: 3 collapse-first sweeps, f = 0.100 to 0.251 at A = 5.8 to 18.4\n  slow-sweep limit from the 2D detuning scan: f_inf = 0.57 +- 0.12\n  slow-sweep limit from the 3D detuning scan: f_inf = 0.57 +- 0.08\n  2D/3D/PIC deposit over Li's estimate: Q_in/Q_Li = 8.1 to 75.9\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: the collapse-first sweeps deposit f = zak2d 0.53-0.75 (29), zak3d 0.61-0.61 (1), espic 0.45-0.60 (3) for A = 4.6 to 34.9, against the slow-sweep limits f_inf = 0.57 +- 0.12 (2D) and 0.57 +- 0.08 (3D); the 3 drained 1D sweeps fall to 0.100-0.251. Li's estimate gives 0.008-0.076 of Q_lin for the same 2D/3D/PIC sweeps. The 5 collapse-after sweeps (2D, 3D) end at f = 0.92-1.46, close to or above the linear value.\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n87 runs; 34 distinct Slurm jobs with a cost, 64.4 node-hours in total; 13 runs without a cost entry (login node or not recorded): Z1a-1D, Z2d-1D-w1e-7, Z2d-1D-w1e-8, Z1a, Z2d-w1e-7, Zp, Z3d-2d-fixed, Z3d-2d-A4, Zstrong-fixed, Zstrong-A6, Zo-fixed, Zo-A2, Zo-A4\nMissing: none\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  }
+ ],
+ "07_heating_and_compton": [
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "deposited fraction f = 0.6; budget Delta rho/rho_gamma = 6e-05\nturbulent linewidth |zeta| = 6.3e-04 (E_DP/1e-4)^0.7 omega_p\ndeposit spread over 2.4 |zeta| of sweep; redshifts [1000000.0, 300000.0, 100000.0, 30000.0, 10000.0, 3000.0]\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: the Compton drag is at most 0.026 of the turbulent width (at z = 1e+06) and falls steeply with time: negligible at every redshift. The electron temperature rise is Delta T_e/T_gamma <= 0.46 for z >= 1e+05 (T_e clamped by Compton cooling) and 6.5 to 1200 for z <= 3e+04 (strong heating); it reaches 1 at z = 7.0e+04, m = 3.5e-07 eV.\nThe deposit time is at least 148 relaxation times, and nu_ei x deposit time = 9e+06 to 4e+07.\n",
+   "error": ""
+  },
+  {
+   "stdout": "|zeta| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6; Q_lin = 14.14 W_*\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "fluid twin: f = 0.632, 0.659, 0.526; mean 0.605, seed scatter 0.070 = 11.6% (3 seeds)\nf(T_e free)/f(T_e held) - 1 = +11.1%; scatter of the ratio of two single runs = 16.4%; difference = 0.7 sigma\n2 sigma interval of the effect of heating on f: -22% to +44%\nkinetic over fluid (3-seed mean): 0.75 (T_e held), 0.83 (T_e free)\n",
+   "error": ""
+  },
+  {
+   "stdout": "Result: no shutoff. With the electrons heated 4.6x during the crossing the sweep deposits f = 0.504, against 0.454 with T_e held: the heated run is +11% higher, not lower. This difference is not resolved: it is 0.7 sigma of the 16% scatter expected between two single runs. The pair shows that heating changes f by +11% +- 16%; it excludes a reduction of f by more than 22% at 2 sigma.\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: in the heated run the electrons end at T_e = 4.57 T_0. 55% of their energy is above 10 sigma_core (70% of the energy gained), and the core heats to 1.99 T_0. The ions heat by +3.0%, so T_e/T_i = 4.44. With T_e held the tail holds 11% of the electron energy, the core cools to 0.85 T_0 and the ions end at 0.993 T_0.\n",
+   "error": ""
+  },
+  {
+   "stdout": "|zeta0| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6\nL = 1536: reference f = 0.5724 (mean of Zheat-ref, Zheat-ref-s1)\nL = 3072: reference f = 0.5779 (mean of ZheatL-ref)\njobs (wall time, one A100 each): zak_heat 1.4 h, zak_heat_s1 1.0 h, zak_heatL 4.6 h\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\npooled seed scatter of one run on the medium grid: 0.0216 = 3.8% of the reference (3 pairs); Zh three-seed scatter (smaller box): 11.6%\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\nexcluded (outside the resolved conditions): ZheatL-C30\nkept but with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30\n",
+   "error": ""
+  },
+  {
+   "stdout": "a = 0.3546; f_inf = 0.567 (scan), f(0) = 0.601 (clipped profile)\n<IPython.core.display.Markdown object>\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: heating does not shut the absorption off in the fluid model. With T following the local power (Compton-balanced), f rises by +32% +- 4% at peak theta ~ 6 and +36% +- 5% at peak theta ~ 32 (two-seed means; 2.1 and 2.3 sigma even on the larger Zh scatter of 12%). With the heat accumulating, f changes by -8% at theta = 4.1 and +21% at theta = 34.5 (single seeds). Kept, with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30. Excluded: ZheatL-C30 (box 0.25 of the rule at the peak, budget closes to 1.5% only, pump stores 0.28 of Q_lin (collapse after the crossing)). The quasi-static model at the mean heating of G1 (z <= 1e+05) gives f/f(0) - 1 = +9%, +39%, +51%, +50% for D = 0.46, 6.5, 75, 1.2e+03, and at the mean heating of the kept Compton-balanced runs +25%, +40%, +26%, +40% against the measured +28%, +34%, +36%, +38%.\nCaveat (G6): the rise holds only while the relativistic shift of the Langmuir frequency that the heating produces, (5/4) dT/m_e c^2, stays small against the linewidth. With the shift at R = 1.9, 9.7, 48 times |zeta0| at the mean heating of Zheat-C10, the same sweep gives f/f_ref = 0.41, 0.15, 0.05 instead.\n",
+   "error": ""
+  },
+  {
+   "stdout": "collisionless reference (Zh seeds): f = 0.605 +- 0.070 (3 seeds)\nbefore recombination: nu_ei/(2|zeta|) = 0.0039, 0.0048, 0.0058, 0.0071, 0.0083, 0.0094 at z = 1e+06, 3e+05, 1e+05, 3e+04, 1e+04, 3e+03\nwindow: x_lo = 1.50, x_hi = 3.00 |zeta0|\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: at nu_ei/(2|zeta0|) = 0.01, next to the pre-recombination 0.004-0.009, f = 0.542 against the collisionless 0.605 +- 0.070 (-0.9 sigma): the effect of collisions at the real value is within the seed scatter. Stronger damping only pushes f towards the linear value: at 1 the turbulence is absent (max nu_rms = 1e-10, against 2e-02 for Zh) and f = 0.7106, against 0.7104 for a linear line of half width nu_ei/2 in the same window (+2.8e-04 relative).\n",
+   "error": ""
+  },
+  {
+   "stdout": "before recombination (G1), R = 0.095 at z = 1e6, 0.49 at z = 3e5, 2.1 at z = 1e5, 11 at z = 3e4, 50 at z = 1e4, 2.7e+02 at z = 3e3\nD = 7.18 (Zheat-C10); f_ref = 0.5724 (mean of Zheat-ref, Zheat-ref-s1); heated without the shift f = 0.7790 (mean of Zheat-C10, Zheat-C10-s1)\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "model without the shift at D = 7.18: f/f(0) = 1.395 (G4 model: 1.395); f(0) = 0.6008\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: relativistic self-detuning reverses the effect of heating. With the shift at R = 1.9, 9.7, 48 times the linewidth, the Compton-balanced sweep deposits f = 0.236, 0.083, 0.031, i.e. f/f_ref = 0.41, 0.15, 0.05, against 1.36 heated without the shift (two-seed means); the peak theta falls from 34.2 to 8.7, 4.6, 3.2 and the mean theta from 7.79 to 2.93, 1.60, 1.18. The quasi-static model with the shift gives f/f(0) = 0.41, 0.15, 0.07 (model/run = 0.99, 1.05, 1.26). Before recombination (G1) the shift exceeds the linewidth for z <= 1e+05.\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  }
+ ],
+ "08_weak_drive": [
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "drives of the pre-recombination bounds (f = 0.6, z = 3e+03 to 1e+06): E_DP = 1.8e-07 to 6.4e-07\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "(i) direct fit: ratio ~ E_DP^0.71 +- 0.07; ratio = 1 at E_DP = 5.2e-06\n(ii) linewidth law |zeta| ~ E_DP^0.709: ratio ~ E_DP^0.58, anchored at E_DP = 3e-06; ratio = 1 at E_DP = 4.8e-06\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: the pump ratio falls from 9.4 at E_DP = 1e-04 to 0.76 at 3e-06 and crosses one at E_DP = 5.2e-06 (fit) to 4.8e-06 (linewidth law). The tested drives above 3e-6 are supersonic; the weakest sits at the line. At the drives of the bounds (1.8e-07 to 6.4e-07) the ratio extrapolates to 0.09-0.23 (fit) or 0.15-0.31 (linewidth law): subsonic either way.\n",
+   "error": ""
+  },
+  {
+   "stdout": "|zeta|(3e-6) measured = 5.212e-05; predicted from ('Z1a', 'Zw3e-5-fixed', 'Zw1e-5-fixed') (|zeta| ~ E_DP^0.704) = 5.312e-05; measured/predicted = 0.981\nwith the fourth drive: |zeta| ~ E_DP^0.709 +- 0.007\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "Result: at E_DP = 3e-6 the linewidth is 5.21e-05, 0.98 of the power-law prediction. The sweep at A = 5.9 deposits f = 0.578, with a history of the same shape as at stronger drive. The pump stores at most 0.025 Q_lin (<= 0.25: collapse starts first), against 0.13-0.19 at the stronger drives. Ws/W0 = 2.7, 3.9, 3.6, 3.4 at 1e-04, 3e-05, 1e-05, 3e-06.\n",
+   "error": ""
+  },
+  {
+   "stdout": "linewidth from the power law at E_DP = 1e-06: |zeta| = 2.405e-05; pump ratio there: 0.31 (fit), 0.40 (linewidth law)\n<IPython.core.display.Markdown object>\nResult: below the line, at E_DP = 1e-06 and A = 6.0, the sweep deposits f = 0.563; max W0/Q_lin = 0.019 (collapse-first).\n",
+   "error": ""
+  },
+  {
+   "stdout": "seed scatter of a single sweep (Zp, Zp-s1, Zp-s2): 6.3%\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "weighted fit: f ~ E_DP^p with p = +0.044 +- 0.014 (3.2 sigma from zero); unweighted: p = +0.049 +- 0.012, f(3e-07) = 0.53\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result: at A ~ 6 the fraction is f = 0.678, 0.702, 0.644, 0.578, 0.563 at E_DP = 1e-04, 3e-05, 1e-05, 3e-06, 1e-06. The weighted fit gives f ~ E_DP^(+0.044 +- 0.014), 3.2 sigma from flat, and f = 0.54 +- 0.03 at E_DP = 3e-07: a bound would move by +5% in epsilon. The largest single step is 1.1 sigma of the seed scatter.\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\nH3: the note has no value for the queued run; see the section above.\n",
+   "error": ""
+  }
+ ],
+ "09_consequences_for_bounds": [
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Zw1e-6-A6: no fixed-resonance run, so no P_ss and no Q_Li; skipped\n32 collapse-first sweeps; collapse after the crossing (notebook 04), left out: Z2d-w1e-7, Z3d-2d-A4, Zstrong-A6, Zo-A2, Zo-A4\n<IPython.core.display.Markdown object>\n\u2020 P_ss from the fixed run of the 2D Zakharov twin (no ES PIC fixed run at this drive)\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "kappa = Q_in/Q_Li/(A f): 2.85 to 3.80 over 15 fixed runs, median 3.25 (the note: \"~2 A f\")\nplateau f_inf = 0.57 +- 0.12 (2D), 0.57 +- 0.08 (3D); largest tested A = 35\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "Result (computed): in the 32 collapse-first sweeps the deposit is 8 to 76 times Li's estimate, at A = 4.6 to 35. Q_in scales as wdot^-0.93 (collapse-first rates; -0.89 over all four), close to Q_lin (-1) and far from Q_Li (-1/2), so Q_in/Q_Li = kappa A f with kappa = 2.9-3.8. Relative to linear response a bound moves by f^-1/2 = 1.33 (f_inf) and 1.15-1.41 (f = 0.75-0.5).\nExtrapolated: at A = 1e+02 to 1e+04 the ratio is 1.8e+02 to 1.8e+04 (kappa A f_inf, median kappa = 3.25).\nQuoted, not recomputed: Li's linear-response curve is ~1e+03x tighter in epsilon than their quoted bound, so the bound tightens by ~300-1000x in epsilon.\n",
+   "error": ""
+  },
+  {
+   "stdout": "budget Delta rho/rho_gamma = 6e-05; reference f = 0.6; turbulent |zeta| = 6.3e-04 (E_DP/1e-4)^0.7\n1D-like: f = 0.1 at A = 18.4, Q_in ~ wdot^-s with s = (0.43, 0.6)\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "epsilon = 1e-08; budget = 1.77e+05 eps_th at every redshift (eps_th = 1.5 n_e T_e)\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result (computed): with f = 0.6 the budget is met at epsilon = 1.5e-12 (z = 3e+03) to 9.8e-11 (z = 1e+06), 1.29 times the linear value; with f_inf = 0.57 it is +3% higher. The drive there is E_DP = 1.8e-07 to 6.4e-07, with A_col = 84-296 and A_nl = 2.2e+04-3.1e+04. A 1D-like f(A) would give epsilon = 3.3e-10 to 3.5e-07.\nHeating: Delta T_e/T_gamma exceeds the tested 3.6 for z < 3.9e+04 (m < 1.4e-07 eV).\n",
+   "error": ""
+  },
+  {
+   "stdout": "MW: 401 points, 94 in M_FIRAS; eps there 1.1e-12 to 2.0e-10\nArias: 228 points, 40 in M_FIRAS; eps there 5.1e-13 to 2.2e-10\n<IPython.core.display.Markdown object>\n",
+   "error": ""
+  },
+  {
+   "stdout": "4 resolved Compton-balanced sweeps: mean heating D up to 7.4 (peak theta up to 34)\n",
+   "error": ""
+  },
+  {
+   "stdout": "z_res over M_FIRAS: 1425 to 1.94e+06; largest deviation of 1+z from (m/m0)^(2/3): 1e-08\nP_LZ at the McDermott & Witte bound: 3.5e-05 at 1e-09 eV, 0.08 at 5e-05 eV\nf_inf = 0.567; model f(0) = 0.601; R = 1.000 to 1.508 for D = 5.7e-04 to 8.7e+03\nover M_FIRAS: D = 7.1e-04 to 6.9e+03, f without the shift = 0.567 to 0.855; D > 7.4 (model only) for m < 8.7e-08 eV\n  z = 1.42e+03: interpolated/direct - 1 = +4e-04 (D), +2e-04 (zeta)\n  z = 1.94e+06: interpolated/direct - 1 = +2e-06 (D), +1e-06 (zeta)\n",
+   "error": ""
+  },
+  {
+   "stdout": "self-consistent over M_FIRAS: f = 0.010 to 0.573, eps/eps_lin = 1.32 to 9.80, shift/linewidth at the bound 0.038 to 45 (without the feedback 0.038 to 7.7e+02); iterations 1-9\nf without the shift kept (R_0 < 0.5) for m >= 2.9e-06 eV (z >= 2.91e+05); there it differs from the self-consistent f by at most 0.1%\ngrid check: QS_GRID_I3 against an.QS_GRID, largest |F/F - 1| = 3.4e-03 at the 6 table masses\nG6: shift/linewidth R = 1.9, 9.7, 48; f/f_ref, runs 0.413, 0.146, 0.054; model 0.408, 0.153, 0.067; model/run 0.99, 1.05, 1.26\nshift/linewidth at the bound beyond the largest G6 value (48) for no mass\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\nweakening of the bound on eps, eps/eps_lin: 1.32 (m = 2.6e-06 eV) to 9.80 (m = 1.0e-09 eV); without the shift it would be 1.08-1.33; HHS quote >= 3000, i.e. 306-2271 times ours\n",
+   "error": ""
+  },
+  {
+   "stdout": "",
+   "error": ""
+  },
+  {
+   "stdout": "Result (computed): our f = 1 pipeline gives 0.66-0.83 of the McDermott & Witte epsilon and 1.29-1.73 of the Arias epsilon at the I2 redshifts. With the measured deposit and the relativistic self-detuning solved self-consistently, f = 0.010-0.573 over 1e-09-5e-05 eV and the linear FIRAS bound on epsilon weakens by 1.32 (m = 3e-06 eV) to 9.80 (m = 1e-09 eV, where the shift at the bound is 45 linewidths), against HHS's >= 3000 (quoted), i.e. 306-2271 times less. McDermott & Witte rescaled reaches epsilon = 1.0e-11 to 3.1e-10.\nThe shifted model reproduces the G6 runs at shift/linewidth = 1.9-48 to model/run = 0.99, 1.05, 1.26; the shift at the bound stays within the tested range at every mass.\n",
+   "error": ""
+  },
+  {
+   "stdout": "<IPython.core.display.Markdown object>\n",
+   "error": ""
+  }
+ ]
+}
