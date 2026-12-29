@@ -1,7 +1,8 @@
 % Notes on the analytic prediction of Sec. II A, to follow it in notes.tex via
 %   \input{sec_analytic_notes}
-% Numbers are from notebooks/03_swept_deposit.ipynb (checks C2, C4, C7-C9), corrected after
-% review/REVIEW.md and review/REVIEW_2.md with the runs in data/verification/.
+% Numbers are from notebooks/03_swept_deposit.ipynb (checks C2, C4, C7-C9) and
+% notebooks/09_consequences_for_bounds.ipynb, corrected after review/REVIEW.md, review/REVIEW_2.md
+% and review/REVIEW_3.md, with the runs in data/verification/.
 
 \section{Notes on the analytic prediction}
 \label{sec:analytic_notes}
@@ -9,105 +10,216 @@
 \subsection{Two corrections}
 
 Two slips in Sec.~\ref{sec:first_prediction} leave Eq.~\eqref{eq:f_D} unchanged. First, the
-stationary solution of Eq.~\eqref{eq:mean_field} gives $|\langle E\rangle_x|^2 = E_{\rm
-DP}^2/[4(\gamma^2+\Delta^2)]$ rather than the factor of $2$ in Eq.~\eqref{eq:stationary}, which only
-rescales $g$ and drops out of $f$. Second, $-E_{\rm DP}\,{\rm Im} \langle E\rangle_x$ in
-Eq.~\eqref{eq:P_loss_def} is the power the drive feeds into the uniform mode, $P_{\rm in}$, rather
-than the heat, so that the stationarity of Eq.~\eqref{eq:zakharov_energy_simple} gives $P_{\rm
-in}=P_{\rm transfer}$, while $P_{\rm transfer}=P_{\rm loss}$ in Eq.~\eqref{eq:closure_balance}
-follows from the stationarity of the nonuniform energy
-$\langle|\mathbf{E}-\langle\mathbf{E}\rangle_x|^2\rangle_x$ instead. Since all three powers coincide
-in the steady state, the result is unaffected.
+stationary solution of Eq.~\eqref{eq:mean_field} is $|\langle E\rangle_x|^2 = E_{\rm
+DP}^2/[4(\gamma^2+\Delta^2)]$, with a factor of $4$ rather than the $2$ of
+Eq.~\eqref{eq:stationary}, which only rescales $g$. Second, $-E_{\rm DP}\,{\rm Im}\langle
+E\rangle_x$ in Eq.~\eqref{eq:P_loss_def} is the power fed into the uniform mode, $P_{\rm in}$,
+rather than the heat, and $P_{\rm in} = P_{\rm transfer} = P_{\rm loss}$ follows from the
+stationarity of the uniform and nonuniform energies, so that Eq.~\eqref{eq:closure_balance} holds.
 
 \subsection{General closure: $f = 1 - p/2$}
 
-The derivation does not depend on the specific exponent of Ref.~\cite{Li:2026dnw}. For any power-law
-closure $\gamma = g\,|\langle E\rangle_x|^{2q}$, a change of variables from $\Delta$ to $\gamma$
-reduces Eq.~\eqref{eq:f_D} to a Beta-function integral, yielding
+For any power-law closure $\gamma = g\,|\langle E\rangle_x|^{2q}$, changing variables from $\Delta$
+to $\gamma$ reduces Eq.~\eqref{eq:f_D} to a Beta-function integral,
 \begin{equation}
     f = \frac{1+q}{1+2q} = 1 - \frac{p}{2}\,, \qquad |\zeta| \propto E_{\rm DP}^{\,p}\,,
     \qquad p = \frac{2q}{1+2q}\,,
 \label{eq:f_general}
 \end{equation}
-where $|\zeta| = E_{\rm DP}/(2|\langle E\rangle_x|)$ is the linewidth at exact resonance. Li's
-closure, $q = 2/D$, gives $p = 4/(4+D)$ and recovers Eq.~\eqref{eq:f_D}, while a linear line, $p =
-0$, deposits everything. Equation~\eqref{eq:f_general} thus ties the swept deposit to a single
-quantity measurable at fixed resonance: a line that narrows at weaker drive loses part of its wings,
-since off resonance the plasma responds as if driven more weakly.
+where $|\zeta| = E_{\rm DP}/(2|\langle E\rangle_x|)$ is the linewidth at resonance. Li's closure, $q
+= 2/D$, gives $p = 4/(4+D)$ and recovers Eq.~\eqref{eq:f_D}, while a linear line, $p = 0$, deposits
+everything. The swept deposit is thus fixed by a quantity measured at fixed resonance: a line that
+narrows at weaker drive loses part of its wings, where the plasma responds as if driven more weakly.
 
 In 2D we measure $p = 0.709 \pm 0.007$ over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$, so that
-Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$, above the slow-sweep limit $f_\infty = 0.559 \pm
-0.055$ that we rebuild from runs in which the drive arrives adiabatically (the earlier $0.567 \pm
-0.124$ rested on quiet scan points that only record the linear beat of a plasma switched on at fixed
-detuning). In 3D we find $p = 0.69$--$0.72$, but from two drives only, and the same pair of drives
-in 2D gives $p = 0.63$ or $0.86$ depending on the box, so the 3D exponent does not exclude Li's
-$4/7$. In addition, the only 3D sweep ignites at the crossing with $21\%$ of $Q_{\rm lin}$ in the
-pump and is therefore transitional rather than slow, leaving both the 3D exponent and the 3D
-slow-sweep limit open.
+Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$, against the slow-sweep limit $f_\infty = 0.559
+\pm 0.055$ of the runs in which the drive arrives adiabatically. In 3D two drives give $p =
+0.69$--$0.72$, but the same pair gives $0.63$ or $0.86$ in 2D depending on the box, so that Li's
+$4/7$ is not excluded. The only 3D sweep ignites at the crossing with $21\%$ of $Q_{\rm lin}$ in the
+pump, leaving the 3D slow-sweep limit open.
+
+\subsection{A general bound: $1/2 < f \le 1$}
+\label{sec:f_bound}
+
+We now show that the bounds implied by Eq.~\eqref{eq:f_general} hold for any closure whose damping
+does not decrease with the pump amplitude. We assume (i) that the pump follows the stationary
+response of Eq.~\eqref{eq:mean_field} across the whole line, which requires $A \gg 1$ and a plasma
+that is already turbulent on the approach, (ii) a closure $\gamma(W) \ge 0$ with $\gamma'(W) \ge 0$,
+where $W \equiv |\langle E\rangle_x|^2$, and (iii) a linear sweep, $\Delta = \alpha(t-t_c)$. The
+stationary state and the deposit are then
+\begin{equation}
+    W = \frac{E_{\rm DP}^2}{4\,[\gamma(W)^2+\Delta^2]}\,, \qquad
+    f = \frac{1}{\pi}\int_{-\infty}^{\infty} \frac{\gamma\,d\Delta}{\gamma^2+\Delta^2}\,,
+\label{eq:stationary_general}
+\end{equation}
+where the first relation has a unique solution, since $4W(\gamma^2+\Delta^2)$ increases with $W$, so
+that $W$ is even in $\Delta$ and decreases along the wing, and so does $\gamma$.
+
+With $\tan\theta = \Delta/\gamma$ and $s = -\ln\gamma$, the integrand becomes $d\theta -
+\tfrac{1}{2}\sin 2\theta\,ds$, and as $\theta$ runs from $0$ to $\pi/2$ along $\Delta \ge 0$,
+\begin{equation}
+    f = 1 - \frac{1}{\pi}\int \sin 2\theta\,ds
+      = 1 - \frac{2}{\pi}\int_0^{\pi/2} p(\theta)\,\sin^2\theta\,d\theta\,,
+\label{eq:f_weighted}
+\end{equation}
+where $p(\theta) \equiv ds/(\tan\theta\,d\theta) = 2q/(1+2q)$ is the local linewidth exponent, with
+$q = d\ln\gamma/d\ln W$ at $W(\theta)$. The swept deposit is thus one minus half the linewidth
+exponent averaged with the weight $(4/\pi)\sin^2\theta$, which favors the weakly driven wings, and
+reduces to Eq.~\eqref{eq:f_general} for a constant $p$. Since $\gamma$ decreases along the wing, $p
+\ge 0$ and $f \le 1$, with equality only for a constant damping, which is the Landau--Zener result.
+In addition, the stationary state reads $W = E_{\rm DP}^2\cos^2\theta/(4\gamma^2)$, and as $W$
+decreases along the wing, $p < 1$ and
+\begin{equation}
+    f > 1 - \frac{2}{\pi}\int_0^{\pi/2}\sin^2\theta\,d\theta = \frac{1}{2}\,.
+\label{eq:f_half}
+\end{equation}
+The limit $f = 1/2$ requires $W$ to stay constant across the line, which no single-valued
+$\gamma(W)$ achieves, and is approached only by a damping that switches on infinitely steeply at a
+threshold $W_{\rm th}$, with $\gamma \ge E_{\rm DP}/(2W_{\rm th}^{1/2})$ above it.
+
+The proof uses assumption (ii) only through the decrease of $W$ and of $\gamma$ along the wing,
+which the lower and the upper bound require, respectively, and a damping that decreases with
+amplitude can give $f > 1$, e.g.\ $f = 3/2$ for $\gamma \propto W^{-1/4}$. Numerically, the
+stationary model gives $f = 0.50$--$0.87$ for closures with a linear floor, saturation, exponential
+growth or a threshold, with the lower end for a nearly discontinuous threshold. A frequency shift
+$\delta\omega(W)$ leaves $f$ unchanged as long as $\Delta_{\rm eff} = \Delta - \delta\omega(W)$ is
+monotonic in $\Delta$, since $W$ is then even in $\Delta_{\rm eff}$ and the extra term integrates to
+zero over the line.
+
+The bound therefore fails only where an assumption does, and the simulations exhibit each case: (a)
+a quiet approach, through a late ignition or a fast sweep (the reversed 2D sweep at $A \simeq 5$, $f
+= 0.34$); (b) a pump that stores energy and releases it after the crossing (fast 1D sweeps, $f
+\simeq 1.5$); and (c) a shift set by the accumulated heat rather than by the instantaneous $W$, as
+in Sec.~\ref{sec:lya_bound}, or one that folds the response, which can lock the pump onto the
+resonance and push $f$ outside $[1/2, 1]$. The 2D slow-sweep limit, $f_\infty = 0.56$, satisfies
+Eq.~\eqref{eq:f_half}. Its $1.6\sigma$ distance from $1-p/2$ may come from the quiet approach or
+from the closure itself, which overestimates the off-resonance damping of the 2D scan by factors of
+$2$--$4.5$, so that $\gamma$ does not depend on $W$ alone.
 
 \subsection{Damping versus frequency shift}
 
-At exact resonance Eqs.~\eqref{eq:gamma_domega}--\eqref{eq:stationary} give $\gamma = P_{\rm
-in}/(2|\langle E\rangle_x|^2)$ and $|\zeta| = (\gamma^2+\delta\omega^2)^{1/2}$, so the
-fixed-resonance runs measure how much of the nonlinear response is damping and how much is the shift
-$\delta\omega$ neglected in Eq.~\eqref{eq:mean_field}. We find $\gamma/|\zeta| = 0.07$ in 1D,
-compared with $0.68$--$0.86$ in 2D and $0.90$--$0.94$ in 3D, while the nonuniform energy exceeds the
-uniform one by a factor of $15$ in 1D and $3$--$5$ in 2D and 3D. In 1D the modulational instability
-produces Langmuir solitons that store energy without dissipating it, so the closure of
-Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response at fixed
-resonance is almost purely a frequency shift.
+At exact resonance $\gamma = P_{\rm in}/(2W)$ and $|\zeta| = (\gamma^2+\delta\omega^2)^{1/2}$, so
+that the fixed-resonance runs separate the damping from the shift neglected in
+Eq.~\eqref{eq:mean_field}. We find $\gamma/|\zeta| = 0.07$ in 1D, against $0.68$--$0.86$ in 2D and
+$0.90$--$0.94$ in 3D. In 1D the modulational instability forms Langmuir solitons that store energy
+without dissipating it, $15$ times the uniform energy against $3$--$5$ in 2D and 3D, so that the
+collapse sink of Eq.~\eqref{eq:li_closure} is absent and the response is almost purely a shift.
 
-This does not make the 1D deposit smaller. The stored 1D sweeps, $f = 0.10$--$0.25$, end at
-$\Delta = +4\times10^{-3}\,\omega_p$ while still absorbing, and once continued to
-$1.2\times10^{-2}\,\omega_p$ the slow ones deposit $f = 0.65$--$0.99$, with as much scatter between
-seeds as between sweep rates, whereas the 2D deposit is complete at the same point ($0.673 \to
-0.672$). Most of the 1D deposit arrives late, $7$--$15$ linewidths past the crossing, through an
-absorption band that the 2D runs do not have, while the solitons still hold $W_s \simeq
-0.13\,W_*$, a few hundred times the 2D value.
+This does not make the 1D deposit smaller. The stored 1D sweeps, $f = 0.10$--$0.25$, stop at $\Delta
+= +4\times10^{-3}\,\omega_p$ while still absorbing, and once continued to
+$1.2\times10^{-2}\,\omega_p$ the slow ones deposit $f = 0.65$--$0.99$, whereas the 2D deposit is
+complete at that point ($0.673 \to 0.672$). Most of the 1D deposit arrives $7$--$15$ linewidths past
+the crossing, through an absorption band absent in 2D, so that a shift larger than the damping does
+not by itself reduce the deposit.
 
-\subsection{Frequency shift and sweep history}
+\subsection{Sweep history and ignition}
 
-A frequency shift alone does not change $f$. If $\delta\omega$ is a single-valued function of
-$|\langle E\rangle_x|^2$, which is even in $\Delta_{\rm eff} = \Delta + \delta\omega$, the change of
-variables $\Delta\to\Delta_{\rm eff}$ adds to Eq.~\eqref{eq:f_D} a term odd in $\Delta_{\rm eff}$
-that integrates to zero. The shift matters only through the history of the sweep: the plasma
-approaches the resonance in its quiet state and becomes turbulent only at an ignition detuning
-$\Delta_{\rm on}$, so that
+The quiet approach of point (a) enters through the detuning $\Delta_{\rm on}$ at which the plasma
+ignites,
 \begin{equation}
     f = \frac{1}{\pi}\int_{x_{\rm on}}^{\infty} dx\,\frac{\gamma(x)}{\gamma^2(x)+x^2}\,,
     \qquad x_{\rm on} = \frac{\Delta_{\rm on}-\Delta_c}{|\zeta|}\,,
 \label{eq:f_ignition}
 \end{equation}
-where $\Delta_c \simeq +0.54\,|\zeta|$ is the center of the turbulent line of the 2D detuning scan
-and $x$ is measured from it. A sweep from above that ignites at $\Delta'_{\rm on}$ deposits the same
-integral from $-x'_{\rm on}$, with $x'_{\rm on} = (\Delta'_{\rm on}-\Delta_c)/|\zeta|$.
+where $x$ is measured from the center $\Delta_c \simeq +0.54\,|\zeta|$ of the turbulent line of the
+2D detuning scan, and a sweep from above that ignites at $\Delta'_{\rm on}$ deposits the same
+integral from $-x'_{\rm on}$.
 
-This picture explains the direction dependence we measure at $A \lesssim 12$, but only
-qualitatively. A reversed 2D sweep at $|\dot\omega| = 10^{-8}\,\omega_p^2$ ignites near the line
-center, at $+0.36\,|\zeta|$, and deposits $f = 0.337$, against $0.63$--$0.72$ forward. Slower
-reversed sweeps ignite earlier, at $+0.77\,|\zeta|$ and $+1.17\,|\zeta|$, and deposit $0.440$ and
-$0.556$, so that at $A \simeq 20$ the two directions agree ($0.556$ against $0.578$) within the box
-and seed systematic of about $0.05$, and the reversed deposit approaches the common limit rather
-than the slow reversed limit $1-p/2 = 0.645$ of Eq.~\eqref{eq:f_ignition}. Entered at each run's own
-ignition point, Eq.~\eqref{eq:f_ignition} falls $0.05$--$0.07$ below the reversed sweeps and gives
-$0.50$ for the forward sweeps at $A \simeq 5$, which ignite at the crossing and deposit $0.68$,
-while off resonance the closure overestimates the damping on the scan by factors of $2$--$4.5$. The
-close agreement we quoted earlier for both directions used ignition points interpolated between beat
-values of the scan and was therefore a coincidence of inputs. The cosmological sweeps have $A \simeq
-2$--$3\times10^4$, so we expect the direction of the sweep not to affect the deposit at the bounds.
+This explains the direction dependence we measure at $A \lesssim 12$, but only qualitatively.
+Reversed 2D sweeps ignite at $+0.36$, $+0.77$ and $+1.17\,|\zeta|$ and deposit $f = 0.34$, $0.44$
+and $0.56$, respectively, from the fastest, at $|\dot\omega| = 10^{-8}\,\omega_p^2$, where forward
+sweeps deposit $0.63$--$0.72$, to the slowest, where the two directions agree ($0.56$ against
+$0.58$) within the box and seed systematic of $0.05$. Entered at each run's ignition point,
+Eq.~\eqref{eq:f_ignition} falls $0.05$--$0.07$ below the reversed sweeps and gives $0.50$ for the
+forward sweeps at $A \simeq 5$, which deposit $0.68$. The cosmological sweeps have $A \simeq
+2$--$3\times10^4$, so we expect the sweep direction not to affect the bounds.
 
-A shift larger than the damping is not sufficient to reduce the deposit either: the 1D plasma, with
-$|\delta\omega|/\gamma \simeq 14$ on resonance, deposits at least as much as 2D once its sweeps are
-complete, while the relativistic self-detuning, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e
-c^2)\,\omega_p$, whose shift grows with the heating along the sweep, does reduce it.
+\subsection{Self-limited heating and the Lyman-$\alpha$ bound}
+\label{sec:lya_bound}
+
+At $z = 2$--$6$ the resonance crossing lasts $\sim10^{-7}$ Hubble times, far less than the Compton
+cooling time, so that the deposited heat accumulates in the electrons. As $\omega_{p,{\rm eff}} =
+\omega_p[1-(5/4)\,T_e/m_ec^2]$ for isotropic electrons, the heating moves the effective detuning in
+the direction of the sweep, $\dot\Delta_{\rm eff} = \alpha + (5/4)\,\omega_p\dot T_e/m_ec^2$.
+Writing the absorbed power through the stationary line profile $g(x)$, with $x = \Delta_{\rm
+eff}/|\zeta|$ and $\pi^{-1}\!\int g\,dx = f$, we obtain
+\begin{equation}
+    f(R) = \frac{1}{\pi}\int\frac{g(x)\,dx}{1+R\,g(x)/\pi}\,, \qquad
+    R \equiv \frac{5}{4}\,\frac{\omega_p\,\Delta T_{\rm lin}}{m_ec^2\,|\zeta|}\,,
+\label{eq:fR}
+\end{equation}
+where $\Delta T_{\rm lin} = (2/3)\,Q_{\rm lin}/n_e$ is the electron heating of the linear deposit,
+so that $R$ is its shift in units of the linewidth. Our accumulated-heat 2D sweeps follow
+Eq.~\eqref{eq:fR} within $13\%$ in eleven of twelve runs, at $R = 1$--$30$, two sweep rates and two
+drives.
+
+For $R \gg 1$ the plasma absorbs only until its own shift has carried it across its line.
+Specifically, the total shift in linewidths, $c(R) \equiv R f(R) = \int dx\,(Rg/\pi)/(1+Rg/\pi)$,
+grows with $R$ but is bounded by the width of the line, so that the deposit becomes nearly
+independent of the sweep rate and the electron heating per crossing saturates at
+\begin{equation}
+    \Delta T_e = \frac{4}{5}\,c\,\frac{|\zeta|}{\omega_p}\,m_ec^2\,.
+\label{eq:dT_sat}
+\end{equation}
+The bound is reached when $\Delta T_e$ equals the heating $\Delta T_{\rm req}$ allowed by the
+Lyman-$\alpha$ data, which fixes the linewidth at the bound, $|\zeta_b| = (5/4)\,\omega_p\Delta
+T_{\rm req}/(c\,m_ec^2)$, independently of the linear curve. With $|\zeta| \propto \epsilon^p$ and
+$R \propto \epsilon^{2-p}$, the condition $f(R)\,\epsilon^2 = \epsilon_{\rm lin}^2$ gives
+\begin{equation}
+    \frac{\epsilon}{\epsilon_{\rm lin}} = \left[\frac{R_{\rm lin}}{c(R_b)}\right]^{1/p}
+    \le \left[\frac{R_{\rm lin}}{c(R_{\rm test})}\right]^{1/p}\,,
+\label{eq:F_lya}
+\end{equation}
+where $R_{\rm lin}$ and $R_b$ are evaluated on the linear curve and at the bound, and the inequality
+holds for any $R_{\rm test} \le R_b$ because $c$ does not decrease. A value of $c$ measured at
+moderate $R$ thus bounds the weakening from above without relying on the far wing of the line
+profile, which only adds absorption: the noisy far-wing points of the 2D scan raise $c(10^3)$ from
+$2.5$ to $6$--$9$ and would lower the weakening from about $20$ to $6$--$7$.
+
+The accumulated-heat sweeps at $R = 30$ end with total shifts of $2.26$ and $2.34\,|\zeta|$, which
+is $c(30)$ directly. With the electrons alone heated and the 2D linewidth $|\zeta| =
+6.3\times10^{-4}\,(E_{\rm DP}/10^{-4})^{0.70}$, we find $R_{\rm lin} = 20.1$--$20.4$ at $z =
+2$--$6$, and Eq.~\eqref{eq:F_lya} gives $\epsilon/\epsilon_{\rm lin} \le 22$ at $R_b \simeq
+1.2\times10^3$, i.e.\ a bound $38$ times below that of Li et al.~\cite{Li:2026dnw}, which lies $860$
+times above $\epsilon_{\rm lin}$.
+
+Three corrections make this estimate conservative. First, the $R = 30$ runs have $A_{\rm eff} =
+A\,(1+Rg_{\max}/\pi)^{-1/2} \simeq 3$, against $\simeq 140$ at the bound, and unheated sweeps
+deposit $8$--$26\%$ more at $A = 5$--$25$ than in the slow limit. We therefore adopt $c = 1.9$,
+below the quasi-static values on the core of the measured profile, $c(30) = 1.94$ and $c(R_b) =
+2.5$. Second, the line narrows as the electrons heat, $|\zeta| \propto (T_e/T_0)^{-0.35}$, which for
+a budget of $1\,$eV per baryon, $\Delta T_e/T_0 \simeq 0.95$, raises the weakening by a factor of
+$1.21$. Third, a steeper linewidth, $p = 0.75$ pivoted at the weakest simulated drive, $E_{\rm piv}
+= 10^{-6}$, raises $R_{\rm lin}$ to $30$. Together these give $\epsilon/\epsilon_{\rm lin} \simeq
+48$, still $18$ times below the bound of Li et al., while $p = 0.70$ and $0.65$ give $36$ and $25$,
+respectively.
+
+We obtain a weaker bound that does not depend on $p$ from Sec.~\ref{sec:f_bound}. For a damping that
+does not decrease with amplitude, the pump energy at resonance, $W = E_{\rm DP}^2/(4\gamma^2)$,
+grows with the drive, so that $p \le 1$. The weakening grows with $p$ and is therefore at most
+$(E_{\rm piv}/E_{\rm lin})\,R_{\rm piv}/c \simeq 130$ including the narrowing, where $R_{\rm piv} =
+0.079$ is the linear shift in units of the linewidth at $E_{\rm piv}$, which keeps the bound $6.5$
+times below that of Li et al.
+
+The estimate further assumes the 2D linewidth and line profile at the bound, $E_{\rm DP} \simeq
+(0.6$--$1.4)\times10^{-8}$, two decades below the weakest simulated drive against half a decade for
+Li et al. It also assumes isotropic electrons, which electron--electron collisions ensure for the
+bulk within a crossing, whereas heating along the pump alone would raise $5/4$ to $9/4$ and the
+weakening by $2.3$. In addition, $T_e/T_i$ rises to about $2$, which may change the line shape
+beyond the narrowing included above, whereas our accumulated-heat runs heat the gas by only
+$3$--$19\%$. Heating the electrons alone, which maximizes $R$, remains justified, since the
+self-shift compresses the heating into a small fraction of the $2$--$8$ crossing times that
+electron--ion equilibration takes at the bound.
 
 \subsection{Open questions}
 
-Three questions remain open. First, the 2D slow-sweep limit, $f_\infty = 0.56$, lies below the
-closure value $1-p/2 = 0.645$, which suggests that the damping depends on more than the pump
-amplitude off resonance, as the scan indicates, and that the plasma ignites only at the linear
-threshold $|\Delta| = (E_{\rm DP}/8)^{2/3}$ below the resonance; a derivation of both would turn
-Eq.~\eqref{eq:f_ignition} into a prediction. Second, the late 1D absorption band, $7$--$15$
-linewidths past the crossing, has no explanation yet, and it remains to be seen whether kinetic 1D
-plasmas, whose strong-drive sweeps deposit $0.53$--$0.58$, share it. Finally, the 3D exponent and
-the 3D slow-sweep limit require more drives and a slow 3D sweep.
+Four questions remain open. First, the distance of $f_\infty$ from $1-p/2$ suggests an off-resonance
+damping that depends on more than $W$ and an ignition at the linear threshold $|\Delta| = (E_{\rm
+DP}/8)^{2/3}$ below the resonance, and deriving both would turn Eq.~\eqref{eq:f_ignition} into a
+prediction. Second, the late 1D absorption band has no explanation yet, and kinetic 1D plasmas,
+whose strong-drive sweeps deposit $0.53$--$0.58$, may or may not share it. Third, the 3D exponent
+and slow-sweep limit require more drives and a slow 3D sweep. Finally, the Lyman-$\alpha$ estimate
+requires $c$ at $A_{\rm eff} \gtrsim 100$, which accumulated-heat runs reach at little cost because
+for $R \gg 1$ the deposit no longer depends on the bare sweep, and the line profile at $T_e/T_i
+\simeq 2$.
+
