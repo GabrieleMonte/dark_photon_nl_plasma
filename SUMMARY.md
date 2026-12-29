@@ -1,12 +1,14 @@
 # Summary: what a slow dark-photon resonance crossing deposits in a nonlinear plasma
 
-> **Status (2026-12-27): work in progress, not for circulation.**
+> **Status (2026-12-29): work in progress, not for circulation.**
 > - All planned runs are done, including the pre-recombination checks of heating, collisions and
 >   relativistic self-detuning (G4–G6) and a direct comparison with HHS's own setup (notebook 10).
 > - Two adversarial reviews (`review/REVIEW.md`, `review/REVIEW_2.md`) found one wrong constant
 >   (`H0`), one analysis bug (the self-detuning solve), and several conclusions stronger than
->   their evidence. This version applies their corrections; the main changes are listed in
->   "Corrections after review" at the end.
+>   their evidence. A third (`review/REVIEW_3.md`) checked the general bound `1/2 < f ≤ 1` and
+>   the self-limited Lyman-α estimate of `sec_analytic_notes.tex`. This version applies all
+>   their corrections; the main changes are listed in "Corrections after review" at the end.
+> - A plan for the paper is in "Paper plan", before the notebook guide.
 > - Open: a proper spectral-distortion calculation (notebook 09 rescales the published linear
 >   bounds), and the cause of HHS's swept result at `v_q/v_th = 0.1` (their Fig. 3), which we do
 >   not reproduce; their fixed-resonance runs and their swept run at `v_q/v_th = 1` do.
@@ -38,7 +40,7 @@ resonant growth: the field saturates early. They differ on what happens after th
 | Simulations | 1D1V PIC at `T0 = 10⁻³ m_e c²`, fixed resonance and fast sweeps, strong drive (`v_q/v_th = 1e-3–1`) | 2D Zakharov at fixed resonance; one undriven 2D PIC collapse | Slow sweeps at weak drive (`E_DP = 1e-6–3e-4`): Zakharov in 1D, 2D, 3D, and 2D ES PIC |
 | After saturation | Absorption shuts off once the deposit is about the electron thermal energy, `O(1–100) ε_th` | Absorption continues: a steady turbulent state in which the drive keeps feeding collapse, which dissipates the energy. HHS miss it because this channel is absent in 1D | Confirms Li: steady absorption in 2D and 3D with no fading over time. Completed 1D sweeps absorb as well, later in the sweep |
 | Deposit per crossing | Capped near the thermal energy | `Q_Li = P_ss (1.5/ω̇)^{1/2}`: the steady power times the **linear** resonance time; by their own statement below linear response | `f Q_lin` with `f ≈ 0.56`, i.e. `κ A f ≈ 8–76` times `Q_Li`: the drive stays inside the wide turbulent line for `~A` linear resonance times |
-| Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative. With the heat that accumulates during the crossing the plasma detunes itself, and the bound sits ~20× above their linear-response curve (electrons only; 8× if ions shared the heat), still ≥ 1.5 orders of magnitude below their quoted bound |
+| Lyman-α (`z = 2–6`; budget ~1 eV per baryon, comparable to the thermal energy) | No constraint | `ε ≲ 2.6e-12` at `m_A' ≈ (0.9–3.2)e-13 eV` | Li's bound is safe and conservative. The heat that accumulates in the electrons during the crossing detunes the plasma, which absorbs only until it has slid across its own line. The bound sits `≤ 22×` above their linear-response curve with the measured slide, `25–48×` with conservative corrections and `≤ 130×` for any linewidth exponent `p ≤ 1`, i.e. `38×`, `18–34×` and `≥ 6.5×` below their quoted bound |
 | Pre-recombination spectral distortions (budget ~`10⁵` thermal energies) | Dead: the cap falls 3–4 orders of magnitude short (`ε` weakened ≥ 3000×) | Not discussed | Alive: `ε` weakened by `1.3×` for `m ≳ 3×10⁻⁶ eV`, `2.2×` at `6×10⁻⁷ eV` (`z = 10⁵`), `≈ 5×` near `10⁻⁷ eV` and at least `5×` down to `10⁻⁸ eV`, as relativistic self-detuning sets in at low redshift; below `10⁻⁸ eV` the model does not apply |
 
 In one line: HHS read field saturation as the end of absorption. Li showed that absorption goes
@@ -152,9 +154,11 @@ we have checked explicitly. For the pre-recombination FIRAS bounds of Arias et a
 `5×` down to `10⁻⁸ eV`, as relativistic self-detuning reduces `f` (notebook 09, I3); below
 `10⁻⁸ eV` the model does not apply. The Lyman-α bound of Li et al. at `z = 2–6` stays safe: their
 deposit falls below ours by `κ A f`, but the electrons, which do not share their heat with the
-ions within the crossing, detune the plasma by about 20 linewidths, so that the bound sits ~20×
-above their linear-response curve and still at least 1.5 orders of magnitude below their quoted
-value (an extrapolation of 3.4 decades in drive). While it is
+ions within the crossing, detune the plasma until it has slid across its own line, about 2.3
+linewidths. The bound then sits `≤ 22×` above their linear-response curve, `25–48×` with
+conservative corrections and `≤ 130×` for any linewidth exponent `p ≤ 1`, i.e. 38, 18–34 and at
+least 6.5 times below their quoted value (`sec_analytic_notes.tex`; the linewidth is extrapolated
+about two decades below the weakest run, against half a decade for Li's own bound). While it is
 tempting to conclude that every resonant-conversion bound survives up to this rescaling, several
 classes lie outside what we have tested. Specifically, (i) bounds from the dark ages between
 recombination and reionization, such as those from CMB anisotropies and 21-cm observations,
@@ -175,9 +179,9 @@ well, but establishing this requires dedicated simulations, which we leave to fu
 | A slow sweep deposits `f ≈ 0.5–0.75` of `Q_lin` in 2D and 3D fluid; the kinetic ES PIC gives `0.45–0.64` (single seed, each below its fluid twin). | 03, 05 |
 | `f` depends on the adiabaticity `A = |ζ|/ω̇^{1/2}`. Its 2D slow-sweep limit is `f_∞ = 0.56 ± 0.06`, rebuilt from adiabatic holds (a state and box systematic of about `+0.05/−0.07`). The one 3D sweep (`0.61`) is transitional, and the 3D scan limit `0.53 ± 0.05` has no turbulent point below resonance. | 03, 05 |
 | 1D completes late: the slow 1D sweeps deposit `f = 0.65–0.99` once run past `+9×10⁻³ ω_p`, most of it 7–15 linewidths after the crossing (the stored `0.10–0.25` were cut short). At fixed resonance the 1D nonlinearity is mostly a frequency shift (damping/linewidth 0.07, against 0.7–0.94 in 2D and 3D). | 03 |
-| An analytic deposit: for any closure with `|ζ| ∝ E^p` the mean-field model gives `f = 1 − p/2`, i.e. 0.645 with the 2D `p = 0.709`, above the measured 0.56. The 3D `p` (0.69–0.72) rests on two drives, so Li's `4/7` is not excluded. | 03 |
+| An analytic deposit: for any closure with `|ζ| ∝ E^p` the mean-field model gives `f = 1 − p/2`, i.e. 0.645 with the 2D `p = 0.709`, consistent with the measured 0.56 at 1.6σ. For any damping that does not decrease with amplitude, `1/2 < f ≤ 1` (`f = 1` only for constant damping, the Landau–Zener case). The 3D `p` (0.69–0.72) rests on two drives, so Li's `4/7` is not excluded. | 03, notes |
 | Sweep direction matters only for `A ≲ 12`: reversed 2D sweeps give 0.337, 0.440, 0.556 at `A ≈ 5–20`, against forward 0.63–0.72, 0.540, 0.578. At cosmological `A ~ 2–3×10⁴` both directions give the same deposit. An ignition-point model reproduces this only qualitatively. | 03 |
-| Li's estimate is low by `κ A f` with `κ ≈ 3`, a factor of 8–76 in our collapse-first runs and growing with `A`. Their mechanism is right and their bound is safe; with self-detuning by the accumulated heat it sits ~20× above their own linear-response curve. | 03, 09 |
+| Li's estimate is low by `κ A f` with `κ ≈ 3`, a factor of 8–76 in our collapse-first runs and growing with `A`. Their mechanism is right and their bound is safe; with self-detuning by the accumulated heat it sits `≤ 22×` above their own linear-response curve (`25–48×` conservative, `≤ 130×` for any `p ≤ 1`), i.e. 6.5–38× below their quoted bound. | 03, 09, notes |
 | The condition: collapse must start before the crossing. If it starts after, the pump stores the linear deposit and dumps it (`f ≈ 1`). The sweeps' ignition times separate the two classes; cosmological sweeps are deep in the collapse-first class. | 04 |
 | The turbulent absorption does not fade with time: 2D fluid to `10⁷ ω_p⁻¹`, kinetic to `10⁶`. The kinetic run, held at fixed electron energy by a thermostat that rescales all velocities, grows strong tails over a cooled core and still absorbs at the same rate. | 06 |
 | Heating does not shut the absorption off. Kinetic, electrons heated 4.6× (the bulk only 2×, `T_e/T_i = 4.4`): `+11% ± 16%`, a weak test (2σ-equivalent `−63%` to `+85%`). Fluid, plasma heated 6–35× as before recombination (Compton-balanced, two seeds): `f` rises by ~1/3. | 07 |
@@ -206,10 +210,19 @@ resonance, in two or three dimensions.
    - Their deposit is low by `κ A f`, with `κ = πE²/(√6 |ζ| P_ss) ≈ 3` fixed by the
      fixed-resonance run. That is 8–76 in our runs and grows with `A` (`2–3×10⁴` in cosmology).
    - With the self-detuning by the heat accumulated during the crossing (electrons only, since
-     electron–ion equilibration takes 21–72 crossing times), the bound sits ~20× above their
-     linear-response curve (8× if ions shared the heat; 14–27× for `p` within ±0.05), still
-     at least 1.5 orders of magnitude below their quoted bound. This extrapolates 3.4 decades in
-     drive and about 30× in shift/linewidth beyond the runs.
+     the heating is over long before electron–ion equilibration), the plasma absorbs only until
+     its shift has carried it across its line, `c ≈ 2.3` linewidths in the `R = 30` runs. The
+     electron heating per crossing then saturates at `ΔT_e = (4/5) c (|ζ|/ω_p) m_e c²`, and the
+     bound sits `ε/ε_lin = (R_lin/c)^{1/p} ≤ 22` above their linear-response curve (notebook 09,
+     on the core line profile: 19.6–19.9; 8× if ions shared the heat).
+   - Conservative choices (`c = 1.9`, line narrowing with temperature, `p` from 0.65 to 0.75)
+     give `25–48×`. Since `p ≤ 1` for any damping that does not decrease with amplitude, the
+     weakening is at most `~130×`. Li's quoted bound (`860 ε_lin`) thus stays conservative by a
+     factor 6.5–38.
+   - The linewidth is needed only at the bound's own drive (`≈ 1e-8`, two decades below the
+     weakest run, both normalization and profile from 2D). The estimate assumes isotropic
+     electrons (heating along the pump alone would raise the weakening by 2.3) and an unchanged
+     line shape as `T_e/T_i → 2`.
    - The only route by which their bound could be unsafe, a fading of the turbulent absorption
      over the long time before the crossing, is closed. There is no fading to `10⁷ ω_p⁻¹` (2D
      fluid) or `10⁶` (kinetic).
@@ -258,7 +271,12 @@ resonance, in two or three dimensions.
    - The mean-field derivation (Li's closure) gives `f = (2+D)/(4+D)`; it generalizes to
      `f = 1 − p/2` for any linewidth scaling `|ζ| ∝ E^p`, so the linear line (`p = 0`)
      deposits everything and a line that narrows at weaker drive loses part of its wings.
-     With the 2D `p = 0.709` it gives 0.645, above the measured 0.56.
+     With the 2D `p = 0.709` it gives 0.645, above the measured 0.56 (1.6σ).
+   - A general bound: for any damping that does not decrease with the pump amplitude, the
+     adiabatic mean-field deposit is `f = 1 − (2/π) ∫ p(θ) sin²θ dθ`, a wing-weighted average of
+     the local linewidth exponent, so that `1/2 < f ≤ 1`. It fails only through a quiet approach
+     (late ignition, fast sweep), energy stored and released after the crossing, or a shift set
+     by accumulated heat or folding the response, and the simulations exhibit each case.
    - A second 3D drive gives `p_3D = 0.69–0.72`, but from two drives only; the same pair in 2D
      gives 0.63 or 0.86 depending on the box, so Li's 3D `4/7` is not excluded.
    - A single-valued frequency shift leaves `f` unchanged. The sweep direction matters only
@@ -304,9 +322,16 @@ resonance, in two or three dimensions.
   relativistic code at the cosmological ratio of drive to temperature. Below `10⁻⁸ eV` the
   model omits recombination and helium ionization. The heated fluid runs use a reduced heat capacity
   and lack the kinetic tails, which collisions would erase before recombination anyway.
-- **The analytic model** (03). `f = 1 − p/2` is exact for a power-law closure but sits above
-  the measured limit (0.645 against 0.56); why the 2D limit is lower, and what sets the late 1D
-  absorption band, are open. The 3D exponent rests on two drives from two different seeds.
+- **The analytic model** (03, `sec_analytic_notes.tex`). `f = 1 − p/2` is exact for a power-law
+  closure and `1/2 < f ≤ 1` for any non-decreasing damping, but both assume a closure in `W`
+  alone, which overestimates the off-resonance damping of the 2D scan by 2–4.5×. Why the 2D
+  limit sits below 0.645, and what sets the late 1D absorption band, are open. The 3D exponent
+  rests on two drives from two different seeds.
+- **Lyman-α** (09, `sec_analytic_notes.tex`). The slide `c` is measured at `R = 30` and
+  `A_eff ≈ 3`, against `R ≈ 10³` and `A_eff ≈ 140` at the bound; the linewidth and line profile
+  are 2D and extrapolated two decades in drive; isotropic electron heating and an unchanged line
+  shape at `T_e/T_i ≈ 2` are assumed. The `p ≤ 1` cap (`≤ 130×`) removes the dependence on the
+  exponent but not on the normalization.
 - **Three dimensions** (03). One 3D sweep, in the transitional class, and a 3D scan with no
   turbulent point below resonance: that `f_∞` is the same in 2D and 3D is not established.
 - **Missing physics.** Transverse electromagnetic sidebands (wavelengths 15–410 times our
@@ -330,8 +355,86 @@ with verification runs) changed the following.
   limit, rebuilt from adiabatic holds, is `0.56 ± 0.06`.
 - Lyman-α: self-detuning by the accumulated heat is large; the bound sits ~20× above Li's
   linear curve, not 1.3×.
+- Third review (`review/REVIEW_3.md`, 2026-12-29) of the general bound and the self-limited
+  Lyman-α estimate: the proof holds. The bound is strict (`f > 1/2`), accumulated heating breaks
+  it through history rather than folding, and the gap from 0.645 is only 1.6σ. In the estimate,
+  one exponent is now used throughout (`≤ 22`, not 21.6), the narrowing is 1.21 at the real
+  budget, the conservative value is 48, the `p ≤ 1` cap (`≤ 130`) is added, and the
+  extrapolation is two decades, not 3.4.
 - HHS's swept run at `v_q/v_th = 1` is reproduced; only the one at 0.1 is not.
 - Kinetic statements are single-seed and the thermostat is not a Compton model.
+
+## Paper plan
+
+Main claim: nonlinearity does not prevent resonant absorption. A slowly swept plasma still
+absorbs an order-one fraction of the Landau–Zener energy, `1/2 < f ≤ 1` in the adiabatic limit
+and `f ≈ 0.56` measured, so that resonant dark-photon bounds survive up to a modest,
+computable rescaling. Runs marked "needed" are planned, not done. GPU-h are single A100s on the
+shared queue.
+
+1. **Introduction.**
+   - Resonant conversion and the linear Landau–Zener deposit; the bounds at stake (FIRAS before
+     recombination, Lyman-α at `z = 2–6`).
+   - HHS: saturation caps the deposit, all resonant bounds die. Li et al.: absorption continues,
+     but counted over the linear resonance time.
+   - This work: the deposit over the whole sweep, analytically and in simulations.
+2. **Analytic deposit.**
+   - Landau–Zener insensitivity: a slow sweep of a damped linear oscillator deposits `Q_lin`
+     whatever the damping, because a broader line absorbs less power for longer.
+   - Mean-field model of the driven Zakharov pump; `f = 1 − p/2` for a power-law closure,
+     recovering Li's `(2+D)/(4+D)`.
+   - General bound `1/2 < f ≤ 1` for any non-decreasing damping, with
+     `f = 1 − (2/π) ∫ p(θ) sin²θ dθ`; a single-valued shift leaves `f` unchanged.
+   - The three ways the bound fails: quiet approach, storage and release, history-dependent or
+     folding shift. Each becomes a test in Sec. 3 or 4.
+3. **Simulations as tests.**
+   - Fixed resonance: Li's turbulent state, `|ζ| ∝ E^p` with `p_2D = 0.709`, damping against
+     shift (1D 0.07, 2D/3D 0.7–0.94).
+   - Swept 2D: `f_∞ = 0.56 ± 0.06` from adiabatic holds, against a real sweep at `A ≈ 35`
+     (0.573); dependence on `A`; drive dependence down to `E_DP = 1e-6`.
+   - 3D: one transitional sweep (0.61) and `p_3D` from two drives. **Needed (Tier 1 B, ~60
+     GPU-h):** 3D holds and one slow 3D sweep at `ω̇ = 3e-9`.
+   - Failure modes observed: reversed sweeps at `A ≲ 12` (quiet approach), crossing-first
+     sweeps with `f ≈ 1` (storage), 1D with no collapse sink completing late (0.65–0.99).
+   - Kinetic ES PIC: 0.45–0.64 and no fading to `10⁶ ω_p⁻¹`. **Optional (Tier 2 E/F, ~130
+     GPU-h):** seeds and a convergence test.
+   - **Needed (Tier 1 A, ~33 GPU-h):** seeds at `A ≈ 35` and a gradual ramp-on start, to make
+     `f_∞` a sweep measurement rather than a hold reconstruction.
+4. **Heating and self-detuning.**
+   - Relativistic shift `ω_p,eff = ω_p [1 − (5/4) T_e/m_e c²]` moves the detuning along the
+     sweep; `f(R)` from the line profile, tested in twelve accumulated-heat runs (`R ≤ 30`).
+   - Compton-balanced regime before recombination: quasi-static model, tested to `D = 7.3`.
+     **Needed (Tier 1 D, ~15 GPU-h):** heated runs at `D ≈ 15–45` for `z ≤ 3×10⁴`.
+   - Self-limited regime at Lyman-α: the slide `c` and the saturated heating per crossing.
+     **Needed (L1, ~15 GPU-h):** accumulated-heat runs at `R = 30–1000` and `A_eff ≳ 100`
+     (cheap, since for `R ≫ 1` the deposit no longer depends on the bare sweep), to test
+     `f·R → const` and measure `c`. **Optional (L2, ~16 + 75 GPU-h):** fixed-resonance runs at
+     `E_DP = 1e-6` and `3e-7` to shorten the linewidth extrapolation.
+   - Heating without shift (`f` up by ~1/3) and collisions (no effect at their strength).
+5. **Constraints.**
+   - FIRAS: `ε` weakened by `1.3×` at high mass, `2.2×` at `z = 10⁵`, `≳ 5×` towards
+     `10⁻⁸ eV`; nothing claimed below. Against HHS's `≥ 3000×`.
+   - Lyman-α: `≤ 22×` above the linear curve, `25–48×` conservative, `≤ 130×` for any `p ≤ 1`;
+     Li's bound is safe by 6.5–38×.
+   - Two tiers throughout: a conservative bound (lowest `f`, steepest `p`, electrons only) and a
+     central estimate. A proper distortion calculation (Green's function, `μ` and `y`) replaces
+     the rescaling of published linear bounds.
+6. **Comparison with HHS and Li et al.**
+   - HHS's setup with Entity: Fig. 2 and the `v_q/v_th = 1` sweep reproduced; why saturation is
+     not shutoff; the ion-sound shutoff needs `T_e/T_i > 30`, which collisions prevent before
+     recombination. The `0.1` sweep discrepancy stated as open.
+   - Li et al.: right mechanism, deposit low by `κ A f` (8–76 in our runs, growing with `A`).
+7. **Limitations.**
+   - Transverse electromagnetic sidebands (wavelengths beyond all boxes); magnetic fields above
+     `0.07–0.5 pG` comoving (Landau–Zener applied line by line); inhomogeneity and multiple
+     crossings; the dark ages at `10⁻⁴` ionization; masses below `10⁻⁸ eV`; masses above
+     `~5×10⁻⁵ eV`, where the conversion is no longer linear in `ε²`.
+8. **Conclusions.** The order-one absorption, the restored bounds, and the tests that would
+   change them.
+- **Appendices.** Numerical convergence (time step, grid, box: `< 5%`); energy budget (median
+  `5.5×10⁻⁴`); the ES PIC code and the Entity setup; the proof of the bound in full.
+- **Run budget.** Recommended minimum: Tier 1 B + D and L1, ~90 GPU-h (~23 node-hours); with
+  Tier 1 A and C (C: weak drive `3e-6` at `A ≈ 12` and `1e-5` slow, ~50 GPU-h), ~175 GPU-h.
 
 ## How to read the notebooks
 
