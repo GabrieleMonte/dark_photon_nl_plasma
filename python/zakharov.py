@@ -27,6 +27,12 @@ Energy bookkeeping [W_*, omega_p W_*]:
 The nonlinear term conserves plasmon number, so d(W0 + Ws)/dt = P_in - P_loss; run() tracks the
 residual as 'budget_err'.
 
+Drive envelope (optional, off by default): with T_on > 0 the drive amplitude is s(t) E_DP,
+s(t) = sin^2(pi t/(2 T_on)) for t < T_on and 1 after, a gradual switch-on. The drive term of the
+equation and P_in both carry s(t), so the budget above still closes. A subclass may override
+envelope(t) with any other s(t) and set use_envelope = True. When the envelope is off, s is
+never evaluated or multiplied, so runs without it are bit-identical to the code before it.
+
 Time stepping: integrating-factor RK4 (Langmuir dispersion and damping exact), explicit for the
 ion-acoustic part. Nonlinear products are dealiased with the 2/3 rule.
 """
@@ -106,12 +112,15 @@ class DrivenZakharov:
         Detuning Delta(t) = Delta0 + wdot (t - t_cross) [omega_p, omega_p^2, 1/omega_p].
     use_gpu : bool
         Use cupy when it is installed.
+    T_on : float
+        Drive switch-on time [1/omega_p]: envelope sin^2(pi t/(2 T_on)) for t < T_on (see the
+        module docstring). 0 (default) = drive at full strength from t = 0, no envelope.
     """
 
     def __init__(self, ndim: int, N: int, L: float, E_DP: float, mu: float = me_over_mp,
                  Ti_over_Te: float = 1.0, Gamma_c: float = Gamma_c_RN, k_c: float = k_c_RN,
                  nu_s: float = nu_s_def, Delta0: float = 0.0, wdot: float = 0.0,
-                 t_cross: float = 0.0, use_gpu: bool = True):
+                 t_cross: float = 0.0, use_gpu: bool = True, T_on: float = 0.0):
         if ndim not in (1, 2, 3):
             raise ValueError(f'ndim must be 1, 2 or 3; got {ndim}')
         if N < 8 or N % 2:
@@ -120,7 +129,7 @@ class DrivenZakharov:
             if not (np.isfinite(val) and val > 0):
                 raise ValueError(f'{name} must be positive and finite; got {val}')
         for name, val in (('E_DP', E_DP), ('Ti_over_Te', Ti_over_Te), ('Gamma_c', Gamma_c),
-                          ('k_c', k_c), ('nu_s', nu_s)):
+                          ('k_c', k_c), ('nu_s', nu_s), ('T_on', T_on)):
             if not (np.isfinite(val) and val >= 0):
                 raise ValueError(f'{name} must be non-negative and finite; got {val}')
         for name, val in (('Delta0', Delta0), ('wdot', wdot), ('t_cross', t_cross)):
@@ -135,6 +144,8 @@ class DrivenZakharov:
         self.beta2 = 1 + 3*Ti_over_Te
         self.Gamma_c, self.k_c, self.nu_s = Gamma_c, k_c, nu_s
         self.Delta0, self.wdot, self.t_cross = Delta0, wdot, t_cross
+        self.T_on = T_on                    # drive switch-on time [1/omega_p]; 0 = none
+        self.use_envelope = T_on > 0        # False: s(t) = 1 is never evaluated
         self.dx = L/N                       # [lambda_De]
         self.kmax = np.pi/self.dx           # Nyquist wavenumber [1/lambda_De]
         self.shape = (N,)*ndim
@@ -203,6 +214,13 @@ class DrivenZakharov:
         tc = self.t_cross
         return self.Delta0*t + 0.5*self.wdot*((t - tc)**2 - tc**2)
 
+    def envelope(self, t):
+        """Drive envelope s(t) in [0, 1]: sin^2(pi t/(2 T_on)) for t < T_on, else 1. Used
+        only when use_envelope is True; a subclass may override it (and set use_envelope)."""
+        if t >= self.T_on:
+            return 1.0
+        return np.sin(0.5*np.pi*t/self.T_on)**2
+
     # --- Right-hand side of the non-stiff part ---
 
     def _rhs(self, E_hat, nu_hat, u_hat, t):
@@ -211,7 +229,10 @@ class DrivenZakharov:
 
         nuE_hat = self.project_longitudinal(self._fft(nu[None]*E)*self.mask)
         dE = -0.5j*nuE_hat
-        dE[(0,) + self.origin] += -0.5j*self.E_DP*np.exp(-1j*self.phase(t))
+        drive = -0.5j*self.E_DP*np.exp(-1j*self.phase(t))
+        if self.use_envelope:
+            drive = drive*self.envelope(t)
+        dE[(0,) + self.origin] += drive
 
         I_hat = self._fft((E.real**2 + E.imag**2).sum(axis=0))*self.mask
         dnu = u_hat
@@ -234,6 +255,8 @@ class DrivenZakharov:
         xp = self.xp
         E0x = self.E_hat[(0,) + self.origin]
         P_in = self.E_DP*(xp.conj(E0x)*np.exp(-1j*self.phase(self.t))).imag
+        if self.use_envelope:
+            P_in = P_in*self.envelope(self.t)
         spec = (self.E_hat.real**2 + self.E_hat.imag**2).sum(axis=0)
         P_loss = 2*(self.Gamma_k*spec).sum()
         return P_in, P_loss
@@ -445,11 +468,18 @@ class HeatedZakharov(DrivenZakharov):
         collisional damping       nu_ei/2 = (nu_ei0/2) theta^(-3/2), on every Langmuir mode,
                                   k = 0 included (it is not part of the base model)
         relativistic shift        omega_p,eff = omega_p (1 - (5/4) T/m_e c^2): heating lowers every
-                                  Langmuir frequency by rel_shift (theta - 1) [omega_p], with
-                                  rel_shift = (5/4) T0/m_e c^2. The part at T0 is absorbed into the
-                                  definition of the resonance; only the change detunes. Since the
-                                  drive's detuning is Delta = omega_A - omega_p, heating raises the
-                                  effective detuning, in the direction of the cosmological sweep.
+                                  Langmuir frequency by rel_shift (theta - theta_ref) [omega_p],
+                                  with rel_shift = (5/4) T0/m_e c^2 and theta_ref = 1 by default.
+                                  The part at theta_ref is absorbed into the definition of the
+                                  resonance; only the change detunes. Since the drive's detuning
+                                  is Delta = omega_A - omega_p, heating raises the effective
+                                  detuning, in the direction of the cosmological sweep.
+
+    Switching the shift on mid-run (review/run_self_limited.py): set_shift(rel_shift, theta_ref)
+    sets both and rebuilds the operators at the current theta, so the shift starts from zero at
+    theta = theta_ref. The checkpoint stores theta_ref and rel_shift only when they differ from
+    1 and from the constructor's rel_shift, so default runs write the same checkpoints as before
+    and load_state restores a switched shift.
 
     The ponderomotive coupling is independent of temperature in these units.
 
@@ -475,7 +505,7 @@ class HeatedZakharov(DrivenZakharov):
 
     def __init__(self, *args, heat_capacity: float = np.inf, relax_rate: float = 0.0,
                  nu_ei0: float = 0.0, rel_shift: float = 0.0, theta_tol: float = 1e-3,
-                 **kwargs):
+                 theta_ref: float = 1.0, **kwargs):
         super().__init__(*args, **kwargs)
         if not (heat_capacity > 0):
             raise ValueError(f'heat_capacity must be positive (inf = no heating) [W_*]; '
@@ -484,14 +514,18 @@ class HeatedZakharov(DrivenZakharov):
                           ('theta_tol', theta_tol)):
             if not (np.isfinite(val) and val >= 0):
                 raise ValueError(f'{name} must be non-negative and finite; got {val}')
+        if not (np.isfinite(theta_ref) and theta_ref > 0):
+            raise ValueError(f'theta_ref must be positive and finite; got {theta_ref}')
         self.heat_capacity = heat_capacity               # [W_*0]
         self.relax_rate = relax_rate                     # [omega_p]
         self.nu_ei0 = nu_ei0                             # [omega_p], at theta = 1
-        self.rel_shift = rel_shift                       # [omega_p] per unit (theta - 1)
+        self.rel_shift = rel_shift                       # [omega_p] per unit (theta - theta_ref)
+        self.theta_ref = theta_ref                       # theta at which the shift is zero
+        self._rel_shift0 = rel_shift                     # constructor value (checkpoint rule)
         self.theta_tol = theta_tol
         self.Q_cool = 0.0                                # [W_*0]
         self.theta = self._theta_ops = 1.0
-        if nu_ei0 > 0:                                   # else keep the base operators as built
+        if nu_ei0 > 0 or (rel_shift > 0 and theta_ref != 1.0):  # else keep the base operators
             self._set_theta(1.0)
 
     def _set_theta(self, theta):
@@ -507,10 +541,21 @@ class HeatedZakharov(DrivenZakharov):
         omega_s = np.sqrt(self.mu*self.beta2*theta)*kmag                # [omega_p]
         self.lin_E = -1j*1.5*theta*k2 - self.Gamma_k
         if self.rel_shift > 0:
-            self.lin_E = self.lin_E + 1j*self.rel_shift*(theta - 1)      # omega_p,eff lowered
+            self.lin_E = self.lin_E + 1j*self.rel_shift*(theta - self.theta_ref)  # omega_p,eff
         self.ion_damp = 2*self.nu_s*omega_s
         self.ion_k2 = self.mu*self.beta2*theta*k2
         self._if_dt = None                                              # integrating factor
+
+    def set_shift(self, rel_shift: float, theta_ref: float | None = None):
+        """Switch the relativistic shift to rel_shift [omega_p] per unit (theta - theta_ref),
+        zero at theta_ref (default: the current theta), and rebuild the operators now."""
+        theta_ref = self.theta if theta_ref is None else theta_ref
+        if not (np.isfinite(rel_shift) and rel_shift >= 0):
+            raise ValueError(f'rel_shift must be non-negative and finite; got {rel_shift}')
+        if not (np.isfinite(theta_ref) and theta_ref > 0):
+            raise ValueError(f'theta_ref must be positive and finite; got {theta_ref}')
+        self.rel_shift, self.theta_ref = rel_shift, theta_ref
+        self._set_theta(self.theta)
 
     @property
     def _heats(self):
@@ -538,12 +583,19 @@ class HeatedZakharov(DrivenZakharov):
         return (self.theta, self.Q_cool)
 
     def _extra_state(self):
-        return {'theta': self.theta, 'Q_cool': self.Q_cool}
+        extra = {'theta': self.theta, 'Q_cool': self.Q_cool}
+        if self.theta_ref != 1.0 or self.rel_shift != self._rel_shift0:   # shift switched
+            extra.update(theta_ref=self.theta_ref, rel_shift=self.rel_shift)
+        return extra
 
     def load_state(self, path):
-        """Restore a checkpoint, including theta and Q_cool when present."""
+        """Restore a checkpoint, including theta and Q_cool when present, and a switched
+        shift (theta_ref, rel_shift) when the checkpoint stores one."""
         super().load_state(path)
         data = np.load(path)
+        if 'theta_ref' in data:
+            self.rel_shift = float(data['rel_shift'])
+            self.theta_ref = float(data['theta_ref'])
         if 'theta' in data:
             self.Q_cool = float(data['Q_cool'])
             self._set_theta(float(data['theta']))

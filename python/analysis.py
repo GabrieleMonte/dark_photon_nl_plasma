@@ -1317,6 +1317,13 @@ HOLD_T_SETTLE = 6e4           # burst after ignition, left out of a hold's mean 
 HOLD_WS_ON = 1e-7             # a hold whose final Ws exceeds this absorbs [W_*]
 X_TH_BOX = -0.685             # linear ignition threshold of the L = 512 box [zeta_ref]
                               # (review/check_ignition_threshold.py)
+# Relative tolerances of the parameter checks between a continuation and its production run
+# (_splice_production). The manifest takes E_DP and wdot from the table header, written with
+# 4 significant digits (%.3e), so they agree to half a unit of the last digit; t_cross, L and
+# dt are written in full, ndim, N and seed are integers.
+SPLICE_RTOL = {'ndim': 0.0, 'N': 0.0, 'seed': 0.0, 'E_DP': 5e-4, 'wdot': 5e-4,
+               't_cross': 1e-12, 'L': 1e-12, 'dt': 1e-12}
+SPLICE_GAP_MAX = 2.0          # largest join gap, in units of the larger row spacing near it
 
 
 def load_verification(label: str) -> dict:
@@ -1351,7 +1358,8 @@ def load_verification(label: str) -> dict:
         run.update(ndim=1, E_DP=_EXT1D_FIXED['E_DP'], wdot=pars['wdot'], dt=pars['dt'],
                    seed=int(pars['seed']), N=int(pars['N']), L=pars['L'],
                    t_cross=pars['t_cross'])
-        if not np.isclose(run['t_cross']*abs(run['wdot']), _EXT1D_FIXED['X_start']):
+        if not np.isclose(run['t_cross']*abs(run['wdot']), _EXT1D_FIXED['X_start'], rtol=1e-9,
+                          atol=0.0):
             raise ValueError(f'{label}: window start {run["t_cross"]*abs(run["wdot"])} differs '
                              f'from {_EXT1D_FIXED["X_start"]} omega_p')
     elif label in GPU_RUNS:
@@ -1381,14 +1389,35 @@ def load_verification(label: str) -> dict:
 
 
 def _splice_production(cont, prod, label):
-    """Production table rows before the continuation, then the continuation; checks that
-    both describe the same sweep and that Q_in joins (relative jump < 1e-3)."""
-    for key in ('ndim', 'E_DP', 'wdot', 't_cross', 'N', 'L'):
-        if not np.isclose(float(prod[key]), float(cont[key])):
+    """Production table rows before the continuation, then the continuation.
+
+    Checks that both describe the same sweep (ndim, E_DP, wdot, t_cross, N, L, and dt and seed,
+    each to its tolerance in SPLICE_RTOL, no absolute tolerance), that both time series
+    increase strictly, that the continuation starts after production rows and within
+    SPLICE_GAP_MAX row spacings of the last one kept, and that Q_in joins (relative jump
+    < 1e-3).
+    """
+    for key, rtol in SPLICE_RTOL.items():
+        if key not in prod or key not in cont:
+            continue
+        if not np.isclose(float(prod[key]), float(cont[key]), rtol=rtol, atol=0.0):
             raise ValueError(f'{label}: {key} = {cont[key]} differs from the production run '
-                             f'{prod["label"]!r} ({prod[key]})')
+                             f'{prod["label"]!r} ({prod[key]}) beyond rtol = {rtol:g}')
+    for name, t in (('continuation', cont['t']), (f'production {prod["label"]!r}', prod['t'])):
+        if not np.all(np.diff(t) > 0):
+            raise ValueError(f'{label}: the {name} times do not increase strictly')
     t_join = cont['t'][0]
     before = prod['t'] < t_join
+    if not before.any():
+        raise ValueError(f'{label}: the continuation starts at t = {t_join}, before every row '
+                         f'of the production run {prod["label"]!r}')
+    t_prev = prod['t'][before][-1]
+    spacing = max(np.median(np.diff(prod['t'][before][-100:])),
+                  np.median(np.diff(cont['t'][:100])))
+    if t_join - t_prev > SPLICE_GAP_MAX*spacing:
+        raise ValueError(f'{label}: gap of {t_join - t_prev:g}/omega_p at the join (t = '
+                         f'{t_prev:g} -> {t_join:g}), more than {SPLICE_GAP_MAX:g} row '
+                         f'spacings ({spacing:g})')
     jump = abs(cont['Q_in'][0] - prod['Q_in'][before][-1])/abs(prod['Q_in'][before][-1])
     if jump > 1e-3:
         raise ValueError(f'{label}: Q_in jumps by {jump:.1e} (relative) at the join, t = '
@@ -1469,7 +1498,7 @@ def load_holds() -> dict:
     for path in paths:
         with np.load(path) as data:
             x, t_ramp = float(data['x_hold']), float(data['t_ramp'])
-            if not np.isclose(float(data['E_DP']), DETUNE_E_DP):
+            if not np.isclose(float(data['E_DP']), DETUNE_E_DP, rtol=1e-9, atol=0.0):
                 raise ValueError(f'{path.name}: E_DP = {float(data["E_DP"])}')
             t, P, Ws = data['t'], data['P_in'], data['Ws']
         P_mean, P_err = _hold_late_power(t, P, Ws, t_ramp)

@@ -27,7 +27,10 @@ run resumes from the last chunk.
 
 Output: OUT_DIR/acc_{point}_R{R:g}_seed{seed}.npz with the diagnostic series (every
 DIAG_EVERY steps, columns of HeatedZakharov.diag_keys) and the run parameters; while running,
-{stem}.ckpt.npz (state) and {stem}_part.npz (diagnostics so far), removed at the end.
+{stem}.ckpt.npz (state) and {stem}_part.npz (diagnostics so far, with the time ckpt_t and
+count ckpt_chunk of the checkpoint written just before it), removed at the end. A resume whose
+checkpoint time disagrees with ckpt_t stops with a RuntimeError (the job was cut between the
+two writes); part files without ckpt_t (older runs) resume with a warning.
 """
 
 import os
@@ -91,10 +94,21 @@ if CKPT.exists() and PART.exists():
     model.load_state(CKPT)
     with np.load(PART) as part:
         diag = {key: list(part[key]) for key in model.diag_keys}
+        t_part = float(part['ckpt_t']) if 'ckpt_t' in part.files else None
+        n_ckpt = int(part['ckpt_chunk']) if 'ckpt_chunk' in part.files else 0
+    if t_part is None:
+        print(f'  WARNING: {PART.name} predates the checkpoint-time record; cannot check that '
+              f'it matches {CKPT.name} (t = {model.t:.1f}/omega_p); resuming anyway', flush=True)
+    elif abs(t_part - model.t) > 1e-9*max(1.0, abs(model.t)):
+        raise RuntimeError(f'{CKPT.name} is at t = {model.t:.6f}/omega_p but {PART.name} was '
+                           f'written with the checkpoint at t = {t_part:.6f} (chunk {n_ckpt}): '
+                           f'the job stopped between the two writes. Delete both files to '
+                           f'restart the run from t = 0, or restore a matching pair')
     print(f'{OUT.stem}: resumed at t = {model.t:.1f}/omega_p', flush=True)
 else:
     model.seed_noise(Ws0, seed=SEED)
     diag = {key: [] for key in model.diag_keys}
+    n_ckpt = 0
 n_steps = int(round((T_end - model.t)/dt))
 print(f'{OUT.stem}: E_DP = {E_DP:g}, wdot = {wdot:g}, A = {zeta0/np.sqrt(wdot):.1f}, '
       f'Q_lin = {Q_lin:.4g} W_*, C = {heat_capacity:.4g} W_*, rel_shift = {rel_shift:.4g}, '
@@ -107,7 +121,9 @@ while model.t < T_end - 0.5*dt:
     for key in model.diag_keys:
         diag[key].extend(chunk[key])
     model.save_state(CKPT)
-    savez_atomic(PART, **{key: np.array(val) for key, val in diag.items()})
+    n_ckpt += 1
+    savez_atomic(PART, ckpt_t=model.t, ckpt_chunk=n_ckpt,
+                 **{key: np.array(val) for key, val in diag.items()})
     print(f'  t = {model.t:11.1f}  Q_in/Q_lin = {diag["Q_in"][-1]/Q_lin:.4f}  theta - 1 = '
           f'{diag["theta"][-1] - 1:.4f}  [{(time.time() - wall0)/60:.0f} min]', flush=True)
 out = {key: np.array(val) for key, val in diag.items()}

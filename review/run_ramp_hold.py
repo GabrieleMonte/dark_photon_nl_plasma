@@ -17,10 +17,14 @@ Configuration through the environment (one run per process):
   RH_X     detuning of the hold, Delta/zeta_ref, between X_SLOW and 0 (default -0.65)
   RH_T     hold time [1/omega_p] (default 3e5)
   RH_L     box size [lambda_De], with dx = 2 (default 512)
-  RH_SEED  seed of the initial noise (default 0)
+  RH_SEED  seed of the initial noise (default 0 in 2D, 1 in 3D)
+  RH_NDIM  2 (default: the 2D holds, unchanged) or 3. 3D uses the 3D scan's settings: N = 256
+           at L = 512, dt = 2, seed 1, zeta_ref = 4.64e-4 (Z3long late half); x is in units of
+           that zeta_ref. The 3D box threshold is x = -1.019 (next_runs/ignition_threshold_3d.txt)
 
 Units: x [lambda_De], t [1/omega_p], Delta and zeta [omega_p], energies [W_*], P [omega_p W_*].
-Output: review/out/rhold_x{x:+.2f}_L{L:.0f}_seed{seed}.npz
+Output: review/out/rhold_x{x:+.2f}_L{L:.0f}_seed{seed}.npz (2D),
+        review/out/rhold3d_x{x:+.2f}_L{L:.0f}_seed{seed}.npz (3D)
   t, W0, Ws, P_in, P_loss, nu_rms   diagnostic series
   t_mode, W_mode                    energy of the sideband pairs +-m along the pump, m = 1..M_MAX
   x_hold, t_ramp, zeta_ref, E_DP, L, N, wdot_fast, wdot_slow
@@ -40,16 +44,24 @@ from zakharov import DrivenZakharov, me_over_mp, Gamma_c_RN, k_c_RN, nu_s_def
 
 
 # ---- configuration --------------------------------------------------
+NDIM = int(os.environ.get('RH_NDIM', '2'))
+if NDIM not in (2, 3):
+    raise ValueError(f'RH_NDIM must be 2 or 3; got {NDIM}')
 X_HOLD = float(os.environ.get('RH_X', '-0.65'))          # hold detuning [zeta_ref]
 T_HOLD = float(os.environ.get('RH_T', '3e5'))            # [1/omega_p]
 L = float(os.environ.get('RH_L', '512'))                 # [lambda_De]
-SEED = int(os.environ.get('RH_SEED', '0'))
+SEED = int(os.environ.get('RH_SEED', '0' if NDIM == 2 else '1'))
 
 E_DP = 1e-4                                              # as the 2D detuning scan
-ZETA_REF = 6.9e-4                                        # scan reference |zeta| [omega_p]
+if NDIM == 2:
+    ZETA_REF = 6.9e-4                                    # scan reference |zeta| [omega_p]
+    DT = 1.0                                             # as the 2D scan [1/omega_p]
+else:
+    ZETA_REF = 4.64e-4                                   # 3D |zeta|, Z3long late half [omega_p]
+    DT = 2.0                                             # as the 3D scan and Z3long
 X_START, X_SLOW = -6.0, -1.5                             # ramp stages [zeta_ref]
 WDOT_FAST, WDOT_SLOW = 3.45e-8, 1e-8                     # ramp rates [omega_p^2]
-DT, Ws0 = 1.0, 1e-12                                     # as the 2D scan
+Ws0 = 1e-12                                              # as the scans [W_*]
 DIAG_EVERY, CHUNK = 10, 2000                             # steps
 M_MAX = 6                                                # sideband pairs recorded
 
@@ -63,7 +75,8 @@ if not (np.isfinite(T_HOLD) and T_HOLD > 0):
 
 T_FAST = (X_SLOW - X_START)*ZETA_REF/WDOT_FAST           # end of stage 1 [1/omega_p]
 T_RAMP = T_FAST + (X_HOLD - X_SLOW)*ZETA_REF/WDOT_SLOW   # end of stage 2 [1/omega_p]
-OUT = ROOT / 'review' / 'out' / f'rhold_x{X_HOLD:+.2f}_L{L:.0f}_seed{SEED}.npz'
+DIM_TAG = '' if NDIM == 2 else f'{NDIM}d'                 # 2D file names unchanged
+OUT = ROOT / 'review' / 'out' / f'rhold{DIM_TAG}_x{X_HOLD:+.2f}_L{L:.0f}_seed{SEED}.npz'
 
 
 class TwoStageHoldZakharov(DrivenZakharov):
@@ -97,7 +110,7 @@ def mode_pair_energies(model):
 
 
 # ---- run --------------------------------------------------------------
-model = TwoStageHoldZakharov(2, N, L, E_DP, mu=me_over_mp, Ti_over_Te=1.0, Gamma_c=Gamma_c_RN,
+model = TwoStageHoldZakharov(NDIM, N, L, E_DP, mu=me_over_mp, Ti_over_Te=1.0, Gamma_c=Gamma_c_RN,
                              k_c=k_c_RN, nu_s=nu_s_def, use_gpu=True)
 model.seed_noise(Ws0, seed=SEED)
 

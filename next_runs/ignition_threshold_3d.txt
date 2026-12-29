@@ -1,0 +1,39 @@
+Linear ignition threshold of the 3D Zakharov box (E_DP = 1e-4, nu_s = 0.5, T_i = T_e, k_c = 0.25)
+Computed by review/check_ignition_threshold_3d.py (CPU, ~5 s). zeta_ref_3D = 4.639e-4 omega_p
+(data/detune/detune_zak3d_*_seed1.npz), zeta_ref_2D = 6.9e-4, Delta_th = (E_DP/8)^(2/3) = 5.386e-4.
+
+box                   |Delta| [omega_p]   x [zeta_ref_3D]   x [zeta_ref_2D]   Delta/Delta_th
+3D N 256, L 512         4.729e-4            -1.019            -0.685            -0.878
+3D N 192, L 384         4.328e-4            -0.933            -0.627            -0.803
+2D N 256, L 512         4.729e-4            -1.019            -0.685            -0.878 (X_TH_BOX)
+2D N 512, L 1024        5.204e-4            -1.122            -0.754            -0.966
+infinite plasma         5.386e-4            -1.161            -0.781            -1.000
+
+Method. Same dispersion relation as review/check_ignition_threshold.py (2D, reproduced: -0.6853).
+The pump is the k = 0 mode along e_x and the sidebands are longitudinal in every dimension, so
+the coupling depends only on k and cos^2 = (k_x/k)^2; dimension enters only through the box
+modes. The script scans all box modes below k_c at all angles (2050 distinct (k, cos^2) in 3D
+L = 512); the first to go unstable is m = (1,0,0) in every box, so a 3D box has the same
+|Delta_th| as a 2D box of equal L; only zeta_ref differs (the 3D line is 1.49x narrower).
+Bisection on the full quartic (Gamma_s included) agrees with the analytic condition to 1e-6:
+no oscillatory instability comes first. Next 3D modes to cross (L 512): (2,0,0) at -0.76,
+(1,1,0) at -0.69 zeta_ref_3D. Check: 2D L = 1024 is unstable at x_2D = -0.72 (gamma 3.6e-5),
+L = 512 stable, as observed.
+Caveats. Linear estimate for the adiabatic pump in a quiet plasma; the 2D holds showed
+finite-amplitude effects (holds ignite after 26-41 e-folds, measured rates within ~15%, W0 off
+from the adiabatic value by up to 12%). It is a box threshold: between -1.02 and -1.16 zeta_ref_3D
+an infinite plasma would ignite and the box does not (L = 384 widens that gap to -0.93..-1.16).
+Seed noise per mode is ~54x lower in 3D (more modes), adding ~4 e-folds before ignition.
+
+Recommended 3D hold points (N 256, L 512), x = Delta/zeta_ref_3D [same Delta as the 2D hold]:
+  -1.12 [2D -0.75]  quiet: 10% outside the box threshold, inside the infinite one, like 2D -0.75.
+  -1.07 [2D -0.72]  quiet, marginal (5% outside): the 3D twin of the decisive 2D L512 point.
+  -0.92 [2D -0.62]  ignites slowly: gamma 1.3e-4, expected ignition 1.2-1.8e5 after the ramp.
+  -0.82 [2D -0.55]  ignites clearly: gamma 2.3e-4, ignition 0.7-1.0e5; twin of rhold -0.55.
+Why: matching 2D absolute detunings makes the linear physics identical, so any 2D/3D difference
+is nonlinear. -0.97 (= 2D -0.65) would ignite only after 2.3-3.3e5, too late for a 1.5e5 hold.
+[PROVISIONAL] Hold time: ignited holds need t_ign + 6e4 settle + an averaging window, i.e.
+~2.5e5 for -0.82 and ~3e5 for -0.92; quiet holds can use 1.5e5. The old B1 list (-0.75, -0.55,
+-0.40, -0.25 zeta_ref_3D) lies entirely inside the 3D threshold (all ignite, no quiet point);
+points nearer resonance (e.g. -0.60, -0.40) are still needed for the f_inf profile if budget
+allows. For L = 384 shift the set by the threshold: about -1.03, -0.98, -0.85, -0.75.

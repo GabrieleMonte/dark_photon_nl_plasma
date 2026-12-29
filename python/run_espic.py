@@ -19,7 +19,11 @@ the persistent archive and the default RUN_DIR.
 Output:
   RUN_DIR/{tag}.dat        diagnostics (columns DIAG_KEYS)
   RUN_DIR/{tag}_snaps.npz  snapshots (snap_t, snap_nu, snap_E2) on a SNAP_N^2 strided grid
-  RUN_DIR/{tag}.ckpt.npz   last checkpoint; RUN_DIR/{tag}_part.npz diagnostics so far
+  RUN_DIR/{tag}.ckpt.npz   last checkpoint; RUN_DIR/{tag}_part.npz diagnostics so far, with
+                           the time ckpt_t and count ckpt_chunk of the checkpoint written just
+                           before it (a resume whose checkpoint time disagrees stops the case)
+
+Exit status: 1 if any selected case failed (after the others have run), else 0.
 """
 
 import os
@@ -38,7 +42,7 @@ from espic import ESPIC2D, DIAG_KEYS, me_over_mp, savez_atomic
 # ---- configuration --------------------------------------------------
 # Cases: (label, E_DP, wdot [omega_pe^2], t_cross [1/omega_pe], T_end [1/omega_pe]
 #         [, cool_every: electron thermostat period in steps, 0 = off
-#         [, overrides: dict replacing any of DEFAULTS below (L, Ny, ppc, dt)]]).
+#         [, overrides: dict replacing any of DEFAULTS below (L, Ny, ppc, dt, seed)]]).
 # 2D Zakharov at (1e-4, 1e-8): A = 6.3, Q_in/Q_lin = 0.673, max W0/Q_lin = 0.18 (L = 1024).
 # Window +-2e-3 omega_pe (+-3 |zeta|); E = 3e-4, wdot = 1e-7 stores the full LZ energy first
 # (Q_in/Q_lin = 1.46) and is not the regime under test.
@@ -82,6 +86,13 @@ CASES = [
     ('HHSv1', 1.0, 2e-5, 1e4, 2e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 675, 'dt': 0.05}),
     ('HHSv1', 1.0, 4e-5, 5e3, 1e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 675, 'dt': 0.05}),
     ('HHS1D-noise-n', 0.1, 4e-5, 5e3, 1e4, 0, {'L': 1280.0, 'Ny': 4, 'ppc': 36}),
+    # Planned (next_runs/RUN_PLAN.md, set E), not run yet: seed scatter of P1 (E1, E2) and H3
+    # (E3), and P1 with twice the particles per cell (E4, [PROVISIONAL]). Labels of their own,
+    # so that a job on an empty archive does not rerun the seed-0 references.
+    ('P1-s1', 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 0, {'seed': 1}),
+    ('P1-s2', 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 0, {'seed': 2}),
+    ('H3-s1', 3e-4, 1e-8, 1.5*ZETA_3E4/1e-8, 4.5*ZETA_3E4/1e-8, 0, {'seed': 1}),
+    ('P1-ppc512', 1e-4, 1e-8, 2e-3/1e-8, 4e-3/1e-8, 0, {'ppc': 512}),
 ]
 RUN_LABELS = tuple((os.environ.get('ESP_LABELS') or 'P1').split(','))
 
@@ -89,14 +100,15 @@ L = 512.0                     # box side [lambda_De], same as the Zakharov twin 
 DX = 1.0                      # [lambda_De]; dx = 2 fails the heating check
 PPC = 256                     # macroparticles per cell per species; set from validate_espic.py
 DT = 0.1                      # [1/omega_pe]
+SEED = 0
 DEFAULTS = {'L': L,           # box side along x [lambda_De]
             'Ny': None,       # cells along y; None = square box, a few = quasi-1D
             'ppc': PPC,
-            'dt': DT}
+            'dt': DT,
+            'seed': SEED}     # particle loading; in the tag (seed0 for all earlier runs)
 MU = me_over_mp
 Ti_over_Te = 1.0
 SORT_EVERY = 0                # sorting by cell measured slower (0.31 vs 0.19 ns)
-SEED = 0
 VERSION = 'v0'
 
 N_CHUNKS = 20                 # checkpoints per run
@@ -112,15 +124,40 @@ SNAP_KEYS = ('snap_t', 'snap_nu', 'snap_E2')
 
 
 # ---- helpers --------------------------------------------------------
+def check_resume_pair(ckpt_path, part_path, part, t_ckpt):
+    """Check that a partial-diagnostics file belongs to the checkpoint it resumes with, and
+    return the checkpoint count stored with it (0 for an old file without one).
+
+    The checkpoint is written first and the part file second, so a job cut between the two
+    leaves a new state with old diagnostics. The part file records the checkpoint time
+    (ckpt_t); a mismatch with the loaded state's t raises. Part files written before this check
+    carry no ckpt_t: they resume with a warning.
+    """
+    if 'ckpt_t' not in part:
+        print(f'  WARNING: {part_path.name} predates the checkpoint-time record; cannot check '
+              f'that it matches {ckpt_path.name} (t = {t_ckpt:.1f}/omega_pe); resuming anyway',
+              flush=True)
+        return 0
+    t_part = float(part['ckpt_t'])
+    if abs(t_part - t_ckpt) > 1e-9*max(1.0, abs(t_ckpt)):
+        raise RuntimeError(f'{ckpt_path.name} is at t = {t_ckpt:.6f}/omega_pe but {part_path.name}'
+                           f' was written with the checkpoint at t = {t_part:.6f} (chunk '
+                           f'{int(part["ckpt_chunk"])}): the job stopped between the two writes. '
+                           f'Delete both files to restart the case from t = 0, or restore a '
+                           f'matching pair (e.g. from the archive)')
+    return int(part['ckpt_chunk'])
+
+
 def case_tag(E_DP, wdot, cool_every=0, pars=None):
     """File tag encoding the run parameters; the thermostat, a thin box (Ny) and a time step
-    other than DT appear only when set, so tags of the square-box runs are unchanged."""
+    other than DT appear only when set, and the seed of the case replaces the 0 of the earlier
+    runs, so tags of the square-box seed-0 runs are unchanged."""
     pars = pars or DEFAULTS
     cool = f'_cool{cool_every}' if cool_every else ''
     thin = f'_Ny{pars["Ny"]}' if pars['Ny'] else ''
     step = f'_dt{pars["dt"]:g}' if pars['dt'] != DT else ''
     return (f'esp2d_Edp{E_DP:.0e}_L{pars["L"]:.0f}{thin}_dx{DX:g}_ppc{pars["ppc"]}'
-            f'_wdot{wdot:.0e}{cool}{step}_seed{SEED}_{VERSION}')
+            f'_wdot{wdot:.0e}{cool}{step}_seed{pars["seed"]}_{VERSION}')
 
 
 def snapshot(pic, snaps):
@@ -153,17 +190,19 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
 
     N = int(round(L/DX))
     pic = ESPIC2D(N, L, PPC, E_DP, mu=MU, Ti_over_Te=Ti_over_Te, wdot=wdot, t_cross=t_cross,
-                  dt=DT, seed=SEED, sort_every=SORT_EVERY, cool_every=cool_every,
+                  dt=DT, seed=pars['seed'], sort_every=SORT_EVERY, cool_every=cool_every,
                   Ny=pars['Ny'])
     if out_ckpt.exists() and out_part.exists():
         pic.load_state(out_ckpt)
         part = np.load(out_part)
+        n_ckpt = check_resume_pair(out_ckpt, out_part, part, pic.t)
         diag = {key: list(part[key]) for key in DIAG_KEYS}
         snaps = {key: list(part[key]) for key in SNAP_KEYS if key in part}
         print(f'{tag}: resumed at t = {pic.t:.1f}/omega_pe', flush=True)
     else:
         diag = {key: [] for key in DIAG_KEYS}
         snaps = {}
+        n_ckpt = 0
 
     n_total = int(round(T_end/DT))
     snap_every = max(1, n_total//N_SNAPS)
@@ -189,7 +228,9 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
                       f'Q_cool = {d["Q_cool"]:.4e}  '
                       f'err = {d["budget_err"]:.2e}', flush=True)
         pic.save_state(out_ckpt)
-        savez_atomic(out_part, **{key: np.array(val) for key, val in {**diag, **snaps}.items()})
+        n_ckpt += 1
+        savez_atomic(out_part, ckpt_t=pic.t, ckpt_chunk=n_ckpt,
+                     **{key: np.array(val) for key, val in {**diag, **snaps}.items()})
         print(f'  checkpoint t = {pic.t:.1f}/omega_pe', flush=True)
 
     # --- Save ---
@@ -197,7 +238,7 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
     thin = f' Ny={pic.Ny}' if pars['Ny'] else ''          # square-box headers are unchanged
     header = (f'E_DP={E_DP:.3e} wdot={wdot:.3e} t_cross={t_cross} T_end={T_end} L={L} N={N} '
               f'ppc={PPC} dt={DT} mu={MU:.6e} Ti/Te={Ti_over_Te} '
-              f'Omega_res={pic.Omega_res:.9f} seed={SEED} cool_every={cool_every}{thin}\n'
+              f'Omega_res={pic.Omega_res:.9f} seed={pars["seed"]} cool_every={cool_every}{thin}\n'
               + '  '.join(DIAG_KEYS))
     np.savetxt(out_dat, rows, header=header, fmt='%.10e')
     np.savez(out_snaps, **{key: np.array(val) for key, val in snaps.items()})
@@ -221,3 +262,5 @@ for case in selected:
         print(f'  [FAIL] case {case}: {exc}', flush=True)
         n_fail += 1
 print(f'{len(selected) - n_fail}/{len(selected)} cases finished', flush=True)
+if n_fail:
+    sys.exit(1)

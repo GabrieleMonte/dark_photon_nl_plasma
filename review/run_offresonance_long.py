@@ -12,10 +12,14 @@ Configuration through the environment (one run per process):
   LONG_BRANCH   'hot' or 'cold'
   LONG_X        detuning Delta/zeta_ref
   LONG_T        run length [1/omega_p] (default 3e5)
+  LONG_NDIM     2 (default: the 2D runs, unchanged) or 3. 3D uses the 3D scan's settings
+                (N = 256, L = 512, dt = 2, seed 1, zeta_ref = 4.64e-4) and its hot state, the
+                final checkpoint of Z3long (run_zakharov.py), looked up in data/raw/zakharov/
+                and then in next_runs/checkpoints/.
 
 Units: x [lambda_De], t [1/omega_p], Delta and zeta [omega_p], energies [W_*], P [omega_p W_*].
-Output: review/out/long_{branch}_x{x:+.2f}.npz with the diagnostic series (every 10 steps)
-and the means of P_in over blocks of T_BLOCK.
+Output: review/out/long_{branch}_x{x:+.2f}.npz (2D) or long3d_{branch}_x{x:+.2f}.npz (3D) with
+the diagnostic series (every 10 steps) and the means of P_in over blocks of T_BLOCK.
 """
 
 import os
@@ -34,26 +38,40 @@ from zakharov import DrivenZakharov, me_over_mp, Gamma_c_RN, k_c_RN, nu_s_def
 BRANCH = os.environ.get('LONG_BRANCH', 'hot')
 X = float(os.environ.get('LONG_X', '1.0'))
 T_LONG = float(os.environ.get('LONG_T', '3e5'))          # [1/omega_p]
+NDIM = int(os.environ.get('LONG_NDIM', '2'))
 N, L, E_DP = 256, 512.0, 1e-4                            # the scan grid (dx = 2)
-ZETA_REF = 6.9e-4                                        # scan reference |zeta| [omega_p]
-DT, SEED, Ws0 = 1.0, 0, 1e-12                            # as the 2D scan
 T_BLOCK = 1.5e4                                          # the scan's averaging window
-HOT_CKPT = (ROOT / 'data' / 'raw' / 'zakharov'
-            / f'detune_zak2d_Edp{E_DP:.0e}_N{N}_L{L:.0f}_nus{nu_s_def:g}_seed{SEED}_hot.ckpt.npz')
-OUT = ROOT / 'review' / 'out' / f'long_{BRANCH}_x{X:+.2f}.npz'
+Ws0 = 1e-12                                              # seed noise [W_*], as the scans
+if NDIM == 2:
+    ZETA_REF = 6.9e-4                                    # scan reference |zeta| [omega_p]
+    DT, SEED = 1.0, 0                                    # as the 2D scan
+    HOT_CKPT = (ROOT / 'data' / 'raw' / 'zakharov' / f'detune_zak2d_Edp{E_DP:.0e}_N{N}_L{L:.0f}'
+                f'_nus{nu_s_def:g}_seed{SEED}_hot.ckpt.npz')
+elif NDIM == 3:
+    ZETA_REF = 4.64e-4                                   # 3D |zeta|, Z3long late half [omega_p]
+    DT, SEED = 2.0, 1                                    # as the 3D scan and Z3long
+    Z3LONG_CKPT = f'zak3d_Edp{E_DP:.0e}_N{N}_L{L:.0f}_nus{nu_s_def:g}_wdot0e+00_seed1_v0.ckpt.npz'
+    HOT_CKPT = next((path for path in (ROOT / 'data' / 'raw' / 'zakharov' / Z3LONG_CKPT,
+                                       ROOT / 'next_runs' / 'checkpoints' / Z3LONG_CKPT)
+                     if path.exists()), ROOT / 'data' / 'raw' / 'zakharov' / Z3LONG_CKPT)
+else:
+    raise ValueError(f'LONG_NDIM must be 2 or 3; got {NDIM}')
+DIM_TAG = '' if NDIM == 2 else f'{NDIM}d'                 # 2D file names unchanged
+OUT = ROOT / 'review' / 'out' / f'long{DIM_TAG}_{BRANCH}_x{X:+.2f}.npz'
 
 if BRANCH not in ('hot', 'cold'):
     raise ValueError(f'LONG_BRANCH must be \'hot\' or \'cold\'; got {BRANCH!r}')
 
 # ---- run --------------------------------------------------------------
-model = DrivenZakharov(2, N, L, E_DP, mu=me_over_mp, Ti_over_Te=1.0, Gamma_c=Gamma_c_RN,
+model = DrivenZakharov(NDIM, N, L, E_DP, mu=me_over_mp, Ti_over_Te=1.0, Gamma_c=Gamma_c_RN,
                        k_c=k_c_RN, nu_s=nu_s_def, Delta0=X*ZETA_REF, wdot=0.0, t_cross=0.0,
                        use_gpu=True)
 if BRANCH == 'hot':
     if not HOT_CKPT.exists():
-        raise FileNotFoundError(f'{HOT_CKPT} missing: the scan\'s hot state')
+        raise FileNotFoundError(f'{HOT_CKPT} missing: the scan\'s hot state (3D: also looked '
+                                f'for in next_runs/checkpoints/)')
     model.load_state(HOT_CKPT)
-    model.t = 0.0                                        # as detune_scan.py
+    model.t = 0.0                                        # as detune_scan.py (2D and 3D)
 else:
     model.seed_noise(Ws0, seed=SEED)
 

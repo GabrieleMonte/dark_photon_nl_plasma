@@ -2,7 +2,9 @@
 
 Technical handoff for whoever runs these next (person or AI agent, on any GPU cluster). The
 plain-language version is `README.md` in this folder. Written 2026-12-29 against commit
-`9b3ab9d` of `main`.
+`9b3ab9d` of `main`; updated the same day: the code changes of §4 are made and tested on the
+CPU (`next_runs/tests/`), the kinetic set E is priority 1, D and L1 start with a convergence
+check of the heated solver, and the 3D hold points (B1) follow the computed 3D threshold.
 
 **Status of every choice below.** Parameters marked **[PROVISIONAL]** are a reasonable first
 choice, not a settled one: each comes with the reason it was picked and the alternatives worth
@@ -25,16 +27,19 @@ that rest on a model, on 2D only, or on a single run.
 
 | ID | Priority | Tests | GPU-h (A100) |
 |---|---|---|---|
-| L1 | 1 | the self-limited heating that sets the Lyman-α bound | 20–40 |
-| B | 1 | `f_∞` and the linewidth in 3D | 55–85 |
-| D | 1 | the self-detuning model at heating `D ≈ 15–45` (FIRAS below `3×10⁻⁷ eV`) | ~16 |
+| L1 | 1 | the self-limited heating that sets the Lyman-α bound (first: a `dt` convergence pilot) | 21–41 |
+| B | 1 | `f_∞` and the linewidth in 3D | ~57 (B1, B2); optional B3 +17–23, B4 +25 |
+| D | 1 | the self-detuning model at heating `D ≈ 15–45` (FIRAS below `3×10⁻⁷ eV`); first: a convergence pair of the heated solver | ~18 |
+| E | 1 | kinetic (particle-in-cell) energy accounting, seeds and convergence | ~67 (E0–E3); optional E4 +38 |
 | A | 2 | `f_∞` from real sweeps with seeds, and the effect of the abrupt start | ~30 |
 | C | 2 | `f` independent of drive at weak drive and higher adiabaticity | ~50 |
 | L2 | 3 | the linewidth at drives closer to the bounds | ~120 |
-| E | 3 | kinetic (particle-in-cell) seeds and convergence | ~95–130 |
 
-Recommended minimum for a paper: L1, B and D, about 90–140 GPU-h. One GPU-h is one hour on one
-A100 GPU (on NERSC's shared queue, 1/4 node-hour).
+E moved to priority 1 (owner's decision, 2026-12-29): the simulations now carry the paper's
+main claim, so the independent kinetic code has to back it with seeds and a closed energy
+budget. Recommended minimum for a paper: L1, B (B1 and B2), D and E0–E3, about 165–185 GPU-h
+(41–46 node-hours); with A and C, 245–265 GPU-h. One GPU-h is one hour on one A100 GPU (on
+NERSC's shared queue, 1/4 node-hour).
 
 ---
 
@@ -46,6 +51,7 @@ A100 GPU (on NERSC's shared queue, 1/4 node-hour).
 git lfs install
 git clone git@github.com:GabrieleMonte/dark_photon_nl_plasma.git   # private; ask for access
 cd dark_photon_nl_plasma && git lfs pull                             # data/**/*.npz, review/**/*.npz
+git lfs pull --include="next_runs/checkpoints/*" --exclude=""         # only for B2 (1.3 GB)
 ```
 
 - **In git:** all code; every run's full diagnostic table (`data/tables/{tag}.npz`, 87 runs);
@@ -55,13 +61,14 @@ cd dark_photon_nl_plasma && git lfs pull                             # data/**/*
   `/global/cfs/cdirs/m3166/gab97/dark_photon_nl_plasma/raw`, 34 GB: raw `.dat` tables, field
   snapshots, final checkpoints). Off NERSC, replace the symlink with an empty directory
   (`rm data/raw && mkdir -p data/raw/zakharov data/raw/espic`); the drivers write there.
-- **Checkpoints needed by this plan** (only from the NERSC archive, or regenerated):
+- **Checkpoints needed by this plan:**
 
-  | File in `data/raw/zakharov/` | Size | Needed by | To regenerate |
+  | File | Size | Needed by | How to get it |
   |---|---|---|---|
-  | `zak3d_Edp1e-04_N256_L512_nus0.5_wdot0e+00_seed1_v0.ckpt.npz` (final state of `Z3long`) | 1.3 GB | B3 (3D long hot runs) | `ZAK_LABELS=Z3long` in `python/run_zakharov.py`, 7.1 GPU-h |
+  | `next_runs/checkpoints/zak3d_Edp1e-04_N256_L512_nus0.5_wdot0e+00_seed1_v0.ckpt.npz` (final state of `Z3long`, `t = 3e5`; also in the NERSC archive `data/raw/zakharov/`) | 1.3 GB, sha256 `c17d25c51cf7a339c1e61230e94f6a594c60eaed29832d258a632361c3a0eb8a` | B2 (3D long hot runs) | In git LFS (commit `fb7e6ca`), but `.lfsconfig` excludes `next_runs/checkpoints/*` from normal fetches, so a plain clone does not download it. Fetch it with `git lfs pull --include="next_runs/checkpoints/*" --exclude=""` and check it with `sha256sum`. If it is unavailable: `ZAK_LABELS=Z3long` in `python/run_zakharov.py`, 7.1 GPU-h |
 
-  Everything else starts from noise.
+  `review/run_offresonance_long.py` (`LONG_NDIM=3`) looks for it in `data/raw/zakharov/` first,
+  then in `next_runs/checkpoints/`. Everything else starts from noise.
 
 ### 1.2 Software
 
@@ -80,6 +87,14 @@ CuPy 14.2.0, Matplotlib 3.11.2, pandas 3.1.0. The solvers need CuPy and a CUDA G
   the `module load`; the rest is portable.
 - `review/submit_step3.sh` runs four 2D runs side by side on one GPU (N = 256–768 runs do not
   saturate an A100). Reuse this pattern for the small L1 runs.
+- `run_zakharov.py` and `run_espic.py` exit with status 1 if any selected case failed (after
+  running the others), and `submit.sh` passes that status on, so a failed case shows as a
+  failed job. On resume, every driver that checkpoints (`run_zakharov.py`, `run_espic.py`,
+  `review/run_accumulated_shift.py`, `review/run_self_limited.py`) checks that the partial
+  diagnostics file belongs to the checkpoint (it records `ckpt_t`); after a cut between the two
+  writes it stops with a message: delete both files to restart that case, or restore a
+  matching pair. `review/run_ramp_hold.py` and `run_offresonance_long.py` write no
+  checkpoints: give their jobs a wall time well above the estimate.
 - `review/round2/lead/run_gpu_case.py` and `gpu_job.sh` hard-code
   `REPO = Path('/global/u1/g/gab97/entity/dark_photon_nl_plasma')` and a `/pscratch` path; edit
   both before use elsewhere.
@@ -188,18 +203,22 @@ i.e. towards a weaker (conservative) bound; the quasi-static profile puts that p
   (`A_eff ≈ 10`), 9–20 GPU-h per run, mostly spent in the quiet approach. Use it only as a
   cross-check if the three-stage pilot disagrees with the `R = 30` runs.
 
-**Code changes.**
-- A drive phase with three stages: subclass `HeatedZakharov` and override `phase(t)`, as
-  `RampHoldZakharov` in `review/run_adiabatic_hold.py` (keep the phase continuous). Stage ends
-  depend on the state (`Δ_eff`, `P_in`), so advance in short chunks and switch between chunks;
-  store the switch times.
-- Shift relative to the switch temperature: `HeatedZakharov._set_theta` adds
-  `1j*rel_shift*(theta - 1)` (`python/zakharov.py` line ~509). Add an attribute
-  `theta_ref = 1.0` and use `(theta - self.theta_ref)`; at the switch set `rel_shift`,
-  `theta_ref = θ_sw` and call `_set_theta(self.theta)` to rebuild. Default behaviour must stay
-  identical (rerun `acc_Zh_R30_seed0` for 1e5 steps and compare to 1e-12).
-- Environment variables: `SL_AEFF`, `SL_DTHETA` (target `θ_end − 1`), `SL_XSW`, `SL_SEED`,
-  `SL_N`, `SL_L`.
+**Code (done, 2026-12-29).** `review/run_self_limited.py` runs the three stages:
+`SelfLimitedZakharov` (a `HeatedZakharov` with the three-stage `phase(t)`, continuous at both
+switches), advance in chunks of `T_CHUNK = 500 ω_p⁻¹` with the stage decided between chunks,
+checkpoints every `5×10⁴ ω_p⁻¹` and at each switch, switch times stored. The shift is switched
+on with `HeatedZakharov.set_shift(rel_shift, theta_ref=θ_sw)` (new `theta_ref`, default 1, so
+every earlier run is unchanged: `next_runs/tests/test_solver_defaults.py` compares HEAD and the
+new solver bit for bit, including the `acc_Zh_R30` settings for 300 steps). Environment:
+`SL_AEFF`, `SL_DTHETA`, `SL_XSW`, `SL_SEED`, `SL_N`, `SL_L`, plus `SL_DT` (time step, for the
+convergence pilot), `SL_OUT_DIR`, `SL_GPU`, and test-only overrides (see the script docstring).
+Usage: `SL_AEFF=3.3 SL_SEED=0 python review/run_self_limited.py`, one run per process (several
+fit on one GPU as in `review/submit_step3.sh`); output
+`review/out/sl_A3.3_dth0.03_x-0.30_N256_L512_seed0.npz` with `c_core`, `c_wing`, the stage
+boundaries and the full series. Besides 'reached' and 'stall', stage 2 also ends 'quiet' if
+`W_s` stays below `10⁻³ W*` for `T_STALL` (no turbulence: then a warning is printed at the
+switch too), and 'cap' after `10⁸ ω_p⁻¹` (a failed run). CPU smoke test:
+`next_runs/tests/test_self_limited.py`.
 
 **Parameters.** All at the `Zh` point: 2D, `E_DP = 3e-4`, `|ζ₀| = 1.264e-3`, `N = 256`,
 `L = 512`, `dt = 2` (as `ZhA25`), relax_rate `0`, seed noise 1e-12. The self-sweep rate is
@@ -211,14 +230,22 @@ i.e. towards a weaker (conservative) bound; the quasi-static profile puts that p
 | Run | `A_eff` | `δθ` | `κ` [`ω_p/W*`] | `C` [`W*`] | `rel_shift` [`ω_p`] | Seeds | Est. GPU-h |
 |---|---|---|---|---|---|---|---|
 | L1-0 pilot | 3.3 | 0.03 | 2.95e-3 | 35.7 | 0.105 | 0, 1 | 0.3 each |
+| L1-0-dt1 convergence | 3.3 | 0.03 | 2.95e-3 | 35.7 | 0.105 | 0 | 0.6 |
 | L1-1 | 10 | 0.03 | 3.21e-4 | 328 | 0.105 | 0, 1 | 0.7 each |
 | L1-2 | 30 | 0.03 | 3.57e-5 | 2950 | 0.105 | 0, 1 | 4 each |
 | L1-3 | 100 | 0.03 | 3.21e-6 | 3.28e4 | 0.105 | 0 | ~20 |
 | L1-4 heated | 30 | 1.0 | 3.57e-5 | 88.5 | 3.16e-3 | 0 | ~9 |
 | L1-5 fixed, `T_i/T_e = 0.5` | — | — | — | — | — | 0 | 0.3 |
 
-- L1-0 must reproduce `c ≈ 2.3` minus the excluded approach part (expect `c_core ≈ 1.9–2.1`).
-  If it does not, fix the design before L1-1.
+- **First step: convergence of the heated solver** (external review §5b: the heated solver
+  couples RK4 waves to an explicit Euler temperature update and refreshes its coefficients at a
+  tolerance, and no convergence test exists for quantities fed to the bounds). Run L1-0 seed 0
+  at `dt = 2` and again at `dt = 1` (`SL_DT=1`). Accept if `c_core + c_wing` (and `Q_in` at the
+  end) changes by less than 3%; otherwise run the ladder at `dt = 1`.
+- L1-0 must reproduce `c ≈ 2.3` minus the excluded approach part (expect `c_core + c_wing ≈
+  1.9–2.1`). Note: stage 2 ends at `Δ_eff = +1.5|ζ₀|` at the latest, so `c_core` alone is
+  capped at `1.5 − (−0.3) = 1.8` (plus one chunk of overshoot); compare the sum. If it does not
+  match, fix the design before L1-1.
 - **[PROVISIONAL] `A_eff` ladder.** Run L1-3 only if `c` changes by more than 10% between
   `A_eff = 10` and 30. Expectation from the unheated sweeps: `c` rises slightly with `A_eff`
   (unheated `f` falls from 0.70 at `A ≈ 6` to 0.56 as `A → ∞`, which would lower `c`; the
@@ -228,9 +255,9 @@ i.e. towards a weaker (conservative) bound; the quasi-static profile puts that p
   grow with temperature (turbulence scale `∝ T^0.65`): `N = 384`, `L = 768` **[PROVISIONAL]**.
   Model limitation: `HeatedZakharov` keeps `T_i/T_e` fixed, so ions heat with the electrons,
   whereas in the IGM `T_e/T_i → 2`. L1-5 bounds this separately.
-- **L1-5**: fixed resonance at `E_DP = 3e-4`, `N = 256`, `L = 512`, `T_end = 3e4`,
-  `Ti_over_Te = 0.5` (`run_zakharov.py` override `{'Ti_over_Te': 0.5}`, which `Zs-Ti` used at
-  0.3); compare `|ζ|` and `P_in` with `Z3d-2d-fixed`/`Zh`. A full line profile at
+- **L1-5**: fixed resonance at `E_DP = 3e-4`, `N = 256`, `L = 512`, `T_end = 3e4`, dt 2,
+  `Ti_over_Te = 0.5` (`run_zakharov.py` label `Zh-TiTe0.5-fixed`, override
+  `{'Ti_over_Te': 0.5}`, which `Zs-Ti` used at 0.3); compare `|ζ|` and `P_in` with `Z3d-2d-fixed`/`Zh`. A full line profile at
   `T_i/T_e = 0.5` would need a detuning scan (`python/detune_scan.py` is fixed at
   `E_DP = 1e-4`, `T_i = T_e`; extend it only if `|ζ|` moves by more than 10%).
 
@@ -267,36 +294,73 @@ below resonance (`data/verification/rhold_x*`, `hold_x*`; `review/run_ramp_hold.
 `x = +0.5, +1.0` (`long_hot_x*`; `review/run_offresonance_long.py`) and the late half of `Zlong`
 at `x = 0`. B repeats this recipe in 3D.
 
-**B1. 3D ramp-and-hold runs below resonance.** `review/run_ramp_hold.py` with a new
-`RH_NDIM=3` option (code change: pass `ndim` to `DrivenZakharov`, use `N = 256`, `L = 512`,
-`dt = 2`, seed 1 as the 3D scan, and `ZETA_REF = 4.64e-4`). Ramp `-6 → -1.5 ζ_ref` at
-`3.45e-8`, then `-1.5 → x` at `1e-8`, then hold.
+**B1. 3D ramp-and-hold runs below resonance.** `RH_NDIM=3 RH_X=<x> RH_T=<hold> python
+review/run_ramp_hold.py` (done: 3D uses `N = 256`, `L = 512`, `dt = 2`, seed 1 as the 3D scan,
+and `ZETA_REF = 4.64e-4`; output `review/out/rhold3d_x{x:+.2f}_L512_seed1.npz`, 2D names
+unchanged). Ramp `-6 → -1.5 ζ_ref` at `3.45e-8`, then `-1.5 → x` at `1e-8`, then hold. The
+script writes no checkpoints: ask for ~1.3× the estimated wall time.
 
-| Hold `x = Δ/ζ_ref` | Hold time | Est. GPU-h |
-|---|---|---|
-| −0.75, −0.55, −0.40, −0.25 **[PROVISIONAL]** | 1.5e5 **[PROVISIONAL]** | ~6 each (24) |
+The 3D box threshold is computed (`review/check_ignition_threshold_3d.py`, CPU, result in
+`next_runs/ignition_threshold_3d.txt`): `|Δ_th| = 4.729e-4 ω_p`, i.e. `x = −1.019` in units of
+`ζ_ref,3D`, the same absolute detuning as the 2D `L = 512` box (`−0.685 ζ_ref,2D`): the first
+unstable box mode is `(1,0,0)` in both, and only `ζ_ref` differs. The earlier list
+(−0.75 … −0.25) lay entirely inside the threshold (all would ignite, no quiet point). The set
+below brackets the threshold at the absolute detunings of the 2D holds, so that the linear
+physics is identical and any 2D/3D difference is nonlinear, and adds two ignited points near
+resonance for a 3D `f_∞` from holds:
 
-- *Why these points:* the 2D holds that defined `f_∞` were at −1.0, −0.75, −0.72, −0.65, −0.55,
-  −0.40, −0.25; the 2D box threshold is `x_th = -0.685` (`an.X_TH_BOX`). The 3D threshold is not
-  known; compute it first with `review/check_ignition_threshold.py` adapted to the 3D box (no GPU)
-  and centre the points on it.
-- *Hold time:* 2D used 3e5; 1.5e5 halves the cost. Check `P_in` has a flat late half; extend to
-  3e5 (~10 h each) if not.
+| Hold `x = Δ/ζ_ref,3D` | Same `Δ` as 2D hold | Expected | Hold time | Est. GPU-h |
+|---|---|---|---|---|
+| −1.12 | −0.75 | quiet (10% outside the box threshold) | 1.5e5 | 5.5 |
+| −1.07 | −0.72 | quiet, marginal (5% outside): twin of the decisive 2D point | 1.5e5 | 5.5 |
+| −0.92 | −0.62 | ignites slowly (`γ = 1.3e-4`, ignition 1.2–1.8e5 after the ramp) | 3e5 | 9.3 |
+| −0.82 | −0.55 | ignites clearly (`γ = 2.3e-4`, ignition 0.7–1.0e5) | 2.5e5 | 8.2 |
+| −0.60 | −0.40 | ignited, near resonance | 2e5 | 7.2 |
+| −0.40 | −0.27 | ignited, near resonance | 2e5 | 7.5 |
+| **B1 total** | | | | **~43** |
 
-**B2. 3D long hot runs above resonance.** `review/run_offresonance_long.py` with `NDIM = 3`
-(code change; it reads the hot state from `data/raw/zakharov/`; in 3D use the `Z3long` final
-checkpoint, see §1.1) at `x = +0.5` and `+1.0`, `T_LONG = 3e5`, dt 2: ~7 GPU-h each (14).
-*Why:* in 2D the scan's 3e4-long points at these detunings were replaced by 3e5 runs; check
-whether the same matters in 3D. **[PROVISIONAL]** Skip if the 3D scan's late-half trend at these
-points is flat within errors (`data/detune` stores block means).
+GPU-h include the ramp (`6.05e4 ω_p⁻¹` at `3.45e-8`, then `(x + 1.5)·4.64e-4/1e-8`) at 5.8
+steps/s with `dt = 2`.
 
-**B3. One slow 3D sweep.** New label in `python/run_zakharov.py`:
+- **[PROVISIONAL] exact hold values:** they come from a linear estimate of the threshold. The 2D
+  holds ignited after 26–41 e-folds, with growth rates within ~15% of the linear ones and `W0` up
+  to 12% off its adiabatic value; the 3D seed noise per mode is ~54× lower (~4 more e-folds).
+- **Settled (owner, 2026-12-29):** the longer holds for the slowly igniting points (2.5e5 at
+  −0.82, 3e5 at −0.92; 1.5e5 is enough for the quiet ones); the two near-resonance holds are
+  required, not optional (they are needed for a 3D `f_∞` from holds); the box stays
+  `N = 256`, `L = 512`. Rejected: a `L = 384` box (its threshold would move the set to about
+  −1.03, −0.98, −0.85, −0.75), because it adds a box systematic and breaks consistency with the
+  existing 3D data and the `Z3long` checkpoint.
+- *Hold time of −0.60 and −0.40:* the pump there is `(0.82/0.60)² ≈ 1.9×` and `4.2×` that at
+  −0.82, so they ignite faster than −0.82 (within ~5e4 of the end of the ramp; estimate, not
+  computed). The hold mean starts at the later of half the hold and ignition + `6e4`
+  (`an._hold_late_power`), so a 2e5 hold leaves a ~1e5 averaging window, as the 2.5–3e5 holds
+  do at −0.82 and −0.92. Check that `P_in` has a flat late half; rerun longer if not.
+
+**B2. 3D long hot runs above resonance.** `LONG_NDIM=3 LONG_BRANCH=hot LONG_X=0.5 python
+review/run_offresonance_long.py` and `LONG_X=1.0` (done: 3D uses `N = 256`, `L = 512`, `dt = 2`,
+seed 1, `ZETA_REF = 4.64e-4`, and the `Z3long` final checkpoint as hot state, found in
+`data/raw/zakharov/` or `next_runs/checkpoints/`, see §1.1; output
+`review/out/long3d_hot_x+0.50.npz`, 2D names unchanged), `T_LONG = 3e5`: ~7 GPU-h each (14).
+No checkpoints: ask for ~10 h of wall time. *Why:* in 2D the scan's 3e4-long points at these
+detunings were replaced by 3e5 runs; the 3D profile needs the same. Required with B1 (owner,
+2026-12-29).
+
+**B3 (optional). One slow 3D sweep.** Label `Z3slow` in `python/run_zakharov.py` (added):
 
 ```python
 ('Z3slow', 3, 256, 512.0, 1e-4, 3e-9, 1.5*4.64e-4/3e-9, 4.5*4.64e-4/3e-9, 2.0),
 ```
 
-`A = 4.64e-4/√3e-9 = 8.5`, window `-1.5..+3 |ζ₃D|`, `3.5e5` steps, ~17 GPU-h.
+`A = 4.64e-4/√3e-9 = 8.5`, window `-1.5..+3 |ζ₃D|`, `3.5e5` steps, ~17 GPU-h. Optional (owner,
+2026-12-29): the 3D slow-sweep estimate comes from the B1 holds; B3 is a direct-crossing
+cross-check and may not yet be asymptotic at `A ≈ 8.5`.
+- **What is lost without B3.** With B3 optional, the paper's 3D slow-sweep value rests only on
+  the hold method of B1, with no direct 3D crossing to compare. In 2D the same method gave
+  `f_∞ = 0.559 ± 0.055` and the direct slow crossing `ZA40` (`A ≈ 40`) agreed at 0.573, which is
+  why the holds are trusted; but a referee could ask for a direct 3D crossing. B3 is therefore
+  the first optional run to add if compute allows, as a consistency check, not a measurement
+  of the asymptote (at `A ≈ 8.5` it may not be asymptotic yet).
 - **[PROVISIONAL] rate.** 3e-9 is the slowest affordable on this grid. Purpose: a sweep in the
   collapse-first class (pump peak ≲ 3% of `Q_lin`) to compare with the 3D hold reconstruction,
   not a measurement of `f_∞` itself. `1e-9` (`A ≈ 15`) costs ~50 GPU-h. A smaller box
@@ -312,8 +376,9 @@ systematic. Alternative: repeat `Z3e3` at `L = 768` (same cost) to measure the b
 known drive.
 
 **Analysis.** A 3D version of `an.adiabatic_f_infinity()` (same profile recipe: quiet below the
-3D threshold, ignited holds up to resonance, 3D scan hot branch above, long runs replacing the
-scan at `+0.5`, `+1`, late half of `Z3long` at 0). Compare with B3's `f`. Notebook 03 (3D
+3D threshold `x = −1.019`, ignited holds up to resonance, 3D scan hot branch above, long runs
+replacing the scan at `+0.5`, `+1`, late half of `Z3long` at 0; not written yet, §4). Compare
+with B3's `f` if B3 is run. Notebook 03 (3D
 paragraphs), `SUMMARY.md` ("Three dimensions" in "What it rests on").
 
 **What would change the claim.** 3D `f_∞ ≈ 0.4` instead of 0.56 moves the FIRAS weakening from
@@ -344,8 +409,17 @@ Files: `data/tables/` (labels via `data/manifest.csv`) and `review/round2/lead/g
 Definitions: `review/round2/lead/run_gpu_case.py` (`HEAT_BASE`, `heat-*` cases); there
 `D = 0.2330 f_heated/C` and `rel_shift = σ|ζ₀|/D`.
 
-**Runs** (add to `run_zakharov.py` `CASES` or to `run_gpu_case.py`; same window, rate, dt and
-`ν_r` as `HEAT_BASE`):
+**Step 0: convergence of the heated solver** (first, before D1; external review §5b). The
+heated solver couples the RK4 waves to an explicit Euler temperature update and refreshes its
+coefficients when `θ` has moved by `THETA_TOL`; no convergence test exists for the quantities
+fed to the bounds. Repeat `Zrel-10` (`run_zakharov.py` label `Zrel`, the `R = 10` member) once at
+`dt = 1` instead of 2 and once at `THETA_TOL = 1e-5` instead of `1e-4`: label `Zrel-conv` (two
+cases; `THETA_TOL` is now a per-case override `theta_tol`, default unchanged), ~1 GPU-h each.
+Accept if `f/f_ref` changes by less than 3% in both; otherwise run D at the converged setting.
+
+**Runs** (D1 and D3 twins added to `run_zakharov.py` `CASES` as `ZheatD1-twin` and
+`ZheatD3-twin`; same window, rate, dt and `ν_r` as `HEAT_BASE`). D2, D2-s1 and D3 are not added
+yet: their `rel_shift` needs the `D` measured by the twins.
 
 | Run | Purpose | `C` [`W*`] | `rel_shift` | Grid | Est. GPU-h |
 |---|---|---|---|---|---|
@@ -383,11 +457,12 @@ window ±2e-3, `f = 0.573`, 10.8 GPU-h); seeds exist only for the faster `Zp` (`
 (0.694 → 0.62–0.66), stronger seed noise lowers it further; abrupt-start oscillation estimated
 below 3% on `f`.
 
-**A1.** `ZA40` seeds 1 and 2: in `run_zakharov.py`,
+**A1.** `ZA40` seeds 1 and 2: in `run_zakharov.py` (added, label `ZA40-seeds`, so that a job on
+an empty archive does not rerun seed 0),
 
 ```python
-('ZA40', 2, 256, 512.0, 1e-4, 2e-10, 2e-3/2e-10, 4e-3/2e-10, 2.0, {'seed': 1}),
-('ZA40', 2, 256, 512.0, 1e-4, 2e-10, 2e-3/2e-10, 4e-3/2e-10, 2.0, {'seed': 2}),
+('ZA40-seeds', 2, 256, 512.0, 1e-4, 2e-10, 2e-3/2e-10, 4e-3/2e-10, 2.0, {'seed': 1}),
+('ZA40-seeds', 2, 256, 512.0, 1e-4, 2e-10, 2e-3/2e-10, 4e-3/2e-10, 2.0, {'seed': 2}),
 ```
 
 ~11 GPU-h each (as `ZA40`, job 62823392).
@@ -396,7 +471,9 @@ below 3% on `f`.
 `DrivenZakharov` (`python/zakharov.py`: the drive term `-0.5j*E_DP*exp(-1j*phase(t))` in `_rhs`
 and `P_in` in the diagnostics both get `s(t)`; default `s = 1` keeps every old run identical).
 Proposed `s(t) = sin²(πt/2T_on)` for `t < T_on`, `T_on = 5×10⁴` (≫ `1/|Δ_start|`), on the `Zp`
-sweep with its window, seeds 0–2 (~1 h each). If `f` moves by more than 0.03, repeat on `ZA40`
+sweep with its window, seeds 0–2 (~1 h each). Done: `DrivenZakharov(..., T_on=...)` (envelope
+off at `T_on = 0`, bit-identical to before), `run_zakharov.py` override `T_on`, label `Zp-Ton`
+(three seeds). If `f` moves by more than 0.03, repeat on `ZA40`
 (~11 h). Alternatives: start the abrupt sweep much further out (`SW_START = -10 Δ_th` in
 `run_sweep_start.py`, no code change), where the switch-on transient is smaller.
 
@@ -420,11 +497,12 @@ grid and window, so the comparison is clean:
 | C2 | `Zw1e-5-A6` (`ω̇ = 5e-10`) | 1e-5 | 1.09e-10 | ±8.6e-4 (as reference) | `N 1024, L 2048`, dt 2 | 7.9e6 | ~18 |
 
 ```python
-('Zw3e-6-A12', 2, 1536, 3072.0, 3e-6, 1.885e-11, 1.5*5.21e-5/1.885e-11, 4.5*5.21e-5/1.885e-11, 2.0),
+('Zw3e-6-A12', 2, 1536, 3072.0, 3e-6, 1.885e-11, 1.5*5.21e-5/1.885e-11,
+ 4.5*5.21e-5/1.885e-11, 2.0),
 ('Zw1e-5-A12', 2, 1024, 2048.0, 1e-5, 1.09e-10, 8.6e-4/1.09e-10, 1.72e-3/1.09e-10, 2.0),
 ```
 
-(The first line exceeds 100 columns; wrap it when adding it.)
+(Added to `run_zakharov.py`.)
 
 - **[PROVISIONAL] window.** The weak-drive windows start at `-1.5|ζ|`, later (relative to the
   ignition threshold) than the strong-drive ones; the first review showed the start moves the
@@ -448,6 +526,8 @@ below the weakest fixed-resonance run (`Zw3e-6-fixed`; the weakest sweep is `1e-
 | L2-1 | 1e-6 | `N 2048, L 4096`, dt 2 | 4.5e6 | ~20 |
 | L2-2 | 3e-7 | `N 3072, L 6144`, dt 2 **[PROVISIONAL]** | 1e7 | ~100 |
 
+Labels `Zw1e-6f` and `Zw3e-7f` in `run_zakharov.py` (added).
+
 - *Box:* `L ∝ E^-0.3` as in the existing family (`L = 3072` at 3e-6). *Length:* settling time
   `∝ 1/|ζ|`, scaled from `Zw3e-6-fixed` (1.5e6).
 - L2-1 also tests whether the turbulence below the ion-acoustic line (`E_DP ≲ 5e-6`, subsonic)
@@ -458,21 +538,39 @@ Lyman-α table (notebook 09) and the numbers in `sec_analytic_notes.tex`.
 
 ---
 
-### E. Kinetic seeds and convergence (priority 3, optional)
+### E. Kinetic energy accounting, seeds and convergence (priority 1)
+
+Priority 1 since 2026-12-29 (owner's decision): the simulations now carry the paper's main
+claim, so the independent kinetic code has to back it.
 
 **Question.** The 2D electrostatic PIC sweeps give `f = 0.45–0.64`, all seed 0, one resolution;
 `H3` and `H3-cool` (`E_DP = 3e-4`) sit 1.8–2.9 single-run standard deviations below the fluid
 value. Is the kinetic deposit lower than the fluid one?
 
-**Code change.** `python/run_espic.py` has a module-level `SEED = 0` and no per-case seed. Add
-`'seed'` to `DEFAULTS`, pass `pars['seed']` to `ESPIC2D(..., seed=...)`, and append `_seed{n}`
-from the case (the tag already contains `seed0`, so old tags do not change).
+**E0. Energy accounting (first, before the seeds).** `P1` ends with an energy-budget residual
+of 4.9% of the absorbed energy (`budget_err/Q_in = 0.0492` at the end of
+`data/tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed0_v0.npz`), against `< 1e-3` for the
+fluid runs. Likely cause: the field is smoothed (the Green's function divides by the
+cloud-in-cell factor and applies a super-Gaussian cutoff, `python/espic.py` docstring), so the
+field energy the diagnostic counts (`U_grid`, the mean grid `E²`) is not the energy the particles
+exchange with the field. Task: make the work/energy accounting consistent (e.g. compute the field energy with
+the same filter the particles feel, or track the work done by the field on the particles), a
+diagnostic change only (the particle dynamics must stay bit-identical), and verify it on a short
+test: `espic.py` needs CuPy and a GPU, so this is a short GPU run (a small box or the first
+`~10⁴ ω_p⁻¹` of `P1`, ~1–2 GPU-h), against the residual of the old diagnostic. Then recompute
+the residual of `P1` and `H3` from their stored checkpoints if the new diagnostic allows it.
+Not done.
 
-| Run | Reference | Change | Est. GPU-h |
-|---|---|---|---|
-| E1, E2 | `P1` (`E_DP = 1e-4`, `ω̇ = 1e-8`, `L 512`, dx 1, 256 ppc, dt 0.1, 19 h) | seeds 1, 2 | ~19 each |
-| E3 | `H3` (`3e-4`, 27 h) | seed 1 | ~27 |
-| E4 | `P1` | 512 particles per cell **[PROVISIONAL]** (or `dt = 0.05`) | ~38 |
+**Code change (done).** `python/run_espic.py` takes a per-case `seed` (in `DEFAULTS`, default 0,
+passed to `ESPIC2D`, and in the tag: `seed0` as before, so old tags do not change). Cases added:
+`P1-s1`, `P1-s2`, `H3-s1`, `P1-ppc512`.
+
+| Run | Reference | Change | Label | Est. GPU-h |
+|---|---|---|---|---|
+| E0 | `P1` | energy diagnostic (above) | — | ~1–2 |
+| E1, E2 | `P1` (`E_DP = 1e-4`, `ω̇ = 1e-8`, `L 512`, dx 1, 256 ppc, dt 0.1, 19 h) | seeds 1, 2 | `P1-s1`, `P1-s2` | ~19 each |
+| E3 | `H3` (`3e-4`, 27 h) | seed 1 | `H3-s1` | ~27 |
+| E4 (optional) | `P1` | 512 particles per cell **[PROVISIONAL]** (or `dt = 0.05`) | `P1-ppc512` | ~38 |
 
 **Analysis.** Notebook 05 (kinetic against fluid). If the seed scatter covers the gap, the
 kinetic deficit is noise; otherwise state a kinetic systematic and use `f_min = 0.4` in the
@@ -482,17 +580,30 @@ conservative bounds (already assumed).
 
 ## 4. Code changes, collected
 
-| Change | File | Needed by | Must preserve |
-|---|---|---|---|
-| Three-stage phase and switchable shift reference `theta_ref` | new `review/run_self_limited.py`; `python/zakharov.py` (`HeatedZakharov._set_theta`) | L1 | `acc_*` runs bit-for-bit (default `theta_ref = 1`) |
-| `ndim` option (3D) | `review/run_ramp_hold.py`, `review/run_offresonance_long.py` | B1, B2 | 2D defaults unchanged |
-| 3D `adiabatic_f_infinity` | `python/analysis.py` | B analysis | 2D function unchanged |
-| New cases `Z3slow`, `ZA40` seeds, `Zw3e-6-A12`, `Zw1e-5-A12`, D runs, L2 | `python/run_zakharov.py` `CASES`; `python/build_data.py` `RUNS` | B3, A1, C, D, L2 | existing tags |
-| Drive envelope `s(t)` | `python/zakharov.py` | A2 | `s = 1` by default |
-| Per-case seed | `python/run_espic.py` | E | existing tags |
+Status on 2026-12-29: all in the working tree on top of `fb7e6ca`, tested on the CPU (the PIC
+needs a GPU and was not run). Tests and how to run them: `next_runs/tests/README.md`.
 
-Test each change on CPU first (`use_gpu=False`, small grid, a few hundred steps) and compare a
-default-settings run with a stored one.
+| Change | File | Needed by | Must preserve | Status | Covered by |
+|---|---|---|---|---|---|
+| Three-stage phase, chunked stage switches, switch times, resume check | new `review/run_self_limited.py` | L1 | — | done | `test_self_limited.py` (all stages, switch logic, resume, stale part file, quiet end) |
+| Switchable shift reference `theta_ref`, `set_shift()`, saved only when switched | `python/zakharov.py` (`HeatedZakharov`) | L1 | `acc_*`, `Zrel`, `Zheat` runs bit-for-bit | done | `test_solver_defaults.py` (HEAD vs new, bit-identical incl. `acc_Zh_R30` settings, checkpoints identical); `test_solver_new_options.py` |
+| `ndim` option (3D) | `review/run_ramp_hold.py` (`RH_NDIM`), `review/run_offresonance_long.py` (`LONG_NDIM`) | B1, B2 | 2D defaults and file names | done | `test_3d_options.py` (2D bit-identical to HEAD; 3D runs; hot-state lookup) |
+| 3D `adiabatic_f_infinity` | `python/analysis.py` | B analysis | 2D function unchanged | not done (post-run analysis) | — |
+| New cases `ZA40-seeds`, `Zp-Ton`, `Z3slow`, `Zw3e-6-A12`, `Zw1e-5-A12`, `Zrel-conv`, `ZheatD1-twin`, `ZheatD3-twin`, `Zh-TiTe0.5-fixed`, `Zw1e-6f`, `Zw3e-7f` | `python/run_zakharov.py` `CASES` (D2/D3 shifted runs wait for the twins); planned Zakharov runs in `python/build_data.py` `RUNS` (status 'missing') | A, B3, C, D, L1-5, L2 | existing tags | done (not run) | `test_drivers.py` (old tags unchanged, new tags distinct); `test_registry.py` |
+| Per-case `THETA_TOL` (`theta_tol` override) | `python/run_zakharov.py` | D step 0 | default `1e-4`, tags | done | `test_drivers.py` |
+| Drive envelope `s(t)` (`T_on`, `envelope()`, `use_envelope`) | `python/zakharov.py`; `run_zakharov.py` override `T_on` | A2 | `s = 1` by default, not even evaluated | done | `test_solver_defaults.py`; `test_solver_new_options.py` (budget closes, `s = 1/2` equals `E_DP/2`) |
+| Per-case seed, cases `P1-s1`, `P1-s2`, `H3-s1`, `P1-ppc512` | `python/run_espic.py` | E | existing tags | done (not run: GPU only) | `test_drivers.py` (tags) |
+| Consistent work/energy accounting | `python/espic.py` (diagnostic only) | E0 | particle dynamics | not done | — (needs a GPU test) |
+| Safeguard: exit status 1 when a case failed | `python/run_zakharov.py`, `python/run_espic.py` (`submit.sh` passes the status on) | all | — | done | `test_drivers.py` |
+| Safeguard: checkpoint/part-file consistency (`ckpt_t`, `ckpt_chunk` in the part file; stale pair raises, old part files warn) | `run_zakharov.py`, `run_espic.py`, `review/run_accumulated_shift.py`, `review/run_self_limited.py` | all | checkpoint contents unchanged | done | `test_drivers.py`, `test_self_limited.py` |
+| Safeguard: loader validation (explicit relative tolerances per parameter, dt and seed, time ordering and gap at the join) | `python/analysis.py` (`_splice_production`, `load_verification`, `load_holds`) | analysis | all stored files load, `f_∞ = 0.55934` | done | every verification label, `load_holds`, `load_long_hot`, `adiabatic_f_infinity` rerun (unchanged) |
+
+Known property, unchanged from before: a heated run (`HeatedZakharov`) that resumes from a
+checkpoint rebuilds its operators at the checkpoint's `θ`, while the uninterrupted run keeps
+those of its last rebuild (within `THETA_TOL`); resumed heated runs therefore differ slightly
+from uninterrupted ones (in a tiny, strongly driven test box: `6e-8` in the final `Q_in` after
+one resume, `1e-2` after two, as the turbulence amplifies the perturbation), while unheated
+runs resume bit-identically.
 
 ---
 
@@ -500,12 +611,14 @@ default-settings run with a stored one.
 
 1. **L1 design** (three-stage with `R = ∞`) versus single-rate sweeps at finite `R`; switch
    point `Δ_sw`; whether the `A_eff = 100` run is needed.
-2. **3D:** hold points (wait for the 3D threshold), hold length, sweep rate and box for B3,
-   whether the long hot runs (B2) are needed.
+2. **3D:** the exact hold values (from a linear threshold estimate; check the quiet/ignited
+   split after the first runs). Settled: holds, hold lengths, box `L = 512`, B2 required, B3
+   and B4 optional.
 3. **D:** heat capacity and box for `D = 43`; whether one intermediate point (`D ≈ 15`) suffices.
 4. **A2:** the shape and length of the switch-on envelope.
 5. **C:** window start, number of seeds.
-6. **L2, E:** whether to run them at all; they strengthen the paper but no claim rests on them.
+6. **L2:** whether to run it at all; it strengthens the paper but no claim rests on it. E is
+   priority 1; open there: E4 (ppc or dt) and how E0 fixes the accounting.
 7. **Not planned, possibly needed later:** electromagnetic (transverse) sidebands and magnetic
    fields (the Entity PIC route, `entity_scripts/`), dark-ages ionization (`10⁻⁴`), masses
    below `10⁻⁸ eV`. See `SUMMARY.md`, "Limitations".

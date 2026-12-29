@@ -393,21 +393,23 @@ shared queue. Parameters, reference runs and open choices for every run are in
      shift (1D 0.07, 2D/3D 0.7–0.94).
    - Swept 2D: `f_∞ = 0.56 ± 0.06` from adiabatic holds, against a real sweep at `A ≈ 35`
      (0.573); dependence on `A`; drive dependence down to `E_DP = 1e-6`.
-   - 3D: one transitional sweep (0.61) and `p_3D` from two drives. **Needed (B, 55–85
-     GPU-h):** 3D holds, two long hot runs and one 3D sweep at `ω̇ = 3e-9` (`A ≈ 8.5`).
+   - 3D: one transitional sweep (0.61) and `p_3D` from two drives. **Needed (B, ~57
+     GPU-h):** six 3D holds and two long hot runs; optional: one 3D sweep at `ω̇ = 3e-9`
+     (`A ≈ 8.5`) and a third 3D drive.
    - Failure modes observed: reversed sweeps at `A ≲ 12` (quiet approach), crossing-first
      sweeps with `f ≈ 1` (storage), 1D with no collapse sink completing late (0.65–0.99).
-   - Kinetic ES PIC: 0.45–0.64 and no fading to `10⁶ ω_p⁻¹`. **Optional (E, ~95–130
-     GPU-h):** seeds and a convergence test.
+   - Kinetic ES PIC: 0.45–0.64 and no fading to `10⁶ ω_p⁻¹`. **Needed (E, ~67
+     GPU-h):** a consistent energy budget (4.9% residual in `P1` today), then seeds of `P1`
+     and `H3`; optional: a convergence test (+38).
    - **Needed (A, ~30 GPU-h):** seeds at `A ≈ 35` and a gradual switch-on of the drive, to make
      `f_∞` a sweep measurement rather than a hold reconstruction.
 4. **Heating and self-detuning.**
    - Relativistic shift `ω_p,eff = ω_p [1 − (5/4) T_e/m_e c²]` moves the detuning along the
      sweep; `f(R)` from the line profile, tested in twelve accumulated-heat runs (`R ≤ 30`).
    - Compton-balanced regime before recombination: quasi-static model, tested to `D = 7.3`.
-     **Needed (D, ~16 GPU-h):** heated runs at `D ≈ 15` and 43 for `z ≤ 3×10⁴`.
+     **Needed (D, ~18 GPU-h):** heated runs at `D ≈ 15` and 43 for `z ≤ 3×10⁴`.
    - Self-limited regime at Lyman-α: the slide `c` and the saturated heating per crossing.
-     **Needed (L1, 20–40 GPU-h):** accumulated-heat runs in which the heating alone drives the
+     **Needed (L1, 21–41 GPU-h):** accumulated-heat runs in which the heating alone drives the
      plasma across its line (`R → ∞`), at `A_eff = 10`, 30 and possibly 100, to measure `c`.
      **Optional (L2, ~120 GPU-h):** fixed-resonance runs at
      `E_DP = 1e-6` and `3e-7` to shorten the linewidth extrapolation.
@@ -434,9 +436,9 @@ shared queue. Parameters, reference runs and open choices for every run are in
    change them.
 - **Appendices.** Numerical convergence (time step, grid, box: `< 5%`); energy budget (median
   `5.5×10⁻⁴`); the ES PIC code and the Entity setup; the proof of the bound in full.
-- **Run budget** (`next_runs/RUN_PLAN.md`). Recommended minimum: L1, B and D, 90–140 GPU-h
-  (22–35 node-hours); with A and C (C: weak drive `3e-6` and `1e-5` at `A ≈ 12`, ~50 GPU-h),
-  170–220 GPU-h.
+- **Run budget** (`next_runs/RUN_PLAN.md`). Recommended minimum: L1, B (holds and long runs),
+  D and E (energy accounting and seeds), 165–185 GPU-h (41–46 node-hours); with A and C
+  (C: weak drive `3e-6` and `1e-5` at `A ≈ 12`, ~50 GPU-h), 245–265 GPU-h.
 
 ## How to read the notebooks
 

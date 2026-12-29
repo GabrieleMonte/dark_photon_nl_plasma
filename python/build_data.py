@@ -296,6 +296,33 @@ RUNS = [
      '63695756', 'J3'),
     ('HHSv1-n', 'espic', 'esp2d_Edp1e+00_L1280_Ny4_dx1_ppc675_wdot4e-05_dt0.05_seed0_v0',
      '63695756', 'J3'),
+    # Planned Zakharov runs of next_runs/RUN_PLAN.md (2026-12-29), listed as 'missing' until
+    # their raw tables exist; add the job and the check IDs when they run. Labels of
+    # run_zakharov.py in brackets where they differ.
+    *[(f'ZA40-s{s}', 'zakharov', f'{_ZP}_wdot2e-10_seed{s}_v0', '', '')    # A1 [ZA40-seeds]
+      for s in (1, 2)],
+    *[(f'Zp-Ton-s{s}', 'zakharov', f'{_ZP}_Ton50000_wdot1e-08_seed{s}_v0', '', '')  # A2 [Zp-Ton]
+      for s in (0, 1, 2)],
+    ('Z3slow', 'zakharov', 'zak3d_Edp1e-04_N256_L512_nus0.5_wdot3e-09_seed0_v0', '', ''),  # B3
+    ('Zw3e-6-A12', 'zakharov', 'zak2d_Edp3e-06_N1536_L3072_nus0.5_wdot2e-11_seed0_v0', '',
+     ''),                                                                               # C1
+    ('Zw1e-5-A12', 'zakharov', 'zak2d_Edp1e-05_N1024_L2048_nus0.5_wdot1e-10_seed0_v0', '',
+     ''),                                                                               # C2
+    ('Zrel-10-dt1', 'zakharov', f'{_ZH768}_C0.025_nur0.0002_rel0.0017081_wdot1e-08_seed0_dt1_v0',
+     '', ''),                                                     # D convergence [Zrel-conv]
+    ('Zrel-10-ttol1e-5', 'zakharov',
+     f'{_ZH768}_C0.025_nur0.0002_rel0.0017081_ttol1e-05_wdot1e-08_seed0_v0', '', ''),
+    ('ZheatD1-twin', 'zakharov',
+     'zak2d_Edp3e-04_N2560_L5120_nus0.5_C0.0041_nur0.0002_wdot1e-08_seed0_v0', '', ''),   # D1
+    ('ZheatD3-twin', 'zakharov', f'{_ZH1536}_C0.012_nur0.0002_wdot1e-08_seed0_v0', '', ''),
+    ('Zh-TiTe0.5-fixed', 'zakharov', f'{_ZH}_TiTe0.5_wdot0e+00_seed0_v0', '', ''),       # L1-5
+    ('Zw1e-6-fixed', 'zakharov', 'zak2d_Edp1e-06_N2048_L4096_nus0.5_wdot0e+00_seed0_v0', '',
+     ''),                                                                    # L2-1 [Zw1e-6f]
+    ('Zw3e-7-fixed', 'zakharov', 'zak2d_Edp3e-07_N3072_L6144_nus0.5_wdot0e+00_seed0_v0', '',
+     ''),                                                                    # L2-2 [Zw3e-7f]
+    # The planned ES PIC runs (E1-E4: P1-s1, P1-s2, H3-s1, P1-ppc512 in run_espic.py) are NOT
+    # listed: pars_from_tag cannot read N from an ES PIC tag, so a 'missing' ES PIC row cannot
+    # be built. Add them, with their job, once their tables exist.
 ]
 
 FDIST_LABELS = ('P1-age', 'H3', 'H3-cool')    # final-state velocity distributions (F3, G3)
