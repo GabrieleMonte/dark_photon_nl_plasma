@@ -17,7 +17,8 @@ DPNL_RUN_DIR and copies it into ARCHIVE_DIR when the job ends); ARCHIVE_DIR = da
 the persistent archive and the default RUN_DIR.
 
 Output:
-  RUN_DIR/{tag}.dat        diagnostics (columns DIAG_KEYS)
+  RUN_DIR/{tag}.dat        diagnostics (columns DIAG_KEYS; runs before 2026-12-29 lack the
+                           energy-accounting columns ENERGY_KEYS, see espic.py)
   RUN_DIR/{tag}_snaps.npz  snapshots (snap_t, snap_nu, snap_E2) on a SNAP_N^2 strided grid
   RUN_DIR/{tag}.ckpt.npz   last checkpoint; RUN_DIR/{tag}_part.npz diagnostics so far, with
                            the time ckpt_t and count ckpt_chunk of the checkpoint written just
@@ -36,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import cupy as cp
-from espic import ESPIC2D, DIAG_KEYS, me_over_mp, savez_atomic
+from espic import ESPIC2D, DIAG_KEYS, ENERGY_KEYS, me_over_mp, savez_atomic
 
 
 # ---- configuration --------------------------------------------------
@@ -196,7 +197,12 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
         pic.load_state(out_ckpt)
         part = np.load(out_part)
         n_ckpt = check_resume_pair(out_ckpt, out_part, part, pic.t)
-        diag = {key: list(part[key]) for key in DIAG_KEYS}
+        # A part file from before the energy accounting (ENERGY_KEYS) gets NaN rows for it
+        n_rows = len(part['t'])
+        diag = {key: list(part[key]) if key in part else [np.nan]*n_rows for key in DIAG_KEYS}
+        if any(key not in part for key in ENERGY_KEYS):
+            print(f'  WARNING: {out_part.name} predates {ENERGY_KEYS}; their earlier rows are '
+                  f'NaN', flush=True)
         snaps = {key: list(part[key]) for key in SNAP_KEYS if key in part}
         print(f'{tag}: resumed at t = {pic.t:.1f}/omega_pe', flush=True)
     else:
@@ -226,7 +232,8 @@ def run_case(E_DP, wdot, t_cross, T_end, cool_every=0, overrides=None):
                 print(f'  t = {d["t"]:10.1f}  W0 = {d["W0"]:.3e}  U = {d["U_grid"]:.3e}  '
                       f'K_e = {d["K_e"]:.4f}  K_i = {d["K_i"]:.4f}  Q_in = {d["Q_in"]:.4e}  '
                       f'Q_cool = {d["Q_cool"]:.4e}  '
-                      f'err = {d["budget_err"]:.2e}', flush=True)
+                      f'err = {d["budget_err"]:.2e}  Q_num = {d["Q_num"]:.2e}  '
+                      f'res = {d["budget_res"]:.1e}', flush=True)
         pic.save_state(out_ckpt)
         n_ckpt += 1
         savez_atomic(out_part, ckpt_t=pic.t, ckpt_chunk=n_ckpt,

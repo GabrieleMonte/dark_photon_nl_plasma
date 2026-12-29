@@ -313,7 +313,7 @@ RUNS = [
     ('Zrel-10-ttol1e-5', 'zakharov',
      f'{_ZH768}_C0.025_nur0.0002_rel0.0017081_ttol1e-05_wdot1e-08_seed0_v0', '', ''),
     ('ZheatD1-twin', 'zakharov',
-     'zak2d_Edp3e-04_N2560_L5120_nus0.5_C0.0041_nur0.0002_wdot1e-08_seed0_v0', '', ''),   # D1
+     'zak2d_Edp3e-04_N3584_L7168_nus0.5_C0.0027_nur0.0002_wdot1e-08_seed0_v0', '', ''),   # D1
     ('ZheatD3-twin', 'zakharov', f'{_ZH1536}_C0.012_nur0.0002_wdot1e-08_seed0_v0', '', ''),
     ('Zh-TiTe0.5-fixed', 'zakharov', f'{_ZH}_TiTe0.5_wdot0e+00_seed0_v0', '', ''),       # L1-5
     ('Zw1e-6-fixed', 'zakharov', 'zak2d_Edp1e-06_N2048_L4096_nus0.5_wdot0e+00_seed0_v0', '',
@@ -344,7 +344,9 @@ COLUMNS = {
                   'nu_rms', 'theta', 'Q_cool')),          # heated runs (HeatedZakharov)
     'espic': (('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'Q_cool', 'budget_err',
                'nu_rms'),
-              ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'budget_err', 'nu_rms')),
+              ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'budget_err', 'nu_rms'),
+              ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'Q_cool', 'budget_err',
+               'nu_rms', 'U_int', 'Q_grid', 'Q_num', 'budget_res')),   # E0 accounting
 }
 MODEL_DEFAULTS = {'nu_s': 0.5, 'k_c': 0.25, 'Gamma_c': 4.0, 'Ti/Te': 1.0}   # Zakharov
 HEAT_KEYS = ('heat_capacity', 'relax_rate', 'nu_ei0',

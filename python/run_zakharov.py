@@ -220,12 +220,13 @@ CASES = [
      {'heat_capacity': 0.025, 'relax_rate': 2e-4, 'rel_shift': round(10*1.264e-3/7.4, 7),
       'theta_tol': 1e-5}),
     # D: unshifted twins that measure the mean heating D at the Zh point (Compton-balanced,
-    # nu_r = 2e-4): C = 4.1e-3 aims at D ~ 43 (the z = 3e4 point), C = 1.2e-2 at D ~ 15. The
-    # box grows with the peak temperature (L ~ T^0.65). [PROVISIONAL] C and box of D1.
-    # The shifted runs D2, D2-s1 and D3 are NOT here: their rel_shift = 24.9 |zeta0|/D needs
-    # the D measured by these twins; add them once the twins have finished.
-    ('ZheatD1-twin', 2, 2560, 5120.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
-     {'heat_capacity': 4.1e-3, 'relax_rate': 2e-4}),
+    # nu_r = 2e-4) at the z = 3e4 points of the two FIRAS curves (REVIEW_4): C = 2.7e-3 aims at
+    # D ~ 68 (McDermott-Witte), C = 1.2e-2 at D ~ 15 (Arias). The box grows with the peak
+    # temperature (L ~ T^0.65). [PROVISIONAL] C and box of D1.
+    # The shifted runs D2, D2-s1 and D3 are NOT here: their rel_shift = sigma |zeta0|/D
+    # (sigma = 33.3 for D2, 16.7 for D3) needs the D measured by these twins.
+    ('ZheatD1-twin', 2, 3584, 7168.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
+     {'heat_capacity': 2.7e-3, 'relax_rate': 2e-4}),
     ('ZheatD3-twin', 2, 1536, 3072.0, 3e-4, 1e-8, 1.5*1.264e-3/1e-8, 4.5*1.264e-3/1e-8, 2.0,
      {'heat_capacity': 1.2e-2, 'relax_rate': 2e-4}),
     # L1-5: fixed resonance at the Zh point with T_i/T_e = 0.5 (IGM-like ions, which

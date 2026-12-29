@@ -4,9 +4,9 @@ Shared definitions for the swept-resonance checks (../DPDM_SWEPT_RESONANCE.md).
 Every notebook computes its numbers through this module, from the products that build_data.py
 writes to data/ (manifest.csv, tables/, fdist/, snaps/), from the detuning scans in
 data/detune/, from the validation records in data/validation/ and from the Entity runs of
-data/hhs_comparison/. Nothing runs at import; plain numpy (z_of_heating imports scipy and
-prerecomb_estimates, closure_damping and closure_deposit import scipy, load_entity
-imports tomllib, when called).
+data/hhs_comparison/. Nothing runs at import; plain numpy (z_of_heating and the quasi-static
+model import scipy and prerecomb_estimates, closure_damping and closure_deposit import scipy,
+load_entity imports tomllib, when called).
 
 Units: t [1/omega_p], energies [W_* = n0 T_e/2], powers [omega_p W_*], linewidth zeta and
 detuning Delta = wdot (t - t_cross) [omega_p], sweep rate wdot [omega_p^2], drive
@@ -1014,18 +1014,29 @@ def z_of_heating(dT_over_T: float = 1.0, z_lo: float | None = None,
 # ---------------------------------------------------------------------------
 # The Compton-balance model of notebook 07 (G4) on the 2D sweep-like line profile, with the
 # Langmuir frequency lowered by the heating: x_eff = x + sigma (theta - 1), x = Delta/|zeta0|.
-QS_GRID = (7001, 8001, 1e8)     # model grid: points in x, points in theta, largest theta
+QS_GRID = (2001, 2001, 1e8)     # model grid: points in x, points in theta - 1, largest theta
+QS_Y_DECADES = 8.0              # decades of theta - 1 searched below its largest possible root
+ZETA_EXP_TOL = 5e-4             # largest |2D fit - prerecomb_estimates.ZETA_EXP| accepted
 _QS_CACHE = {}
 
 
 def _qs_profile():
-    """Clipped 2D line profile (u = Delta/zeta_ref, g = 2 zeta_ref P/E^2 >= 0), the exponent a
-    of |zeta| ~ theta^-a and f_inf of the 2D scan; computed once."""
+    """Clipped 2D line profile (u = Delta/zeta_ref, g = 2 zeta_ref P/E^2 >= 0), the exponent
+    a = ZETA_EXP/2 of |zeta| ~ theta^-a and f_inf of the 2D scan; computed once.
+
+    The linewidth exponent is prerecomb_estimates.ZETA_EXP, the one value used by every
+    calculation; it must reproduce the 2D fit zeta_power_law() within ZETA_EXP_TOL.
+    """
     if '_qs' not in _QS_CACHE:
+        import prerecomb_estimates as pe
+
+        p_fit = zeta_power_law()['exponent']
+        if abs(p_fit - pe.ZETA_EXP) > ZETA_EXP_TOL:
+            raise ValueError(f'prerecomb_estimates.ZETA_EXP = {pe.ZETA_EXP} differs from the 2D '
+                             f'fit {p_fit:.4f} (zeta_power_law) by more than {ZETA_EXP_TOL}')
         profile = detune_profile(2)
         gs = np.clip(profile['sweep']['P']*2*ZETA_REF_2D/profile['E_DP']**2, 0, None)
-        _QS_CACHE['_qs'] = (profile['sweep']['x'], gs, zeta_power_law()['exponent']/2,
-                            f_infinity(2)[0])
+        _QS_CACHE['_qs'] = (profile['sweep']['x'], gs, pe.ZETA_EXP/2, f_infinity(2)[0])
     return _QS_CACHE['_qs']
 
 
@@ -1033,12 +1044,21 @@ def quasi_static_deposit(D: float, sigma: float = 0.0, *, window: float,
                          grid: tuple = QS_GRID) -> dict:
     """Deposited fraction of the quasi-static Compton-balance model with a relativistic shift.
 
-    At each x = Delta/|zeta0| the temperature theta = T/T0 solves
-        theta - 1 = K theta^a g(x_eff theta^a),   x_eff = x + sigma (theta - 1),
+    At each x = Delta/|zeta0| the heating y = theta - 1 (theta = T/T0) solves h(y) = 0,
+        h(y) = K theta^a g(x_eff theta^a) - y,   x_eff = x + sigma y,
     with g the clipped 2D line profile, |zeta| ~ theta^-a, K = D/g_mean and
-    g_mean = pi f_inf/window (the calibration of notebook 07, G4). The root is followed
-    continuously in x: at each x the root nearest the previous theta in log. The deposit is
-    f = (1/pi) int theta^a g(x_eff theta^a) dx.
+    g_mean = pi f_inf/window (the calibration of notebook 07, G4). Every root lies in
+    [0, y_max] with y_max = K g_max (1 + y_max)^a.
+
+    Roots: at each x they are bracketed by the sign changes of h on y = 0 and grid[1] - 1
+    log-spaced values over QS_Y_DECADES decades below 1.01 y_max, and every bracket is refined
+    to machine precision (scipy.optimize.elementwise.find_root: Chandrupatla's bracketing
+    method, the vectorized counterpart of brentq). Branch: the temperature follows the sweep
+    as x increases, as dtheta/dt ~ h implies: from the previous root it moves to the nearest
+    root above if h > 0 there and below if h < 0. A step that passes an unstable root of the
+    previous x is a fold (a jump between branches) and is reported in 'x_folds'.
+
+    The deposit is f = (1/pi) int theta^a g(x_eff theta^a) dx.
 
     Parameters
     ----------
@@ -1049,41 +1069,117 @@ def quasi_static_deposit(D: float, sigma: float = 0.0, *, window: float,
     window : float
         Detunings over which the deposit is spread [|zeta0|] (prerecomb_estimates.WINDOW).
     grid : tuple
-        (points in x, points in theta, largest theta); the x range is that of the scan.
+        (points in x, points in theta - 1, largest theta allowed); the x range is that of the
+        scan.
 
     Returns
     -------
-    dict with 'f', 'theta_peak', 'xs' and 'thetas' (theta at xs).
+    dict with 'f', 'theta_peak', 'xs' and 'thetas' (theta at xs); 'n_roots_max' (most roots
+    at one x), 'n_multi' (x points with more than one root) and 'x_folds' (x at which the
+    followed branch jumped across an unstable root).
+
+    Raises
+    ------
+    RuntimeError
+        If y_max exceeds grid[2] - 1, a bracket fails to converge or the grid misses the
+        root that the branch moves to.
     """
     for name, value in (('D', D), ('sigma', sigma), ('window', window)):
         if not (np.isfinite(value) and value >= 0):
             raise ValueError(f'{name} must be finite and >= 0; got {value}')
+    from scipy.optimize import brentq
+    from scipy.optimize.elementwise import find_root
+
     us, gs, a, f_inf = _qs_profile()
-    n_x, n_theta, theta_max = grid
-    xs = np.linspace(us[0], us[-1], int(n_x))
-    thetas_trial = np.logspace(0, np.log10(theta_max), int(n_theta))
-    thetas_trial_a = thetas_trial**a
+    n_x, n_y, theta_max = int(grid[0]), int(grid[1]), grid[2]
+    if n_x < 2 or n_y < 3 or not theta_max > 1:
+        raise ValueError(f'grid = {grid}: need >= 2 points in x, >= 3 in theta and theta_max > 1')
+    xs = np.linspace(us[0], us[-1], n_x)
     K = D/(np.pi*f_inf/window)
 
-    thetas = np.empty_like(xs)
-    theta_prev = 1.0
-    block = 256                                    # x points per vectorised balance
-    for i0 in range(0, xs.size, block):
-        u = (xs[i0:i0 + block, None] + sigma*(thetas_trial - 1))*thetas_trial_a
-        hs = K*thetas_trial_a*np.interp(u, us, gs, left=0.0, right=0.0) - (thetas_trial - 1)
-        if np.any(hs[:, -1] >= 0):
-            raise RuntimeError(f'D = {D}, sigma = {sigma}: no balance below theta = '
-                               f'{theta_max:.0e}; raise grid[2]')
-        for k, h in enumerate(hs):
-            j = np.flatnonzero(np.sign(h[1:]) != np.sign(h[:-1]))
-            d_theta = thetas_trial[j + 1] - thetas_trial[j]
-            roots = thetas_trial[j] - h[j]*d_theta/(h[j + 1] - h[j])
-            theta_prev = roots[np.argmin(np.abs(np.log(roots/theta_prev)))]
-            thetas[i0 + k] = theta_prev
+    def balance(ys, x):
+        """Heating minus cooling h(y) at x (both broadcast)."""
+        thetas_a = (1 + ys)**a
+        return K*thetas_a*np.interp((x + sigma*ys)*thetas_a, us, gs, left=0.0, right=0.0) - ys
+
+    if K == 0:                                     # no heating: theta = 1 everywhere
+        ys_root = np.zeros_like(xs)
+        n_roots_max, n_multi, x_folds = 1, 0, []
+    else:
+        # --- Largest possible root and the bracketing grid in y = theta - 1 ---
+        Kg = K*gs.max()
+        y_max = brentq(lambda y: Kg*(1 + y)**a - y, 0.0, 2*max(1.0, (2**a*Kg)**(1/(1 - a))))
+        if 1 + y_max > theta_max:
+            raise RuntimeError(f'D = {D}, sigma = {sigma}: roots up to theta = {1 + y_max:.3g} '
+                               f'exceed grid[2] = {theta_max:.0e}; raise it')
+        ys_grid = np.concatenate([[0.0], np.logspace(np.log10(y_max) - QS_Y_DECADES,
+                                                     np.log10(1.01*y_max), n_y - 1)])
+
+        # --- Brackets of every root at every x, refined together ---
+        i_brs, los, his, i_exs, y_exs = [], [], [], [], []
+        block = 256                                # x points per vectorised balance
+        for i0 in range(0, n_x, block):
+            hs = balance(ys_grid, xs[i0:i0 + block, None])
+            i, j = np.nonzero(hs[:, :-1]*hs[:, 1:] < 0)
+            i_brs.append(i + i0)
+            los.append(ys_grid[j])
+            his.append(ys_grid[j + 1])
+            i, j = np.nonzero(hs == 0)             # exact roots (y = 0 where g(x) = 0)
+            i_exs.append(i + i0)
+            y_exs.append(ys_grid[j])
+        i_br = np.concatenate(i_brs)
+        refined = find_root(balance, (np.concatenate(los), np.concatenate(his)),
+                            args=(xs[i_br],))
+        if not np.all(refined.success):
+            bad = np.flatnonzero(~refined.success)[0]
+            raise RuntimeError(f'D = {D}, sigma = {sigma}: root refinement failed at x = '
+                               f'{xs[i_br[bad]]:.4g} (status {refined.status[bad]})')
+        i_all = np.concatenate([i_br, *i_exs])
+        y_all = np.concatenate([refined.x, *y_exs])
+        order = np.lexsort((y_all, i_all))
+        i_all, y_all = i_all[order], y_all[order]
+        starts = np.searchsorted(i_all, np.arange(n_x + 1))
+        counts = np.diff(starts)
+
+        def local_root(y_prev, x, upwards):
+            """Root next to y_prev in one direction when the grid shows none (narrow dip)."""
+            hs = balance(ys_grid, x)
+            side = ys_grid > y_prev if upwards else ys_grid < y_prev
+            flip = side & (np.sign(hs) != np.sign(balance(y_prev, x)))
+            if not flip.any():
+                where = 'above' if upwards else 'below'
+                raise RuntimeError(f'D = {D}, sigma = {sigma}: no root {where} theta = '
+                                   f'{1 + y_prev:.6g} at x = {x:.4g}; refine grid[1]')
+            y_end = ys_grid[flip][0] if upwards else ys_grid[flip][-1]
+            return brentq(balance, *sorted((y_prev, y_end)), args=(x,), xtol=1e-14, rtol=1e-12)
+
+        # --- Follow the branch in x ---
+        ys_root = np.empty_like(xs)
+        y_prev, roots_prev, x_folds = 0.0, np.array([0.0]), []
+        for i in range(n_x):
+            roots = y_all[starts[i]:starts[i + 1]]
+            h_prev = balance(y_prev, xs[i])
+            if h_prev > 0:
+                k = np.searchsorted(roots, y_prev, side='right')
+                y_new = roots[k] if k < roots.size else local_root(y_prev, xs[i], True)
+            elif h_prev < 0:
+                k = np.searchsorted(roots, y_prev, side='left') - 1
+                y_new = roots[k] if k >= 0 else local_root(y_prev, xs[i], False)
+            else:
+                y_new = y_prev
+            lo, hi = sorted((y_prev, y_new))
+            if np.any((roots_prev > lo*(1 + 1e-9)) & (roots_prev < hi*(1 - 1e-9))):
+                x_folds.append(float(xs[i]))
+            ys_root[i] = y_prev = y_new
+            roots_prev = roots
+        n_roots_max, n_multi = int(counts.max()), int(np.sum(counts > 1))
+
+    thetas = 1 + ys_root
     thetas_a = thetas**a
-    g_eff = np.interp((xs + sigma*(thetas - 1))*thetas_a, us, gs, left=0.0, right=0.0)
+    g_eff = np.interp((xs + sigma*ys_root)*thetas_a, us, gs, left=0.0, right=0.0)
     deposit = np.trapezoid(thetas_a*g_eff, xs)/np.pi
-    return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'xs': xs, 'thetas': thetas}
+    return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'xs': xs, 'thetas': thetas,
+            'n_roots_max': n_roots_max, 'n_multi': n_multi, 'x_folds': np.array(x_folds)}
 
 
 QS_D_TESTED = 7.3               # largest mean heating D at which the shifted model meets a run
@@ -1096,7 +1192,8 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
                         f_inf: float | None = None, tol: float = 1e-3,
                         F_max: float = QS_F_MAX, grid: tuple = QS_GRID,
                         D_tested: float = QS_D_TESTED,
-                        shift_tested: float = QS_SHIFT_TESTED) -> dict:
+                        shift_tested: float = QS_SHIFT_TESTED,
+                        F_start: float | None = None) -> dict:
     """Self-consistent weakening eps/eps_lin of a bound with relativistic self-detuning.
 
     With F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at f = f_inf), s = F/F0 scales the
@@ -1106,22 +1203,27 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
     D carries the drive energy s^2 as well as the wider line s^(-2a) (REVIEW_2 H1; the
     earlier D0 s^(-2a) held the deposit fixed and was low by s^2). The bound solves
     f_inf R(D, sigma) F^2 = 1 with R = f(D, sigma)/f(0, 0), by brentq on log10 F after a
-    geometric bracket search from F0/2.
+    geometric bracket search from F_start (default F0/2).
+
+    D0 and zeta0 fix the normalization: they must be evaluated at eps = F0 eps_lin of the
+    bound being rescaled (self_detuned_bound). A bound eps_lin' = k eps_lin of another curve
+    needs D0 k^(2 - 2a) and zeta0 k^(2a); F is not transferable between curves.
 
     The model is tested against runs up to D = D_tested and shift/linewidth sigma D =
     shift_tested (notebook 07 G6 and REVIEW_2's heat-* runs). Where the solution lies outside,
-    a lower limit F_lower is solved with the inputs clipped to that range,
-    D -> min(D, D_tested) and sigma D -> min(sigma D, shift_tested): since the model's f falls
-    with the heating at fixed shift and with the shift at fixed heating (REVIEW_2 M4), the
-    clipped model over-predicts the deposit, so its F lies below the model's, while it uses
-    the model only where it was tested. The model lies 8-14% above the heated runs, which
-    makes both F and F_lower low rather than high.
+    a clipped-model estimate F_clip is also solved, with the inputs clipped to that range,
+    D -> min(D, D_tested) and sigma D -> min(sigma D, shift_tested). F_clip is conditional on
+    the clipped model; it is NOT a lower bound on F in general: at negligible shift heating
+    can raise the deposit (D0 = 20, zeta0 = 1e-3, theta0 = 1e-12 give F_clip > F,
+    suggestions.md section 3), and six tested points do not certify the response beyond them.
+    Whether F_clip <= F holds must be checked along the path used (notebook 09, I3).
 
     Parameters
     ----------
     D0, zeta0 : float
-        Mean heating Delta T/T and turbulent linewidth [omega_p] at the budget-saturating
-        eps for f = f_inf (prerecomb_estimates.compton_table(f=f_inf)).
+        Mean heating Delta T/T and turbulent linewidth [omega_p] at eps = F0 eps_lin, the
+        deposit Q_lin(eps_lin) of the bound being rescaled
+        (prerecomb_estimates.compton_table(f=f_inf, eps_lin=...)).
     theta0 : float
         T/(m_e c^2) of the plasma at the resonance.
     window : float
@@ -1139,6 +1241,9 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
         Model grid (quasi_static_deposit).
     D_tested, shift_tested : float
         Tested range of the model: mean heating and shift/linewidth.
+    F_start : float or None
+        First trial F of the bracket search (a neighbouring solution speeds up a scan); the
+        search walks down from it if the deposit there already exceeds the budget.
 
     Returns
     -------
@@ -1147,7 +1252,7 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
         balance on the grid), 'f' = F^-2;
         'D', 'sigma', 'shift_over_width' = sigma D at F (nan with F);
         'in_tested_range': D <= D_tested and sigma D <= shift_tested at F;
-        'F_lower': F if in the tested range, else the clipped-input lower limit;
+        'F_clip': F if in the tested range, else the clipped-model estimate;
         'n_eval': model evaluations; 'message'.
     """
     for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0), ('F_max', F_max),
@@ -1164,6 +1269,10 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
     f_unheated = quasi_static_deposit(0.0, window=window, grid=grid)['f']
     sigma0 = 1.25*theta0/zeta0
     F0 = f_inf**-0.5
+    if F_start is None:
+        F_start = F0/2
+    if not (np.isfinite(F_start) and 0 < F_start < F_max):
+        raise ValueError(f'F_start must be finite and in (0, F_max = {F_max}); got {F_start}')
     n_eval = [0]
 
     def inputs(F, clip):
@@ -1188,12 +1297,19 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
 
     def solve(clip):
         """log10 F at which the deposit meets the budget, or nan and a message."""
-        lo = np.log10(F0/2)
-        h_lo = excess(lo, clip)
+        step, lo_min = np.log10(QS_F_STEP), np.log10(F0/2)
+        lo = max(np.log10(F_start), lo_min)
+        h_lo, hi = excess(lo, clip), None
+        while not h_lo < 0 and lo > lo_min:         # walk down to a deposit below the budget
+            hi = lo if h_lo >= 0 else hi
+            lo = max(lo - step, lo_min)
+            h_lo = excess(lo, clip)
         if not h_lo < 0:
-            return np.nan, f'deposit at F = {F0/2:.3g} is not below the budget'
+            return np.nan, f'deposit at F = {10**lo:.3g} is not below the budget'
+        if hi is not None:
+            return brentq(excess, lo, hi, args=(clip,), xtol=tol), 'converged'
         while lo < np.log10(F_max):
-            hi = min(lo + np.log10(QS_F_STEP), np.log10(F_max))
+            hi = min(lo + step, np.log10(F_max))
             h_hi = excess(hi, clip)
             if np.isnan(h_hi):
                 return np.nan, f'no model balance at F = {10**hi:.3g} (raise grid[2])'
@@ -1211,14 +1327,89 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
         F, D, sigma, in_range = np.nan, np.nan, np.nan, False
 
     if in_range:
-        F_lower = F
+        F_clip = F
     else:
-        log_F_lower, message_lower = solve(clip=True)
-        F_lower = 10**log_F_lower
-        message += f'; outside the tested range, lower limit {message_lower}'
+        log_F_clip, message_clip = solve(clip=True)
+        F_clip = 10**log_F_clip
+        message += f'; outside the tested range, clipped model {message_clip}'
     return {'F': float(F), 'f': float(F**-2), 'D': float(D), 'sigma': float(sigma),
             'shift_over_width': float(sigma*D), 'in_tested_range': in_range,
-            'F_lower': float(F_lower), 'n_eval': n_eval[0], 'message': message}
+            'F_clip': float(F_clip), 'n_eval': n_eval[0], 'message': message}
+
+
+def self_detuned_bound(ms, eps_lins, *, window: float | None = None,
+                       f_inf: float | None = None, grid: tuple = QS_GRID, **kwargs) -> dict:
+    """A published linear bound eps_lin(m) rescaled with relativistic self-detuning, solved at
+    its own normalization.
+
+    A published curve maps the energy deposited at the resonance redshift, Q_lin(eps_lin),
+    into its observable; the crossing (~1e-7 Hubble times) leaves the redshift unchanged. The
+    nonlinear plasma deposits f Q_lin, and with self-detuning f depends on the drive, so the
+    bound solves f(eps) eps^2 = eps_lin^2 at each curve's own eps_lin, not at a common budget.
+    At each mass: z_res from m = hbar omega_p(z) (prerecomb_estimates.background), the mean
+    heating D0 and the linewidth zeta0 at eps = eps_lin f_inf^-1/2 from
+    prerecomb_estimates.compton_table(f=f_inf, eps_lin=eps_lin), theta0 = T_gamma/(m_e c^2),
+    then self_detuned_factor. Relative to a common budget eps_lin,b this is the rescaling
+    D0 -> D0 k^(2 - p), zeta0 -> zeta0 k^p with k = eps_lin/eps_lin,b and p = ZETA_EXP.
+
+    Parameters
+    ----------
+    ms : array_like
+        Dark-photon masses m_A' [eV], increasing.
+    eps_lins : array_like
+        Published linear bound on eps at ms (same shape).
+    window : float or None
+        Deposit window [|zeta|]; None takes prerecomb_estimates.WINDOW.
+    f_inf : float or None
+        Slow-sweep deposit; None takes adiabatic_f_infinity()['f'].
+    grid : tuple
+        Model grid (quasi_static_deposit).
+    **kwargs
+        Passed to self_detuned_factor (tol, F_max, D_tested, shift_tested).
+
+    Returns
+    -------
+    dict of arrays, one entry per mass: 'm' [eV], 'z', 'eps_lin', 'D0', 'zeta0' [omega_p],
+    'theta0', 'F', 'F_clip', 'D', 'shift_over_width', 'in_tested_range', 'n_eval',
+    'eps' = F eps_lin, 'eps_clip' = F_clip eps_lin; 'message' (list of str).
+    """
+    import prerecomb_estimates as pe
+
+    ms = np.atleast_1d(np.asarray(ms, dtype=float))
+    eps_lins = np.atleast_1d(np.asarray(eps_lins, dtype=float))
+    if ms.ndim != 1 or eps_lins.shape != ms.shape:
+        raise ValueError(f'ms and eps_lins must be 1D of equal length; got {ms.shape}, '
+                         f'{eps_lins.shape}')
+    if not (np.all(np.isfinite(ms)) and np.all(np.isfinite(eps_lins)) and np.all(ms > 0)
+            and np.all(eps_lins > 0)):
+        raise ValueError('masses and eps_lins must be finite and positive')
+    if np.any(np.diff(ms) <= 0):
+        raise ValueError('masses must be strictly increasing')
+    window = pe.WINDOW if window is None else window
+    f_inf = adiabatic_f_infinity()['f'] if f_inf is None else f_inf
+
+    m_per_zp1 = pe.background(0.0)[2]*pe.hbar             # m_A' = m_per_zp1 (1+z)^1.5 [eV]
+    zs = (ms/m_per_zp1)**(2/3) - 1
+    if np.any(zs <= 0):
+        raise ValueError(f'masses below {m_per_zp1:.3e} eV have no resonance at z > 0')
+    table = pe.compton_table(f=f_inf, window=window, zs=zs, eps_lin=eps_lins)
+    theta0s = pe.background(zs)[1]/pe.me_c2
+
+    rows, messages, F_prev = [], [], None
+    for D0, zeta0, theta0 in zip(table['dT_over_T'], table['zeta_nl'], theta0s):
+        F_start = None if F_prev is None or not np.isfinite(F_prev) else F_prev/QS_F_STEP
+        sc = self_detuned_factor(D0, zeta0, theta0, window=window, f_inf=f_inf, grid=grid,
+                                 F_start=F_start, **kwargs)
+        rows.append((sc['F'], sc['F_clip'], sc['D'], sc['shift_over_width'],
+                     sc['in_tested_range'], sc['n_eval']))
+        messages.append(sc['message'])
+        F_prev = sc['F']
+    Fs, F_clips, Ds, shifts, in_range, n_evals = (np.array(col) for col in zip(*rows))
+    return {'m': ms, 'z': zs, 'eps_lin': eps_lins, 'D0': table['dT_over_T'],
+            'zeta0': table['zeta_nl'], 'theta0': theta0s, 'F': Fs, 'F_clip': F_clips, 'D': Ds,
+            'shift_over_width': shifts, 'in_tested_range': in_range.astype(bool),
+            'n_eval': n_evals.astype(int), 'eps': Fs*eps_lins, 'eps_clip': F_clips*eps_lins,
+            'message': messages}
 
 
 # ---------------------------------------------------------------------------

@@ -38,7 +38,31 @@ Energy bookkeeping [W_*, W_* omega_pe]:
     K_s = (m_s/2) <v^{n-1/2} . v^{n+1/2}> x 2      (time-centred kinetic energy)
     P_in = 2 E_DP cos(phi) sum_s q_s <v_x,s>         (work done by the drive)
     budget_err = (U + K_e + K_i) - (U + K_e + K_i)(0) - Q_in + Q_cool
-Without a collision operator, any secular budget error is numerical heating.
+with U = U_grid + U0, U_grid = <E_grid^2>, U0 = |E_0|^2. Without a collision operator, any
+secular budget error is numerical heating.
+
+Discrete energy identity (E0 of next_runs/RUN_PLAN.md). The kick v^+ = v^- + (q/m) dt E_p,
+E_p = E_grid(x^n) + E_0^n + E_DP cos(phi^n) e_x, gives per particle, exactly,
+    m (|v^+|^2 - |v^-|^2) = 2 q dt E_p . vbar,     vbar = (v^- + v^+)/2,
+so the kinetic energy changes by the work of the three fields with the same time-centred
+velocities: the drive (P_in above, so Q_in is already this exact work), the uniform mode
+(which U0 returns to up to a bounded time-centring term: summation by parts of the Ampere
+update) and the grid field, P_grid = 2 sum_s q_s <E_grid(x^n) . vbar>. The energy the grid
+field exchanges with the particles is the interaction energy with the same filtered Green's
+function, U_int = <rho phi>, phi_k = filt(k) rho_k/k^2, not U_grid = sum filt^2 |rho_k|^2/k^2.
+U_int would be conserved, dU_int/dt = -P_grid, if the CIC gather of the spectral gradient were
+the gradient of the CIC-interpolated potential; it is not (this momentum-conserving scheme is
+not energy-conserving: grid-scale noise and aliasing), and leapfrog adds its own error. The
+difference Q_num = Q_grid + U_int - U_int(0) is the numerical heating, ~1.2e-7 W_* omega_pe at
+dx = 1, ppc = 256 (P1's 4.9% residual: 1.17e-7 x 4e5). Extra diagnostics:
+    U_int       interaction energy <rho phi> of the grid field at t^n
+    Q_grid      work of the grid field on the particles up to t^n (centred like Q_in)
+    Q_num       Q_grid + U_int - U_int(0): energy the scheme creates (numerical heating)
+    budget_res  (U0 + K_e + K_i) - (...)(0) - Q_in - Q_grid + Q_cool = budget_err - Q_num
+                - [U_grid - U_int](0..n): the work accounting itself, zero up to time-centring
+                (kinetic energy as m v^- . v^+, the uniform-mode exchange) and round-off.
+Q_cool in budget_res counts the thermostat applications before step n (an application at the
+end of step n acts on v^{n+1/2}, which the K_s of row n has not seen yet).
 
 Electron thermostat (optional, cool_every > 0): every cool_every steps the electron velocities
 are rescaled about their mean, v -> u + s (v - u), to hold the electron thermal energy at its
@@ -82,7 +106,8 @@ except ImportError:           # the code needs a GPU; import errors surface on c
 
 me_over_mp = 1/1836.15267
 DIAG_KEYS = ('t', 'W0', 'U_grid', 'K_e', 'K_i', 'P_in', 'Q_in', 'Q_cool', 'budget_err',
-             'nu_rms')
+             'nu_rms', 'U_int', 'Q_grid', 'Q_num', 'budget_res')
+ENERGY_KEYS = DIAG_KEYS[-4:]  # added 2026-12-29 (RUN_PLAN E0); older tables lack them
 POISSON_FILTERS = ('binom', 'raw', 'comp_pi3', 'comp_pi2', 'comp_2pi3', 'cut_pi3')
 _DEPOSIT_CHUNK = 2**26        # particles per pass of the load-time deposit (0.5 GB arrays)
 
@@ -95,8 +120,9 @@ void push_deposit(double* x, double* y, double* vx, double* vy,
                   const double ey0, const double dt)
 {
     // grid: N x Ny cells, flat index ix * Ny + iy; box L x Ly
-    // acc: [sum vx_new, sum vy_new, sum v_new^2, sum v_old . v_new]
-    double s_vx = 0.0, s_vy = 0.0, s_v2 = 0.0, s_vv = 0.0;
+    // acc: [sum vx_new, sum vy_new, sum v_new^2, sum v_old . v_new,
+    //       sum E_grid . (v_old + v_new)]   (the last: twice the grid-field work per dt q)
+    double s_vx = 0.0, s_vy = 0.0, s_v2 = 0.0, s_vv = 0.0, s_ev = 0.0;
     for (long i = blockIdx.x * (long)blockDim.x + threadIdx.x; i < n;
          i += (long)blockDim.x * gridDim.x) {
         // --- gather E at x^n (cloud-in-cell) ---
@@ -132,6 +158,7 @@ void push_deposit(double* x, double* y, double* vx, double* vy,
         atomicAdd(&dens[(long)jx * Ny + jy], fx * fy);
 
         s_vx += nx;  s_vy += ny;  s_v2 += nx * nx + ny * ny;  s_vv += ux * nx + uy * ny;
+        s_ev += exp_ * (ux + nx) + eyp_ * (uy + ny);
     }
     // --- block reduction of the velocity sums ---
     for (int off = 16; off > 0; off >>= 1) {
@@ -139,10 +166,12 @@ void push_deposit(double* x, double* y, double* vx, double* vy,
         s_vy += __shfl_down_sync(0xffffffff, s_vy, off);
         s_v2 += __shfl_down_sync(0xffffffff, s_v2, off);
         s_vv += __shfl_down_sync(0xffffffff, s_vv, off);
+        s_ev += __shfl_down_sync(0xffffffff, s_ev, off);
     }
     if ((threadIdx.x & 31) == 0) {
         atomicAdd(&acc[0], s_vx);  atomicAdd(&acc[1], s_vy);
         atomicAdd(&acc[2], s_v2);  atomicAdd(&acc[3], s_vv);
+        atomicAdd(&acc[4], s_ev);
     }
 }
 '''
@@ -277,9 +306,10 @@ class ESPIC2D:
         green = np.where((k2 > 0) & ~nyq, filt/np.where(k2 > 0, k2, 1.0), 0.0)
         self._gx = cp.asarray(-1j*kx*green)                            # E_k = -i k rho_k/k^2
         self._gy = cp.asarray(-1j*ky*green)
+        self._green = cp.asarray(green)                                # phi_k = green rho_k
 
         self._kernel = cp.RawKernel(_PUSH_SRC, 'push_deposit')
-        self._acc = cp.zeros(4, dtype=cp.float64)
+        self._acc = cp.zeros(5, dtype=cp.float64)
         self.n_part = self.ppc*self.N*self.Ny
         self._load()
 
@@ -308,6 +338,8 @@ class ESPIC2D:
         self.t, self.step_count = 0.0, 0
         self.Q_in, self.Q_cool = 0.0, 0.0
         self.E_tot0, self.Q_ref, self.Q_cool_ref = None, 0.0, 0.0
+        self.Q_grid, self.Q_grid_ref, self.U_int0, self.E_part0 = 0.0, 0.0, None, None
+        self.Q_cool_res_ref = 0.0
         self.K_th_target = self.thermal_energy_e()                     # [W_*]
 
     def _deposit(self, x, y):
@@ -394,19 +426,22 @@ class ESPIC2D:
     def step(self, diag: bool = False):
         """One leapfrog step from t^n to t^{n+1}. With diag, return the DIAG_KEYS values at t^n:
         grid and uniform field energy at t^n, time-centred kinetic energy m <v^- . v^+>, and
-        the budget against the drive's work integrated to t^n."""
+        the budget against the drive's work integrated to t^n; and the ENERGY_KEYS of the
+        consistent work accounting (module docstring)."""
         dt, N = self.dt, self.N
         if self.sort_every and self.step_count % self.sort_every == 0:
             self.sort_particles()
-        Ex, Ey, _ = self.grid_field()
+        Ex, Ey, rho = self.grid_field()
         Ex, Ey = cp.ascontiguousarray(Ex), cp.ascontiguousarray(Ey)
         E_ext = self.drive(self.t)
         E0_n = self.E0.copy()
         if diag:
             U_grid = float((Ex**2 + Ey**2).mean())
             nu_rms = float(cp.sqrt(((self.sp['i']['dens'] - 1.0)**2).mean()))
+            # <rho phi> by Parseval, phi_k = green rho_k (the field the particles feel) [W_*]
+            U_int = float((self._green*cp.abs(cp.fft.fft2(rho))**2).sum())/(N*self.Ny)**2
 
-        K, u_new = {}, {}
+        K, u_new, P_grid = {}, {}, 0.0
         threads, blocks = 256, 2048
         for name, s in self.sp.items():
             self._acc.fill(0)
@@ -422,6 +457,7 @@ class ESPIC2D:
             acc = self._acc.get()/self.n_part
             u_new[name] = acc[:2]
             K[name] = s['m']*acc[3]                                    # m <v^- . v^+> [W_*]
+            P_grid += s['q']*acc[4]                       # 2 q <E_grid . vbar> [W_* omega_pe]
 
         # --- Work by the drive at t^n, with time-centred velocities ---
         P_in = 0.0
@@ -429,6 +465,8 @@ class ESPIC2D:
             P_in += 2*s['q']*0.5*(self.u_mean[name][0] + u_new[name][0])*E_ext
         Q_c = self.Q_in + 0.5*dt*P_in                                  # work up to t^n
         self.Q_in += dt*P_in                                           # work up to t^{n+1/2}
+        Q_grid_c = self.Q_grid + 0.5*dt*P_grid                         # grid work up to t^n
+        self.Q_grid += dt*P_grid
 
         # --- Uniform mode: dE0/dt = -sum_s q_s <v_s> at t^{n+1/2} ---
         J0 = sum(s['q']*u_new[name] for name, s in self.sp.items())
@@ -438,6 +476,7 @@ class ESPIC2D:
         t_n = self.t
         self.t += dt
         self.step_count += 1
+        Q_cool_n = self.Q_cool                    # thermostat applications before this step
         if self.cool_every and self.step_count % self.cool_every == 0:
             self.cool_electrons()
         if not diag:
@@ -448,11 +487,22 @@ class ESPIC2D:
         if self.E_tot0 is None:
             self.E_tot0, self.Q_ref, self.Q_cool_ref = E_tot, Q_c, self.Q_cool
         Q_cool = self.Q_cool - self.Q_cool_ref
+
+        # --- Consistent work accounting (ENERGY_KEYS; see load_state for old checkpoints) ---
+        E_part = U0 + K['e'] + K['i']
+        if self.E_part0 is None:
+            self.E_part0, self.U_int0, self.Q_grid_ref = E_part, U_int, Q_grid_c
+            self.Q_cool_res_ref = Q_cool_n
+        Q_grid = Q_grid_c - self.Q_grid_ref
+        Q_num = Q_grid + U_int - self.U_int0
+        budget_res = ((E_part - self.E_part0) - (Q_c - self.Q_ref) - Q_grid
+                      + Q_cool_n - self.Q_cool_res_ref)
         return {'t': t_n, 'W0': U0 + float(u_old_e @ u_new['e']), 'U_grid': U_grid,
                 'K_e': K['e'], 'K_i': K['i'], 'P_in': P_in, 'Q_in': Q_c - self.Q_ref,
                 'Q_cool': Q_cool,
                 'budget_err': (E_tot - self.E_tot0) - (Q_c - self.Q_ref) + Q_cool,
-                'nu_rms': nu_rms}
+                'nu_rms': nu_rms, 'U_int': U_int, 'Q_grid': Q_grid, 'Q_num': Q_num,
+                'budget_res': budget_res}
 
     def run(self, t_end: float, diag_every: int = 10, progress_every: int = 0) -> dict:
         """Advance to t_end; return the diagnostic series (DIAG_KEYS) as lists."""
@@ -477,7 +527,10 @@ class ESPIC2D:
                   'Q_in': self.Q_in, 'E_tot0': np.nan if self.E_tot0 is None else self.E_tot0,
                   'Q_ref': self.Q_ref, 'Q_cool': self.Q_cool, 'Q_cool_ref': self.Q_cool_ref,
                   'K_th_target': self.K_th_target, 'poisson_filter': self.poisson_filter,
-                  'N': self.N, 'Ny': self.Ny}
+                  'N': self.N, 'Ny': self.Ny,
+                  'energy_acc': np.array([self.Q_grid, self.Q_grid_ref, self.Q_cool_res_ref,
+                                          np.nan if self.U_int0 is None else self.U_int0,
+                                          np.nan if self.E_part0 is None else self.E_part0])}
         for name, s in self.sp.items():
             for key in ('x', 'y', 'vx', 'vy'):
                 arrays[f'{name}_{key}'] = cp.asnumpy(s[key])
@@ -487,7 +540,7 @@ class ESPIC2D:
     def load_state(self, path):
         """Restore a state written by save_state. A checkpoint that records its grid and
         Poisson filter must match this solver's; older checkpoints carry no record and are
-        accepted."""
+        accepted (one without the grid-work tally gives NaN Q_grid, Q_num and budget_res)."""
         z = np.load(path)
         if z['e_x'].size != self.n_part:
             raise ValueError(f'{path}: {z["e_x"].size} particles, expected {self.n_part}')
@@ -504,6 +557,14 @@ class ESPIC2D:
         if 'Q_cool' in z:                                              # older checkpoints
             self.Q_cool, self.Q_cool_ref = float(z['Q_cool']), float(z['Q_cool_ref'])
             self.K_th_target = float(z['K_th_target'])
+        if 'energy_acc' in z:
+            acc = [float(val) for val in z['energy_acc']]
+            self.Q_grid, self.Q_grid_ref, self.Q_cool_res_ref = acc[:3]
+            self.U_int0, self.E_part0 = (None if np.isnan(val) else val for val in acc[3:])
+        else:     # written before the grid work was tallied: Q_grid, Q_num, budget_res NaN
+            self.Q_grid = np.nan
+            if self.E_tot0 is not None:
+                self.E_part0 = self.U_int0 = np.nan
         for name, s in self.sp.items():
             for key in ('x', 'y', 'vx', 'vy'):
                 s[key] = cp.asarray(z[f'{name}_{key}'])

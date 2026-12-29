@@ -1,0 +1,29 @@
+NVIDIA A100-SXM4-40GB, 40960 MiB
+== espic energy accounting (E0) [GPU]
+  [PASS] GPU pusher: particles bit-identical to HEAD from the same state: 200/200 steps; Q_in agrees to 3.4e-15 (atomic sums)
+  t =        0.0  W0 = 1.441e-07  U = 1.011e-32  Q_in = 0.000e+00  err = 0.00e+00
+  t =     5000.0  W0 = 2.515e-03  U = 3.074e-04  Q_in = 2.890e-03  err = 5.36e-04
+  t =    10000.0  W0 = 3.830e-03  U = 3.551e-04  Q_in = 4.729e-03  err = 1.09e-03
+  t =    15000.0  W0 = 6.268e-03  U = 3.814e-04  Q_in = 8.726e-03  err = 1.69e-03
+  t =    20000.0  W0 = 3.872e-02  U = 6.166e-04  Q_in = 4.591e-02  err = 2.26e-03
+  t =    25000.0  W0 = 2.912e-02  U = 3.293e-02  Q_in = 8.682e-02  err = 2.93e-03
+  t =    30000.0  W0 = 2.634e-02  U = 8.819e-03  Q_in = 8.316e-02  err = 3.53e-03
+  t =    35000.0  W0 = 2.887e-02  U = 3.282e-03  Q_in = 8.959e-02  err = 4.14e-03
+  work: 861 s, 0.257 ns per particle-step
+  t =        0.0  W0 = 1.441e-07  U = 9.535e-33  Q_in = 0.000e+00  err = 0.00e+00
+  t =     5000.0  W0 = 2.573e-03  U = 2.990e-04  Q_in = 2.925e-03  err = 5.86e-04
+  t =    10000.0  W0 = 3.934e-03  U = 3.509e-04  Q_in = 4.800e-03  err = 1.18e-03
+  t =    15000.0  W0 = 6.338e-03  U = 5.876e-04  Q_in = 9.037e-03  err = 1.77e-03
+  t =    20000.0  W0 = 4.230e-02  U = 9.069e-04  Q_in = 5.029e-02  err = 2.35e-03
+  t =    25000.0  W0 = 1.883e-02  U = 9.537e-03  Q_in = 1.128e-01  err = 3.05e-03
+  t =    30000.0  W0 = 2.900e-02  U = 1.865e-03  Q_in = 1.164e-01  err = 3.66e-03
+  t =    35000.0  W0 = 2.278e-02  U = 1.312e-03  Q_in = 1.158e-01  err = 4.28e-03
+  head: 796 s, 0.237 ns per particle-step
+  reduced P1: f = Q_in/Q_lin = 0.5823; Q_in = 9.1470e-02, budget_err/Q_in = +5.142e-02, Q_num/Q_in = +5.206e-02, max|budget_res|/Q_in = 2.16e-03
+  heating rate before the crossing (fit of budget_err, t < 10000): 1.122e-07 W_* omega_pe; P1: 1.17e-7
+  [PASS] old residual budget_err/Q_in of P1's order (4.9%): 0.0514
+  [FAIL] new residual budget_res/Q_in << 1%: max 2.16e-03, end -3.85e-04
+  [PASS] the old residual is the numerical heating Q_num: Q_num/budget_err = 1.0124
+  INFO: Q_in(end) HEAD/work - 1 = +4.67e-01 (independent GPU runs: the atomic deposit is not reproducible in the last bit and the turbulence amplifies it)
+== espic energy accounting (E0) [GPU]: 3/4 checks passed
+copied /pscratch/sd/g/gab97/dark_photon_nl_plasma/e0_energy/ -> /global/u1/g/gab97/entity/dark_photon_nl_plasma/data/verification/e0_energy/ (rsync exit code 0); job exit code 1

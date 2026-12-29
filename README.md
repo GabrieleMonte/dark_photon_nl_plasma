@@ -17,7 +17,7 @@ arXiv:2510.13956 ("HHS").
 | `python/` | Solvers, run drivers, validation, analysis library, data builder, estimates (below). |
 | `entity_scripts/` | Entity (EM PIC) inputs for the overlap test. Gate `g0` ran; production was held. |
 | `data/` | Compact products the notebooks read (including `literature/` curves and the Entity runs in `hhs_comparison/`), and `raw`, a link to the full run archive. |
-| `figures/` | Every notebook figure as `{notebook number}_{name}_v1.png` and `.pdf`. |
+| `figures/` | Every notebook figure as `{notebook number}_{name}_v1.png` and `.pdf` (`_v2` where a figure was corrected; `_v1` is kept). |
 | `next_runs/` | The runs still planned: `README.md` (plain-language guide) and `RUN_PLAN.md` (parameters, references, code changes, open decisions). |
 
 ## Code (`python/`)
@@ -108,7 +108,8 @@ comparison are in `data/hhs_comparison/` (see its README).
 
 The verification runs of the second review (completed 1D sweeps, continued and slower
 reversed 2D sweeps, adiabatic holds) are in `data/verification/` (see its README); they are
-not in the manifest. The reviews, with their scripts and logs, are in `review/`.
+not in the manifest. The reviews, with their scripts and logs, are in `review/`;
+`review/REVIEW_4.md` answers the external review `suggestions.md`.
 
 Cost, from `data/manifest.csv` (per job, summed over distinct jobs): 34 Slurm jobs, 257.5
 GPU-hours of wall time, 64.4 node-hours charged to `m3166_g`. The 13 early runs made on the

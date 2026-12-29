@@ -29,16 +29,16 @@ that rest on a model, on 2D only, or on a single run.
 |---|---|---|---|
 | L1 | 1 | the self-limited heating that sets the Lyman-α bound (first: a `dt` convergence pilot) | 21–41 |
 | B | 1 | `f_∞` and the linewidth in 3D | ~57 (B1, B2); optional B3 +17–23, B4 +25 |
-| D | 1 | the self-detuning model at heating `D ≈ 15–45` (FIRAS below `3×10⁻⁷ eV`); first: a convergence pair of the heated solver | ~18 |
-| E | 1 | kinetic (particle-in-cell) energy accounting, seeds and convergence | ~67 (E0–E3); optional E4 +38 |
+| D | 1 | the self-detuning model at heating `D ≈ 15` and 68 (FIRAS below `3×10⁻⁷ eV`, Arias and McDermott–Witte); first: a convergence pair of the heated solver | ~29 |
+| E | 1 | kinetic (particle-in-cell) energy accounting, seeds and convergence | ~65 (E1–E3; E0 done); optional E4 +38 |
 | A | 2 | `f_∞` from real sweeps with seeds, and the effect of the abrupt start | ~30 |
 | C | 2 | `f` independent of drive at weak drive and higher adiabaticity | ~50 |
 | L2 | 3 | the linewidth at drives closer to the bounds | ~120 |
 
 E moved to priority 1 (owner's decision, 2026-12-29): the simulations now carry the paper's
 main claim, so the independent kinetic code has to back it with seeds and a closed energy
-budget. Recommended minimum for a paper: L1, B (B1 and B2), D and E0–E3, about 165–185 GPU-h
-(41–46 node-hours); with A and C, 245–265 GPU-h. One GPU-h is one hour on one A100 GPU (on
+budget. Recommended minimum for a paper: L1, B (B1 and B2), D and E1–E3 (E0 is done), about
+174–194 GPU-h (44–49 node-hours); with A and C, 254–274 GPU-h. One GPU-h is one hour on one A100 GPU (on
 NERSC's shared queue, 1/4 node-hour).
 
 ---
@@ -390,9 +390,15 @@ paragraphs), `SUMMARY.md` ("Three dimensions" in "What it rests on").
 ### D. Heated sweeps at the low-mass FIRAS point (priority 1)
 
 **Question.** Does the quasi-static self-detuning model (`an.self_detuned_factor`) hold at the
-heating that the `z = 3×10⁴` (`m ≈ 1e-7 eV`) solution needs? Notebook 09 table (I3): at
-`z = 3e4` the solve gives `ε/ε_lin = 4.75` with mean heating `D = 43` and shift/linewidth
-`σ = 24.9`, outside the tested range (`D ≤ 7.3`).
+heating that the `z = 3×10⁴` (`m ≈ 1e-7 eV`) solution needs? Since REVIEW_4 each published FIRAS
+curve is solved at its own normalization (notebook 09, I3). At `z = 3e4` the McDermott–Witte curve
+needs mean heating `D = 68.4` and shift/linewidth `σ = 33.3` (`ε/ε_lin = 5.38`), and the Arias
+curve `D = 14.7`, `σ = 16.7` (`4.03`), both outside the tested range (`D ≤ 7.3`). Before
+REVIEW_4 one shared solve gave `D = 43`, `σ = 24.9`, `ε/ε_lin = 4.75`.
+
+**Targets (owner, 2026-12-29).** D1/D2 test the McDermott–Witte point (`D ≈ 68`, `σ = 33.3`),
+D3 the Arias point (`D ≈ 15`, `σ = 16.7`), so each curve's `z = 3e4` entry is tested at its
+own heating rather than interpolated.
 
 **What exists.** Compton-balanced heated sweeps at the `Zh` point (`E_DP = 3e-4`, `ω̇ = 1e-8`,
 window `-1.5..+3|ζ₀|`, dt 2, relax_rate `ν_r = 2e-4`):
@@ -423,18 +429,19 @@ yet: their `rel_shift` needs the `D` measured by the twins.
 
 | Run | Purpose | `C` [`W*`] | `rel_shift` | Grid | Est. GPU-h |
 |---|---|---|---|---|---|
-| D1 twin | measure `D` (no shift) | 4.1e-3 **[PROVISIONAL]** | 0 | `N 2560, L 5120` **[PROVISIONAL]** | ~4 |
-| D2 | the `z = 3e4` point | as D1 | `24.9·|ζ₀|/D_D1` | as D1 | ~4 |
-| D3 | intermediate heating | 1.2e-2 | `24.9·|ζ₀|/D_D3twin` | `N 1536, L 3072` | ~2 (+2 twin) |
-| D2-s1 | seed 1 of D2 | as D2 | as D2 | as D1 | ~4 |
+| D1 twin | measure `D` (no shift) | 2.7e-3 **[PROVISIONAL]** | 0 | `N 3584, L 7168` **[PROVISIONAL]** | ~7.6 |
+| D2 | the McDermott–Witte `z = 3e4` point | as D1 | `33.3·|ζ₀|/D_D1` | as D1 | ~7.6 |
+| D3 | the Arias `z = 3e4` point | 1.2e-2 | `16.7·|ζ₀|/D_D3twin` | `N 1536, L 3072` | ~2 (+2 twin) |
+| D2-s1 | seed 1 of D2 | as D2 | as D2 | as D1 | ~7.6 |
 
-- **`C`:** `D ∝ 1/C`; from `Zheat-C10` (`C = 0.025`, `D = 7.3`), `D = 43` needs `C ≈ 4.2e-3`,
+- **`C`:** `D ∝ 1/C`; from `Zheat-C10` (`C = 0.025`, `D = 7.3`), `D = 68` needs `C ≈ 2.7e-3`,
   and `D = 15` needs `C ≈ 1.2e-2`. Heating raises `f` by about a third, so the twin's measured
   `D` sets the final `rel_shift`. Run the twin first.
-- **Grid:** the turbulence scale grows as `T^0.65`; `L = 3072` served peak `θ ≈ 30`; peak `θ` at
-  `D = 43` is ~60, hence `L ≈ 3072 (60/30)^0.65 ≈ 4800`, rounded to 5120 (`dx = 2`). Check: the
+- **Grid:** the turbulence scale grows as `T^0.65`; `L = 3072` served peak `θ ≈ 30` (`D ≈ 22`);
+  peak `θ ≈ 1.4 D`, so ~93 at `D = 68`, hence `L ≈ 3072 (93/30)^0.65 ≈ 6400`, rounded up to
+  7168 (`N 3584`, `dx = 2`; ~10 steps/s on an A100, `2.8e5` steps, ~7.6 h per run). Check: the
   sideband spectrum should not pile up at the lowest `k` (snapshots), and the twin's `f` should
-  match a run at `L = 4096` to 5% if budget allows.
+  match a run at `L = 6144` to 5% if budget allows.
 - **Physics limits to state:** `T_i/T_e` fixed (ions heat too); the Compton rate `ν_r = 2e-4`
   is a stand-in chosen slower than the turbulence and faster than the deposit, not the physical
   rate; the heat capacity is reduced so that the heating fits in one crossing.
@@ -547,19 +554,36 @@ claim, so the independent kinetic code has to back it.
 `H3` and `H3-cool` (`E_DP = 3e-4`) sit 1.8–2.9 single-run standard deviations below the fluid
 value. Is the kinetic deposit lower than the fluid one?
 
-**E0. Energy accounting (first, before the seeds).** `P1` ends with an energy-budget residual
-of 4.9% of the absorbed energy (`budget_err/Q_in = 0.0492` at the end of
-`data/tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed0_v0.npz`), against `< 1e-3` for the
-fluid runs. Likely cause: the field is smoothed (the Green's function divides by the
-cloud-in-cell factor and applies a super-Gaussian cutoff, `python/espic.py` docstring), so the
-field energy the diagnostic counts (`U_grid`, the mean grid `E²`) is not the energy the particles
-exchange with the field. Task: make the work/energy accounting consistent (e.g. compute the field energy with
-the same filter the particles feel, or track the work done by the field on the particles), a
-diagnostic change only (the particle dynamics must stay bit-identical), and verify it on a short
-test: `espic.py` needs CuPy and a GPU, so this is a short GPU run (a small box or the first
-`~10⁴ ω_p⁻¹` of `P1`, ~1–2 GPU-h), against the residual of the old diagnostic. Then recompute
-the residual of `P1` and `H3` from their stored checkpoints if the new diagnostic allows it.
-Not done.
+**E0. Energy accounting — done 2026-12-29 (job 64160186, 0.47 GPU-h).** `P1` ended with
+`budget_err/Q_in = 0.0492` (`data/tables/esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed0_v0.npz`).
+The cause is not the filter but numerical heating: `budget_err` grows linearly from `t = 0`, long
+before any absorption (`1.17e-7 W* ω_p`, the heating rate of `validate_espic.py` V4; at
+`t = 1e5`, `budget_err = 0.0117` while `Q_in = 0.0109`), and `1.17e-7 × 4e5 = 0.047 = 4.9% Q_in`.
+Discrete identity (`python/espic.py` docstring): the leapfrog kick gives per particle
+`m(|v⁺|² − |v⁻|²) = 2q dt E_p·v̄` exactly, so the kinetic energy changes by the work of the drive
+(this is `Q_in` as already defined: same `E`, same centred velocities), of the uniform mode
+(returned to `U0` up to a bounded centring term) and of the grid field (`Q_grid`, new). The
+grid field's energy is `U_int = <ρφ>` with the filtered Green's function (`U_grid` weights the
+filter twice); `U_int + Q_grid` would be conserved only if the CIC gather of the spectral
+gradient were the gradient of the CIC-interpolated potential, which this momentum-conserving
+scheme does not satisfy, so `Q_num = Q_grid + ΔU_int` is energy the scheme creates. New columns
+(old ones unchanged): `U_int`, `Q_grid`, `Q_num`, `budget_res` (= `budget_err − Q_num −
+Δ(U_grid − U_int)`). Test (`next_runs/tests/test_espic_energy.py`; outputs and numbers in
+`data/verification/e0_energy/`): reduced `P1` (`L = 128`, dx 1, 256 ppc, `E_DP = 1e-4`, `P1`'s
+window ±2e-3 swept at `ω̇ = 1e-7`, `f = 0.582`): old residual `5.14%` of `Q_in`, `Q_num = 5.21%`,
+filter term `Δ(U_grid − U_int) = 0.03%`, new residual `budget_res/Q_in = −3.8e-4` at the end
+(largest `2.2e-3` at the turbulence peak: the `O(dt²)` term `−dt² U/2` of `K = m v⁻·v⁺`;
+without it `6e-5`). Pusher bit-identical to HEAD (GPU: same state in, 200 steps; CPU stand-in:
+whole runs, every old column). `Q_in` unchanged (definition and code). Consequence: no
+correction to `f`; the heating only warms the plasma (`P1`: `+0.047 W*`, 2.3% of the electron
+thermal energy by the end, ~1% at the crossing; `H3`: 1.0% of `Q_in`). The stored `P1`, `H3`
+tables need no recomputation (their `budget_err` is `Q_num` up to the 0.03% filter term), and a
+checkpoint cannot give `Q_grid` retroactively. Two findings for E1–E3: (i) GPU runs are not
+reproducible (atomic deposit) and diverge like independent seeds (relative `1e-2` by
+`t ≈ 2000`); (ii) in the `L = 128` test box a HEAD repeat gave `f = 0.854` against `0.582`
+(diverging at the first collapse), so single-run `f` scatters strongly in small boxes. Before
+importing E1–E3: `python/build_data.py` `COLUMNS['espic']` needs a third tuple, the 14
+`DIAG_KEYS` of `espic.py` (tables now carry the four new columns).
 
 **Code change (done).** `python/run_espic.py` takes a per-case `seed` (in `DEFAULTS`, default 0,
 passed to `ESPIC2D`, and in the tag: `seed0` as before, so old tags do not change). Cases added:
@@ -567,7 +591,7 @@ passed to `ESPIC2D`, and in the tag: `seed0` as before, so old tags do not chang
 
 | Run | Reference | Change | Label | Est. GPU-h |
 |---|---|---|---|---|
-| E0 | `P1` | energy diagnostic (above) | — | ~1–2 |
+| E0 | `P1` | energy diagnostic (above) | — | done (0.47) |
 | E1, E2 | `P1` (`E_DP = 1e-4`, `ω̇ = 1e-8`, `L 512`, dx 1, 256 ppc, dt 0.1, 19 h) | seeds 1, 2 | `P1-s1`, `P1-s2` | ~19 each |
 | E3 | `H3` (`3e-4`, 27 h) | seed 1 | `H3-s1` | ~27 |
 | E4 (optional) | `P1` | 512 particles per cell **[PROVISIONAL]** (or `dt = 0.05`) | `P1-ppc512` | ~38 |
@@ -593,7 +617,7 @@ needs a GPU and was not run). Tests and how to run them: `next_runs/tests/README
 | Per-case `THETA_TOL` (`theta_tol` override) | `python/run_zakharov.py` | D step 0 | default `1e-4`, tags | done | `test_drivers.py` |
 | Drive envelope `s(t)` (`T_on`, `envelope()`, `use_envelope`) | `python/zakharov.py`; `run_zakharov.py` override `T_on` | A2 | `s = 1` by default, not even evaluated | done | `test_solver_defaults.py`; `test_solver_new_options.py` (budget closes, `s = 1/2` equals `E_DP/2`) |
 | Per-case seed, cases `P1-s1`, `P1-s2`, `H3-s1`, `P1-ppc512` | `python/run_espic.py` | E | existing tags | done (not run: GPU only) | `test_drivers.py` (tags) |
-| Consistent work/energy accounting | `python/espic.py` (diagnostic only) | E0 | particle dynamics | not done | — (needs a GPU test) |
+| Consistent work/energy accounting (`U_int`, `Q_grid`, `Q_num`, `budget_res`) | `python/espic.py` (diagnostic only), `run_espic.py` (resume, progress line) | E0 | particle dynamics, old columns | done | `test_espic_energy.py` (CPU 9/9; GPU job 64160186: pusher bit-identical, residual 5.1% → 4e-4) |
 | Safeguard: exit status 1 when a case failed | `python/run_zakharov.py`, `python/run_espic.py` (`submit.sh` passes the status on) | all | — | done | `test_drivers.py` |
 | Safeguard: checkpoint/part-file consistency (`ckpt_t`, `ckpt_chunk` in the part file; stale pair raises, old part files warn) | `run_zakharov.py`, `run_espic.py`, `review/run_accumulated_shift.py`, `review/run_self_limited.py` | all | checkpoint contents unchanged | done | `test_drivers.py`, `test_self_limited.py` |
 | Safeguard: loader validation (explicit relative tolerances per parameter, dt and seed, time ordering and gap at the join) | `python/analysis.py` (`_splice_production`, `load_verification`, `load_holds`) | analysis | all stored files load, `f_∞ = 0.55934` | done | every verification label, `load_holds`, `load_long_hot`, `adiabatic_f_infinity` rerun (unchanged) |
@@ -614,11 +638,14 @@ runs resume bit-identically.
 2. **3D:** the exact hold values (from a linear threshold estimate; check the quiet/ignited
    split after the first runs). Settled: holds, hold lengths, box `L = 512`, B2 required, B3
    and B4 optional.
-3. **D:** heat capacity and box for `D = 43`; whether one intermediate point (`D ≈ 15`) suffices.
+3. **D:** targets settled (`D ≈ 68` McDermott–Witte, `D ≈ 15` Arias); open: heat capacity and box
+   of D1 (`C = 2.7e-3`, `L = 7168` are estimates; the twin's measured `D` decides).
 4. **A2:** the shape and length of the switch-on envelope.
 5. **C:** window start, number of seeds.
 6. **L2:** whether to run it at all; it strengthens the paper but no claim rests on it. E is
-   priority 1; open there: E4 (ppc or dt) and how E0 fixes the accounting.
+   priority 1; open there: E4 (ppc or dt), and how much a single PIC run scatters (GPU runs are
+   not bit-reproducible; two repeats in the `L = 128` E0 box gave `f = 0.58` and 0.85), which
+   sets how many seeds E needs.
 7. **Not planned, possibly needed later:** electromagnetic (transverse) sidebands and magnetic
    fields (the Entity PIC route, `entity_scripts/`), dark-ages ionization (`10⁻⁴`), masses
    below `10⁻⁸ eV`. See `SUMMARY.md`, "Limitations".

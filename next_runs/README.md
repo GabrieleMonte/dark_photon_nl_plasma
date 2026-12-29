@@ -42,13 +42,13 @@ yet tested well enough.
 |---|---|---|---|---|
 | **L1** Self-limited heating | When the plasma heats and slides off its own line, how far does it slide before it stops absorbing? | This one number sets our Lyman-α limit. Today it is measured only in fast, unrealistic sweeps. | Our Lyman-α limit gets weaker by up to ~3×, but Li et al.'s limit stays safe. | 21–41 |
 | **B** Three dimensions | Is the ~0.56 deposit the same in 3D as in 2D? | Every number in the paper comes from 2D. Our only 3D sweep is not in the slow regime. | If 3D gives ~0.4, the FIRAS limits weaken by ~1.6× instead of 1.3×; the main claim survives. | ~57 (six 3D holds and two long runs); a slow 3D sweep and a third 3D drive are optional (+17–23, +25) |
-| **D** Strong heating | Does our heating model still work when the gas heats ~40 times, as needed for the lowest masses before recombination? | The FIRAS limit near `10⁻⁷ eV` rests on this model alone. | That part of the FIRAS curve becomes a lower limit only. | ~18 |
-| **E** Particle-code checks | Is the particle code's slightly lower `f` real or noise? First make its energy bookkeeping add up (it is off by 5% today), then repeat two runs with new random noise. | The simulations carry the paper's main claim, so the second, independent code has to back it. | If the lower `f` is real, we state a kinetic correction; our conservative limits already assume it. | ~67 (a more expensive resolution check is optional, +38) |
+| **D** Strong heating | Does our heating model still work when the gas heats ~15 and ~70 times, as the two published FIRAS curves need at the lowest masses before recombination? | The FIRAS limit near `10⁻⁷ eV` rests on this model alone. | That part of the FIRAS curve stays an untested model estimate. | ~29 |
+| **E** Particle-code checks | Is the particle code's slightly lower `f` real or noise? Its energy bookkeeping now adds up (the 5% gap was slow numerical heating, not lost absorption); next, repeat two runs with new random noise. | The simulations carry the paper's main claim, so the second, independent code has to back it. | If the lower `f` is real, we state a kinetic correction; our conservative limits already assume it. | ~65 (a more expensive resolution check is optional, +38) |
 | **A** Repeats of the slowest sweep | Does the slowest 2D sweep give the same answer with different random noise, and with a smoother start? | Gives the key number `f` a proper error bar. | The `f ≈ 0.56` value would need revisiting. | ~30 |
 | **C** Weak drive | Does `f` stay the same at weaker drive and slower sweep? | Our runs are stronger than reality; this checks the extrapolation. | A small (few %) shift in the limits. | ~50 |
 | **L2** Weaker-drive line | How wide is the line at drives closer to the real ones? | Shortens the extrapolation behind the Lyman-α limit. | Optional. | ~120 |
 
-Suggested minimum for the paper: **L1, B, D and E** (about 165–185 GPU-hours, about 41–46
+Suggested minimum for the paper: **L1, B, D and E** (about 174–194 GPU-hours, about 44–49
 node-hours on our NERSC allocation). We moved the particle-code checks (E) up to this list on
 2026-12-29: the simulations now carry the paper's main claim. Each of L1 and D starts with a
 cheap repeat at a smaller time step (or a finer temperature update) to check that the heated
@@ -75,8 +75,8 @@ simulations have converged.
    the plan needs, the final 3D state used by the long 3D runs (1.3 GB), is in git LFS but not
    downloaded by default; §1.1 gives the one command that fetches it.
 2. Pick a run set and run its pilot first. The code changes the plan needs are made and tested
-   (§4 of `RUN_PLAN.md`; tests in `tests/`), except the particle-code energy bookkeeping (E0),
-   which needs a GPU to test, and the 3D analysis, which comes after the runs.
+   (§4 of `RUN_PLAN.md`; tests in `tests/`), including the particle-code energy bookkeeping (E0,
+   tested on a GPU); only the 3D analysis is left, and it comes after the runs.
 3. When runs finish, rebuild the summary tables (`python/build_data.py`), re-run the notebook
    named in the run's section, and update `SUMMARY.md`.
 

@@ -10,7 +10,7 @@ Workflow:
      cross-check P_LZ = pi eps^2 m/(3H) (HHS Eq. LZ). Cap at rho_DM if P_LZ > 1.
   4. Budget: Delta rho <= DRHO_MAX rho_gamma (FIRAS mu, y), in eps_th.
   5. Adiabaticity A = |zeta|/sqrt(wdot) for (i) collisional line, |zeta| = nu_ei/(2 omega_p), and
-     (ii) the 2D-Zakharov turbulent line, |zeta| = 6.3e-4 (E_DP/1e-4)^0.70.
+     (ii) the 2D-Zakharov turbulent line, |zeta| = 6.3e-4 (E_DP/1e-4)^0.709.
   6. eps at which f Q_lin meets the budget, for f = 1, 0.6 (2D following) and the range
      F_1D_DONE of the completed slow 1D sweeps.
   7. Compton coupling at the budget-saturating eps: drag nu_C = 4 sigma_T rho_gamma/(3 m_e c)
@@ -37,7 +37,11 @@ T_gam0 = 2.35e-4               # [eV]
 hbar = 6.582e-16               # [eV s]
 LNL = 20.0                     # Coulomb log (as cosmo_rates.py)
 DRHO_MAX = 6e-5                # FIRAS: mu < 9e-5 (drho/rho = mu/1.4), y < 1.5e-5 (4y)
-ZETA_1E4, ZETA_EXP = 6.3e-4, 0.70   # 2D Zakharov |zeta| at E_DP = 1e-4, and exponent
+# 2D Zakharov linewidth |zeta| = ZETA_1E4 (E_DP/1e-4)^ZETA_EXP [omega_p]: the fit of
+# analysis.zeta_power_law() (notebook 02), p = 0.709 +- 0.007 (fit) with a +-0.05 systematic
+# (review/REVIEW.md #7). The one exponent of every calculation; analysis._qs_profile checks it
+# against the fit.
+ZETA_1E4, ZETA_EXP = 6.3e-4, 0.709
 F_2D = 0.6                     # swept deposit / Q_lin, 2D following (A >~ 5)
 # 1D: Q_in/Q_lin of the slow 1D fluid sweeps (E_DP = 1e-4, wdot = 1e-8 to 1e-9, four seeds,
 # doubled box, halved step) continued to Delta = +1.2e-2 (review/round2/lead/
@@ -170,11 +174,13 @@ def swept_table(f=F_2D, zs=Z_LIST):
     return table
 
 
-def compton_table(f=F_2D, window=WINDOW, zs=Z_LIST):
-    """Compton coupling during the crossing, at the budget-saturating eps for a fraction f.
+def compton_table(f=F_2D, window=WINDOW, zs=Z_LIST, eps_lin=None):
+    """Compton coupling during the crossing, at the bound on eps for a fraction f.
 
-    The deposit (the whole budget) is spread over `window` |zeta| of sweep; the electrons
-    feel the drag nu_C = 4 sigma_T c rho_gamma/(3 m_e c^2) and relax to T_gamma at 2 nu_C.
+    The deposit, f Q_lin(eps) = Q_lin(eps_lin) with eps = eps_lin/sqrt(f), is spread over
+    `window` |zeta| of sweep; the electrons feel the drag nu_C = 4 sigma_T c rho_gamma/(3 m_e
+    c^2) and relax to T_gamma at 2 nu_C. Without eps_lin the linear bound is the one that
+    saturates the budget, and the deposit is the whole budget.
 
     Parameters
     ----------
@@ -184,25 +190,34 @@ def compton_table(f=F_2D, window=WINDOW, zs=Z_LIST):
         Detuning range over which the deposit arrives [|zeta|] (2.4 in ZA40).
     zs : sequence of float
         Resonance redshifts.
+    eps_lin : sequence of float or None
+        Linear bound on eps at each redshift (a published curve); None uses the budget.
 
     Returns
     -------
     table : dict of ndarray, one entry per redshift
-        'z'; 'm' = hbar omega_p [eV]; 'eps', 'E_DP', 'zeta_nl' at the budget;
+        'z'; 'm' = hbar omega_p [eV]; 'eps', 'E_DP', 'zeta_nl' at the bound;
         't_LZ' = 1/(sqrt(wdot) omega_p) [s]; 'A_nl';
         't_dep' = window zeta_nl/(wdot omega_p), the deposit time [s];
         't_relax' = 1/(2 nu_C), the T_e relaxation time [s];
         'drag_over_zeta' = nu_C/(zeta_nl omega_p), drag over the turbulent width;
-        'dT_over_T' = (budget/t_dep)/(2 nu_C) [eps_th], i.e. Delta T_e/T_gamma;
+        'dT_over_T' = (deposit/t_dep)/(2 nu_C) [eps_th], i.e. Delta T_e/T_gamma;
         'nu_ei_t_dep', electron-ion collisions during the deposit.
     """
     _check_positive('f', f)
     _check_positive('window', window)
+    zs = _check_redshifts(zs)
+    if eps_lin is not None:
+        eps_lin = np.atleast_1d(np.asarray(eps_lin, dtype=float))
+        if eps_lin.shape != zs.shape or not np.all(np.isfinite(eps_lin) & (eps_lin > 0)):
+            raise ValueError(f'eps_lin must be finite, positive and match zs {zs.shape}; got '
+                             f'{eps_lin}')
     rows = []
-    for z in _check_redshifts(zs):
+    for i, z in enumerate(zs):
         n_e, T_e, w_p, H, rho_DM, rho_gam, nu_ei = background(z)
-        _, wdot, Q1, _, budget, _ = deposit(1.0, z)
-        eps = np.sqrt(budget/(f*Q1))
+        _, wdot, Q1, _, budget, _ = deposit(1.0, z)            # Q_lin ~ eps^2
+        dep = budget if eps_lin is None else Q1*eps_lin[i]**2   # f Q_lin at the bound [eps_th]
+        eps = np.sqrt(dep/(f*Q1))
         E = deposit(eps, z)[0]
         zeta = ZETA_1E4*(E/1e-4)**ZETA_EXP
         A = zeta/np.sqrt(wdot)
@@ -210,7 +225,7 @@ def compton_table(f=F_2D, window=WINDOW, zs=Z_LIST):
         t_dep = window*zeta/wdot/w_p                             # [s]
         nuC = 4*sigT*c*rho_gam/(3*me_c2)                         # drag [1/s]
         G_C = 2*nuC                                              # T_e relaxation [1/s]
-        rate = budget/t_dep                                      # [eps_th/s]
+        rate = dep/t_dep                                         # [eps_th/s]
         rows.append((z, w_p*hbar, eps, E, zeta, t_LZ, A, t_dep, 1/G_C, nuC/(zeta*w_p),
                      rate/G_C, nu_ei*t_dep))
 
