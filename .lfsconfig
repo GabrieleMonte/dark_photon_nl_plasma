@@ -1,0 +1,5 @@
+# Large restart checkpoints are skipped by a normal clone or pull.
+# Fetch them only when needed:
+#   git lfs pull --include="next_runs/checkpoints/*" --exclude=""
+[lfs]
+	fetchexclude = next_runs/checkpoints/*
