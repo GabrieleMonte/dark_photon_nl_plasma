@@ -370,7 +370,8 @@ Main claim: nonlinearity does not prevent resonant absorption. A slowly swept pl
 absorbs an order-one fraction of the Landau–Zener energy, `1/2 < f ≤ 1` in the adiabatic limit
 and `f ≈ 0.56` measured, so that resonant dark-photon bounds survive up to a modest,
 computable rescaling. Runs marked "needed" are planned, not done. GPU-h are single A100s on the
-shared queue.
+shared queue. Parameters, reference runs and open choices for every run are in
+`next_runs/RUN_PLAN.md`.
 
 1. **Introduction.**
    - Resonant conversion and the linear Landau–Zener deposit; the bounds at stake (FIRAS before
@@ -392,23 +393,23 @@ shared queue.
      shift (1D 0.07, 2D/3D 0.7–0.94).
    - Swept 2D: `f_∞ = 0.56 ± 0.06` from adiabatic holds, against a real sweep at `A ≈ 35`
      (0.573); dependence on `A`; drive dependence down to `E_DP = 1e-6`.
-   - 3D: one transitional sweep (0.61) and `p_3D` from two drives. **Needed (Tier 1 B, ~60
-     GPU-h):** 3D holds and one slow 3D sweep at `ω̇ = 3e-9`.
+   - 3D: one transitional sweep (0.61) and `p_3D` from two drives. **Needed (B, 55–85
+     GPU-h):** 3D holds, two long hot runs and one 3D sweep at `ω̇ = 3e-9` (`A ≈ 8.5`).
    - Failure modes observed: reversed sweeps at `A ≲ 12` (quiet approach), crossing-first
      sweeps with `f ≈ 1` (storage), 1D with no collapse sink completing late (0.65–0.99).
-   - Kinetic ES PIC: 0.45–0.64 and no fading to `10⁶ ω_p⁻¹`. **Optional (Tier 2 E/F, ~130
+   - Kinetic ES PIC: 0.45–0.64 and no fading to `10⁶ ω_p⁻¹`. **Optional (E, ~95–130
      GPU-h):** seeds and a convergence test.
-   - **Needed (Tier 1 A, ~33 GPU-h):** seeds at `A ≈ 35` and a gradual ramp-on start, to make
+   - **Needed (A, ~30 GPU-h):** seeds at `A ≈ 35` and a gradual switch-on of the drive, to make
      `f_∞` a sweep measurement rather than a hold reconstruction.
 4. **Heating and self-detuning.**
    - Relativistic shift `ω_p,eff = ω_p [1 − (5/4) T_e/m_e c²]` moves the detuning along the
      sweep; `f(R)` from the line profile, tested in twelve accumulated-heat runs (`R ≤ 30`).
    - Compton-balanced regime before recombination: quasi-static model, tested to `D = 7.3`.
-     **Needed (Tier 1 D, ~15 GPU-h):** heated runs at `D ≈ 15–45` for `z ≤ 3×10⁴`.
+     **Needed (D, ~16 GPU-h):** heated runs at `D ≈ 15` and 43 for `z ≤ 3×10⁴`.
    - Self-limited regime at Lyman-α: the slide `c` and the saturated heating per crossing.
-     **Needed (L1, ~15 GPU-h):** accumulated-heat runs at `R = 30–1000` and `A_eff ≳ 100`
-     (cheap, since for `R ≫ 1` the deposit no longer depends on the bare sweep), to test
-     `f·R → const` and measure `c`. **Optional (L2, ~16 + 75 GPU-h):** fixed-resonance runs at
+     **Needed (L1, 20–40 GPU-h):** accumulated-heat runs in which the heating alone drives the
+     plasma across its line (`R → ∞`), at `A_eff = 10`, 30 and possibly 100, to measure `c`.
+     **Optional (L2, ~120 GPU-h):** fixed-resonance runs at
      `E_DP = 1e-6` and `3e-7` to shorten the linewidth extrapolation.
    - Heating without shift (`f` up by ~1/3) and collisions (no effect at their strength).
 5. **Constraints.**
@@ -433,8 +434,9 @@ shared queue.
    change them.
 - **Appendices.** Numerical convergence (time step, grid, box: `< 5%`); energy budget (median
   `5.5×10⁻⁴`); the ES PIC code and the Entity setup; the proof of the bound in full.
-- **Run budget.** Recommended minimum: Tier 1 B + D and L1, ~90 GPU-h (~23 node-hours); with
-  Tier 1 A and C (C: weak drive `3e-6` at `A ≈ 12` and `1e-5` slow, ~50 GPU-h), ~175 GPU-h.
+- **Run budget** (`next_runs/RUN_PLAN.md`). Recommended minimum: L1, B and D, 90–140 GPU-h
+  (22–35 node-hours); with A and C (C: weak drive `3e-6` and `1e-5` at `A ≈ 12`, ~50 GPU-h),
+  170–220 GPU-h.
 
 ## How to read the notebooks
 

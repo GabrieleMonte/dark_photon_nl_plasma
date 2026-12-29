@@ -18,6 +18,7 @@ arXiv:2510.13956 ("HHS").
 | `entity_scripts/` | Entity (EM PIC) inputs for the overlap test. Gate `g0` ran; production was held. |
 | `data/` | Compact products the notebooks read (including `literature/` curves and the Entity runs in `hhs_comparison/`), and `raw`, a link to the full run archive. |
 | `figures/` | Every notebook figure as `{notebook number}_{name}_v1.png` and `.pdf`. |
+| `next_runs/` | The runs still planned: `README.md` (plain-language guide) and `RUN_PLAN.md` (parameters, references, code changes, open decisions). |
 
 ## Code (`python/`)
 
