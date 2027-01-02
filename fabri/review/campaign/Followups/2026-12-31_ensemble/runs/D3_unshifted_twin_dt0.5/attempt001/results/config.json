@@ -1,0 +1,31 @@
+{
+  "case_id": "D3_unshifted_twin_dt0.5",
+  "adapter": "D",
+  "reference_case": [
+    "ZheatD3-twin-dt0p5",
+    2,
+    1536,
+    3072.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    0.5,
+    {
+      "heat_capacity": 0.012,
+      "relax_rate": 0.0002,
+      "tag": "dt0p5"
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 86400,
+  "resources": {
+    "gpu_memory_GB": 15,
+    "host_memory_GB": 16,
+    "disk_GB": 40
+  },
+  "purpose": "Complete the next hot-twin timestep comparison after dt1 improved but still failed energy closure; bounded damping/thermal tests explain why stability and endpoint heat closure are insufficient.",
+  "ion_stability_margin": 0.8,
+  "comparison_case": "D3_unshifted_twin_dt1",
+  "comparison_job": "12939024.0"
+}

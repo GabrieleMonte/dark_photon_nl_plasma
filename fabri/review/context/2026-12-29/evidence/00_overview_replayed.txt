@@ -1,0 +1,100 @@
+
+CELL 1
+
+CELL 2
+
+CELL 3
+42 sweeps with a table; 36 start their collapse before the crossing (max W0/Q_lin <= 0.25).
+Headline:
+  zak2d: 29 collapse-first sweeps, f = 0.526 to 0.747 at A = 4.9 to 34.9; max W0/Q_lin up to 0.25
+  zak3d: 1 collapse-first sweeps, f = 0.614 to 0.614 at A = 4.6 to 4.6; max W0/Q_lin up to 0.21
+  kinetic ES PIC: 7 sweeps at v_q/v_th <= 0.1, f = 0.454 to 0.639, seed 0 only
+  1D fluid, completed: f = 0.651 to 0.988 (7 slow forward runs: rates, seeds, box, dt), 0.942 reversed; stored at the production end 0.100 to 0.251 (still absorbing)
+  slow-sweep limit from adiabatic holds (2D): f_inf = 0.559 +- 0.055; detuning scans, sweep-like: 0.57 +- 0.12 (2D), 0.57 +- 0.08 (3D)
+  2D/3D/PIC deposit over Li's estimate: Q_in/Q_Li = 8.1 to 75.9
+
+CELL 5
+I1, Lyman-alpha: bound over the linear curve 19.6-19.9 (electrons only), 8.2-8.3 (ions share); Li's quoted eps over the bound 32-61
+J3: v_q/v_th = 1, electron energy across the crossing +7.5% (HHS), +7.9% (Entity); v_q/v_th = 0.1 at omega_p t = 3000: 1.7e-04 (HHS), 1.6e-04 (Entity) m_e c^2
+
+CELL 6
+| ID | check | runs | recomputed result | notebook |
+|:---|:---|:---|:---|:---|
+| A1 | Zakharov solver tests | `validation/zakharov_validation.json` | 6/6 tests pass | `01` |
+| A2 | ES PIC tests | `validation/espic_validation.json` | 5/5 pass; Landau $\omega$ within 2.5%, $\gamma$ within 8% | `01` |
+| A3 | numerical settings at `Zp` | `Z2d-w1e-8`, `Zp`, `Zp-s1`, `Zp-s2`, `Znum-dt2-s0` + 5 more | $dt=2$: +1.6 ± 4.7%; $dx=3$: -3.9 ± 4.2% (3 seeds) | `01` |
+| A4 | PIC filter, grid, thermostat | `validation/espic_numerics.json` | heating over chosen filter: binomial 4.8x, $2\pi/3dx$ 47x; $dx=2$ 8.0x | `01` |
+| B1 | Li's Stage IV, fading, $P_{\rm ss}$ | `Z1a` | $a=-0.102\pm0.249$; $P_{\rm ss}$/Li Eq. 14 = 3.03–3.53 | `02` |
+| B2 | 1D at fixed resonance | `Z1a-1D` | $P_{\rm ss}$(2D)/$P_{\rm ss}$(1D) = 10.3 | `02` |
+| B3 | linewidth against drive | `Z1a`, `Zw3e-5-fixed`, `Zw1e-5-fixed`, `Zw3e-6-fixed`, `Z3d-2d-fixed` + 2 more | $\vert\zeta\vert\propto E_{\rm DP}^{0.709}$ | `02` |
+| B4 | PIC against Zakharov, fixed | `Zlong`, `P1-fixed` | $\vert\zeta\vert$ over 1.5–3e4: 6.98e-4 (PIC), 5.44e-4 (`Zlong`) | `02` |
+| C1 | 2D sweeps, four rates | `Z1a`, `Z2d-w1e-7`, `Z2d-w1e-8`, `Z2d-w3e-9`, `Z2d-w1e-9` | $f$ = 0.925, 0.673, 0.540, 0.578 | `03` |
+| C2 | the same in 1D, completed | `Z1a-1D`, `Z2d-1D-w1e-7`, `Z2d-1D-w1e-8`, `Z2d-1D-w3e-9`, `Z2d-1D-w1e-9` + `ext-*` (verification) | stored $f$ = 1.252, 0.251, 0.125, 0.100 (production end, still absorbing); completed to $\vert\Delta\vert=1.2\times10^{-2}$: 0.65–0.99 (slow forward, 7 runs), 0.94 reversed (REVIEW_2 H2) | `03` |
+| C3 | weaker drives, same $A$ | `Zw3e-5-fixed`, `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-fixed`, `Zw1e-5-A6` | $f$ = 0.706, 0.584, 0.644 | `03` |
+| C4 | slow-sweep limit (2D) | detuning scan, 2D; holds, long runs (verification) | $f_\infty$ = 0.559 ± 0.055 (adiabatic holds); scan 0.57 ± 0.12 (sweep-like; its quiet points are a linear beat), 0.62 ± 0.09 (hot) | `03` |
+| C5 | slowest sweep, `ZA40` | `ZA40` | $f$ = 0.573 at $A$ = 34.9 | `03` |
+| C6 | deposit against $Q_{\rm Li}$ | `Z2d-w1e-8`, `Z2d-w3e-9`, `Z2d-w1e-9`, `Zw3e-5-A6`, `Zw3e-5-A11` + 1 more | $Q_{\rm in}/Q_{\rm Li}$ = 5.8–36.2 | `03` |
+| C7 | analytic deposit $f=1-p/2$ | `Z3e3-fixed` + 2D, 3D linewidth runs, detuning scans | $p$ = 0.709 (2D), 0.686 (3D): $f=1-p/2$ = 0.645, 0.657; $\gamma/\vert\zeta\vert$ = 0.07 (1D), 0.68 (2D), 0.90 (3D); $p_{\rm 3D}$ from two drives, Li's 4/7 not excluded | `03` |
+| C8 | sweep direction, ignition point | `Zrev-1D`, `Zrev-2D` + `Zp*`, `Z2d-w3e-9`, `Z2d-w1e-9`; `ext-*`, `cont-Zrev-2D`, `rev-w*` (verification) | 2D reversed $f$ = 0.336, 0.440, 0.555 against forward 0.678, 0.540, 0.578 at $A\approx$5–20: direction matters only for $A\lesssim$12; 1D completed: forward 0.65–0.95 (3 seeds), reversed 0.94 | `03` |
+| C9 | shifts and folds | C7, C8 and `Zrel-*` (G6) | 1D $\vert\delta\omega\vert/\gamma$ = 14; G6 shift at peak $\theta$ = 2.1–15 $\vert\zeta_0\vert$ (folds) | `03` |
+| D1 | collapse after the crossing | `Z2d-w1e-7`, `Z3d-2d-A4`, `Zstrong-A6`, `Zo-A2`, `Zo-A4` | $f$ = 0.925–1.457; max $W_0/Q_{\rm lin}$ = 0.55–1.43 | `04` |
+| D2 | regime indicator, all sweeps | `Z2d-w1e-7`, `Z2d-w1e-8`, `Z2d-w3e-9`, `Z2d-w1e-9`, `Zp` + 12 more | collapse first (33 sweeps, 2D/3D/PIC): $f$ = 0.454–0.747 | `04` |
+| E1 | model-parameter variants | `Zw3e-5-A6`, `Zs-nus0.25-fixed`, `Zs-nus0.25`, `Zs-nus1-fixed`, `Zs-nus1` + 10 more | $f$ = 0.553–0.747 over 8 variants | `05` |
+| E2 | ES PIC sweep | `Zp`, `P1` | $f$ = 0.604 (PIC) vs 0.716 (`Zp`) | `05` |
+| E3 | 3D sweep | `Z3p-fixed`, `Z3p` | $f$ = 0.614 | `05` |
+| E4 | 3D linewidth and limit | `Z3p-fixed`, `Z3long` + detuning scan, 3D | 3D $f_\infty$ = 0.57 ± 0.08; $a=+0.025\pm0.039$ | `05` |
+| E5 | seed scatter | `Zp`, `Zp-s1`, `Zp-s2`, `Zw3e-5-A6`, `Zw3e-5-A6-s1` + 3 more | seed scatter 6.3% (`Zp*`), 11.6% (`Zh*`) | `05` |
+| F1 | fading, `Zlong` | `Zlong` | $a=-0.018\pm0.010$ (3e4–1e7) | `06` |
+| F2 | fading, PIC `P1-age` | `P1-age` | $a=-0.069\pm0.021$ (3e4–1e6) | `06` |
+| F3 | PIC velocity tail | `P1-age` `fdist/fdist_P1-age` | excess kurtosis +197; 57% of the energy above $10\sigma_{\rm core}$ | `06` |
+| F4 | fading, 3D and weak drive | `Zw3e-6-fixed`, `Z3long` | $a=-0.032\pm0.043$ (`Zw3e-6-fixed`) | `06` |
+| G1 | Compton coupling (estimate) | `pe.compton_table` | $\Delta T_e/T_\gamma$ = 4.0e-3 to 1.6e3 ($z$ = 1e6 to 3e3) | `07` |
+| G2 | strong heating during the crossing | `Zh`, `H3`, `H3-cool` | $f$ = 0.632, 0.504, 0.454 (`Zh`, `H3`, `H3-cool`); heating +11% ± 16%, $2\sigma$-equivalent -63% to +85% (one PIC seed) | `07` |
+| G3 | heated velocity distributions | `H3`, `H3-cool` + `fdist/fdist_H3*` | `H3` electrons heat 4.6x | `07` |
+| G4 | heating in the fluid model | `Zheat-ref`, `Zheat-C3`, `Zheat-C10`, `Zheat-acc5`, `Zheat-ref-s1` + 5 more + detuning scan, 2D (model) | $f/f_{\rm ref}-1$ at peak heating: C $\theta$ 6: +32%, C $\theta$ 32: +36%, acc $\theta$ 4: -8%, acc $\theta$ 35: +21% (C: Compton, acc: accumulated); unresolved: `ZheatL-C30` | `07` |
+| G5 | collisional damping | `Zcoll-0.01`, `Zcoll-0.1`, `Zcoll-1` + `Zh`, `Zh-s1`, `Zh-s2` | $f$ = 0.542, 0.597, 0.711 at $\nu_{ei}/2\vert\zeta_0\vert$ = 0.01, 0.1, 1; `Zh` seeds 0.605 ± 0.070 | `07` |
+| G6 | relativistic self-detuning | `Zrel-2`, `Zrel-10`, `Zrel-50` + `Zheat-ref*`, `Zheat-C10*`, quasi-static model | $f/f_{\rm ref}$ = 0.41, 0.15, 0.05 at shift/linewidth $R$ = 1.9, 9.7, 48 (heated without the shift: 1.36); quasi-static model tested at $D$ = 0.5–7.3, model/run 0.99–1.26; 0.61–0.93 without wing points | `07` |
+| H1 | pump against ion threshold | `Zlong`, `Zw3e-5-fixed`, `Zw1e-5-fixed`, `Zw3e-6-fixed` | pump ratio 9.42, 2.97, 1.46, 0.76 | `08` |
+| H2 | sweep at $3\times10^{-6}$ | `Zw3e-6-fixed`, `Zw3e-6-A6` | $f$ = 0.578 at $A$ = 5.9 | `08` |
+| H3 | sweep at $10^{-6}$ | `Zw1e-6-A6` | $f$ = 0.563 at $A$ = 6.0 | `08` |
+| H4 | $f$ at $A\approx6$ against drive | `Zw3e-5-A6`, `Zw1e-5-A6`, `Zw3e-6-A6`, `Zw1e-6-A6` | $f$ at $A\approx6$: 0.678, 0.702, 0.644, 0.578, 0.563 (seed means, $10^{-4}$ down): the fall follows the pump peak, not the drive | `08` |
+| I1 | Li's bound | the 2D sweeps of C6 and D2; Lyman-$\alpha$ estimate (09) | $Q_{\rm in}/Q_{\rm Li}\approx\kappa Af$, $\kappa$ = 2.9–3.8; $f_\infty^{-1/2}$ = 1.34; Lyman-$\alpha$ bound $\approx$20$\times$ above Li's linear curve (electrons only; 8$\times$ if ions share), Li's bound conservative by $\ge$1.5 orders | `09` |
+| I2 | pre-recombination | `pe.swept_table` | $\epsilon(f=0.6)$ = 1.2e-10 to 1.9e-12 ($z$ = 1e6 to 3e3) | `09` |
+| I3 | FIRAS bounds rescaled | `data/literature`, `pe.swept_table`, `pe.compton_table`, quasi-static model | $f=1$ over McDermott & Witte: 0.82–1.03; FIRAS bound weaker by $\epsilon/\epsilon_{\rm lin}$ = 1.33–1.34 at $z\ge3\times10^5$, 2.17 at $10^{5}$ (5.9e-7 eV), $\approx$4.7 (model only) at $3\times 10^{4}$ (9.7e-8 eV), $\ge$5.2 at $10^{4}$ (1.9e-8 eV) with relativistic self-detuning (self-consistent); none below 1e-8 eV; HHS: $\ge 3000$ (quoted) | `09` |
+| J1 | HHS fixed resonance in Entity | `hhs_comparison`: `fast_hhs`, `slow_s` (Entity), HHS Fig. 2 | Entity/HHS Fig. 2 (halved), electron energy at the end: 1.25, 1.13 (fast, slow) | `10` |
+| J2 | HHS swept case, ES PIC | `HHS1D`, `HHS2D`, `HHS1D-noise` | $f$ = 0.576, 0.528, 0.639 (quasi-1D quiet, noisy, 2D; $v_q/v_{\rm th}=0.1$) | `10` |
+| J3 | HHS ramp and relativity | `HHS1D-noise-n`, `HHSv1`, `HHSv1-n` + `lzT3`, `lzT4`, `lz1p0n` (Entity), HHS swept-case figures | $v_q/v_{\rm th}=1$ reproduced qualitatively (+8% HHS, +8% Entity across the crossing; Entity 4$\times$ more heating); $0.1$ differs 385$\times$ after $\omega_pt=3000$, unexplained; literal-ramp $f$ at 0.1: Entity 0.34, 0.71 ($T_0=10^{-3}$, $10^{-4}$), ES PIC 0.62 | `10` |
+
+CELL 8
+
+CELL 9
+Result: the collapse-first sweeps deposit f = zak2d 0.53-0.75 (29), zak3d 0.61-0.61 (1), kinetic ES PIC 0.45-0.64 (7, one seed) for A = 4.6 to 34.9, against the slow-sweep limit f_inf = 0.559 +- 0.055 (2D, adiabatic holds; 3D scan 0.57 +- 0.08). The 7 completed slow 1D sweeps deposit 0.65-0.99, not the 0.10-0.25 of their stored windows. Li's estimate gives 0.008-0.076 of Q_lin for the same 2D/3D/PIC sweeps. The 5 collapse-after sweeps (2D, 3D) end at f = 0.92-1.46, close to or above the linear value.
+
+CELL 11
+| model | runs | with a table | sweeps | fixed | missing |
+|:---|---:|---:|---:|---:|---:|
+| 1D Zakharov | 6 | 6 | 5 | 1 | 0 |
+| 2D Zakharov | 66 | 66 | 51 | 15 | 0 |
+| 3D Zakharov | 4 | 4 | 1 | 3 | 0 |
+| ES PIC | 11 | 11 | 9 | 2 | 0 |
+87 runs; 34 distinct Slurm jobs with a cost, 64.4 node-hours in total; 13 runs without a cost entry (login node or not recorded): Z1a-1D, Z2d-1D-w1e-7, Z2d-1D-w1e-8, Z1a, Z2d-w1e-7, Zp, Z3d-2d-fixed, Z3d-2d-A4, Zstrong-fixed, Zstrong-A6, Zo-fixed, Zo-A2, Zo-A4
+Missing: none
+
+CELL 13
+| check | quantity | recomputed | note | why |
+|:---|:---|:---|:---|:---|
+| C1–C6, E2 | $A$ of `Zp`, `ZA40` | 4.9, 34.9 (`Zlong` late half); ZA40 alternatives 38.5, 49.0 | 6.9, 49 | one linewidth rule: the fixed run on the sweep's own grid; the note used `Z1a` (box 1024) over 1.5–3e4. $A$ moves by up to 40% between conventions; $f$ does not depend on them |
+| B4 | $\vert\zeta\vert$ over 1.5–3e4: PIC; `Z1a`; `Zlong` (same grid) | 6.98e-4; 6.93e-4; 5.44e-4 | 6.98e-4 (PIC) vs 6.93e-4 (Zakharov) | on the same grid the kinetic line is 28% wider early and 34% wider settled (6.61e-4 vs 4.94e-4); the 1% agreement was specific to the box-1024 run |
+| B3, D1 | $\vert\zeta\vert$ at $10^{-3}$, $3\times10^{-3}$ | 3.29e-3, 6.96e-3 | 3.1e-3, 6.22e-3 | the note quotes design values; these are the late-half linewidths of the runs |
+| F1, F4, B1 | fading exponent: `Zlong`; `Zw3e-6-fixed`; `Z1a` late half (8 bins) | -0.018 ± 0.010; -0.032 ± 0.043; -0.102 ± 0.249 | -0.021 ± 0.013; -0.05 ± 0.05; -0.12 ± 0.26 | the note used 10, 6 and 20 bins; all are consistent with no fading |
+| C6, I1 | $Q_{\rm in}/Q_{\rm Li}$ over $2Af$, seven sweeps of the note | 1.49–1.64 | ~2 A f | the ratios are reproduced, but they are close to $3Af$ |
+| I1 | $Q_{\rm in}/Q_{\rm Li}$ of `Zp`, `P1` | 13.4, 14.9 | 14, 12 | each sweep's own fixed run here; the note used `Z1a` for both |
+| H3 | $\vert\zeta\vert(10^{-6})$ from the four-drive fit | 2.405e-5 | 2.39e-5 | design value in the note |
+| H1 | pump ratio extrapolated to $10^{-6}$, $3\times10^{-7}$ | 0.40, 0.20 | 0.38, 0.19 | anchored at the measured point at 3e-6 with the fitted linewidth exponent |
+| D1 | max $W_0/Q_{\rm lin}$ of the collapse-after sweeps | 0.55–1.43 | 0.95–1.3 | the note's range leaves out `Zstrong-A6` and rounds the two highest |
+| A2 | PIC uniform-mode frequency error; damping [$\omega_p$]; heating [$W_*\omega_p$] | -6.5e-05; 2.6e-5; 1.3e-7 | -6e-5, 2.8e-5, 1.1e-7 | rerun of 2026-12-18 (PIC noise); all far inside the tolerances |
+| A3 | $dx=3$ vs $dx=2$: shift of $f$, seed 0; 3-seed mean | -7.2%; -3.9% ± 4.2% | 3% (linewidth) | not a difference: the note's 3% is the fixed-resonance linewidth change at $E_{\rm DP}=10^{-3}$, not $f$ at `Zp`; the 3-seed shift of $f$ is within its uncertainty |
+| A4 | PIC heating, first filter ($k_f=2\pi/3dx$) over chosen | 47x | ~10x | the note's factor came from a different setup (earlier filter run in a diagnostic job); no conclusion changes |
+| A4 | PIC heating at $dx=2$ over $dx=1$: same ppc; same particles per $\lambda_{\rm De}^2$ | 8.0x; 2.1x | ~30x | the note's factor came from a different setup (other particle loading in a diagnostic job); $dx=1$ stays the right choice |
+| C2 | $f$ of the slow 1D sweeps: at the production end; completed | 0.10–0.25; 0.65–0.99 | 0.10–0.25, falling with the rate | the production windows end at $+4\times10^{-3}$ while the 1D plasma still absorbs; completed, it deposits no less than 2D (REVIEW_2 H2) |
+| C4 | slow-sweep limit $f_\infty$, 2D: adiabatic holds; scan, sweep-like | 0.559 ± 0.055; 0.567 ± 0.124 | 0.57 ± 0.12 | the quiet points of the scan's cold branch are a linear beat; the holds meet the states a slow sweep meets (first review #3, REVIEW_2 M6) |

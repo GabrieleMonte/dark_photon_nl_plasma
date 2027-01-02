@@ -1,0 +1,15 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "A1_ZA40_seed1",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_COMPARISON_REVIEW",
+  "t_final": 20000000.0,
+  "rows": 200000,
+  "resumes": 7,
+  "wall_seconds": 27550.38494232297,
+  "Q_in": 45.601916629251704,
+  "Q_lin": 78.53981633974483,
+  "f": 0.5806216356807928,
+  "relative_budget_residual": 0.0006065200046039368,
+  "late_max_abs_power_over_peak": 0.31628344595137037,
+  "late_Q_range_over_final_Q": 0.0005085812834030097
+}

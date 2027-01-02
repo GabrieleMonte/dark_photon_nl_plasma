@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "bounded_cpu_checks": 31,
+  "sha256": {
+    "software/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "software/run_d.py": "e5db87440d30c24e864d7f7b8df0d63b3a51678a6abc875be0cb88c5899b87b2",
+    "operations/worker.py": "e740cacdf16d9006c8d481d9317b809ba32d9b1c918496cbec63bbfcf042bcdc"
+  }
+}

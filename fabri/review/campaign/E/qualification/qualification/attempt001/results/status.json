@@ -1,0 +1,23 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "qualification",
+  "scientific_acceptance": "PENDING_ENERGY_NUMERICAL_HEATING_COMPLETION_AND_SEED_REVIEW",
+  "state_t": 30.000000000000156,
+  "step_count": 300,
+  "last_diagnostic_t": 29.000000000000142,
+  "rows": 30,
+  "diag_every": 10,
+  "resumes": 1,
+  "wall_seconds": 89.56533597176895,
+  "Q_in": 2.3488455151740105e-06,
+  "Q_lin": 1.5707963267948966,
+  "f": 1.495321497196693e-06,
+  "old_budget_over_abs_Q": -10.742414726828446,
+  "numerical_heating_over_abs_Q": 2.0640870833942806,
+  "new_budget_res_over_abs_Q": -0.5932907136271041,
+  "max_new_budget_res_over_abs_Q": 0.6787230220358235,
+  "heuristic_centered_max_over_abs_Q": 0.07012381769093595,
+  "max_energy_decomposition_defect": 7.385246385792354e-16,
+  "late_max_abs_power_over_peak": 1.0,
+  "late_Q_range_over_final_Q": 0.17360709788109985
+}

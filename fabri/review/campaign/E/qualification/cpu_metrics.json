@@ -1,0 +1,20 @@
+{
+  "cpu_P1_seed1_reference_fields_max_scaled_difference": 0.0,
+  "cpu_P1_seed1_reference_snapshots_max_scaled_difference": 0.0,
+  "cpu_P1_seed1_restart_fields_max_scaled_difference": 0.0,
+  "cpu_P1_seed1_restart_snapshots_max_scaled_difference": 0.0,
+  "cpu_P1_seed1_restart_history_max_scaled_difference": 0.0,
+  "cpu_P1_seed1_table_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_reference_fields_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_reference_snapshots_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_restart_fields_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_restart_snapshots_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_restart_history_max_scaled_difference": 0.0,
+  "cpu_P1_seed2_table_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_reference_fields_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_reference_snapshots_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_restart_fields_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_restart_snapshots_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_restart_history_max_scaled_difference": 0.0,
+  "cpu_H3_seed1_table_max_scaled_difference": 0.0
+}

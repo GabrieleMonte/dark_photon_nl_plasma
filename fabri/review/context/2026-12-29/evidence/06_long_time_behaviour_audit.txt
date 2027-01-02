@@ -1,0 +1,694 @@
+
+CELL 0 markdown
+# 06. Long-time behaviour (class F)
+
+The swept deposit relies on the turbulent plasma absorbing at a steady rate for as long as the
+drive stays inside its line. In cosmology the turbulence has been running for many orders of
+magnitude longer than any simulation when the resonance is crossed. A slow fading of the
+absorbed power, $\langle P_{\rm in}\rangle\propto t^{-a}$ with $a>0$, would therefore undo the
+result, and a strong-drive 1D study (Hook, Huang & Shalaby, "HHS") found a steep one. The checks
+hold the drive on resonance ($\dot\omega=0$) for as long as affordable, measure the fading
+exponent $a$ in the fluid model, in the kinetic model, in 3D and at weak drive, and look at the
+particle distributions the kinetic run ends with.
+
+| Check | What is run | Runs |
+|---|---|---|
+| F1 | 2D Zakharov at fixed resonance to $10^7/\omega_p$: absorbed power and linewidth per half-decade of time, fading exponent and its sensitivity to the binning, extrapolation to the cosmological age | `Zlong` |
+| F2 | ES PIC at fixed resonance to $10^6/\omega_p$ with the electron temperature held by a thermostat: the same, plus the ion kinetic energy and the energy budget | `P1-age` |
+| F3 | Final electron and ion velocity distributions of the kinetic run against Maxwellians | `fdist_P1-age` |
+| F4 | Fading exponent in 3D and at weak drive, over about one decade of time each | `Z3long`, `Zw3e-6-fixed` |
+
+Units: times in $1/\omega_p$, energies in $W_*=n_0T_e/2$, powers in $\omega_p W_*$, velocities in
+the initial thermal speed of each species.
+
+Output: `06_power_vs_time`, `06_velocity_distributions` (in `../figures`, as `_v1.png` and
+`_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 markdown
+## Parameters and helpers
+
+The parameters that define the checks, and the few helpers that `analysis.py` does not provide.
+`binned_power` repeats the binning of `an.fading_exponent` so that the fitted points can be
+drawn; it stops if its slope differs from the library's.
+
+CELL 3 code
+# ---- configuration --------------------------------------------------
+# Fit windows of the fading exponent [1/omega_p]: from developed turbulence to the end of
+# each run (CONVENTIONS.md).
+FADE_WINDOWS = {'Zlong': (3e4, 1e7), 'P1-age': (3e4, 1e6), 'Z3long': (3e4, 3e5),
+                'Zw3e-6-fixed': (3e5, 1.5e6)}
+# Edges of the half-decade windows of the tables [1/omega_p].
+HALF_DECADES = {'Zlong': (3e4, 1e5, 3e5, 1e6, 3e6, 1e7), 'P1-age': (3e4, 1e5, 3e5, 1e6)}
+N_BINS_LIST = (6, 8, 10, 20)   # numbers of bins of the sensitivity test (F1)
+T_COSMO = 1e14                 # age of the turbulence at the crossing [1/omega_p] (note, 6.0)
+A_HHS = 2.5                    # guide: fading of HHS's 1D strong-drive runs, a = 2.5-3.2
+
+print(f'default number of bins of the fit: {an.N_FADE_BINS}; blocks of an error: {an.N_BLOCKS}')
+default number of bins of the fit: 8; blocks of an error: 10
+
+
+CELL 4 code
+def power_change(a, t_end, t_to=T_COSMO):
+    """Factor by which <P_in> ~ t^-a changes between the end of a run and t_to."""
+    return (t_to/t_end)**(-a)
+
+
+def binned_power(label, n_bins=an.N_FADE_BINS, n_blocks=an.N_BLOCKS):
+    """Binned mean power of a fixed-resonance run and the power law fitted to it.
+
+    Same bins and fit as an.fading_exponent over FADE_WINDOWS[label]: n_bins log-spaced bins,
+    [lo, hi) with the last one closed, and a straight line through ln <P_in> against the ln
+    of the geometric bin centre.
+
+    Returns
+    -------
+    fade : dict
+        't': bin centres [1/omega_p]; 'P': bin means [omega_p W_*]; 'P_err': block error of
+        each bin mean (n_blocks contiguous blocks, as an.late_power); 'P_window': mean power
+        over the whole window; 'a', 'sigma_a': an.fading_exponent; 'amplitude': the fitted
+        law is <P_in> = amplitude t^-a.
+    """
+    run = an.load_run(label)
+    t1, t2 = FADE_WINDOWS[label]
+    t, P_in = run['t'], run['P_in']
+    edges = np.logspace(np.log10(t1), np.log10(t2), n_bins + 1)
+
+    ts, Ps, P_errs = [], [], []
+    for i in range(n_bins):
+        lo, hi = edges[i], edges[i + 1]
+        sel = (t >= lo) & ((t < hi) if i < n_bins - 1 else (t <= hi*(1 + 1e-12)))
+        if sel.sum() < 2*n_blocks:
+            raise ValueError(f'run {label!r}: {sel.sum()} rows in bin [{lo:g}, {hi:g}) are '
+                             f'too few for {n_blocks} blocks')
+        block_means = np.array([block.mean() for block in np.array_split(P_in[sel], n_blocks)])
+        ts.append(np.sqrt(lo*hi))
+        Ps.append(P_in[sel].mean())
+        P_errs.append(block_means.std(ddof=1)/np.sqrt(n_blocks))
+
+    slope, intercept = np.polyfit(np.log(ts), np.log(Ps), 1)
+    a, sigma_a = an.fading_exponent(run, t1, t2, n_bins)
+    if not np.isclose(-slope, a, rtol=1e-8, atol=1e-12):
+        raise RuntimeError(f'run {label!r}: slope {-slope:.6f} of binned_power differs from '
+                           f'an.fading_exponent, {a:.6f}')
+
+    return {'t': np.array(ts), 'P': np.array(Ps), 'P_err': np.array(P_errs),
+            'P_window': an.late_power(run, t1, t2)[0], 'a': a, 'sigma_a': sigma_a,
+            'amplitude': float(np.exp(intercept))}
+
+CELL 5 markdown
+## F1. 2D Zakharov held on resonance to $10^7/\omega_p$
+
+`Zlong` is the 2D fluid run at $E_{\rm DP}=10^{-4}$ on the grid of the `Zp` sweeps, held at
+$\Delta=0$. The table gives the mean absorbed power $\langle P_{\rm in}\rangle$ per half-decade
+of time, with its block error, and the nonlinear linewidth
+$|\zeta|=E_{\rm DP}/(2\langle W_0\rangle^{1/2})$ in the same windows. A fading absorber would
+show a power that falls from one window to the next.
+
+CELL 6 code
+run_F1 = an.load_run('Zlong')
+edges = HALF_DECADES['Zlong']
+
+P_F1, zeta_F1, rows = [], [], []
+for lo, hi in zip(edges[:-1], edges[1:]):
+    P, P_err = an.late_power(run_F1, lo, hi)
+    zeta = an.linewidth(run_F1, lo, hi)
+    P_F1.append(P)
+    zeta_F1.append(zeta)
+    rows.append((f'{pl.tex_cell(lo, 0)} – {pl.tex_cell(hi, 0)}', f'{P/1e-6:.2f}',
+                 f'{P_err/1e-6:.2f}', f'{zeta/1e-4:.2f}'))
+
+budget_F1 = abs(run_F1['budget_err'][-1])/run_F1['Q_in'][-1]
+headers = [r'$\omega_p t$', r'$\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$]',
+           r'block error', r'$\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$]']
+display(pl.md_table(headers, rows))
+print(f'energy budget at the end: |budget error|/Q_in = {budget_F1:.1e}')
+<IPython.core.display.Markdown object>
+| $\omega_p t$ | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | block error | $\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$] |
+|:---|---:|---:|---:|
+| $3\times 10^{4}$ – $10^{5}$ | 6.41 | 0.61 | 5.16 |
+| $10^{5}$ – $3\times 10^{5}$ | 6.25 | 0.25 | 5.37 |
+| $3\times 10^{5}$ – $10^{6}$ | 6.84 | 0.24 | 4.97 |
+| $10^{6}$ – $3\times 10^{6}$ | 6.98 | 0.09 | 4.86 |
+| $3\times 10^{6}$ – $10^{7}$ | 6.89 | 0.05 | 4.90 |
+energy budget at the end: |budget error|/Q_in = 5.2e-05
+
+
+CELL 7 markdown
+The fading exponent is fitted over the whole interval, on log-spaced time bins
+(`an.fading_exponent`). The fit weights every bin equally, so $a$ depends mildly on the number of
+bins; the table shows this once. The last two columns extrapolate the fitted law from the end of
+the run to the age `T_COSMO` of the turbulence at a cosmological crossing: the factor by which
+the power would change at the fitted $a$, and at $a+2\sigma_a$ (the pessimistic end).
+
+CELL 8 code
+t1, t2 = FADE_WINDOWS['Zlong']
+
+fits_F1, rows = {}, []
+for n_bins in N_BINS_LIST:
+    a, sigma_a = an.fading_exponent(run_F1, t1, t2, n_bins)
+    fits_F1[n_bins] = (a, sigma_a)
+    default = ' (default)' if n_bins == an.N_FADE_BINS else ''
+    rows.append((f'{n_bins}{default}', f'{a:+.3f}', f'{sigma_a:.3f}',
+                 f'{power_change(a, t2):.2f}', f'{power_change(a + 2*sigma_a, t2):.2f}'))
+
+headers = ['bins', '$a$', r'$\sigma_a$',
+           r'$P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$', r'at $a+2\sigma_a$']
+display(pl.md_table(headers, rows))
+print(f'extrapolation from t_end = {t2:.0e} to T_COSMO = {T_COSMO:.0e} /omega_p: '
+      f'{np.log10(T_COSMO/t2):.0f} decades')
+<IPython.core.display.Markdown object>
+| bins | $a$ | $\sigma_a$ | $P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$ | at $a+2\sigma_a$ |
+|:---|---:|---:|---:|---:|
+| 6 | -0.016 | 0.009 | 1.29 | 0.98 |
+| 8 (default) | -0.018 | 0.010 | 1.33 | 0.96 |
+| 10 | -0.021 | 0.013 | 1.39 | 0.91 |
+| 20 | -0.022 | 0.010 | 1.42 | 1.03 |
+extrapolation from t_end = 1e+07 to T_COSMO = 1e+14 /omega_p: 7 decades
+
+
+CELL 9 markdown
+The figure shows the binned mean power of the four fixed-resonance runs of this notebook
+(`Zlong` here, `P1-age` in F2, `Z3long` and `Zw3e-6-fixed` in F4), each divided by its mean over
+its own fit window so that they share a panel. Points are the bins of the fit with their block
+errors, thin lines the fitted power laws. The upper panel is the same data on a logarithmic axis
+against a guide of slope $-$`A_HHS`, the fading that HHS found in 1D at strong drive; the lower
+panel is a linear zoom.
+
+CELL 10 code
+fades = {label: binned_power(label) for label in FADE_WINDOWS}
+
+# marker fill separates the two 2D Zakharov runs: filled at 1e-4, open at 3e-6
+fills = {'Zlong': {}, 'P1-age': {}, 'Z3long': {}, 'Zw3e-6-fixed': {'mfc': 'w'}}
+fades_tex = {'Zlong': r'2D Zakharov, $E_{\rm DP}=10^{-4}$',
+             'P1-age': r'ES PIC, $E_{\rm DP}=10^{-4}$, $T_e$ held',
+             'Z3long': r'3D Zakharov, $E_{\rm DP}=10^{-4}$',
+             'Zw3e-6-fixed': r'2D Zakharov, $E_{\rm DP}=3\times 10^{-6}$'}
+t_guide = np.logspace(np.log10(3e4), 6, 50)
+
+fig1 = plt.figure(figsize=(4.5, 4.5))
+gs1 = GridSpec(20, 23, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:8, :])     # top: logarithmic, against the HHS guide
+ax2 = fig1.add_subplot(gs1[8:, :])     # bottom: linear zoom
+
+# --- Binned power and fitted laws ---
+for label in FADE_WINDOWS:
+    fade = fades[label]
+    key = pl.model_key(an.load_run(label))
+    t_fit = np.array(FADE_WINDOWS[label])
+    P_fit = fade['amplitude']*t_fit**(-fade['a'])
+    for ax in [ax1, ax2]:
+        ax.errorbar(fade['t'], fade['P']/fade['P_window'], yerr=fade['P_err']/fade['P_window'],
+                    elinewidth=0.6, mew=0.6, zorder=0.8, **pl.model_style(key, points=True),
+                    **fills[label])
+        ax.plot(t_fit, P_fit/fade['P_window'], lw=pl.LW_THIN, c=pl.MODEL_COLORS[key],
+                zorder=0.6)
+    ax1.errorbar(np.nan, np.nan, yerr=np.nan, elinewidth=0.6, mew=0.6, label=fades_tex[label],
+                 **pl.model_style(key, points=True), **fills[label])
+
+# --- Guides ---
+for ax in [ax1, ax2]:
+    ax.plot(t_guide, (t_guide/t_guide[0])**(-A_HHS), c=pl.C_GUIDE, ls=pl.LS_GUIDE,
+            lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xscale('log')
+    ax.set_xlim(2e4, 1.5e7)
+    ax.set_xticks([1e5, 1e6, 1e7])
+    pl.log_minor_ticks(ax, 'x')
+ax1.text(2.3e4, 5e-3, r'$\propto t^{-' + f'{A_HHS}' + r'}$ (HHS, 1D)', color=pl.C_GUIDE,
+         fontsize=mpl.rcParams['legend.fontsize'], ha='left')
+ax2.axhline(1, ls=':', c='k', lw=0.6, zorder=-30)
+
+ax1.set_yscale('log')
+ax1.set_ylim(2e-3, 4)
+ax1.set_yticks([1e-2, 1e-1, 1])
+pl.log_minor_ticks(ax1, 'y')
+ax1.set_xticklabels([])
+ax1.legend(loc='lower right', handletextpad=0.2)
+ax2.set_ylim(0.62, 1.28)
+ax2.set_yticks([0.7, 0.8, 0.9, 1.0, 1.1, 1.2])
+ax2.set_xlabel(pl.TEX['t'])
+ax2.set_ylabel(r'$\langle P_{\rm in}\rangle\,/$ mean over the fit window')
+ax2.yaxis.set_label_coords(-0.115, 0.83)
+
+pl.savefig('06_power_vs_time')
+plt.show()
+plt.close()
+<Figure size 1620x1620 with 2 Axes>
+
+CELL 11 code
+a_F1, sigma_a_F1 = fits_F1[an.N_FADE_BINS]
+change_F1 = power_change(a_F1, t2)
+change_F1_2s = power_change(a_F1 + 2*sigma_a_F1, t2)
+a_range = [fits_F1[n][0] for n in N_BINS_LIST]
+
+print(f'Result: over {np.log10(t2/t1):.1f} decades of time the power absorbed by Zlong does '
+      f'not fade: a = {a_F1:+.3f} +- {sigma_a_F1:.3f} with {an.N_FADE_BINS} bins '
+      f'({min(a_range):+.3f} to {max(a_range):+.3f} with {min(N_BINS_LIST)}-{max(N_BINS_LIST)} '
+      f'bins). Extrapolated to {T_COSMO:.0e}/omega_p the power changes by '
+      f'{change_F1 - 1:+.0%} at a and by {change_F1_2s - 1:+.1%} at a + 2 sigma.')
+Result: over 2.5 decades of time the power absorbed by Zlong does not fade: a = -0.018 +- 0.010 with 8 bins (-0.022 to -0.016 with 6-20 bins). Extrapolated to 1e+14/omega_p the power changes by +33% at a and by -4.4% at a + 2 sigma.
+
+
+CELL 12 markdown
+The note quotes a fit with a different number of bins (see the summary); with the single
+definition used in these notebooks the exponent is slightly closer to zero and the extrapolated
+loss smaller. Every binning is consistent with no fading. Caveats: one seed, 2D, and a fluid model at fixed
+temperature, which cannot show electron tails or a drift of $T_i/T_e$ (F2, F3).
+
+CELL 13 markdown
+## F2. ES PIC held on resonance to $10^6/\omega_p$
+
+`P1-age` is the kinetic twin: 2D electrostatic PIC at the same drive, held on resonance, with
+the electron kinetic energy held by a thermostat (every 100 steps all electron velocities are
+rescaled by one factor that restores the initial total energy; the ions are free). This is not a
+Compton model: once a tail forms it cools the bulk below $T_0$ (F3), whereas Compton cooling
+would hold the bulk and drain the tail. The table repeats F1
+and adds the ion and electron kinetic energies $K_i$, $K_e$: a drift of $T_i/T_e=K_i/K_e$ is
+one of the slow changes the fluid model cannot show.
+
+CELL 14 code
+run_F2 = an.load_run('P1-age')
+edges = HALF_DECADES['P1-age']
+
+P_F2, zeta_F2, K_i_F2, rows = [], [], [], []
+for lo, hi in zip(edges[:-1], edges[1:]):
+    P, P_err = an.late_power(run_F2, lo, hi)
+    zeta = an.linewidth(run_F2, lo, hi)
+    K_i = an.window_mean(run_F2, 'K_i', lo, hi)
+    K_e = an.window_mean(run_F2, 'K_e', lo, hi)
+    P_F2.append(P)
+    zeta_F2.append(zeta)
+    K_i_F2.append(K_i)
+    rows.append((f'{pl.tex_cell(lo, 0)} – {pl.tex_cell(hi, 0)}', f'{P/1e-6:.2f}',
+                 f'{P_err/1e-6:.2f}', f'{zeta/1e-4:.2f}', f'{K_i:.3f}', f'{K_e:.3f}',
+                 f'{K_i/K_e:.3f}'))
+
+headers = [r'$\omega_p t$', r'$\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$]',
+           r'block error', r'$\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$]', r'$K_i$ [$W_*$]',
+           r'$K_e$ [$W_*$]', r'$K_i/K_e$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| $\omega_p t$ | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | block error | $\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$] | $K_i$ [$W_*$] | $K_e$ [$W_*$] | $K_i/K_e$ |
+|:---|---:|---:|---:|---:|---:|---:|
+| $3\times 10^{4}$ – $10^{5}$ | 6.44 | 0.41 | 6.13 | 2.004 | 2.000 | 1.002 |
+| $10^{5}$ – $3\times 10^{5}$ | 6.74 | 0.12 | 6.67 | 2.004 | 2.001 | 1.002 |
+| $3\times 10^{5}$ – $10^{6}$ | 7.05 | 0.04 | 6.66 | 1.980 | 2.002 | 0.989 |
+
+CELL 15 code
+t1, t2 = FADE_WINDOWS['P1-age']
+a_F2, sigma_a_F2 = fades['P1-age']['a'], fades['P1-age']['sigma_a']
+
+# energy budget and thermostat at the end of the run
+Q_in_F2 = run_F2['Q_in'][-1]
+Q_cool_F2 = run_F2['Q_cool'][-1]
+budget_F2 = run_F2['budget_err'][-1]
+K_i_drift = run_F2['K_i'][-1]/run_F2['K_i'][0] - 1
+P_ratio = an.late_power(run_F2)[0]/an.late_power(run_F1, 0.5*t2, t2)[0]
+
+print(f'fading exponent over {t1:.0e}-{t2:.0e}: a = {a_F2:+.3f} +- {sigma_a_F2:.3f} '
+      f'({an.N_FADE_BINS} bins); P({T_COSMO:.0e})/P(t_end) = {power_change(a_F2, t2):.2f} at a, '
+      f'{power_change(a_F2 + 2*sigma_a_F2, t2):.2f} at a + 2 sigma')
+print(f'absorbed Q_in = {Q_in_F2:.2f} W_*, removed by the thermostat Q_cool = {Q_cool_F2:.2f} '
+      f'W_*, electron thermal energy K_e(0) = {run_F2["K_e"][0]:.2f} W_*')
+print(f'budget error at the end = {budget_F2:.3f} W_* = {budget_F2/Q_in_F2:.1%} of Q_in')
+print(f'K_i(end)/K_i(0) - 1 = {K_i_drift:+.1%}')
+print(f'<P_in> over {0.5*t2:.0e}-{t2:.0e}: PIC/Zakharov = {P_ratio:.2f}')
+fading exponent over 3e+04-1e+06: a = -0.069 +- 0.021 (8 bins); P(1e+14)/P(t_end) = 3.57 at a, 1.63 at a + 2 sigma
+absorbed Q_in = 6.94 W_*, removed by the thermostat Q_cool = 7.14 W_*, electron thermal energy K_e(0) = 2.00 W_*
+budget error at the end = 0.166 W_* = 2.4% of Q_in
+K_i(end)/K_i(0) - 1 = -2.3%
+<P_in> over 5e+05-1e+06: PIC/Zakharov = 1.02
+
+
+CELL 16 code
+print(f'Result: the kinetic run does not fade either: a = {a_F2:+.3f} +- {sigma_a_F2:.3f} over '
+      f'{np.log10(t2/t1):.1f} decades (a slow rise), at {P_ratio:.2f} of the power of the fluid '
+      f'run over the same late window. K_i stays within {abs(K_i_F2[-1]/K_i_F2[0] - 1):.1%} of '
+      f'its first-window value ({K_i_drift:+.1%} at the end of the run), and the energy budget '
+      f'closes to {budget_F2/Q_in_F2:.1%} of the absorbed energy.')
+Result: the kinetic run does not fade either: a = -0.069 +- 0.021 over 1.5 decades (a slow rise), at 1.02 of the power of the fluid run over the same late window. K_i stays within 1.2% of its first-window value (-2.3% at the end of the run), and the energy budget closes to 2.4% of the absorbed energy.
+
+
+CELL 17 markdown
+The points and the fit are the green diamonds of the figure in F1. The note calls $K_i$ flat; the
+recomputed values agree with its table, and show that the small decline sits in the last
+half-decade. Caveats: one seed (seed 0, like every ES PIC run), 2D2V, no convergence test of the
+kinetic run, and a thermostat that rescales all electron velocities, i.e. drag without
+diffusion that cools the bulk (F3). The budget error is the numerical heating of the PIC.
+
+CELL 18 markdown
+## F3. Final velocity distributions of the kinetic run
+
+The final particle state of `P1-age` (at $\omega_p t=10^6$) is compared with Maxwellians. The
+first table gives shape statistics per species: the spread $\sigma$ of a velocity component, its
+excess kurtosis, the fraction of particles beyond $4\sigma$ relative to a Maxwellian, the
+temperature of the core $T_{\rm core}=\sigma_{\rm core}^2$ (with $\sigma_{\rm core}$ the robust
+width $1.4826\,{\rm median}|v_x|$) and of the whole distribution, and the largest speed. The
+second table gives the fractions of the particles and of the kinetic energy at speeds
+$|v|>3,5,10\,\sigma_{\rm core}$, with the values of a Maxwellian of width $\sigma_{\rm core}$
+for reference.
+
+CELL 19 code
+fdist = an.load_fdist('P1-age')
+
+# --- Shape statistics ---
+rows = []
+for name, key, fmt in ((r'$\sigma/\sigma_0$', 'sigma', '{:.3f}'),
+                       (r'excess kurtosis', 'kurtosis', '{:+.2f}'),
+                       (r'fraction beyond $4\sigma$ / Maxwellian', 'frac_4sigma', '{:.2f}'),
+                       (r'$T_{\rm core}/T_0$', 'T_core_over_T0', '{:.3f}'),
+                       (r'$T/T_0$', 'T_over_T0', '{:.3f}'),
+                       (r'$\max\lvert v\rvert/\sigma_0$', 'v_max', '{:.1f}')):
+    cells = []
+    for s in ('e', 'i'):
+        value = float(fdist[f'{s}_{key}'])
+        if key in ('sigma', 'v_max'):
+            value /= float(fdist[f'{s}_sigma0'])
+        if key == 'frac_4sigma':
+            value /= float(fdist['maxwell_frac_4sigma'])
+        cells.append(fmt.format(value))
+    rows.append((name, *cells))
+
+print(f'{int(fdist["n_part"]):.2e} particles per species at t = {float(fdist["t"]):.3e}')
+display(pl.md_table(['quantity', 'electrons', 'ions'], rows))
+6.71e+07 particles per species at t = 1.000e+06
+
+<IPython.core.display.Markdown object>
+| quantity | electrons | ions |
+|:---|---:|---:|
+| $\sigma/\sigma_0$ | 0.994 | 0.989 |
+| excess kurtosis | +196.62 | -0.03 |
+| fraction beyond $4\sigma$ / Maxwellian | 49.97 | 0.92 |
+| $T_{\rm core}/T_0$ | 0.410 | 0.993 |
+| $T/T_0$ | 0.999 | 0.977 |
+| $\max\lvert v\rvert/\sigma_0$ | 45.2 | 5.8 |
+
+CELL 20 code
+# --- Tails: particles and energy above 3, 5, 10 core widths ---
+rows = []
+for i, cut in enumerate(fdist['tail_cuts']):
+    number_M, energy_M = an.maxwellian_tail(cut)
+    rows.append((f'{cut}', f'{fdist["e_tail_number"][i]:.2%}', f'{fdist["e_tail_energy"][i]:.1%}',
+                 pl.tex_cell(fdist['i_tail_number'][i]) if fdist['i_tail_number'][i] > 0 else '0',
+                 pl.tex_cell(fdist['i_tail_energy'][i]) if fdist['i_tail_energy'][i] > 0 else '0',
+                 pl.tex_cell(number_M), pl.tex_cell(energy_M)))
+
+headers = [r'$\lvert v\rvert/\sigma_{\rm core}>$', 'electrons: particles', 'electrons: energy',
+           'ions: particles', 'ions: energy', 'Maxwellian: particles', 'Maxwellian: energy']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| $\lvert v\rvert/\sigma_{\rm core}>$ | electrons: particles | electrons: energy | ions: particles | ions: energy | Maxwellian: particles | Maxwellian: energy |
+|:---|---:|---:|---:|---:|---:|---:|
+| 3 | 2.12% | 62.2% | $9.9\times 10^{-3}$ | $5.5\times 10^{-2}$ | $1.1\times 10^{-2}$ | $6.1\times 10^{-2}$ |
+| 5 | 0.48% | 58.2% | $2.9\times 10^{-6}$ | $3.9\times 10^{-5}$ | $3.7\times 10^{-6}$ | $5.0\times 10^{-5}$ |
+| 10 | 0.35% | 56.8% | 0 | 0 | $1.9\times 10^{-22}$ | $9.8\times 10^{-21}$ |
+
+CELL 21 markdown
+The figure shows (left) the electron distribution of each velocity component ($x$ is the
+direction of the drive) against the Maxwellian at the initial temperature $T_0$ and the Maxwellian of the core, (middle) the
+electron kinetic energy per unit $\ln|v|$ in units of the initial electron energy $K_e(0)$, with
+the three tail cuts marked, and (right) the ion distribution. In the middle panel a thermal
+plasma has one bump (the dash-dotted curve); the second bump is the energy held by the tail.
+
+CELL 22 code
+c_pic = pl.MODEL_COLORS['espic']
+T_core = {s: float(fdist[f'{s}_T_core_over_T0']) for s in ('e', 'i')}
+comps = ['vx', 'vy']
+comps_tex = [r'$v_x$', r'$v_y$']
+comps_lw = [pl.LW_MAIN, pl.LW_THIN]
+xs_e = np.linspace(-50, 50, 2001)
+xs_i = np.linspace(-6.5, 6.5, 521)
+speeds = np.logspace(-1, 2, 300)
+fs_text = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 70, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])     # electrons, f(v)
+ax2 = fig1.add_subplot(gs1[1:-1, 26:45])    # electrons, energy per ln|v|
+ax3 = fig1.add_subplot(gs1[1:-1, 51:70])    # ions, f(v)
+
+# --- Electrons and ions: the two velocity components ---
+for ax, s, xs, rebin in [(ax1, 'e', xs_e, 8), (ax3, 'i', xs_i, 16)]:
+    for i in range(len(comps)):
+        x, density = an.velocity_density(fdist, s, comps[i], rebin)
+        ax.plot(x, density, c=c_pic, lw=comps_lw[i], zorder=0.8, label=comps_tex[i])
+    ax.plot(xs, an.maxwellian(xs), c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.7,
+            label=r'Maxwellian, $T_0$')
+    ax.plot(xs, an.maxwellian(xs, T_core[s]), c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE,
+            zorder=0.6, label=r'Maxwellian, $T_{\rm core}$')
+    ax.set_yscale('log')
+    ax.set_ylim(3e-8, 3)
+    ax.set_yticks([1e-7, 1e-5, 1e-3, 1e-1])
+    ax.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylabel(pl.TEX['f_v'], labelpad=2)
+
+# --- Electrons: energy per ln|v| ---
+x, energy = an.energy_per_log_speed(fdist, 'e')
+ax2.plot(x, energy, c=c_pic, lw=pl.LW_MAIN, zorder=0.8)
+ax2.plot(speeds, an.maxwellian_energy_per_log_speed(speeds), c='k', ls=pl.LS_REF, lw=pl.LW_MAIN,
+         zorder=0.7)
+for cut in fdist['tail_cuts']:
+    v_cut = cut*float(fdist['e_sigma_core'])
+    ax2.axvline(v_cut, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax2.text(v_cut*1.07, 1.21, f'{cut}', color=pl.C_GUIDE, ha='left', fontsize=0.8*fs_text)
+ax2.text(1.75, 1.21, r'$|v|/\sigma_{\rm core}=$', color=pl.C_GUIDE, ha='right',
+         fontsize=0.8*fs_text)
+
+ax1.set_xlim(-50, 50)
+ax1.set_xticks([-40, -20, 0, 20, 40])
+ax1.set_xlabel(pl.TEX['v'])
+ax1.text(-46, 0.5, r'electrons', fontsize=fs_text, ha='left')
+
+ax2.set_xscale('log')
+ax2.set_xlim(0.15, 60)
+ax2.set_xticks([1, 10])
+pl.log_minor_ticks(ax2, 'x')
+ax2.set_ylim(0, 1.32)
+ax2.set_yticks([0, 0.5, 1.0])
+ax2.set_xlabel(pl.TEX['speed'])
+ax2.set_ylabel(r'energy per $\ln|v|$ [$K_e(0)$]', labelpad=2)
+ax2.text(0.18, 0.86, r'electrons', fontsize=fs_text, ha='left')
+
+ax3.set_xlim(-6.5, 6.5)
+ax3.set_xticks([-6, -3, 0, 3, 6])
+ax3.set_xlabel(r'$v/v_{{\rm th},\,i}$')
+ax3.text(-6.0, 0.5, r'ions', fontsize=fs_text, ha='left')
+ax3.legend(loc='lower center', handletextpad=0.3, handlelength=1.6)
+
+pl.savefig('06_velocity_distributions')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 3 Axes>
+
+CELL 23 code
+i10 = list(fdist['tail_cuts']).index(10)
+number_10, energy_10 = fdist['e_tail_number'][i10], fdist['e_tail_energy'][i10]
+excess_4sigma = float(fdist['e_frac_4sigma']/fdist['maxwell_frac_4sigma'])
+deposit_over_thermal = Q_in_F2/run_F2['K_e'][0]
+
+print(f'Result: the electrons end far from thermal: {number_10:.2%} of them, above 10 '
+      f'sigma_core (|v| up to {float(fdist["e_v_max"]):.0f} v_th), carry {energy_10:.0%} of the '
+      f'electron energy; excess kurtosis {float(fdist["e_kurtosis"]):+.0f}, {excess_4sigma:.0f} '
+      f'times the Maxwellian fraction beyond 4 sigma, and a core at '
+      f'{T_core["e"]:.2f} T_0. The ions are thermal (excess kurtosis '
+      f'{float(fdist["i_kurtosis"]):+.2f}, T_i = {float(fdist["i_T_over_T0"]):.3f} T_0).')
+print(f'The run absorbed Q_in/K_e(0) = {deposit_over_thermal:.1f} times the electron thermal '
+      f'energy.')
+print(f'Ion temperature over the temperature of the electron core: T_i/T_core,e = '
+      f'{float(fdist["i_T_over_T0"])/T_core["e"]:.2f} (K_i/K_e = '
+      f'{run_F2["K_i"][-1]/run_F2["K_e"][-1]:.3f}).')
+Result: the electrons end far from thermal: 0.35% of them, above 10 sigma_core (|v| up to 45 v_th), carry 57% of the electron energy; excess kurtosis +197, 50 times the Maxwellian fraction beyond 4 sigma, and a core at 0.41 T_0. The ions are thermal (excess kurtosis -0.03, T_i = 0.977 T_0).
+The run absorbed Q_in/K_e(0) = 3.5 times the electron thermal energy.
+Ion temperature over the temperature of the electron core: T_i/T_core,e = 2.38 (K_i/K_e = 0.976).
+
+
+CELL 24 markdown
+The absorption does not fade (F2) although the electrons carry a strong tail. Because the
+thermostat rescales every electron velocity, the core cools (to 0.41 $T_0$) while the tail
+grows; Compton cooling would instead hold the core and drain the tail. The run therefore shows
+steady absorption in a collisionless plasma with a tail and a cooled core, not in the plasma of
+$z\gtrsim10^5$ (`review/REVIEW_2.md`, M1). The ratio of total kinetic energies $K_i/K_e$ is
+flat (F2) while the ions end hotter than the electron core (last line above); the statement "no drift of
+$T_i/T_e$" holds for the total energies only. Two caveats, both from the note (section 6,
+item 0):
+
+- The runs are collisionless. In the intergalactic medium at Li's bound the plasma undergoes
+  many thermal collision times during the crossing, but the Coulomb rate of a fast electron falls
+  as $v^{-3}$, so a real tail may partly survive.
+- The run deposits several times the electron thermal energy (last line above), far more than
+  the deposit at the bound, which is a fraction of the thermal energy. The tail there would be
+  far weaker.
+
+CELL 25 markdown
+## F4. 3D and weak drive
+
+Two more fixed-resonance runs test the same question where the long runs above do not reach:
+`Z3long` in 3D at $E_{\rm DP}=10^{-4}$, and `Zw3e-6-fixed` in 2D at the weakest drive with a
+fixed run, $E_{\rm DP}=3\times 10^{-6}$. Each covers about one decade of developed turbulence.
+The table lists all four runs: the fit window, the decades it spans, the fading exponent, and
+the extrapolation to `T_COSMO` as in F1. The points and fits are in the figure of F1.
+
+CELL 26 code
+rows = []
+for label in FADE_WINDOWS:
+    run = an.load_run(label)
+    fade = fades[label]
+    t1, t2 = FADE_WINDOWS[label]
+    rows.append((f'`{label}`', pl.MODEL_TEX[pl.model_key(run)], pl.tex_cell(run['E_DP'], 0),
+                 f'{pl.tex_cell(t1, 0)} – '
+                 f'{pl.tex_cell(t2, 1 if label == "Zw3e-6-fixed" else 0)}',
+                 f'{np.log10(t2/t1):.1f}', f'{fade["a"]:+.3f}', f'{fade["sigma_a"]:.3f}',
+                 f'{power_change(fade["a"], t2):.2f}',
+                 f'{power_change(fade["a"] + 2*fade["sigma_a"], t2):.2f}'))
+
+headers = ['run', 'model', r'$E_{\rm DP}$', r'fit window, $\omega_p t$', 'decades', '$a$',
+           r'$\sigma_a$', r'$P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$', r'at $a+2\sigma_a$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| run | model | $E_{\rm DP}$ | fit window, $\omega_p t$ | decades | $a$ | $\sigma_a$ | $P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$ | at $a+2\sigma_a$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zlong` | 2D Zakharov | $10^{-4}$ | $3\times 10^{4}$ – $10^{7}$ | 2.5 | -0.018 | 0.010 | 1.33 | 0.96 |
+| `P1-age` | ES PIC | $10^{-4}$ | $3\times 10^{4}$ – $10^{6}$ | 1.5 | -0.069 | 0.021 | 3.57 | 1.63 |
+| `Z3long` | 3D Zakharov | $10^{-4}$ | $3\times 10^{4}$ – $3\times 10^{5}$ | 1.0 | +0.025 | 0.039 | 0.61 | 0.13 |
+| `Zw3e-6-fixed` | 2D Zakharov | $3\times 10^{-6}$ | $3\times 10^{5}$ – $1.5\times 10^{6}$ | 0.7 | -0.032 | 0.043 | 1.77 | 0.38 |
+
+CELL 27 code
+a_3D, sigma_a_3D = fades['Z3long']['a'], fades['Z3long']['sigma_a']
+a_weak, sigma_a_weak = fades['Zw3e-6-fixed']['a'], fades['Zw3e-6-fixed']['sigma_a']
+change_3D_2s = power_change(a_3D + 2*sigma_a_3D, FADE_WINDOWS['Z3long'][1])
+change_weak_2s = power_change(a_weak + 2*sigma_a_weak, FADE_WINDOWS['Zw3e-6-fixed'][1])
+
+print(f'Result: no fading in 3D (a = {a_3D:+.3f} +- {sigma_a_3D:.3f}) or at weak drive '
+      f'(a = {a_weak:+.3f} +- {sigma_a_weak:.3f}), over '
+      f'{np.log10(FADE_WINDOWS["Z3long"][1]/FADE_WINDOWS["Z3long"][0]):.1f} and '
+      f'{np.log10(FADE_WINDOWS["Zw3e-6-fixed"][1]/FADE_WINDOWS["Zw3e-6-fixed"][0]):.1f} decades. '
+      f'At a + 2 sigma these fits alone would still allow the power to fall to '
+      f'{change_3D_2s:.2f} and {change_weak_2s:.2f} of its value by {T_COSMO:.0e}/omega_p, '
+      f'against {change_F1_2s:.2f} for Zlong.')
+Result: no fading in 3D (a = +0.025 +- 0.039) or at weak drive (a = -0.032 +- 0.043), over 1.0 and 0.7 decades. At a + 2 sigma these fits alone would still allow the power to fall to 0.13 and 0.38 of its value by 1e+14/omega_p, against 0.96 for Zlong.
+
+
+CELL 28 markdown
+Both exponents are consistent with zero, but one decade cannot by itself support an
+extrapolation over many more: the error on $a$ is several times that of `Zlong`. These runs
+show that 3D and weak drive behave like the 2D run over the time they cover; the extrapolation
+rests on `Zlong` and `P1-age`. Each run is a single seed. The note's exponent for
+`Zw3e-6-fixed` used 6 bins.
+
+CELL 29 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, section 6 items 0 and 2, and
+section 3.4). `NOTE` holds the note's numbers and is used only here. A row "matches" when every
+component agrees within the rounding of the note.
+
+CELL 30 code
+# The note's values. Powers in 1e-6 omega_p W_*, linewidths in 1e-4 omega_p.
+NOTE = {
+    'F1 P': (6.41, 6.25, 6.84, 6.98, 6.89),
+    'F1 zeta': (5.2, 5.4, 5.0, 4.9, 4.9),
+    'F1 a': (-0.021, 0.013),             # 10 bins
+    'F1 budget': 5e-5,
+    'F1 loss': 0.08,                     # "at most 8%" at a + 2 sigma
+    'F2 P': (6.44, 6.74, 7.05),
+    'F2 zeta': (6.1, 6.7, 6.7),
+    'F2 K_i': (2.004, 2.004, 1.980),
+    'F2 a': (-0.069, 0.021),
+    'F2 budget': (0.17, 0.024),          # [W_*], fraction of the throughput
+    'F3 tail': (0.0035, 0.57),           # above 10 sigma_core: particles, energy
+    'F3 kurtosis': 197,
+    'F3 4sigma': 50,
+    'F3 T_core': 0.41,
+    'F3 v_max': 45,
+    'F3 ion kurtosis': -0.03,
+    'F3 deposit': 3.5,                   # Q_in in units of the electron thermal energy
+    'F4 a 3D': (0.03, 0.04),
+    'F4 a weak': (-0.05, 0.05),          # 6 bins
+}
+
+bins_why = f'the note used {{}} bins, {an.N_FADE_BINS} here'
+rows = [
+    pl.summary_row('F1', r'$\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$]',
+                   np.array(P_F1)/1e-6, NOTE['F1 P'], '{:.2f}', 0.005),
+    pl.summary_row('F1', r'$\lvert\zeta\rvert$ per half-decade [$10^{-4}$]',
+                   np.array(zeta_F1)/1e-4, NOTE['F1 zeta'], '{:.1f}', 0.05),
+    pl.summary_row('F1', r'$a$, $\sigma_a$', (a_F1, sigma_a_F1), NOTE['F1 a'],
+                   ('{:+.3f}', '{:.3f}'), 0.0005, bins_why.format(10)),
+    pl.summary_row('F1', 'budget error / $Q_{\\rm in}$', budget_F1, NOTE['F1 budget'], '{:.0e}',
+                   0.5e-5),
+    pl.summary_row('F1', r'loss of power at $a+2\sigma_a$, to $T_{\rm cosmo}$', 1 - change_F1_2s,
+                   NOTE['F1 loss'], '{:.0%}', 0.005, bins_why.format(10)),
+    pl.summary_row('F2', r'$\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$]',
+                   np.array(P_F2)/1e-6, NOTE['F2 P'], '{:.2f}', 0.005),
+    pl.summary_row('F2', r'$\lvert\zeta\rvert$ per half-decade [$10^{-4}$]',
+                   np.array(zeta_F2)/1e-4, NOTE['F2 zeta'], '{:.1f}', 0.05),
+    pl.summary_row('F2', r'$K_i$ per half-decade [$W_*$]', K_i_F2, NOTE['F2 K_i'], '{:.3f}',
+                   0.0005),
+    pl.summary_row('F2', r'$a$, $\sigma_a$', (a_F2, sigma_a_F2), NOTE['F2 a'],
+                   ('{:+.3f}', '{:.3f}'), 0.0005),
+    pl.summary_row('F2', r'budget error [$W_*$], and over $Q_{\rm in}$',
+                   (budget_F2, budget_F2/Q_in_F2), NOTE['F2 budget'], ('{:.2f}', '{:.1%}'),
+                   (0.005, 0.0005)),
+    pl.summary_row('F3', r'electrons above $10\,\sigma_{\rm core}$: particles, energy',
+                   (number_10, energy_10), NOTE['F3 tail'], ('{:.2%}', '{:.0%}'), (5e-5, 0.005)),
+    pl.summary_row('F3', 'electron excess kurtosis', float(fdist['e_kurtosis']),
+                   NOTE['F3 kurtosis'], '{:+.0f}', 0.5),
+    pl.summary_row('F3', r'electrons beyond $4\sigma$ / Maxwellian', excess_4sigma,
+                   NOTE['F3 4sigma'], '{:.0f}', 0.5),
+    pl.summary_row('F3', r'$T_{\rm core}/T_0$ of the electrons', T_core['e'], NOTE['F3 T_core'],
+                   '{:.2f}', 0.005),
+    pl.summary_row('F3', r'largest electron speed [$v_{\rm th}$]', float(fdist['e_v_max']),
+                   NOTE['F3 v_max'], '{:.0f}', 0.5),
+    pl.summary_row('F3', 'ion excess kurtosis', float(fdist['i_kurtosis']),
+                   NOTE['F3 ion kurtosis'], '{:+.2f}', 0.005),
+    pl.summary_row('F3', r'deposit $Q_{\rm in}/K_e(0)$', deposit_over_thermal, NOTE['F3 deposit'],
+                   '{:.1f}', 0.05),
+    pl.summary_row('F4', r'`Z3long`: $a$, $\sigma_a$', (a_3D, sigma_a_3D), NOTE['F4 a 3D'],
+                   ('{:+.2f}', '{:.2f}'), 0.005),
+    pl.summary_row('F4', r'`Zw3e-6-fixed`: $a$, $\sigma_a$', (a_weak, sigma_a_weak),
+                   NOTE['F4 a weak'], ('{:+.2f}', '{:.2f}'), 0.005, bins_why.format(6)),
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows, align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| F1 | $\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$] | 6.41, 6.25, 6.84, 6.98, 6.89 | 6.41, 6.25, 6.84, 6.98, 6.89 | matches |
+| F1 | $\lvert\zeta\rvert$ per half-decade [$10^{-4}$] | 5.2, 5.4, 5.0, 4.9, 4.9 | 5.2, 5.4, 5.0, 4.9, 4.9 | matches |
+| F1 | $a$, $\sigma_a$ | -0.018, 0.010 | -0.021, 0.013 | differs: the note used 10 bins, 8 here |
+| F1 | budget error / $Q_{\rm in}$ | 5e-05 | 5e-05 | matches |
+| F1 | loss of power at $a+2\sigma_a$, to $T_{\rm cosmo}$ | 4% | 8% | differs: the note used 10 bins, 8 here |
+| F2 | $\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$] | 6.44, 6.74, 7.05 | 6.44, 6.74, 7.05 | matches |
+| F2 | $\lvert\zeta\rvert$ per half-decade [$10^{-4}$] | 6.1, 6.7, 6.7 | 6.1, 6.7, 6.7 | matches |
+| F2 | $K_i$ per half-decade [$W_*$] | 2.004, 2.004, 1.980 | 2.004, 2.004, 1.980 | matches |
+| F2 | $a$, $\sigma_a$ | -0.069, 0.021 | -0.069, 0.021 | matches |
+| F2 | budget error [$W_*$], and over $Q_{\rm in}$ | 0.17, 2.4% | 0.17, 2.4% | matches |
+| F3 | electrons above $10\,\sigma_{\rm core}$: particles, energy | 0.35%, 57% | 0.35%, 57% | matches |
+| F3 | electron excess kurtosis | +197 | +197 | matches |
+| F3 | electrons beyond $4\sigma$ / Maxwellian | 50 | 50 | matches |
+| F3 | $T_{\rm core}/T_0$ of the electrons | 0.41 | 0.41 | matches |
+| F3 | largest electron speed [$v_{\rm th}$] | 45 | 45 | matches |
+| F3 | ion excess kurtosis | -0.03 | -0.03 | matches |
+| F3 | deposit $Q_{\rm in}/K_e(0)$ | 3.5 | 3.5 | matches |
+| F4 | `Z3long`: $a$, $\sigma_a$ | +0.03, 0.04 | +0.03, 0.04 | matches |
+| F4 | `Zw3e-6-fixed`: $a$, $\sigma_a$ | -0.03, 0.04 | -0.05, 0.05 | differs: the note used 6 bins, 8 here |

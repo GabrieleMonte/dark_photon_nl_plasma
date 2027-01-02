@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "utc": "2027-01-01T07:35:44.539458+00:00",
+  "check_counts": {
+    "cpu_D": 21,
+    "cpu_L1": 12,
+    "ion_stability": 19,
+    "stage_restarts": 11,
+    "physical_parameters": 16
+  },
+  "checks_total": 79,
+  "cases_sha256": "26bb89bc0ebc644ce2d3ed7c27a223d9904b8eef032ea5c184498e80b7cee9fa",
+  "sha256": {
+    "software/check_stage_restarts.py": "7d1cd621397c0d6426743b41139619c9ed1ffc48212886e12430b8b5c87f8af7",
+    "software/preflight.py": "2e9e8860c842061d32360244de22c8d8ff8f1a80166c875f51d35f980a70c06a",
+    "software/check_ion_stability.py": "3ee51da11539278fa599ee74c5507ed688b67034974896a259db8ba35507e726",
+    "software/check_physical_parameters.py": "2d0821a1f34f97c969bcbadea65ab1ba5c573b1ee29df1bdda09a8de0d69957d",
+    "software/cpu_checks.py": "22b03a9e76b39c24710687081298d2992de50ac57201a29dd5f40f6e8db5d60d",
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "3f2d501e60084fc4bf95262e8e07b4bfb8c34aa9960d4e60c209dd68c2f52b17",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/D/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/D/ion_stability.py": "b2da700c5180b800fe085d3d24f486c4296deac7c62ed4aee552ba6ee6b8cd20",
+    "software/D/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "software/D/run_d.py": "bff8e0c3126073f858e638e372231777b79eb1becff55b739b472cfe9f76504a",
+    "software/D/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/D/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "operations/worker.py": "a9e8339b2baf3c5498ad7fef2edd48d21da49ade30d14ec3200a5ccff5ff4ca1",
+    "operations/run.sh": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+  },
+  "scope": "CPU reference/restart/config checks; GPU and true scheduler transfer qualification still gate production."
+}

@@ -1,0 +1,51 @@
+{
+  "existing_results": [
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/results/result.npz",
+      "bytes": 2740224,
+      "sha256": "e69d2c97d513c2c9e93da9146bc9fc3e060130a0aa3481af405b96f58bcfae28"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_accuracy/runs/D3_unshifted_twin_dt1/attempt001/results/result.npz",
+      "bytes": 5472160,
+      "sha256": "7a60a2c93ca14b42d960c6002fa0e531b71cbb7b17b79803ff6d9cd7a3db3f5d"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/results/result.npz",
+      "bytes": 6536090,
+      "sha256": "8cb5aa6deb2edfe81e514b96082a8bf42ecb18bc3247f1cb3fbf729428ee5500"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/results/result.npz",
+      "bytes": 6442490,
+      "sha256": "dda204f1e81214387953aac390edff12acc2209b2fa36735372248ce96fb11a8"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/results/result.npz",
+      "bytes": 11999834,
+      "sha256": "e3fee9f35de3d15f3c55fd3fd20e5237b653a948f537d1d5dfec836e557353ae"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/results/result.npz",
+      "bytes": 12756954,
+      "sha256": "dd8db260efbdacd45d7c4c36c162ad2194024c45f3544d3fa9cae2def49c06fb"
+    }
+  ],
+  "new_L1_pairing": [
+    {
+      "seed": 2,
+      "dt_values": [
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "seed": 3,
+      "dt_values": [
+        0.5,
+        0.25
+      ]
+    }
+  ],
+  "review": "Progress_Reviews/2026-12-31_evening/REVIEW.md"
+}

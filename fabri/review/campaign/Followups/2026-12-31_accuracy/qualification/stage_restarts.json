@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": {
+    "quiet_reference_result_exact": true,
+    "quiet_reference_fields_exact": true,
+    "quiet_expected_stage_end": true,
+    "quiet_scientific_failure_flagged": true,
+    "cap_reference_result_exact": true,
+    "cap_reference_fields_exact": true,
+    "cap_expected_stage_end": true,
+    "cap_scientific_failure_flagged": true,
+    "reached_reference_result_exact": true,
+    "reached_reference_fields_exact": true,
+    "reached_expected_stage_end": true
+  }
+}

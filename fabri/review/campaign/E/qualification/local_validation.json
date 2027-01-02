@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "utc": "2026-12-30T00:33:20.539853+00:00",
+  "bounded_cpu_checks": 34,
+  "cpu_backend": "Serial NumPy port of upstream E0 test, without numba; N=8, ppc=4. CUDA qualification is separate.",
+  "config_checks": {
+    "E1_P1_seed1": {
+      "tag": "esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed1_v0",
+      "parameters": {
+        "L": 512.0,
+        "Ny": null,
+        "ppc": 256,
+        "dt": 0.1,
+        "seed": 1
+      },
+      "steps": 4000000,
+      "chunks": 20,
+      "snapshots": 100,
+      "sorting": 0
+    },
+    "E2_P1_seed2": {
+      "tag": "esp2d_Edp1e-04_L512_dx1_ppc256_wdot1e-08_seed2_v0",
+      "parameters": {
+        "L": 512.0,
+        "Ny": null,
+        "ppc": 256,
+        "dt": 0.1,
+        "seed": 2
+      },
+      "steps": 4000000,
+      "chunks": 20,
+      "snapshots": 100,
+      "sorting": 0
+    },
+    "E3_H3_seed1": {
+      "tag": "esp2d_Edp3e-04_L512_dx1_ppc256_wdot1e-08_seed1_v0",
+      "parameters": {
+        "L": 512.0,
+        "Ny": null,
+        "ppc": 256,
+        "dt": 0.1,
+        "seed": 1
+      },
+      "steps": 5688000,
+      "chunks": 20,
+      "snapshots": 100,
+      "sorting": 0
+    }
+  },
+  "sha256": {
+    "software/run_e.py": "d485bee29568eea1e8d2489d2687d9575261f01da55ace734ce1bb733dcbc3f7",
+    "software/restart_io.py": "e4e1a781652ec3cedfe3fd9276e62c0c9bdb3d243787d9d7eacfd5f6968c8f0d",
+    "software/qualify_e.py": "e5dc502a94da0a8fc063b7b3b1e7f1028a6ae38de6a779231735e5b57948c0bc",
+    "software/cpu_backend.py": "25d98743b2525856f16222f04af81a8fe059636792d70152a8fd7adcc55cb81a",
+    "operations/worker.py": "d4c6d622efee02c513339bd696aca4e496ebf88b1bb6aa8857faf6aaf0c297b0"
+  }
+}

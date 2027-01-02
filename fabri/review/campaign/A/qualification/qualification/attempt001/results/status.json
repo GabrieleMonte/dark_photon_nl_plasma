@@ -1,0 +1,15 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "qualification",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_COMPARISON_REVIEW",
+  "t_final": 600.0,
+  "rows": 60,
+  "resumes": 1,
+  "wall_seconds": 3.5944484807550907,
+  "Q_in": 0.0004000004101379082,
+  "Q_lin": 1.5707963267948966,
+  "f": 0.0002546481700489343,
+  "relative_budget_residual": 1.0415545320887614e-06,
+  "late_max_abs_power_over_peak": 1.0,
+  "late_Q_range_over_final_Q": 0.2774997041092519
+}

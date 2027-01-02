@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "utc": "2026-12-30T12:26:42.293965+00:00",
+  "checks_by_family": {
+    "D": 6,
+    "L1": 5
+  },
+  "ion_stability_checks": 15,
+  "cases_sha256": "2b0e015b8cfea9ed2412341e1f940eff8edf2486ca7adfd67fdbda3d2aae6656",
+  "sha256": {
+    "software/preflight.py": "305b92d4941972f641ab5a80d1f058f3a00b364385676d9e57aa920878da59b8",
+    "software/check_ion_stability.py": "3dca21dabf1f1494265c4a69fd0c93d4ed926093e3b7c3ec7055a9c642b8cfbe",
+    "software/cpu_checks.py": "557549bd94e1062477d6a4a1efdb1b2775a986a7e4920e2dd8d72416e1d4e366",
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "1b8d41f33345efa025e3f50f09bb7ce476bd3194fc18b01ab02b3672943b0c74",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/D/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/D/ion_stability.py": "b2da700c5180b800fe085d3d24f486c4296deac7c62ed4aee552ba6ee6b8cd20",
+    "software/D/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "software/D/run_d.py": "c3a23e9ff64ff68b249ee6eb245229d3c6e7e4e20688358b929b5ad7461fba71",
+    "software/D/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/D/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "operations/worker.py": "6aeffb1964d1500c7681385766617177dd20b02d2ff60fadd1111b3f37c0252c",
+    "operations/run.sh": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+  },
+  "limitation": "Bounded CPU reference/restart tests and spectrally matched ion modes. Each job must pass full-grid GPU/reference/native-transport checks before production."
+}

@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "utc": "2026-12-29T20:11:23.655528+00:00",
+  "qualification_job": "12920427.0",
+  "qualification_archive": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/qualification/qualification/attempt001/results_12920427_0.tar",
+  "qualification_input_sha256": "9bbc31d503d59865b3db92a835e1de1e9c3a4bdeafac2ff183d127745e3112aa",
+  "adapter_sha256": "f9a51737495da87b5d89752c4be20de8ecbd5877b6319eae2361a580ae17fd73",
+  "source_commit": "9c3a9d74f89d0279cc0a0af579c471273cdcf4fc",
+  "runtime": {
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "python": "3.11.14 (main, Feb 24 2026, 19:47:17) [GCC 12.2.0]",
+    "gpu_name": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+    "total_memory": 42144366592,
+    "driver_version": 12080,
+    "runtime_version": 12090,
+    "hot_20_steps_seconds": 5.699561771005392,
+    "cupy_pool_allocated_bytes": 13824491520,
+    "gpu_memory_free_bytes": 27985379328,
+    "gpu_memory_total_bytes": 42144366592
+  },
+  "checks": {
+    "passed": true,
+    "checks": {
+      "B1_reference_diagnostics_exact": true,
+      "B1_restart_fields_exact": true,
+      "B1_restart_history_exact": true,
+      "B1_wrong_config_rejected": true,
+      "B2_reference_diagnostics_exact": true,
+      "B2_restart_fields_exact": true,
+      "B2_restart_history_exact": true,
+      "B2_wrong_config_rejected": true,
+      "cpu_gpu_small_work": true,
+      "cpu_gpu_small_fields": true,
+      "hot_shape_time": true,
+      "full_grid_finite": true,
+      "gpu_hot_restart_exact": true
+    },
+    "native_scheduler_checkpoint_resume": true
+  },
+  "production_inputs": {
+    "B1_x-1.12": "27288ab42b265b85c145d21523b57e150757e3ca8e9c6798b88a761409425eb2",
+    "B1_x-1.07": "6169f8da179667358bd788c1ab62c47b549fbf94cc052f79b1dde0535dde08cb",
+    "B1_x-0.92": "da5a256682c378c9e37cd0c37a1d1f21d33fef7a45118c0455454680c6d2d4f5",
+    "B1_x-0.82": "2c38ce9b8927e0a9316a94c7f637069f654cbfebde74a2d5dd03cf64c61478af",
+    "B1_x-0.60": "dfb8f996f3a44a66f8243f7c57662eb20c8cd73bb42f4d4babc6b11465ae0f9b",
+    "B1_x-0.40": "fc5106ed5e50b947f6c611e51459341df4e2780eef597db850b9c48c2f7855e5",
+    "B2_x+0.50": "910e4e588e865a48e75270c4f1ead7d842f05021959c14f6b515c36c1c793a56",
+    "B2_x+1.00": "4b23fbf032134ef0aeda70443be37d7c7a385d0082a95766fa38d03b8c5d4265"
+  },
+  "limitation": "Runtime/reference/restart qualification only; production scientific acceptance remains pending."
+}

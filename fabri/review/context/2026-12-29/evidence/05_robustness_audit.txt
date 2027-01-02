@@ -1,0 +1,741 @@
+
+CELL 0 markdown
+# 05. Robustness (class E)
+
+Notebook 03 measured the deposited fraction $f = Q_{\rm in}/Q_{\rm lin}$ of the linear Landau–Zener energy $Q_{\rm lin} = \pi E_{\rm DP}^2/(2\dot\omega)$ in the 2D Zakharov model with default parameters. The question here is whether that number survives a change of the model parameters (E1), a kinetic treatment with particles (E2), three dimensions (E3, E4) and a change of the random seed (E5). The seed scatter of E5 is the yardstick for all the other differences, so it is quoted from E1 on.
+
+$\Delta = \dot\omega\,(t-t_{\rm cross})$ is the detuning, $|\zeta|$ the linewidth of the matching fixed-resonance run over its late half, and $A = |\zeta|/\dot\omega^{1/2}$ (`an.FIXED_OF`; alternatives in `an.ALT_FIXED_OF`). Units: times in $1/\omega_p$, energies in $W_* = n_0T_e/2$, powers in $\omega_p W_*$, frequencies in $\omega_p$, drive $E_{\rm DP} = v_q/v_{\rm th}$.
+
+| Check | What is run | Runs |
+|---|---|---|
+| E1 | 2D Zakharov at $E_{\rm DP}=3\times10^{-5}$, one model parameter changed at a time, each with its own fixed run | `Zw3e-5-A6`; `Zs-nus0.25`, `Zs-nus1`, `Zs-kc0.125`, `Zs-kc0.5`, `Zs-Gc2`, `Zs-Gc8`, `Zs-Ti0.3` |
+| E2 | ES PIC sweep against its Zakharov twin (same box, drive, rate and window) | `P1`; `Zp`, `Zp-s1`, `Zp-s2` |
+| E3 | 3D Zakharov sweep at the same point | `Z3p`; `Zp` |
+| E4 | 3D at fixed resonance and fixed detunings: linewidth, fading, slow-sweep limit | `Z3long`, `Z3p-fixed`; detuning scans `an.detune_profile(3)`, `(2)` |
+| E5 | Seed scatter of $f$ | `Zp`, `Zp-s1`, `Zp-s2`; `Zh`, `Zh-s1`, `Zh-s2`; `Zw3e-5-A6`, `Zw3e-5-A6-s1` |
+
+Output: `05_parameter_variants`, `05_pic_vs_zakharov_sweep`, `05_three_dimensions`, `05_seed_scatter` (in `../figures`, each as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 code
+# --- Helpers used by several cells ---
+DELTAS = np.array([-1.6e-3, -8e-4, 0, 8e-4, 1.6e-3])  # detunings of the history tables
+
+
+def block_xy(label, column, n_blocks=400):
+    """A sweep history for plotting, as means over n_blocks contiguous blocks of rows:
+    (Delta [omega_p], column/Q_lin)."""
+    run = an.load_run(label)
+    n = run['t'].size//n_blocks
+    Delta = an.detuning(run)[:n*n_blocks].reshape(n_blocks, n).mean(axis=1)
+    y = run[column][:n*n_blocks].reshape(n_blocks, n).mean(axis=1)
+    return Delta, y/an.Q_lin(run['E_DP'], run['wdot'])
+
+
+def A_text(s):
+    """A of a sweep with its alternatives (an.ALT_FIXED_OF) in brackets, as text."""
+    alts = ', '.join(f'{alt["A"]:.2f}' for alt in s['alternatives'])
+    return f'{s["A"]:.2f}' + (f' ({alts})' if alts else '')
+
+
+def twin_table(sweeps, Deltas):
+    """Table comparing sweeps on the same box and window: A, f, the deposit history at the
+    detunings Deltas [omega_p], the largest pump energy and the energy-budget error."""
+    headers = ['run', 'model', 'time step', '$A$ (alternatives)', '$f$']
+    headers += [r'$Q_{\rm in}/Q_{\rm lin}$ at $\Delta/10^{-3}=$ ' + f'{Deltas[0]/1e-3:g}']
+    headers += [f'{Delta/1e-3:g}' for Delta in Deltas[1:]]
+    headers += [r'max $W_0/Q_{\rm lin}$', r'budget error/$Q_{\rm in}$']
+    rows = []
+    for label, s in sweeps.items():
+        history = an.deposit_history(label, 1.0, Deltas)
+        rows.append([f'`{label}`', pl.MODEL_TEX[pl.model_key(s)],
+                     f'{an.load_manifest()[label]["dt"]:g}', A_text(s), f'{s["f"]:.3f}']
+                    + [f'{h:.3f}' for h in history]
+                    + [f'{s["peak_pump"]:.3f}', pl.sci(s['budget_rel'], 2)])
+    return pl.md_table(headers, rows, align='lll' + 'r'*(len(headers) - 3))
+
+CELL 3 markdown
+## E1. Model parameters (`Zs-*` against `Zw3e-5-A6`)
+
+The Zakharov model carries four parameters besides the drive: the ion-acoustic damping $\nu_s$, the Landau cutoff $k_c$ and rate $\Gamma_c$ of the Langmuir waves, and $T_i/T_e$. Each is changed in turn at $E_{\rm DP}=3\times10^{-5}$, $\dot\omega=2.2\times10^{-9}$, and each variant has its own fixed-resonance run, so its $A$ uses its own linewidth. The table gives $A$, $f$, its change relative to the default, and the energy-budget error at the end of the sweep over $Q_{\rm in}$. The figure shows the same; the band is the relative seed scatter of E5 (three seeds at $10^{-4}$) around the default. Look at which variants move $f$ by more than the band, and at whether $A$ moved with them.
+
+CELL 4 code
+labels_E1 = ['Zw3e-5-A6', 'Zs-nus0.25', 'Zs-nus1', 'Zs-kc0.125', 'Zs-kc0.5', 'Zs-Gc2',
+             'Zs-Gc8', 'Zs-Ti0.3']
+labels_seed = {3e-5: ['Zw3e-5-A6', 'Zw3e-5-A6-s1'], 1e-4: ['Zp', 'Zp-s1', 'Zp-s2'],
+               3e-4: ['Zh', 'Zh-s1', 'Zh-s2']}   # seed groups of E5, by drive
+sweeps_E1 = an.load_sweeps(labels_E1)
+default = sweeps_E1['Zw3e-5-A6']
+seeds = {E_DP: an.seed_stats(labels) for E_DP, labels in labels_seed.items()}
+seed_rel = seeds[1e-4]['rel_std']  # yardstick: relative scatter of three seeds
+
+pars = an.load_run('Zw3e-5-A6')['pars']
+print('default parameters: ' + ', '.join(f'{name} = {pars[name]:g}'
+                                         for name in ('nu_s', 'k_c', 'Gamma_c', 'Ti/Te')))
+rows = []
+for label, s in sweeps_E1.items():
+    s['change'] = s['f']/default['f'] - 1
+    rows.append([f'`{label}`', s['variant'].replace('-', 'default'), f'`{s["fixed"]}`',
+                 pl.sci(s['zeta']), f'{s["A"]:.2f}', f'{s["f"]:.3f}', f'{s["change"]:+.1%}',
+                 f'{s["peak_pump"]:.3f}', pl.sci(s['budget_rel'], 2)])
+headers = ['run', 'variant', 'fixed run', r'$\vert\zeta\vert$ [$\omega_p$]', '$A$', '$f$',
+           r'$f/f_{\rm default}-1$', r'max $W_0/Q_{\rm lin}$', r'budget error/$Q_{\rm in}$']
+display(pl.md_table(headers, rows, align='lll' + 'r'*6))
+print(f'seed scatter of f (E5, {", ".join(labels_seed[1e-4])}): {seed_rel:.1%}')
+default parameters: nu_s = 0.5, k_c = 0.25, Gamma_c = 4, Ti/Te = 1
+
+<IPython.core.display.Markdown object>
+| run | variant | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f$ | $f/f_{\rm default}-1$ | max $W_0/Q_{\rm lin}$ | budget error/$Q_{\rm in}$ |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|
+| `Zw3e-5-A6` | default | `Zw3e-5-fixed` | 2.64e-4 | 5.63 | 0.706 | +0.0% | 0.189 | -6.6e-4 |
+| `Zs-nus0.25` | nu_s=0.25 | `Zs-nus0.25-fixed` | 2.95e-4 | 6.29 | 0.558 | -21.0% | 0.128 | -6.1e-4 |
+| `Zs-nus1` | nu_s=1 | `Zs-nus1-fixed` | 3.19e-4 | 6.81 | 0.747 | +5.8% | 0.247 | -6.4e-4 |
+| `Zs-kc0.125` | k_c=0.125 | `Zs-kc0.125-fixed` | 2.52e-4 | 5.37 | 0.696 | -1.4% | 0.186 | -4.6e-6 |
+| `Zs-kc0.5` | k_c=0.5 | `Zs-kc0.5-fixed` | 2.72e-4 | 5.79 | 0.650 | -7.9% | 0.177 | -4.3e-2 |
+| `Zs-Gc2` | Gamma_c=2 | `Zs-Gc2-fixed` | 2.58e-4 | 5.51 | 0.675 | -4.4% | 0.189 | -7.6e-4 |
+| `Zs-Gc8` | Gamma_c=8 | `Zs-Gc8-fixed` | 2.70e-4 | 5.75 | 0.744 | +5.4% | 0.189 | -8.9e-4 |
+| `Zs-Ti0.3` | Ti/Te=0.3 | `Zs-Ti0.3-fixed` | 3.80e-4 | 8.09 | 0.553 | -21.6% | 0.070 | -5.3e-4 |
+seed scatter of f (E5, Zp, Zp-s1, Zp-s2): 6.3%
+
+
+CELL 5 code
+VARIANT_TEX = {'nu_s': r'\nu_s', 'k_c': r'k_c', 'Gamma_c': r'\Gamma_c', 'Ti/Te': r'T_i/T_e'}
+xs_sbt = np.arange(len(sweeps_E1))
+ticks_tex = []
+for s in sweeps_E1.values():
+    name, _, value = s['variant'].partition('=')
+    ticks_tex.append('default' if not value else rf'${VARIANT_TEX[name]}={value}$')
+style = dict(**pl.model_style('zak2d', points=True), mew=0.7, zorder=0.8)
+
+fig1 = plt.figure(figsize=(4.5, 4.5*1.1))
+gs1 = GridSpec(30, 23, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:12, :])     # deposited fraction
+ax2 = fig1.add_subplot(gs1[12:21, :])   # adiabaticity
+ax3 = fig1.add_subplot(gs1[21:, :])     # energy-budget error
+
+ax1.axhspan(default['f']*(1 - seed_rel), default['f']*(1 + seed_rel), color=pl.C_GUIDE,
+            alpha=0.2, lw=0, zorder=0.2, label=r'default $\pm$ seed scatter (E5)')
+ax1.axhline(default['f'], c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.4, label=r'default')
+ax2.axhline(default['A'], c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.4)
+ax1.plot(xs_sbt, [s['f'] for s in sweeps_E1.values()], **style)
+ax2.plot(xs_sbt, [s['A'] for s in sweeps_E1.values()], **style)
+ax3.plot(xs_sbt, [abs(s['budget_rel']) for s in sweeps_E1.values()], **style)
+
+for ax in [ax1, ax2, ax3]:
+    ax.set_xlim(-0.6, len(xs_sbt) - 0.4)
+    ax.set_xticks(xs_sbt)
+    ax.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+ax1.set_xticklabels([])
+ax2.set_xticklabels([])
+ax3.set_xticklabels(ticks_tex, rotation=40, ha='right', rotation_mode='anchor')
+ax1.set_ylim(0.45, 0.85)
+ax1.set_yticks([0.5, 0.6, 0.7, 0.8])
+ax2.set_ylim(4.5, 9)
+ax2.set_yticks([5, 6, 7, 8])
+ax3.set_yscale('log')
+ax3.set_ylim(1e-6, 0.3)
+ax3.set_yticks([1e-6, 1e-4, 1e-2])
+ax3.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax3.yaxis.set_minor_formatter(NullFormatter())
+ax1.set_ylabel(pl.TEX['f'])
+ax2.set_ylabel(r'$A$')
+ax3.set_ylabel(r'$|$budget error$|/Q_{\rm in}$')
+ax1.legend(loc='upper left', handletextpad=0.4, handlelength=2.5, ncol=2)
+pl.savefig('05_parameter_variants')
+plt.show()
+plt.close()
+<Figure size 1620x1782 with 3 Axes>
+
+CELL 6 code
+variants = [s for s in sweeps_E1.values() if s is not default]
+f_all = [s['f'] for s in sweeps_E1.values()]
+outside = [s for s in variants if abs(s['change']) > seed_rel]
+worst = max(sweeps_E1.values(), key=lambda s: abs(s['budget_rel']))
+others = max(abs(s['budget_rel']) for s in sweeps_E1.values() if s is not worst)
+print(f'Result: all {len(variants)} variants deposit f = {min(f_all):.3f} to {max(f_all):.3f} '
+      f'(default {default["f"]:.3f}), at A = {min(s["A"] for s in variants):.1f} to '
+      f'{max(s["A"] for s in variants):.1f}. '
+      + (', '.join(f'{s["variant"]} ({s["change"]:+.0%})' for s in outside) or 'No variants')
+      + f' differ from the default by more than the seed scatter of {seed_rel:.0%}; none by '
+      f'more than {max(abs(s["change"]) for s in variants)/seed_rel:.1f} times it. The '
+      f'energy budget closes to {pl.sci(others, 1)} of Q_in or better, except for '
+      f'{worst["variant"]}: {abs(worst["budget_rel"]):.1%}.')
+Result: all 7 variants deposit f = 0.553 to 0.747 (default 0.706), at A = 5.4 to 8.1. nu_s=0.25 (-21%), k_c=0.5 (-8%), Ti/Te=0.3 (-22%) differ from the default by more than the seed scatter of 6%; none by more than 3.5 times it. The energy budget closes to 9e-4 of Q_in or better, except for k_c=0.5: 4.3%.
+
+
+CELL 7 markdown
+**Energy budget over all runs.** The relative budget error $|{\rm budget\ error}|/Q_{\rm in}$ at
+the end of every run of the manifest, grouped by model, dimension and time step. For the ES PIC
+it is the numerical heating of the particles. A single end value can pass close to zero by
+chance, so the median and the count above $10^{-4}$ describe the closure better than the minimum.
+
+CELL 8 code
+budget_all = {}
+for label, row in an.load_manifest().items():
+    if row['status'] != 'ok':
+        continue
+    run = an.load_run(label)
+    key = (row['model'], row['ndim'], row['dt'])
+    budget_all.setdefault(key, []).append(abs(run['budget_err'][-1])/abs(run['Q_in'][-1]))
+
+rows = []
+for (model, ndim, dt), rels in sorted(budget_all.items()):
+    rels = np.array(rels)
+    rows.append((model, f'{ndim}', f'{dt:g}', f'{rels.size}', pl.sci(rels.min(), 1),
+                 pl.sci(np.median(rels), 1), pl.sci(rels.max(), 1), f'{np.sum(rels > 1e-4)}'))
+display(pl.md_table(['model', 'dim', r'$\Delta t$', 'runs', 'min', 'median', 'max',
+                     r'$>10^{-4}$'], rows))
+
+rels_zak = np.concatenate([v for k, v in budget_all.items() if k[0] == 'zakharov'])
+rels_pic = np.concatenate([v for k, v in budget_all.items() if k[0] == 'espic'])
+print(f'Result: the Zakharov runs ({rels_zak.size}) close their budget to a median of '
+      f'{np.median(rels_zak):.1e} of Q_in, {np.sum(rels_zak > 1e-4)} of them above 1e-4 and the '
+      f'largest {rels_zak.max():.1e} (k_c = 0.5); the {rels_pic.size} ES PIC runs to '
+      f'{rels_pic.min():.0e}-{rels_pic.max():.0e}. Group medians: ' + ', '.join(
+          f'{model} {ndim}D dt = {dt:g}: {np.median(rels):.0e}'
+          for (model, ndim, dt), rels in sorted(budget_all.items())) + '.')
+<IPython.core.display.Markdown object>
+| model | dim | $\Delta t$ | runs | min | median | max | $>10^{-4}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| espic | 2 | 0.05 | 2 | 3e-4 | 3e-4 | 3e-4 | 2 |
+| espic | 2 | 0.1 | 9 | 2e-3 | 1e-2 | 5e-2 | 9 |
+| zakharov | 1 | 1 | 4 | 2e-7 | 4e-6 | 2e-5 | 0 |
+| zakharov | 1 | 2 | 2 | 6e-6 | 8e-6 | 9e-6 | 0 |
+| zakharov | 2 | 1 | 20 | 4e-10 | 6e-5 | 7e-4 | 4 |
+| zakharov | 2 | 2 | 46 | 5e-6 | 6e-4 | 5e-2 | 42 |
+| zakharov | 3 | 2 | 4 | 2e-3 | 2e-3 | 3e-3 | 4 |
+Result: the Zakharov runs (76) close their budget to a median of 5.5e-04 of Q_in, 50 of them above 1e-4 and the largest 4.6e-02 (k_c = 0.5); the 11 ES PIC runs to 3e-04-5e-02. Group medians: espic 2D dt = 0.05: 3e-04, espic 2D dt = 0.1: 1e-02, zakharov 1D dt = 1: 4e-06, zakharov 1D dt = 2: 8e-06, zakharov 2D dt = 1: 6e-05, zakharov 2D dt = 2: 6e-04, zakharov 3D dt = 2: 2e-03.
+
+
+CELL 9 markdown
+## E2. Kinetic check: ES PIC against its Zakharov twin (`P1`; `Zp`, `Zp-s1`, `Zp-s2`)
+
+`P1` is the 2D electrostatic PIC sweep at $E_{\rm DP}=10^{-4}$, $\dot\omega=10^{-8}$ in a box of $512\,\lambda_{\rm De}$, over $\Delta=\pm2\times10^{-3}$. `Zp` is the Zakharov sweep with the same box, drive, rate and window; `Zp-s1` and `Zp-s2` repeat it with other seeds. The histories are compared at the same absolute detuning, so the comparison does not depend on a linewidth. Figure, top: the deposit. Bottom: the pump energy in units of $Q_{\rm lin}$ (block means); the guide is $Q_{\rm lin}/4$, what a linear pump holds at the crossing (notebook 04). The PIC pump stays far below the Zakharov one: its thermal noise seeds the collapse far above the Zakharov seed level, so the collapse starts earlier.
+
+On $A$: with the convention of one fixed run per grid, the two twins have different $A$ although they share $\dot\omega$, because the kinetic line is wider than the fluid one on this grid (notebook 02, B4). The alternatives are in brackets. For the PIC, the budget error is the numerical heating of the particles; $Q_{\rm in}$ is the work of the drive and does not include it.
+
+CELL 10 code
+labels_E2 = ['P1', 'Zp', 'Zp-s1', 'Zp-s2']
+sweeps_E2 = an.load_sweeps(labels_E2)
+display(twin_table(sweeps_E2, DELTAS))
+
+P1 = sweeps_E2['P1']
+Zp = sweeps_E2['Zp']
+stats_Zp = seeds[1e-4]
+run_P1 = an.load_run('P1')
+print(f'P1: budget error at the end = {run_P1["budget_err"][-1]:.3f} W_*, '
+      f'{P1["budget_rel"]:.1%} of Q_in = {P1["Q_in"]:.3f} W_*')
+<IPython.core.display.Markdown object>
+| run | model | time step | $A$ (alternatives) | $f$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/10^{-3}=$ -1.6 | -0.8 | 0 | 0.8 | 1.6 | max $W_0/Q_{\rm lin}$ | budget error/$Q_{\rm in}$ |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `P1` | ES PIC | 0.1 | 6.98 (6.61) | 0.604 | 0.002 | 0.010 | 0.189 | 0.527 | 0.602 | 0.016 | 4.9e-2 |
+| `Zp` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.716 | 0.002 | 0.003 | 0.205 | 0.618 | 0.714 | 0.179 | -6.8e-5 |
+| `Zp-s1` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.687 | 0.002 | 0.003 | 0.205 | 0.622 | 0.686 | 0.181 | -6.3e-5 |
+| `Zp-s2` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.632 | 0.002 | 0.003 | 0.201 | 0.591 | 0.633 | 0.170 | -7.0e-5 |
+P1: budget error at the end = 0.047 W_*, 4.9% of Q_in = 0.948 W_*
+
+
+CELL 11 code
+shades_zak = pl.color_shades(pl.MODEL_COLORS['zak2d'], 3, lightest_alpha=0.4)
+# (label, colour, zorder), drawn in this order
+curves_sbt = [('Zp-s2', shades_zak[2], 0.5), ('Zp-s1', shades_zak[1], 0.6),
+              ('Zp', shades_zak[0], 0.7), ('P1', pl.MODEL_COLORS['espic'], 0.8)]
+
+fig1 = plt.figure(figsize=(4.5, 4.5))
+gs1 = GridSpec(20, 23, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:10, :])   # top: deposit
+ax2 = fig1.add_subplot(gs1[10:, :])   # bottom: pump energy
+for label, c, zorder in curves_sbt:
+    if label not in sweeps_E2:
+        continue
+    s = sweeps_E2[label]
+    Delta, Q_in = block_xy(label, 'Q_in')
+    Delta, W0 = block_xy(label, 'W0')
+    ax1.plot(Delta/1e-3, Q_in, c=c, lw=pl.LW_MAIN, zorder=zorder,
+             label=pl.MODEL_TEX[pl.model_key(s)] + rf' \texttt{{{label}}}, $f={s["f"]:.3f}$')
+    ax2.plot(Delta/1e-3, W0, c=c, lw=pl.LW_MAIN, zorder=zorder)
+ax2.axhline(an.PEAK_SPLIT, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax2.text(1.9, an.PEAK_SPLIT*1.25, r'$Q_{\rm lin}/4$', color=pl.C_GUIDE, ha='right',
+         fontsize=mpl.rcParams['legend.fontsize'])
+for ax in [ax1, ax2]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xlim(-2, 2)
+    ax.set_xticks([-2, -1, 0, 1, 2])
+ax1.set_xticklabels([])
+ax1.set_ylim(0, 0.8)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+ax2.set_yscale('log')
+ax2.set_ylim(5e-5, 2)
+ax2.set_yticks([1e-4, 1e-3, 1e-2, 1e-1, 1])
+pl.log_minor_ticks(ax2, axis='y')
+ax1.set_ylabel(pl.TEX['f'])
+ax2.set_ylabel(r'$W_0/Q_{\rm lin}$')
+ax2.set_xlabel(pl.TEX['Delta'].replace(r'[$\omega_p', r'[$10^{-3}\,\omega_p'))
+handles, texts = ax1.get_legend_handles_labels()
+ax1.legend(handles[::-1], texts[::-1], loc='upper left', handletextpad=0.4)
+pl.savefig('05_pic_vs_zakharov_sweep')
+plt.show()
+plt.close()
+<Figure size 1620x1620 with 2 Axes>
+
+CELL 12 code
+print(f'Result: the ES PIC deposits f = {P1["f"]:.3f}, {P1["f"]/Zp["f"] - 1:+.0%} relative to '
+      f'its seed-0 twin Zp ({Zp["f"]:.3f}) and {P1["f"]/stats_Zp["mean"] - 1:+.0%} relative '
+      f'to the mean of the three Zakharov seeds ({stats_Zp["mean"]:.3f}, seed standard '
+      f'deviation {stats_Zp["std"]:.3f}), i.e. '
+      f'{(P1["f"] - stats_Zp["mean"])/stats_Zp["std"]:+.1f} seed standard deviations, from a '
+      f'single PIC seed: a difference of this size is not resolved (E5). '
+      f'The PIC pump never holds more than {P1["peak_pump"]:.3f} Q_lin (Zakharov: '
+      f'{Zp["peak_pump"]:.3f}), so the fraction does not depend on how early the collapse is '
+      f'seeded. A = {P1["A"]:.1f} (PIC) and {Zp["A"]:.1f} (Zakharov) with the primary '
+      f'linewidths.')
+f_H3 = {label: an.deposit_fraction(label) for label in ('H3', 'H3-cool')}
+devs = [(P1['f'] - stats_Zp['mean'])/stats_Zp['std'],
+        *((f - seeds[3e-4]['mean'])/seeds[3e-4]['std'] for f in f_H3.values())]
+pic_seeds = {row['seed'] for row in an.load_manifest().values() if row['model'] == 'espic'}
+print(f'The kinetic f is below its fluid twin in all three weak-drive ES PIC sweeps: P1 '
+      f'{P1["f"]:.2f} against {stats_Zp["mean"]:.2f}; H3, H3-cool (notebook 07) '
+      + ', '.join(f'{f:.2f}' for f in f_H3.values()) + f' against {seeds[3e-4]["mean"]:.2f}. '
+      f'The gaps are {", ".join(f"{d:+.1f}" for d in devs)} fluid seed standard deviations, '
+      f'every PIC run has seed {", ".join(str(s) for s in sorted(pic_seeds))}, and no kinetic '
+      'run has a convergence test: a kinetic deficit is suggested, not established.')
+Result: the ES PIC deposits f = 0.604, -16% relative to its seed-0 twin Zp (0.716) and -11% relative to the mean of the three Zakharov seeds (0.678, seed standard deviation 0.042), i.e. -1.8 seed standard deviations, from a single PIC seed: a difference of this size is not resolved (E5). The PIC pump never holds more than 0.016 Q_lin (Zakharov: 0.179), so the fraction does not depend on how early the collapse is seeded. A = 7.0 (PIC) and 4.9 (Zakharov) with the primary linewidths.
+The kinetic f is below its fluid twin in all three weak-drive ES PIC sweeps: P1 0.60 against 0.68; H3, H3-cool (notebook 07) 0.50, 0.45 against 0.61. The gaps are -1.8, -1.4, -2.2 fluid seed standard deviations, every PIC run has seed 0, and no kinetic run has a convergence test: a kinetic deficit is suggested, not established.
+
+
+CELL 13 markdown
+## E3. Three dimensions (`Z3p` against `Zp`)
+
+`Z3p` is the 3D Zakharov sweep at the same point ($256^3$ points, box $512\,\lambda_{\rm De}$, $E_{\rm DP}=10^{-4}$, $\dot\omega=10^{-8}$, $\Delta=\pm2\times10^{-3}$), with a time step of 2 where `Zp` uses 1. Its primary linewidth is that of the long 3D fixed run `Z3long`; the short companion `Z3p-fixed` was still spinning up (E4) and gives the alternative $A$ in brackets. The table is the same as in E2; the histories are drawn in the left panel of the figure in E4. The effect of the time step on $f$ is a check of notebook 01 (A3), whose runs are not available yet.
+
+CELL 14 code
+sweeps_E3 = an.load_sweeps(['Z3p'])
+display(twin_table({**sweeps_E3, **{label: sweeps_E2[label] for label in labels_E2[1:]}},
+                   DELTAS))
+Z3p = sweeps_E3['Z3p']
+print(f'Result: the 3D sweep deposits f = {Z3p["f"]:.3f}, {Z3p["f"]/Zp["f"] - 1:+.0%} relative '
+      f'to Zp and {(Z3p["f"] - stats_Zp["mean"])/stats_Zp["std"]:+.1f} seed standard '
+      f'deviations from the mean of the three 2D seeds; its pump holds at most '
+      f'{Z3p["peak_pump"]:.2f} Q_lin (2D: {Zp["peak_pump"]:.2f}). A = {Z3p["A"]:.1f} with the '
+      f'settled 3D linewidth, {Z3p["alternatives"][0]["A"]:.1f} with the spinning-up one.')
+<IPython.core.display.Markdown object>
+| run | model | time step | $A$ (alternatives) | $f$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/10^{-3}=$ -1.6 | -0.8 | 0 | 0.8 | 1.6 | max $W_0/Q_{\rm lin}$ | budget error/$Q_{\rm in}$ |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z3p` | 3D Zakharov | 2 | 4.64 (3.46) | 0.614 | 0.002 | 0.003 | 0.231 | 0.601 | 0.613 | 0.211 | -2.2e-3 |
+| `Zp` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.716 | 0.002 | 0.003 | 0.205 | 0.618 | 0.714 | 0.179 | -6.8e-5 |
+| `Zp-s1` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.687 | 0.002 | 0.003 | 0.205 | 0.622 | 0.686 | 0.181 | -6.3e-5 |
+| `Zp-s2` | 2D Zakharov | 1 | 4.94 (5.44, 6.93) | 0.632 | 0.002 | 0.003 | 0.201 | 0.591 | 0.633 | 0.170 | -7.0e-5 |
+Result: the 3D sweep deposits f = 0.614, -14% relative to Zp and -1.5 seed standard deviations from the mean of the three 2D seeds; its pump holds at most 0.21 Q_lin (2D: 0.18). A = 4.6 with the settled 3D linewidth, 3.5 with the spinning-up one.
+
+
+CELL 15 markdown
+## E4. 3D at fixed resonance and at fixed detunings (`Z3long`, `Z3p-fixed`, 3D scan)
+
+`Z3long` holds the 3D drive on resonance for $3\times10^5/\omega_p$ (seed 1); `Z3p-fixed` is the earlier run to $3\times10^4$ (seed 0). The first table gives the linewidth and mean power per time window. The second gives the fading exponent $a$ of $\langle P_{\rm in}\rangle\propto t^{-a}$ over $3\times10^4$–$3\times10^5$ and the slow-sweep limit $f_\infty = \int P\,d\Delta/(\pi E_{\rm DP}^2/2)$ of the 3D detuning scan against the 2D one (notebook 03, C4). In 3D each branch was run on its own side only: quiet ("cold") starts for $\Delta<0$, turbulent ("hot") starts for $\Delta\ge0$, which is the sweep-like profile.
+
+Figure, left: deposit histories of `Z3p` and the 2D seeds (E3). Middle: linewidth per window, with the 2D run `Zlong` on the same grid for reference; horizontal bars span the windows. Right: the sweep-like detuning profiles in 3D and 2D against absolute detuning, with the linear line of the 3D reference width.
+
+CELL 16 code
+EDGES_E4 = (1.5e4, 3e4, 6e4, 1e5, 1.5e5, 3e5)  # window edges [1/omega_p]
+windows_E4 = list(zip(EDGES_E4[:-1], EDGES_E4[1:]))
+runs_E4 = {label: an.load_run(label) for label in ('Z3long', 'Z3p-fixed', 'Zlong')}
+
+per_window = {label: {} for label in runs_E4}
+rows = []
+for window in windows_E4:
+    row = ['–'.join(pl.sci(t, strip=True) for t in window)]
+    for label, run in runs_E4.items():
+        if window[1] <= run['T_end']*(1 + 1e-9):
+            P_w, P_w_err = an.late_power(run, *window)
+            per_window[label][window] = {'zeta': an.linewidth(run, *window), 'P': P_w,
+                                         'P_err': P_w_err}
+            row += [f'{per_window[label][window]["zeta"]/1e-4:.2f}',
+                    f'{P_w/1e-6:.2f} ± {P_w_err/1e-6:.2f}']
+        else:
+            row += ['–', '–']
+    rows.append(row)
+headers = [r'window [$1/\omega_p$]']
+for label in runs_E4:
+    headers += [rf'`{label}` $\vert\zeta\vert$ [$10^{{-4}}\,\omega_p$]',
+                r'$\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$]']
+display(pl.md_table(headers, rows))
+
+zeta_3d = {label: an.linewidth(label) for label in ('Z3long', 'Z3p-fixed')}
+T_FADE = (3e4, 3e5)  # fading-exponent window of the note [1/omega_p]
+a_3d, a_3d_err = an.fading_exponent('Z3long', *T_FADE)
+scans = {ndim: an.detune_profile(ndim) for ndim in (3, 2)}
+f_inf = {ndim: an.f_infinity(ndim) for ndim in (3, 2)}
+shares = {}
+for ndim, scan in scans.items():
+    profile = scan['sweep']
+    cold = np.sum((profile['weight']*profile['P'])[profile['branch'] == 'cold'])/scan['norm']
+    shares[ndim] = (cold, f_inf[ndim][0] - cold)
+rows = [
+    ['settled linewidth, `Z3long` late half [$\\omega_p$]', pl.sci(zeta_3d['Z3long']), ''],
+    ['linewidth of `Z3p-fixed`, late half [$\\omega_p$]', pl.sci(zeta_3d['Z3p-fixed']), ''],
+    [f'fading exponent $a$ of `Z3long`, {pl.sci(T_FADE[0], strip=True)}–'
+     f'{pl.sci(T_FADE[1], strip=True)}, {an.N_FADE_BINS} bins', f'{a_3d:+.3f} ± {a_3d_err:.3f}',
+     ''],
+    [r'$f_\infty$, sweep-like', f'{f_inf[3][0]:.3f} ± {f_inf[3][1]:.3f}',
+     f'{f_inf[2][0]:.3f} ± {f_inf[2][1]:.3f}'],
+    ['– from the cold points ($\\Delta<0$)', f'{shares[3][0]:.3f}', f'{shares[2][0]:.3f}'],
+    ['– from the hot points ($\\Delta\\ge0$)', f'{shares[3][1]:.3f}', f'{shares[2][1]:.3f}'],
+    [r'reference width of the scan $\zeta_{\rm ref}$ [$\omega_p$]',
+     pl.sci(scans[3]['zeta_ref']), pl.sci(scans[2]['zeta_ref'])],
+]
+display(pl.md_table(['quantity', '3D', '2D'], rows))
+<IPython.core.display.Markdown object>
+| window [$1/\omega_p$] | `Z3long` $\vert\zeta\vert$ [$10^{-4}\,\omega_p$] | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | `Z3p-fixed` $\vert\zeta\vert$ [$10^{-4}\,\omega_p$] | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | `Zlong` $\vert\zeta\vert$ [$10^{-4}\,\omega_p$] | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] |
+|:---|---:|---:|---:|---:|---:|---:|
+| 1.5e4–3e4 | 4.14 | 7.19 ± 2.12 | 3.46 | 7.66 ± 1.60 | 5.44 | 5.22 ± 1.21 |
+| 3e4–6e4 | 4.57 | 9.74 ± 0.52 | – | – | 5.10 | 6.55 ± 1.10 |
+| 6e4–1e5 | 4.22 | 10.98 ± 0.42 | – | – | 5.21 | 6.31 ± 0.83 |
+| 1e5–1.5e5 | 4.47 | 9.93 ± 0.37 | – | – | 5.80 | 5.81 ± 0.22 |
+| 1.5e5–3e5 | 4.64 | 9.69 ± 0.27 | – | – | 5.24 | 6.39 ± 0.25 |
+<IPython.core.display.Markdown object>
+| quantity | 3D | 2D |
+|:---|---:|---:|
+| settled linewidth, `Z3long` late half [$\omega_p$] | 4.64e-4 |  |
+| linewidth of `Z3p-fixed`, late half [$\omega_p$] | 3.46e-4 |  |
+| fading exponent $a$ of `Z3long`, 3e4–3e5, 8 bins | +0.025 ± 0.039 |  |
+| $f_\infty$, sweep-like | 0.569 ± 0.079 | 0.567 ± 0.124 |
+| – from the cold points ($\Delta<0$) | 0.146 | 0.047 |
+| – from the hot points ($\Delta\ge0$) | 0.423 | 0.520 |
+| reference width of the scan $\zeta_{\rm ref}$ [$\omega_p$] | 4.64e-4 | 6.90e-4 |
+
+CELL 17 code
+c_3d, c_2d = pl.MODEL_COLORS['zak3d'], pl.MODEL_COLORS['zak2d']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.52))
+gs1 = GridSpec(20, 67, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:19])    # deposit histories
+ax2 = fig1.add_subplot(gs1[1:-1, 25:43])   # linewidth per window
+ax3 = fig1.add_subplot(gs1[1:-1, 48:66])   # detuning profiles
+
+# --- Left: sweeps ---
+for label, c, zorder in curves_sbt[:3] + [('Z3p', c_3d, 0.8)]:
+    s = {**sweeps_E2, **sweeps_E3}[label]
+    Delta, Q_in = block_xy(label, 'Q_in')
+    ax1.plot(Delta/1e-3, Q_in, c=c, lw=pl.LW_MAIN, zorder=zorder,
+             label=pl.MODEL_TEX[pl.model_key(s)].split()[0] + rf' \texttt{{{label}}}')
+ax1.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax1.set_xlim(-2, 2)
+ax1.set_xticks([-2, -1, 0, 1, 2])
+ax1.set_ylim(0, 0.8)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+ax1.set_xlabel(pl.TEX['Delta'].replace(r'[$\omega_p', r'[$10^{-3}\,\omega_p'))
+ax1.set_ylabel(pl.TEX['f'])
+handles, texts = ax1.get_legend_handles_labels()
+ax1.legend(handles[::-1], texts[::-1], loc='upper left', handletextpad=0.4,
+           handlelength=1.5)
+
+# --- Middle: linewidth per window ---
+for label, key, filled in [('Zlong', 'zak2d', True), ('Z3long', 'zak3d', True),
+                           ('Z3p-fixed', 'zak3d', False)]:
+    style = dict(**pl.model_style(key, points=True), mew=0.7, elinewidth=0.6, zorder=0.8,
+                 mfc=pl.MODEL_COLORS[key] if filled else 'w')
+    for (t_lo, t_hi), value in per_window[label].items():
+        t_mid = np.sqrt(t_lo*t_hi)*(1.12 if label == 'Z3p-fixed' else 1.0)
+        ax2.errorbar(t_mid, value['zeta']/1e-4, xerr=[[t_mid - t_lo], [t_hi - t_mid]], **style)
+    ax2.plot(np.nan, np.nan, **pl.model_style(key, points=True), mew=0.7,
+             mfc=pl.MODEL_COLORS[key] if filled else 'w',
+             label=pl.MODEL_TEX[key].split()[0] + rf' \texttt{{{label}}}')
+ax2.set_xscale('log')
+ax2.set_xlim(1e4, 4e5)
+ax2.set_xticks([1e4, 1e5])
+pl.log_minor_ticks(ax2, axis='x')
+ax2.set_ylim(3, 6.5)
+ax2.set_yticks([3, 4, 5, 6])
+ax2.set_xlabel(pl.TEX['t'])
+ax2.set_ylabel(r'$|\zeta|$ [$10^{-4}\,\omega_p$]')
+ax2.legend(loc='lower right', handletextpad=0.2)
+
+# --- Right: sweep-like detuning profiles ---
+xs = np.linspace(-22, 28, 300)*1e-4
+zeta_ref = scans[3]['zeta_ref']
+ax3.plot(xs/1e-4, scans[3]['P_linear_peak']/(1 + (xs/zeta_ref)**2)/1e-6, c='k', ls=pl.LS_REF,
+         lw=pl.LW_MAIN, zorder=0.4, label=r'linear, 3D $\zeta_{\rm ref}$')
+for ndim, c, zorder in [(2, c_2d, 0.6), (3, c_3d, 0.8)]:
+    profile = scans[ndim]['sweep']
+    Deltas = profile['x']*scans[ndim]['zeta_ref']/1e-4
+    ax3.errorbar(Deltas, profile['P']/1e-6, yerr=profile['P_err']/1e-6, c=c, lw=pl.LW_MAIN,
+                 ls=pl.BRANCH_LS['sweep'], marker=pl.MODEL_MARKERS[f'zak{ndim}d'], ms=pl.MS,
+                 elinewidth=0.6, zorder=zorder,
+                 label=rf'{ndim}D, $f_\infty={f_inf[ndim][0]:.2f}\pm{f_inf[ndim][1]:.2f}$')
+ax3.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax3.axhline(0, ls=':', c='k', lw=0.6, zorder=-30)
+ax3.set_xlim(-22, 28)
+ax3.set_xticks([-20, -10, 0, 10, 20])
+ax3.set_ylim(-4, 19)
+ax3.set_yticks([0, 5, 10, 15])
+ax3.set_xlabel(pl.TEX['Delta'].replace(r'[$\omega_p', r'[$10^{-4}\,\omega_p'))
+ax3.set_ylabel(pl.TEX['P_in_mean'].replace(r'[$\omega_p', r'[$10^{-6}\,\omega_p'))
+ax3.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+pl.savefig('05_three_dimensions')
+plt.show()
+plt.close()
+<Figure size 2844x913.998 with 3 Axes>
+
+CELL 18 code
+settled = [value['zeta'] for window, value in per_window['Z3long'].items()
+           if window[0] >= T_FADE[0]]
+W_EARLY = windows_E4[0]
+P_seed1 = per_window['Z3long'][W_EARLY]
+P_seed0 = per_window['Z3p-fixed'][W_EARLY]
+print(f'Result: the 3D line settles at |zeta| = {pl.sci(zeta_3d["Z3long"])} (late half; '
+      f'{pl.sci(min(settled))} to {pl.sci(max(settled))} per window from '
+      f'{pl.sci(T_FADE[0], strip=True)} on), above '
+      f'the {pl.sci(zeta_3d["Z3p-fixed"])} of the short run, which was still spinning up. Over '
+      f'{pl.sci(W_EARLY[0], strip=True)}-{pl.sci(W_EARLY[1], strip=True)} the two seeds absorb '
+      f'{P_seed1["P"]/1e-6:.1f} +- {P_seed1["P_err"]/1e-6:.1f} and {P_seed0["P"]/1e-6:.1f} +- '
+      f'{P_seed0["P_err"]/1e-6:.1f} e-6. The absorption does not fade over the decade '
+      f'covered: a = {a_3d:+.2f} +- {a_3d_err:.2f}. The slow-sweep limit is f_inf = '
+      f'{f_inf[3][0]:.2f} +- {f_inf[3][1]:.2f} in 3D against {f_inf[2][0]:.2f} +- '
+      f'{f_inf[2][1]:.2f} in 2D.')
+Result: the 3D line settles at |zeta| = 4.64e-4 (late half; 4.22e-4 to 4.64e-4 per window from 3e4 on), above the 3.46e-4 of the short run, which was still spinning up. Over 1.5e4-3e4 the two seeds absorb 7.2 +- 2.1 and 7.7 +- 1.6 e-6. The absorption does not fade over the decade covered: a = +0.03 +- 0.04. The slow-sweep limit is f_inf = 0.57 +- 0.08 in 3D against 0.57 +- 0.12 in 2D.
+
+
+CELL 19 markdown
+## E5. Seed scatter (`Zp*`, `Zh*`, `Zw3e-5-A6*`)
+
+Sweeps repeated with a different random seed of the initial noise, everything else equal: three seeds at $E_{\rm DP}=10^{-4}$ (`Zp`), three at $3\times10^{-4}$ (`Zh`), two at $3\times10^{-5}$ (`Zw3e-5-A6`). The scatter is the sample standard deviation of $f$ (`an.seed_stats`). The difference between two single runs scatters by $\sqrt2$ times that, which sets the size of a single-run difference that these data cannot resolve. The fixed-resonance runs that define $|\zeta|$ are single seeds, and so is every ES PIC run and the 3D sweep; in the figure the single-seed runs of E2 and E3 are drawn next to the seed group at the same point.
+
+CELL 20 code
+rows = []
+for E_DP, stats in seeds.items():
+    s0 = an.sweep_summary(stats['labels'][0])
+    stats['pair'] = np.sqrt(2)*stats['rel_std']
+    rows.append([', '.join(f'`{label}`' for label in stats['labels']), pl.sci(E_DP, strip=True),
+                 f'{s0["A"]:.1f}', ', '.join(f'{f:.3f}' for f in stats['f']),
+                 f'{stats["mean"]:.3f}', f'{stats["std"]:.3f}', f'{stats["rel_std"]:.1%}',
+                 f'{stats["n"]}', f'{stats["pair"]:.1%}'])
+headers = ['runs', r'$E_{\rm DP}$', '$A$', '$f$', 'mean', 'std (ddof = 1)', 'std/mean',
+           'seeds', r'$\sqrt{2}$ std/mean']
+display(pl.md_table(headers, rows))
+
+# Single-seed runs of this notebook against the three seeds at the same point
+singles = {'P1': P1, 'Z3p': Z3p}
+rows = [[f'`{label}`', pl.MODEL_TEX[pl.model_key(s)], f'{s["f"]:.3f}',
+         f'{s["f"]/Zp["f"] - 1:+.1%}', f'{s["f"]/stats_Zp["mean"] - 1:+.1%}',
+         f'{(s["f"] - stats_Zp["mean"])/stats_Zp["std"]:+.1f}'] for label, s in singles.items()]
+display(pl.md_table(['single-seed run', 'model', '$f$', 'against `Zp`',
+                     'against the mean of `Zp*`', 'in seed std'], rows))
+<IPython.core.display.Markdown object>
+| runs | $E_{\rm DP}$ | $A$ | $f$ | mean | std (ddof = 1) | std/mean | seeds | $\sqrt{2}$ std/mean |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zw3e-5-A6`, `Zw3e-5-A6-s1` | 3e-5 | 5.6 | 0.706, 0.698 | 0.702 | 0.006 | 0.8% | 2 | 1.2% |
+| `Zp`, `Zp-s1`, `Zp-s2` | 1e-4 | 4.9 | 0.716, 0.687, 0.632 | 0.678 | 0.042 | 6.3% | 3 | 8.8% |
+| `Zh`, `Zh-s1`, `Zh-s2` | 3e-4 | 12.6 | 0.632, 0.659, 0.526 | 0.605 | 0.070 | 11.6% | 3 | 16.4% |
+<IPython.core.display.Markdown object>
+| single-seed run | model | $f$ | against `Zp` | against the mean of `Zp*` | in seed std |
+|:---|---:|---:|---:|---:|---:|
+| `P1` | ES PIC | 0.604 | -15.7% | -11.0% | -1.8 |
+| `Z3p` | 3D Zakharov | 0.614 | -14.3% | -9.5% | -1.5 |
+
+CELL 21 code
+groups_sbt = list(seeds.items())
+shades = pl.color_shades(pl.MODEL_COLORS['zak2d'], 3, lightest_alpha=0.4)  # one per seed
+fig1, ax1 = plt.subplots(figsize=(3.9, 3.9/1.61803398875*1.1))
+for i in range(len(groups_sbt)):
+    E_DP, stats = groups_sbt[i]
+    for j in range(stats['n']):
+        ax1.plot(i - 0.12 + 0.12*j, stats['f'][j], c=shades[j],
+                 marker=pl.MODEL_MARKERS['zak2d'], ms=1.4*pl.MS, mec='k', mew=0.4, ls='none',
+                 zorder=0.8)
+    ax1.errorbar(i + 0.3, stats['mean'], yerr=stats['std'], c='k', marker='_', ms=5,
+                 elinewidth=0.8, capsize=2, capthick=0.8, zorder=0.7)
+i_twin = [E_DP for E_DP, stats in groups_sbt].index(Zp['E_DP'])  # group of their twin Zp
+for j, (label, s) in enumerate(singles.items()):
+    key = pl.model_key(s)
+    ax1.plot(i_twin - 0.3 - 0.14*j, s['f'], **pl.model_style(key, points=True), mew=0.7,
+             zorder=0.8)
+    ax1.plot(np.nan, np.nan, **pl.model_style(key, points=True), mew=0.7,
+             label=pl.MODEL_TEX[key] + rf' \texttt{{{label}}}, single seed')
+for j in range(3):
+    ax1.plot(np.nan, np.nan, c=shades[j], marker=pl.MODEL_MARKERS['zak2d'], ms=1.4*pl.MS,
+             mec='k', mew=0.4, ls='none', label=pl.MODEL_TEX['zak2d'] + rf', seed {j}')
+ax1.errorbar(np.nan, np.nan, yerr=np.nan, c='k', marker='_', ms=5, elinewidth=0.8, capsize=2,
+             capthick=0.8, ls='none', label=r'mean $\pm$ std of the seeds')
+ax1.set_xlim(-0.6, len(groups_sbt) - 0.4)
+ax1.set_xticks(range(len(groups_sbt)))
+ax1.set_xticklabels(['$' + pl.DRIVE_TEX[pl.nearest_drive(E_DP)] + '$'
+                     for E_DP, stats in groups_sbt])
+ax1.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+ax1.set_ylim(0.45, 1.0)
+ax1.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+ax1.set_xlabel(pl.TEX['E_DP'])
+ax1.set_ylabel(pl.TEX['f'])
+ax1.legend(loc='upper left', handletextpad=0.4, ncol=1)
+pl.savefig('05_seed_scatter')
+plt.show()
+plt.close()
+<Figure size 1404x954.492 with 1 Axes>
+
+CELL 22 code
+three = [stats for stats in seeds.values() if stats['n'] >= 3]
+two = [stats for stats in seeds.values() if stats['n'] < 3]
+print('Result: the seed scatter of f is '
+      + ' and '.join(f'{stats["rel_std"]:.0%} ({stats["n"]} seeds, {stats["labels"][0]})'
+                     for stats in three)
+      + '; '
+      + ', '.join(f'the {stats["n"]} seeds of {stats["labels"][0]} differ by only '
+                  f'{np.ptp(stats["f"])/stats["mean"]:.1%}' for stats in two)
+      + f', which two runs cannot distinguish from luck. A difference between two single runs '
+      f'therefore scatters by {min(s["pair"] for s in three):.0%} to '
+      f'{max(s["pair"] for s in three):.0%} (one sigma): the differences of '
+      + ' and '.join(f'{s["f"]/Zp["f"] - 1:+.0%} ({label})' for label, s in singles.items())
+      + ' found above are not resolved individually. ES PIC and 3D runs are single-seed.')
+Result: the seed scatter of f is 6% (3 seeds, Zp) and 12% (3 seeds, Zh); the 2 seeds of Zw3e-5-A6 differ by only 1.2%, which two runs cannot distinguish from luck. A difference between two single runs therefore scatters by 9% to 16% (one sigma): the differences of -16% (P1) and -14% (Z3p) found above are not resolved individually. ES PIC and 3D runs are single-seed.
+
+
+CELL 23 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, sections 3.2–3.4 and 6). A value "matches" when it rounds to the number quoted in the note.
+
+CELL 24 code
+# Values quoted in the note, as text, used only for this table
+NOTE = {
+    'E1_f': {'Zw3e-5-A6': '0.706', 'Zs-nus0.25': '0.558', 'Zs-nus1': '0.747',
+             'Zs-kc0.125': '0.696', 'Zs-kc0.5': '0.650', 'Zs-Gc2': '0.675', 'Zs-Gc8': '0.744',
+             'Zs-Ti0.3': '0.553'},
+    'E1_A_Ti': '8.1', 'E1_budget_kc_percent': '4',
+    'E2_f': {'P1': '0.604', 'Zp': '0.716'},
+    'E2_history': {'P1': ('0.002', '0.010', '0.189', '0.527', '0.602'),
+                   'Zp': ('0.002', '0.003', '0.205', '0.618', '0.714')},
+    'E2_peak': {'P1': '0.016', 'Zp': '0.179'}, 'E2_gap_percent': '16',
+    'E2_heating': ('0.046', '5'), 'E2_zeta': {'P1': '6.98e-4', 'Zp': '6.93e-4'},
+    'E3_f': '0.614', 'E3_history': ('0.231', '0.601', '0.613'), 'E3_peak': '0.21',
+    'E3_A': '4.6', 'E3_A_spinning': '3.5',
+    'E4_zeta': '4.6e-4', 'E4_zeta_short': '3.46e-4', 'E4_a': ('0.03', '0.04'),
+    'E4_P': ('7.2', '7.7'), 'E4_f_inf': ('0.57', '0.08'), 'E4_shares': ('0.15', '0.42'),
+    'E5_f': {1e-4: ('0.716', '0.687', '0.632'), 3e-4: ('0.632', '0.659', '0.526'),
+             3e-5: ('0.706', '0.698')},
+    'E5_rel_percent': {1e-4: '6', 3e-4: '12'},
+}
+note = NOTE
+f_E1 = [sweeps_E1[label]['f'] for label in note['E1_f']]
+history = {label: an.deposit_history(label, 1.0, DELTAS) for label in ('P1', 'Zp', 'Z3p')}
+gap = 100*(1 - P1['f']/Zp['f'])
+zeta_E2 = [P1['zeta'], Zp['zeta']]
+
+rows = [
+    ['E1', '$f$ of the default and the seven variants', ', '.join(f'{f:.3f}' for f in f_E1),
+     ', '.join(note['E1_f'].values()), pl.compare(f_E1, list(note['E1_f'].values()), 'deposit')],
+    ['E1', '$A$ of `Zs-Ti0.3`', f'{sweeps_E1["Zs-Ti0.3"]["A"]:.2f}', note['E1_A_Ti'],
+     pl.compare([sweeps_E1['Zs-Ti0.3']['A']], [note['E1_A_Ti']], 'A')],
+    ['E1', r'budget error of `Zs-kc0.5` [% of $Q_{\rm in}$]',
+     f'{100*abs(sweeps_E1["Zs-kc0.5"]["budget_rel"]):.1f}', note['E1_budget_kc_percent'],
+     pl.compare([100*abs(sweeps_E1['Zs-kc0.5']['budget_rel'])], [note['E1_budget_kc_percent']],
+                'budget')],
+    ['E2', '$f$ of `P1`, `Zp`', f'{P1["f"]:.3f}, {Zp["f"]:.3f}',
+     ', '.join(note['E2_f'].values()),
+     pl.compare([P1['f'], Zp['f']], list(note['E2_f'].values()), 'deposit')],
+    ['E2', r'history of `P1` at $\Delta=-1.6,-0.8,0,0.8,1.6\times10^{-3}$',
+     ', '.join(f'{h:.3f}' for h in history['P1']), ', '.join(note['E2_history']['P1']),
+     pl.compare(history['P1'], note['E2_history']['P1'], 'history')],
+    ['E2', 'history of `Zp`, same detunings', ', '.join(f'{h:.3f}' for h in history['Zp']),
+     ', '.join(note['E2_history']['Zp']),
+     pl.compare(history['Zp'], note['E2_history']['Zp'], 'history')],
+    ['E2', r'max $W_0/Q_{\rm lin}$ of `P1`, `Zp`',
+     f'{P1["peak_pump"]:.3f}, {Zp["peak_pump"]:.3f}', ', '.join(note['E2_peak'].values()),
+     pl.compare([P1['peak_pump'], Zp['peak_pump']], list(note['E2_peak'].values()), 'pump')],
+    ['E2', '`P1` below `Zp` [%]', f'{gap:.1f}', note['E2_gap_percent'],
+     pl.compare([gap], [note['E2_gap_percent']], 'gap')],
+    ['E2', r'numerical heating of `P1` [$W_*$], [% of $Q_{\rm in}$]',
+     f'{run_P1["budget_err"][-1]:.3f}, {100*P1["budget_rel"]:.1f}',
+     ', '.join(note['E2_heating']),
+     pl.compare([run_P1['budget_err'][-1], 100*P1['budget_rel']], note['E2_heating'],
+                f'last digit only: the heating is {run_P1["budget_err"][-1]:.4f} W_*')],
+    ['E2', r'$\vert\zeta\vert$ behind $A$: `P1`, `Zp`', ', '.join(pl.sci(z) for z in zeta_E2),
+     ', '.join(note['E2_zeta'].values()),
+     pl.compare(zeta_E2, list(note['E2_zeta'].values()),
+                f'the note used the box-1024 run Z1a over 1.5e4-3e4 for Zp; the fixed run on '
+                f'its own grid (Zlong, late half) gives A = {Zp["A"]:.1f} instead of '
+                f'{max(alt["A"] for alt in Zp["alternatives"]):.1f}; f is unaffected')],
+    ['E3', '$f$ of `Z3p`', f'{Z3p["f"]:.3f}', note['E3_f'],
+     pl.compare([Z3p['f']], [note['E3_f']], 'deposit')],
+    ['E3', r'history of `Z3p` at $\Delta=0,0.8,1.6\times10^{-3}$',
+     ', '.join(f'{h:.3f}' for h in history['Z3p'][2:]), ', '.join(note['E3_history']),
+     pl.compare(history['Z3p'][2:], note['E3_history'], 'history')],
+    ['E3', r'max $W_0/Q_{\rm lin}$ of `Z3p`', f'{Z3p["peak_pump"]:.3f}', note['E3_peak'],
+     pl.compare([Z3p['peak_pump']], [note['E3_peak']], 'pump')],
+    ['E3', '$A$ of `Z3p`: settled linewidth; spinning-up linewidth',
+     f'{Z3p["A"]:.2f}; {Z3p["alternatives"][0]["A"]:.2f}',
+     f'{note["E3_A"]}; {note["E3_A_spinning"]}',
+     pl.compare([Z3p['A'], Z3p['alternatives'][0]['A']], [note['E3_A'], note['E3_A_spinning']],
+                'A')],
+    ['E4', r'$\vert\zeta\vert$ of `Z3long`; of `Z3p-fixed`',
+     f'{pl.sci(zeta_3d["Z3long"])}; {pl.sci(zeta_3d["Z3p-fixed"])}',
+     f'{note["E4_zeta"]}; {note["E4_zeta_short"]}',
+     pl.compare([zeta_3d['Z3long'], zeta_3d['Z3p-fixed']],
+                [note['E4_zeta'], note['E4_zeta_short']], 'linewidth')],
+    ['E4', 'fading exponent $a$ of `Z3long`', f'{a_3d:+.3f} ± {a_3d_err:.3f}',
+     '+' + ' ± '.join(note['E4_a']),
+     pl.compare([a_3d, a_3d_err], note['E4_a'], 'binning of the fit')],
+    ['E4', r'$\langle P_{\rm in}\rangle$ [$10^{-6}$] over 1.5e4–3e4: seed 1, seed 0',
+     f'{P_seed1["P"]/1e-6:.1f}, {P_seed0["P"]/1e-6:.1f}', ', '.join(note['E4_P']),
+     pl.compare([P_seed1['P']/1e-6, P_seed0['P']/1e-6], note['E4_P'], 'power')],
+    ['E4', r'3D $f_\infty$, sweep-like', f'{f_inf[3][0]:.3f} ± {f_inf[3][1]:.3f}',
+     ' ± '.join(note['E4_f_inf']), pl.compare(f_inf[3], note['E4_f_inf'], 'limit')],
+    ['E4', r'3D $f_\infty$: cold share, hot share', f'{shares[3][0]:.3f}, {shares[3][1]:.3f}',
+     ', '.join(note['E4_shares']), pl.compare(shares[3], note['E4_shares'], 'shares')],
+]
+for E_DP, stats in seeds.items():
+    rows.append(['E5', '$f$ of ' + ', '.join(f'`{label}`' for label in stats['labels']),
+                 ', '.join(f'{f:.3f}' for f in stats['f']), ', '.join(note['E5_f'][E_DP]),
+                 pl.compare(stats['f'], note['E5_f'][E_DP], 'deposit')])
+    if E_DP in note['E5_rel_percent']:
+        rows.append(['E5', f'seed scatter of `{stats["labels"][0]}*` [%]',
+                     f'{100*stats["rel_std"]:.1f}', note['E5_rel_percent'][E_DP],
+                     pl.compare([100*stats['rel_std']], [note['E5_rel_percent'][E_DP]],
+                                'scatter')])
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows,
+                    align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| E1 | $f$ of the default and the seven variants | 0.706, 0.558, 0.747, 0.696, 0.650, 0.675, 0.744, 0.553 | 0.706, 0.558, 0.747, 0.696, 0.650, 0.675, 0.744, 0.553 | matches |
+| E1 | $A$ of `Zs-Ti0.3` | 8.09 | 8.1 | matches |
+| E1 | budget error of `Zs-kc0.5` [% of $Q_{\rm in}$] | 4.3 | 4 | matches |
+| E2 | $f$ of `P1`, `Zp` | 0.604, 0.716 | 0.604, 0.716 | matches |
+| E2 | history of `P1` at $\Delta=-1.6,-0.8,0,0.8,1.6\times10^{-3}$ | 0.002, 0.010, 0.189, 0.527, 0.602 | 0.002, 0.010, 0.189, 0.527, 0.602 | matches |
+| E2 | history of `Zp`, same detunings | 0.002, 0.003, 0.205, 0.618, 0.714 | 0.002, 0.003, 0.205, 0.618, 0.714 | matches |
+| E2 | max $W_0/Q_{\rm lin}$ of `P1`, `Zp` | 0.016, 0.179 | 0.016, 0.179 | matches |
+| E2 | `P1` below `Zp` [%] | 15.7 | 16 | matches |
+| E2 | numerical heating of `P1` [$W_*$], [% of $Q_{\rm in}$] | 0.047, 4.9 | 0.046, 5 | differs: last digit only: the heating is 0.0466 W_* |
+| E2 | $\vert\zeta\vert$ behind $A$: `P1`, `Zp` | 6.98e-4, 4.94e-4 | 6.98e-4, 6.93e-4 | differs: the note used the box-1024 run Z1a over 1.5e4-3e4 for Zp; the fixed run on its own grid (Zlong, late half) gives A = 4.9 instead of 6.9; f is unaffected |
+| E3 | $f$ of `Z3p` | 0.614 | 0.614 | matches |
+| E3 | history of `Z3p` at $\Delta=0,0.8,1.6\times10^{-3}$ | 0.231, 0.601, 0.613 | 0.231, 0.601, 0.613 | matches |
+| E3 | max $W_0/Q_{\rm lin}$ of `Z3p` | 0.211 | 0.21 | matches |
+| E3 | $A$ of `Z3p`: settled linewidth; spinning-up linewidth | 4.64; 3.46 | 4.6; 3.5 | matches |
+| E4 | $\vert\zeta\vert$ of `Z3long`; of `Z3p-fixed` | 4.64e-4; 3.46e-4 | 4.6e-4; 3.46e-4 | matches |
+| E4 | fading exponent $a$ of `Z3long` | +0.025 ± 0.039 | +0.03 ± 0.04 | matches |
+| E4 | $\langle P_{\rm in}\rangle$ [$10^{-6}$] over 1.5e4–3e4: seed 1, seed 0 | 7.2, 7.7 | 7.2, 7.7 | matches |
+| E4 | 3D $f_\infty$, sweep-like | 0.569 ± 0.079 | 0.57 ± 0.08 | matches |
+| E4 | 3D $f_\infty$: cold share, hot share | 0.146, 0.423 | 0.15, 0.42 | matches |
+| E5 | $f$ of `Zw3e-5-A6`, `Zw3e-5-A6-s1` | 0.706, 0.698 | 0.706, 0.698 | matches |
+| E5 | $f$ of `Zp`, `Zp-s1`, `Zp-s2` | 0.716, 0.687, 0.632 | 0.716, 0.687, 0.632 | matches |
+| E5 | seed scatter of `Zp*` [%] | 6.3 | 6 | matches |
+| E5 | $f$ of `Zh`, `Zh-s1`, `Zh-s2` | 0.632, 0.659, 0.526 | 0.632, 0.659, 0.526 | matches |
+| E5 | seed scatter of `Zh*` [%] | 11.6 | 12 | matches |

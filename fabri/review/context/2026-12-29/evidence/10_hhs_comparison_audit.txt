@@ -1,0 +1,807 @@
+
+CELL 0 markdown
+# 10. Comparison with Hook, Huang & Shalaby (class J)
+
+Hook, Huang & Shalaby (arXiv:2510.13956, "HHS") simulated the dark-photon drive in a 1D1V
+relativistic PIC code in two sets of runs: at fixed resonance (their Fig. 2, at
+$v_q/v_{\rm th}=3\times10^{-2}$ and $10^{-3}$) and in a fast, strong-drive sweep through resonance
+(their Fig. 3, at $v_q/v_{\rm th}=1$ and $0.1$), where they find that the swept transfer
+"completely disappears". This notebook puts both next to our codes, and the two sets fare
+differently. Entity, a relativistic electromagnetic PIC code run 1D1V with HHS's parameters,
+reproduces their fixed-resonance runs qualitatively (J1), which establishes the Entity runs as a
+faithful copy of their setup. Their swept run at $v_q/v_{\rm th}=1$ also reproduces
+qualitatively (J3): read numerically from their own figure, their electrons jump to about a
+hundred thermal energies early on, and their statement that the electron kinetic energy "is not
+even changed by a factor of 2" describes the change across the crossing, which Entity also finds
+small, with about four times more total heating. Their swept run at $v_q/v_{\rm th}=0.1$ does
+not reproduce: the codes agree up to $\omega_pt=3000$, after which Entity keeps absorbing and HHS
+do not (J3, unexplained). Our non-relativistic electrostatic PIC code (ES PIC) runs their swept
+case at their drive, in quasi-1D and in 2D (J2). The two codes are compared in the swept case at
+both of HHS's drives and with both readings of their frequency ramp; comparing Entity at two
+initial temperatures separates the relativistic effects from the rest.
+
+| Check | What is run | Runs |
+|---|---|---|
+| J1 | Fixed resonance, HHS Fig. 2 (fast and slow cases): Entity against HHS's curves | `fast_hhs`, `slow_s` (Entity); `hhs_fig2_*_corrected` |
+| J2 | HHS's swept case (Fig. 3) at $v_q/v_{\rm th}=0.1$ with the ramp as written: ES PIC quasi-1D (quiet and noisy) and 2D | `HHS1D`, `HHS1D-noise`, `HHS2D` |
+| J3 | The ramp as HHS ran it, and relativity: Entity and ES PIC at $v_q/v_{\rm th}=1$ (both ramps) and $0.1$ (literal ramp, two temperatures); Entity against HHS's own swept-case figures, read from their vector paths; HHS's ion-sound shutoff against the pre-recombination plasma | `lz1p0_s`, `lz1p0n`, `lzT3`, `lzT4` (Entity); `HHSv1`, `HHSv1-n`, `HHS1D-noise-n`; `LZ3e-2_highNpc.pdf`, `LZ3e-3_highNpc.pdf` (HHS); `prerecomb_estimates` |
+
+Units. ES PIC: times in $1/\omega_p$, energies in $W_*=n_0T_0/2$, $Q_{\rm lin}=\pi E_{\rm DP}^2/(2\dot\omega)$ with $E_{\rm DP}=v_q/v_{\rm th}$. Entity (data in `../data/hhs_comparison`, see its `README.md`): energies per particle in $m_ec^2$, $\omega_p=1$; in 1V the initial thermal energy per particle is $T_0/2$, so $W_*$ per particle is $T_0/2$ and $Q_{\rm lin}=\frac{\pi(v_q/v_{\rm th})^2}{2\dot\omega}\frac{T_0}2$ per particle. The Entity deposit is the change of $T^{00}_e-1$, $T^{00}_i-1836$ and $E_1^2/2$. The quasi-1D ES PIC boxes carry about $1\,W_*$ of inert kinetic energy along $y$ in each species, which is subtracted where the heating is given.
+
+Output: `10_fixed_resonance`, `10_es_sweeps`, `10_swept_case`, `10_swept_against_hhs` (in
+`../figures`, as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import re
+import subprocess
+import sys
+import tempfile
+import zlib
+from pathlib import Path
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import Image, display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+import prerecomb_estimates as pe
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 markdown
+## Parameters and helpers
+
+The Entity runs are read by `an.load_entity` from their decks (`.toml`: $T_0$, the drive amplitude
+$A_0=v_q/c$, the ramp) and their energy tables. HHS's ramp and the sentence quoted in J3 are taken from their
+paper (`HHS_RAMP`, `HHS_QUOTE`, `ION_SOUND_TE_TI`); they are not computed here. HHS's
+swept-case curves are read from the vector paths of their figures (`hhs_lz_curves`).
+
+CELL 3 code
+# ---- configuration --------------------------------------------------
+HHS_DIR = an.HHS_DIR                # Entity runs, HHS curves and figures (an.load_entity)
+ENTITY_FIXED = {'fast': 'fast_hhs', 'slow': 'slow_s'}               # J1, Entity
+HHS_FIG2 = {'fast': 'hhs_fig2_fast_corrected', 'slow': 'hhs_fig2_slow_corrected'}
+T_CMP = {'fast': (1000.0, 5000.0), 'slow': (2500.0, 5000.0)}   # J1 comparison windows [1/omega_p]
+ES_J2 = ('HHS1D', 'HHS1D-noise', 'HHS2D')          # ES PIC, v_q/v_th = 0.1, ramp as written
+SWEPT_J3 = [(1.0, 'as written', ('lz1p0_s',), ('HHSv1',)),     # (v_q/v_th, ramp, Entity, ES)
+            (1.0, 'literal', ('lz1p0n',), ('HHSv1-n',)),
+            (0.1, 'literal', ('lzT3', 'lzT4'), ('HHS1D-noise-n',))]
+N_THIN_ES = 20                     # plot every N_THIN_ES-th row of the ES PIC tables
+
+# Quoted from HHS (arXiv:2510.13956), not computed here
+T0_HHS = 1e-3                      # their T_e = T_i [m_e c^2]; sets v_th = 0.032 c
+HHS_RAMP = (0.8, 0.1, 5000.0)      # omega(t) = 0.8 omega_p + 0.1 omega_p t/5000 (their App. A)
+HHS_QUOTE = 'the kinetic energy of the electrons is not even changed by a factor of 2'
+ION_SOUND_TE_TI = 30.0            # HHS: ion sound undamped (lasting shutoff) for T_e/T_i > 30
+
+# HHS's swept-case figures (literal ramp, T0 = 1e-3) and the Entity run at the same point
+HHS_LZ = {1.0: ('LZ3e-2_highNpc.pdf', 'lz1p0n'), 0.1: ('LZ3e-3_highNpc.pdf', 'lzT3')}
+HHS_LZ_T_MAX = 1e4                 # x range of their figures [1/omega_p] (labelled at 0.1)
+HHS_LZ_YTICKS = (1e-5, 1e-3, 1e-1, 1e1)   # left-axis decades at their grid lines
+HHS_LZ_COLORS = {'electrons': (0.0, 0.0, 0.0), 'field': (1.0, 0.0, 0.0),
+                 'linear': (0.75, 0.0, 0.75)}   # solid curves: stroke colours in the PDF
+T_MARKS = (1000.0, 3000.0, 4000.0, 6000.0, 9950.0)   # comparison times [1/omega_p]
+T_AGREE = 3000.0                  # v = 0.1: last time at which the codes agree
+T_ACROSS = (4000.0, 6000.0)       # window across the crossing (literal ramp: 5000)
+DT_MARK = 50.0                    # half-width of the median window at each time
+SHIFT_1V = 0.75                   # Langmuir shift per unit Delta T/m_e c^2 in 1V (5/4 in 3V)
+
+
+def es_summary(label):
+    """ES PIC sweep: f, the electron and ion kinetic energies over their initial values (the
+    inert y energy of quasi-1D boxes removed) and the largest rms electron speed along x in
+    units of c at HHS's temperature."""
+    run = an.load_run(label)
+    thin = 'Ny' in run['pars']
+    inert_e, inert_i = (1.0, run['pars']['Ti/Te']) if thin else (0.0, 0.0)
+    K_e, K_i = run['K_e'] - inert_e, run['K_i'] - inert_i
+    v_rms_x = np.sqrt(K_e.max()*T0_HHS) if thin else np.sqrt(K_e.max()/2*T0_HHS)
+    return {'run': run, 'box': 'quasi-1D' if thin else '2D', 'f': an.deposit_fraction(run),
+            'heat_e': K_e[-1]/K_e[0], 'heat_i': K_i[-1]/K_i[0], 'K_e': K_e,
+            'v_max_c': v_rms_x, 'budget_rel': run['budget_err'][-1]/run['Q_in'][-1],
+            'peak_pump': an.peak_pump(run), 'Q_lin': an.Q_lin(run['E_DP'], run['wdot'])}
+
+
+def hhs_lz_curves(name):
+    """Curves of one HHS Landau-Zener figure, read from the vector paths of its PDF.
+
+    Returns the electron energy gain, the field energy and the linear theory, each as
+    (omega_p t, energy per particle [m_e c^2]), and their thermal level [m_e c^2] (grey dotted).
+    The x axis spans HHS_LZ_T_MAX; the left-axis grid lines carry the decades HHS_LZ_YTICKS.
+    """
+    raw = (an.HHS_DIR/name).read_bytes()
+    stream = re.search(rb'stream\r?\n(.*?)\r?\nendstream', raw, re.S).group(1)
+    paths = []
+    for block in zlib.decompress(stream).decode('latin1').split('\nQ '):
+        xy = np.array(re.findall(r'^(-?[\d.]+) (-?[\d.]+) [ml]$', block, re.M), dtype=float)
+        if xy.size == 0:
+            continue
+        rgb = re.search(r'([\d.]+) ([\d.]+) ([\d.]+)\s+RG', block)
+        gray = re.search(r'([\d.]+)\s+G\b', block)
+        if rgb:
+            color = tuple(float(c) for c in rgb.groups())
+        else:
+            color = (float(gray.group(1)),)*3 if gray else None
+        dash = re.search(r'\[ ([\d.]+) [\d.]+ \] 0 d', block)
+        paths.append({'color': color, 'dash': dash.group(1) if dash else None, 'xy': xy})
+
+    # --- Axes: the black frame gives the x range, the left-axis grid lines the decades ---
+    frame = next(p['xy'] for p in paths if p['color'] == (0.0, 0.0, 0.0) and len(p['xy']) == 8)
+    x0, x1 = frame[:, 0].min(), frame[:, 0].max()
+    first_curve = next(i for i, p in enumerate(paths) if len(p['xy']) > 100)
+    grid_y = np.sort([p['xy'][0, 1] for p in paths[:first_curve]
+                      if p['color'] == (0.8, 0.8, 0.8) and np.ptp(p['xy'][:, 1]) == 0])
+    if len(grid_y) != len(HHS_LZ_YTICKS) or np.ptp(np.diff(grid_y)) > 0.01:
+        raise ValueError(f'{name}: left-axis grid lines at {grid_y}; expected '
+                         f'{len(HHS_LZ_YTICKS)} evenly spaced')
+    decades_per_pt = np.log10(HHS_LZ_YTICKS[1]/HHS_LZ_YTICKS[0])/np.diff(grid_y)[0]
+
+    def energy(y):
+        return HHS_LZ_YTICKS[0]*10**((y - grid_y[0])*decades_per_pt)
+
+    curves = {}
+    for quantity, rgb in HHS_LZ_COLORS.items():
+        xy = max((p['xy'] for p in paths if p['color'] == rgb and p['dash'] is None
+                  and len(p['xy']) > 100), key=len)
+        order = np.argsort(xy[:, 0], kind='stable')
+        curves[quantity] = ((xy[order, 0] - x0)/(x1 - x0)*HHS_LZ_T_MAX, energy(xy[order, 1]))
+    dotted = next(p['xy'] for p in paths if p['dash'] == '1')
+    curves['thermal'] = float(energy(dotted[0, 1]))
+    return curves
+
+
+def median_at(ts, Es, t, width=DT_MARK):
+    """Median of a curve over |t' - t| <= width (smooths the PIC noise and the digitised
+    steps alike)."""
+    inside = np.abs(ts - t) <= width
+    if not inside.any():
+        raise ValueError(f'no point within {width} of t = {t}')
+    return float(np.median(Es[inside]))
+
+CELL 4 markdown
+## J1. Fixed resonance: Entity reproduces HHS Fig. 2
+
+This set of HHS's runs reproduces. In one dimension, at fixed resonance and these drives, the
+coherent field saturates and the absorption then slows to a crawl, as HHS describe; against
+their curves as published, Entity puts somewhat less energy into the electrons and ions (the
+$k\neq0$ channels), and with the factor $1/2$ below applied the two agree closely.
+
+HHS's Fig. 2 shows, at fixed resonance, the energy of the field and the energy gained by the
+electrons and by the ions, for a fast case ($v_q/v_{\rm th}=3.16\times10^{-2}$) and a slow case
+($v_q/v_{\rm th}=10^{-3}$). Their curves were taken from the vector paths of the published figure;
+the electron and ion curves are halved (`_corrected`), because the published ones are twice
+their own thermal energy (see the data README). The table compares Entity with these curves:
+the geometric mean of the ratio Entity/HHS over the window `T_CMP` (after the onset of the
+nonlinear phase), and for the electrons and ions also its range there. The ratio of the squared
+drive amplitudes, Entity over HHS's actual one, is the ratio the energies should carry where they
+scale with the drive.
+
+CELL 5 code
+fixed = {case: an.load_entity(name) for case, name in ENTITY_FIXED.items()}
+hhs = {}
+for case, name in HHS_FIG2.items():
+    with np.load(HHS_DIR/f'{name}.npz') as data:
+        hhs[case] = {key: np.array(data[key]) for key in data.files if key != 'note'}
+
+QUANTITIES = {'field': ('eps_E', 't_E0', 'E0'), 'electrons': ('dKE_e', 't_e', 'dE_e'),
+              'ions': ('dKE_i', 't_i', 'dE_i')}
+stats_J1 = {}
+rows = []
+for case, run in fixed.items():
+    t_lo, t_hi = T_CMP[case]
+    drive_ratio = (run['A0']/float(hhs[case]['A0_actual'][0]))**2
+    for quantity, (key, t_key, h_key) in QUANTITIES.items():
+        ts, hs = hhs[case][t_key], hhs[case][h_key]
+        inside = (ts >= t_lo) & (ts <= t_hi) & (hs > 0)
+        ratios = np.interp(ts[inside], run['t'], run[key])/hs[inside]
+        geo = np.exp(np.mean(np.log(ratios)))
+        stats_J1[(case, quantity)] = {'geo': geo, 'min': ratios.min(), 'max': ratios.max(),
+                                      'n': inside.sum()}
+        rows.append((case, f'{run["v"]:.3g}', f'{drive_ratio:.2f}', quantity, f'{inside.sum()}',
+                     f'**{geo:.2f}**',
+                     '–' if quantity == 'field' else f'{ratios.min():.2f}–{ratios.max():.2f}'))
+headers = ['case', r'$v_q/v_{\rm th}$ (Entity)', r'$(A_0/A_{0,\rm HHS})^2$', 'quantity',
+           'HHS points', 'Entity / HHS (geometric mean)', 'Entity / HHS (range)']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| case | $v_q/v_{\rm th}$ (Entity) | $(A_0/A_{0,\rm HHS})^2$ | quantity | HHS points | Entity / HHS (geometric mean) | Entity / HHS (range) |
+|:---|---:|---:|---:|---:|---:|---:|
+| fast | 0.0316 | 1.00 | field | 1580 | **1.92** | – |
+| fast | 0.0316 | 1.00 | electrons | 67 | **1.25** | 1.18–1.40 |
+| fast | 0.0316 | 1.00 | ions | 35 | **0.88** | 0.78–0.97 |
+| slow | 0.001 | 1.11 | field | 122 | **0.92** | – |
+| slow | 0.001 | 1.11 | electrons | 89 | **1.19** | 1.11–1.31 |
+| slow | 0.001 | 1.11 | ions | 7 | **1.28** | 1.26–1.31 |
+
+CELL 6 markdown
+The figure shows Entity (solid) against HHS's curves (dashed, energies halved): the field
+energy (red), the energy gained by the electrons (black) and by the ions (blue), and HHS's linear
+growth (purple), for the fast (left) and the slow case (right).
+
+CELL 7 code
+COLORS_J1 = {'field': 'tab:red', 'electrons': 'k', 'ions': 'tab:blue'}
+fs_text = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+axes = {'fast': fig1.add_subplot(gs1[1:-1, 0:20]), 'slow': fig1.add_subplot(gs1[1:-1, 23:43])}
+ylims = {'fast': (1e-7, 1), 'slow': (1e-7, 1e-2)}
+
+for case, ax in axes.items():
+    run, curves = fixed[case], hhs[case]
+    keep = run['t'] <= 5000
+    for quantity, (key, t_key, h_key) in QUANTITIES.items():
+        c = COLORS_J1[quantity]
+        ax.plot(run['t'][keep], run[key][keep], c=c, lw=pl.LW_THIN if quantity == 'field'
+                else pl.LW_MAIN, zorder=0.7)
+        ax.plot(curves[t_key], curves[h_key], c=c, ls='--', lw=pl.LW_MAIN, zorder=0.8)
+    ax.plot(curves['t_lin'], curves['lin'], c='tab:purple', lw=pl.LW_THIN, zorder=0.6)
+    ax.set_yscale('log')
+    ax.set_xlim(0, 5000)
+    ax.set_xticks([0, 1000, 2000, 3000, 4000, 5000])
+    ax.set_ylim(*ylims[case])
+    ax.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel(pl.TEX['t'])
+    ax.set_title(r'$v_q/v_{\rm th}=' + pl.tex_sci(fixed[case]['v'], 3) + '$', fontsize=8)
+axes['fast'].set_yticks([1e-7, 1e-5, 1e-3, 1e-1])
+axes['slow'].set_yticks([1e-7, 1e-5, 1e-3])
+axes['fast'].set_ylabel(r'$\Delta E$ per particle [$m_ec^2$]')
+
+ax = axes['fast']
+for quantity, c in COLORS_J1.items():
+    ax.plot(np.nan, np.nan, c=c, lw=pl.LW_MAIN, label=quantity)
+ax.plot(np.nan, np.nan, c='0.4', lw=pl.LW_MAIN, label=r'Entity')
+ax.plot(np.nan, np.nan, c='0.4', ls='--', lw=pl.LW_MAIN, label=r'HHS (energies halved)')
+ax.plot(np.nan, np.nan, c='tab:purple', lw=pl.LW_THIN, label=r'HHS, linear')
+ax.legend(loc='lower right', ncol=2, handletextpad=0.3, handlelength=2.2, columnspacing=0.8)
+
+pl.savefig('10_fixed_resonance')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 8 code
+geo_e = [stats_J1[(case, 'electrons')]['geo'] for case in fixed]
+geo_i = [stats_J1[(case, 'ions')]['geo'] for case in fixed]
+geo_E = [stats_J1[(case, 'field')]['geo'] for case in fixed]
+print('Result: Entity reproduces HHS Fig. 2 (energies halved). Entity/HHS, geometric mean over '
+      'the nonlinear phase (fast, slow): electrons ' + ', '.join(f'{g:.2f}' for g in geo_e)
+      + ', ions ' + ', '.join(f'{g:.2f}' for g in geo_i) + ', field '
+      + ', '.join(f'{g:.2f}' for g in geo_E) + '. The energies gained by the particles agree to '
+      f'within {max(abs(np.log(g)) for g in geo_e + geo_i):.0%} (in log), and the slow Entity run '
+      f'has a drive {(fixed["slow"]["A0"]/float(hhs["slow"]["A0_actual"][0]))**2:.2f} times '
+      'HHS\'s in energy; the field energy fluctuates in the nonlinear phase, so its ratio is a '
+      'rough measure. Entity runs HHS\'s setup.')
+Result: Entity reproduces HHS Fig. 2 (energies halved). Entity/HHS, geometric mean over the nonlinear phase (fast, slow): electrons 1.25, 1.19, ions 0.88, 1.28, field 1.92, 0.92. The energies gained by the particles agree to within 24% (in log), and the slow Entity run has a drive 1.11 times HHS's in energy; the field energy fluctuates in the nonlinear phase, so its ratio is a rough measure. Entity runs HHS's setup.
+
+
+CELL 9 markdown
+## J2. HHS's swept case (their Fig. 3) at $v_q/v_{\rm th}=0.1$ in the ES PIC (ramp as written)
+
+The ES PIC sweeps HHS's resonance at their drive, $E_{\rm DP}=v_q/v_{\rm th}=0.1$, with their ramp
+as written, $\omega(t)=0.8+0.1\,t/5000$ (in $\omega_p$; crossing at $\omega_pt=10^4$), in a box
+of $1280\,\lambda_{\rm De}$: quasi-1D with a quiet start (many particles per cell), quasi-1D with
+the noise of few particles per cell, and 2D. The table gives $f$, the budget error, the
+electron and ion kinetic energies at the end over their initial values, and
+$\max W_0/Q_{\rm lin}$ (the collapse starts before the crossing when it is at most
+`an.PEAK_SPLIT`, notebook 04).
+
+CELL 10 code
+es_J2 = {label: es_summary(label) for label in ES_J2}
+
+rows = []
+for label, s in es_J2.items():
+    run = s['run']
+    rows.append((f'`{label}`', s['box'], f'{run["pars"]["ppc"]:.0f}', f'{run["E_DP"]:g}',
+                 pl.tex_cell(run['wdot'], 0), f'**{s["f"]:.3f}**', f'{s["budget_rel"]:+.1e}',
+                 f'{s["heat_e"]:.0f}', f'{s["heat_i"]:.2f}', f'{s["peak_pump"]:.3f}'))
+headers = ['run', 'box', 'ppc', r'$E_{\rm DP}$', r'$\dot\omega$', '$f$',
+           r'budget error / $Q_{\rm in}$', r'$K_e/K_e(0)$', r'$K_i/K_i(0)$',
+           r'$\max W_0/Q_{\rm lin}$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| run | box | ppc | $E_{\rm DP}$ | $\dot\omega$ | $f$ | budget error / $Q_{\rm in}$ | $K_e/K_e(0)$ | $K_i/K_i(0)$ | $\max W_0/Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `HHS1D` | quasi-1D | 54000 | 0.1 | $2\times 10^{-5}$ | **0.576** | +1.8e-03 | 453 | 1.93 | 0.007 |
+| `HHS1D-noise` | quasi-1D | 36 | 0.1 | $2\times 10^{-5}$ | **0.528** | +3.0e-03 | 415 | 1.96 | 0.018 |
+| `HHS2D` | 2D | 64 | 0.1 | $2\times 10^{-5}$ | **0.639** | +2.4e-03 | 252 | 1.35 | 0.009 |
+
+CELL 11 markdown
+The figure shows (left) the deposit histories against $t/t_{\rm cross}$ and (right) the electron
+kinetic energy over its initial value: quasi-1D quiet (solid green), quasi-1D noisy (dashed
+green), 2D (purple).
+
+CELL 12 code
+STYLE_J2 = {'HHS1D': ('tab:green', '-'), 'HHS1D-noise': ('tab:green', '--'),
+            'HHS2D': ('tab:purple', '-')}
+TEX_J2 = {'HHS1D': r'quasi-1D, quiet', 'HHS1D-noise': r'quasi-1D, noisy', 'HHS2D': r'2D'}
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])      # deposit histories
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])     # electron heating
+
+for label, s in es_J2.items():
+    run = s['run']
+    c, ls = STYLE_J2[label]
+    x = (run['t']/run['t_cross'])[::N_THIN_ES]
+    ax1.plot(x, (run['Q_in']/s['Q_lin'])[::N_THIN_ES], c=c, ls=ls, lw=pl.LW_MAIN, zorder=0.7,
+             label=TEX_J2[label])
+    ax2.plot(x, (s['K_e']/s['K_e'][0])[::N_THIN_ES], c=c, ls=ls, lw=pl.LW_MAIN, zorder=0.7)
+for ax in (ax1, ax2):
+    ax.axvline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xlim(0, 2)
+    ax.set_xticks([0, 0.5, 1, 1.5, 2])
+    ax.set_xlabel(r'$t/t_{\rm cross}$')
+ax1.axhline(1, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.4)
+ax1.text(0.05, 0.96, r'linear, $Q_{\rm lin}$', fontsize=mpl.rcParams['legend.fontsize'],
+         va='top')
+ax1.legend(loc='center left', handletextpad=0.3, handlelength=2.5)
+ax1.set_ylim(0, 1.1)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1])
+ax1.set_ylabel(pl.TEX['f'])
+ax2.set_yscale('log')
+ax2.set_ylim(0.5, 1e3)
+ax2.set_yticks([1, 10, 100, 1000])
+ax2.yaxis.set_minor_locator(LogLocator(base=10.0, subs=np.arange(0.1, 1.0, 0.1), numticks=2000))
+ax2.yaxis.set_minor_formatter(NullFormatter())
+ax2.set_ylabel(r'$K_e/K_e(0)$')
+
+pl.savefig('10_es_sweeps')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 13 code
+fs_J2 = [s['f'] for s in es_J2.values()]
+print('Result: at HHS\'s drive and ramp the ES PIC deposits f = '
+      + ', '.join(f'{s["f"]:.3f} ({label})' for label, s in es_J2.items())
+      + ', i.e. ' + f'{min(fs_J2):.2f}-{max(fs_J2):.2f} of the linear deposit, quasi-1D and 2D '
+      'alike, and the electrons end ' + ', '.join(f'{s["heat_e"]:.0f}' for s in es_J2.values())
+      + f' times hotter; quasi-1D over 2D: {es_J2["HHS1D"]["f"]/es_J2["HHS2D"]["f"]:.2f} (quiet), '
+      f'{es_J2["HHS1D-noise"]["f"]/es_J2["HHS2D"]["f"]:.2f} (noisy). No shutoff at the crossing.')
+Result: at HHS's drive and ramp the ES PIC deposits f = 0.576 (HHS1D), 0.528 (HHS1D-noise), 0.639 (HHS2D), i.e. 0.53-0.64 of the linear deposit, quasi-1D and 2D alike, and the electrons end 453, 415, 252 times hotter; quasi-1D over 2D: 0.90 (quiet), 0.83 (noisy). No shutoff at the crossing.
+
+
+CELL 14 markdown
+All three runs collapse long before the crossing ($\max W_0/Q_{\rm lin}$ in the table), and here
+the quasi-1D boxes deposit nearly as much as the 2D one, unlike the weak-drive 1D Zakharov sweeps
+of notebook 03; this strong drive tests HHS's own setup, not the cosmological regime. The
+non-relativistic code finds no shutoff at HHS's parameters; J3 asks what relativity changes.
+
+CELL 15 markdown
+## J3. The swept case (their Fig. 3): the ramp and relativity
+
+**The ramp.** HHS write the drive as $A_0\cos(\omega t)$ with $\omega(t)=0.8\,\omega_p+0.1\,\omega_p
+t/5000$ (`HHS_RAMP`). Taken literally, the phase $\omega(t)\,t$ has the instantaneous frequency
+$\frac{d}{dt}[\omega(t)t]=0.8+2\times0.1\,t/5000$: it sweeps at twice the written rate and crosses
+the resonance at half the written time. Their text and figure agree with the literal reading:
+they place the expected resonance "around $\omega_pt=5000$" and the drive at 120% of the plasma
+frequency at $t=10^4$, and their linear-theory curve (purple in their figure, below; top
+$v_q/v_{\rm th}=1$, bottom $0.1$) completes its rise near $\omega_pt=5000$. The crossing times and
+end frequencies of both readings are computed below.
+
+CELL 16 code
+omega0, d_omega, t_ref = HHS_RAMP
+wdot_written = d_omega/t_ref                                # [omega_p^2]
+for name, wdot in (('as written', wdot_written), ('literal', 2*wdot_written)):
+    print(f'{name:>10}: rate {wdot:.0e} omega_p^2, crossing at omega_p t = '
+          f'{(1 - omega0)/wdot:.0f}, drive at {omega0 + wdot*2*t_ref:.2f} omega_p at t = '
+          f'{2*t_ref:.0f}')
+
+# --- HHS's two Landau-Zener figures, rendered from their PDFs (not saved to ../figures) ---
+with tempfile.TemporaryDirectory() as tmp:
+    for name, _ in HHS_LZ.values():
+        png = Path(tmp)/f'{Path(name).stem}.png'
+        subprocess.run(['gs', '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=png16m', '-r150',
+                        f'-sOutputFile={png}', str(HHS_DIR/name)], check=True)
+        display(Image(data=png.read_bytes(), width=420))
+as written: rate 2e-05 omega_p^2, crossing at omega_p t = 10000, drive at 1.00 omega_p at t = 10000
+   literal: rate 4e-05 omega_p^2, crossing at omega_p t = 5000, drive at 1.20 omega_p at t = 10000
+
+<IPython.core.display.Image object>
+<IPython.core.display.Image object>
+
+CELL 17 markdown
+**The swept case in both codes.** The table compares Entity (relativistic) and the ES PIC
+(non-relativistic) at $v_q/v_{\rm th}=1$, with both ramps, and at $v_q/v_{\rm th}=0.1$ with the
+literal ramp, where Entity runs at HHS's $T_0=10^{-3}\,m_ec^2$ and at $T_0=10^{-4}\,m_ec^2$ (every
+length scales with $\lambda_{\rm De}$, so the two are the same run non-relativistically). For each
+run: the effective sweep rate, $f$, the electron kinetic energy at the end over its initial value,
+for Entity the relativistic shift $\frac34\Delta T_e/m_ec^2$ of the Langmuir frequency implied
+by the electron heating (the 1V coefficient, `SHIFT_1V`; $\frac54$ holds in 3V;
+$\Delta T_e=2\Delta K_e$ per electron in 1V; an estimate), and for the ES PIC the largest rms
+electron speed along $x$ in units of $c$ at HHS's temperature. HHS state for their
+swept runs that "`HHS_QUOTE`"; the comparison with their own curves follows the figure.
+
+CELL 18 code
+entity_J3, es_J3, rows = {}, {}, []
+for v, ramp, entity_runs, es_runs in SWEPT_J3:
+    for name in entity_runs:
+        run = entity_J3[name] = an.load_entity(name)
+        if not (np.isclose(run['v'], v, rtol=1e-3) and run['ramp'] == ramp):
+            raise ValueError(f'{name}: v = {run["v"]:.3g}, ramp {run["ramp"]!r}; '
+                             f'expected {v}, {ramp!r}')
+        run['f'] = run['deposit'][-1]/run['Q_lin']
+        run['heat_e'] = 1 + run['dKE_e'][-1]/(run['T0']/2)
+        run['shift'] = SHIFT_1V*2*run['dKE_e'][-1]
+        rows.append((f'{v:g}', ramp, 'Entity', f'`{name}`', pl.tex_cell(run['T0'], 0),
+                     pl.tex_cell(run['wdot'], 0), f'**{run["f"]:.4f}**', f'{run["heat_e"]:.0f}',
+                     f'{run["shift"]:.3f}', '–'))
+    for label in es_runs:
+        s = es_J3[label] = es_summary(label)
+        if not (np.isclose(s['run']['E_DP'], v) and np.isclose(
+                s['run']['wdot'], wdot_written*(2 if ramp == 'literal' else 1))):
+            raise ValueError(f'{label}: E_DP = {s["run"]["E_DP"]}, wdot = {s["run"]["wdot"]}')
+        rows.append((f'{v:g}', ramp, 'ES PIC', f'`{label}`', '–', pl.tex_cell(s['run']['wdot'], 0),
+                     f'**{s["f"]:.4f}**', f'{s["heat_e"]:.0f}', '–', f'{s["v_max_c"]:.2f}'))
+headers = [r'$v_q/v_{\rm th}$', 'ramp', 'code', 'run', r'$T_0$ [$m_ec^2$]', r'$\dot\omega$',
+           '$f$', r'$K_e/K_e(0)$', r'shift [$\omega_p$]', r'max $v_{{\rm rms},x}/c$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| $v_q/v_{\rm th}$ | ramp | code | run | $T_0$ [$m_ec^2$] | $\dot\omega$ | $f$ | $K_e/K_e(0)$ | shift [$\omega_p$] | max $v_{{\rm rms},x}/c$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | as written | Entity | `lz1p0_s` | $10^{-3}$ | $2\times 10^{-5}$ | **0.0125** | 962 | 0.721 | – |
+| 1 | as written | ES PIC | `HHSv1` | – | $2\times 10^{-5}$ | **1.2396** | 93227 | – | 11.11 |
+| 1 | literal | Entity | `lz1p0n` | $10^{-3}$ | $4\times 10^{-5}$ | **0.0216** | 826 | 0.619 | – |
+| 1 | literal | ES PIC | `HHSv1-n` | – | $4\times 10^{-5}$ | **1.3957** | 32879 | – | 8.09 |
+| 0.1 | literal | Entity | `lzT3` | $10^{-3}$ | $4\times 10^{-5}$ | **0.3380** | 133 | 0.099 | – |
+| 0.1 | literal | Entity | `lzT4` | $10^{-4}$ | $4\times 10^{-5}$ | **0.7091** | 278 | 0.021 | – |
+| 0.1 | literal | ES PIC | `HHS1D-noise-n` | – | $4\times 10^{-5}$ | **0.6176** | 243 | – | 0.49 |
+
+CELL 19 markdown
+The figure shows the deposit over $Q_{\rm lin}$ against $t/t_{\rm cross}$: (left)
+$v_q/v_{\rm th}=0.1$, literal ramp: Entity at HHS's $T_0=10^{-3}\,m_ec^2$ (dark red) and at $T_0/10$
+(light red),
+the ES PIC (green dashed); (right) $v_q/v_{\rm th}=1$ on a log scale: Entity (red) and the ES PIC
+(green), solid with the ramp as written and dashed with the literal one.
+
+CELL 20 code
+c_ent = pl.color_shades('tab:red', 2, lightest_alpha=0.45)
+c_es = pl.MODEL_COLORS['espic']
+fs_text = mpl.rcParams['legend.fontsize']
+
+
+def entity_xy(run):
+    return run['t']/run['t_cross'], run['deposit']/run['Q_lin']
+
+
+def es_xy(s):
+    run = s['run']
+    return (run['t']/run['t_cross'])[::N_THIN_ES], (run['Q_in']/s['Q_lin'])[::N_THIN_ES]
+
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])      # v = 0.1, literal ramp
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])     # v = 1, both ramps
+
+# --- v_q/v_th = 0.1 ---
+ax1.plot(*entity_xy(entity_J3['lzT3']), c=c_ent[0], lw=pl.LW_MAIN, zorder=0.8,
+         label=r'Entity, $T_0=10^{-3}$')
+ax1.plot(*entity_xy(entity_J3['lzT4']), c=c_ent[1], lw=pl.LW_MAIN, zorder=0.7,
+         label=r'Entity, $T_0=10^{-4}$')
+ax1.plot(*es_xy(es_J3['HHS1D-noise-n']), c=c_es, ls='--', lw=pl.LW_MAIN, zorder=0.75,
+         label=r'ES PIC')
+ax1.axhline(1, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.4)
+ax1.text(1.95, 1.02, r'linear, $Q_{\rm lin}$', fontsize=fs_text, ha='right', va='bottom')
+ax1.set_title(r'$v_q/v_{\rm th}=0.1$, literal ramp', fontsize=8)
+ax1.legend(loc='upper left', bbox_to_anchor=(0, 0.86), handletextpad=0.3, handlelength=2.5)
+ax1.set_ylim(0, 1.1)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1])
+ax1.set_ylabel(pl.TEX['f'])
+
+# --- v_q/v_th = 1 ---
+for name, ls in (('lz1p0_s', '-'), ('lz1p0n', '--')):
+    ax2.plot(*entity_xy(entity_J3[name]), c=c_ent[0], ls=ls, lw=pl.LW_MAIN, zorder=0.8)
+for label, ls in (('HHSv1', '-'), ('HHSv1-n', '--')):
+    ax2.plot(*es_xy(es_J3[label]), c=c_es, ls=ls, lw=pl.LW_MAIN, zorder=0.75)
+ax2.axhline(1, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.4)
+ax2.plot(np.nan, np.nan, c=c_ent[0], lw=pl.LW_MAIN, label=r'Entity')
+ax2.plot(np.nan, np.nan, c=c_es, lw=pl.LW_MAIN, label=r'ES PIC')
+ax2.plot(np.nan, np.nan, c='0.4', lw=pl.LW_MAIN, label=r'ramp as written')
+ax2.plot(np.nan, np.nan, c='0.4', ls='--', lw=pl.LW_MAIN, label=r'literal ramp')
+ax2.set_title(r'$v_q/v_{\rm th}=1$, both ramps', fontsize=8)
+ax2.legend(loc='lower right', handletextpad=0.3, handlelength=2.5)
+ax2.set_yscale('log')
+ax2.set_ylim(1e-4, 5)
+ax2.set_yticks([1e-4, 1e-3, 1e-2, 1e-1, 1])
+ax2.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax2.yaxis.set_minor_formatter(NullFormatter())
+for ax in (ax1, ax2):
+    ax.axvline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xlim(0, 2)
+    ax.set_xticks([0, 0.5, 1, 1.5, 2])
+    ax.set_xlabel(r'$t/t_{\rm cross}$')
+
+pl.savefig('10_swept_case')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 21 code
+T3, T4, nrel = entity_J3['lzT3'], entity_J3['lzT4'], es_J3['HHS1D-noise-n']
+supp = {(e, s): es_J3[s]['f']/entity_J3[e]['f'] for e, s in (('lz1p0_s', 'HHSv1'),
+                                                             ('lz1p0n', 'HHSv1-n'))}
+v_max = max(es_J3[label]['v_max_c'] for label in ('HHSv1', 'HHSv1-n'))
+width_sweep = np.sqrt(T3['wdot'])                  # sweep width omega_dot^(1/2) [omega_p]
+
+print(f'(i) Non-relativistic limit: Entity at T0 = {T4["T0"]:.0e} gives f = {T4["f"]:.3f}, the '
+      f'ES PIC {nrel["f"]:.3f} (ratio {T4["f"]/nrel["f"]:.2f}): the two codes agree.')
+print(f'(ii) Relativity in Entity: at HHS\'s T0 = {T3["T0"]:.0e} Entity gives f = {T3["f"]:.3f}, '
+      f'{T3["f"]/T4["f"]:.2f} of its value at T0/10 (v_q/v_th = 0.1; one seed each). At '
+      'v_q/v_th = 1 the ES PIC deposits ' + ' and '.join(f'{x:.0f}' for x in supp.values())
+      + ' times more than Entity (ramp as written, literal), but its electrons reach rms speeds '
+      f'of up to {v_max:.1f} c: the non-relativistic answer is unphysical there.')
+print(f'(iii) Entity heats the electrons {T3["heat_e"]:.0f}x at v_q/v_th = 0.1 and '
+      f'{entity_J3["lz1p0n"]["heat_e"]:.0f}x at 1 (T0 = {T3["T0"]:.0e}, literal ramp); HHS\'s '
+      f'"{HHS_QUOTE}" refers to the change across the crossing (compared with their own '
+      'curves below).')
+print(f'(iv) In Entity the heating moves the Langmuir frequency by {T3["shift"]:.3f} omega_p '
+      f'(T0 = {T3["T0"]:.0e}; 1V coefficient {SHIFT_1V}) against {T4["shift"]:.3f} at T0/10, '
+      f'i.e. {T3["shift"]/width_sweep:.0f} and {T4["shift"]/width_sweep:.1f} sweep widths '
+      f'omega_dot^(1/2) = {width_sweep:.1e}: in these Entity runs the shift produced by the '
+      'heating during the crossing, not the starting temperature, limits the deposit. Its '
+      'cosmological size is the shift over the turbulent linewidth (notebook 07, G6; '
+      'notebook 09, I3).')
+(i) Non-relativistic limit: Entity at T0 = 1e-04 gives f = 0.709, the ES PIC 0.618 (ratio 1.15): the two codes agree.
+(ii) Relativity in Entity: at HHS's T0 = 1e-03 Entity gives f = 0.338, 0.48 of its value at T0/10 (v_q/v_th = 0.1; one seed each). At v_q/v_th = 1 the ES PIC deposits 99 and 65 times more than Entity (ramp as written, literal), but its electrons reach rms speeds of up to 11.1 c: the non-relativistic answer is unphysical there.
+(iii) Entity heats the electrons 133x at v_q/v_th = 0.1 and 826x at 1 (T0 = 1e-03, literal ramp); HHS's "the kinetic energy of the electrons is not even changed by a factor of 2" refers to the change across the crossing (compared with their own curves below).
+(iv) In Entity the heating moves the Langmuir frequency by 0.099 omega_p (T0 = 1e-03; 1V coefficient 0.75) against 0.021 at T0/10, i.e. 16 and 3.3 sweep widths omega_dot^(1/2) = 6.3e-03: in these Entity runs the shift produced by the heating during the crossing, not the starting temperature, limits the deposit. Its cosmological size is the shift over the turbulent linewidth (notebook 07, G6; notebook 09, I3).
+
+
+CELL 22 markdown
+**Against HHS's own curves.** HHS's swept-case figures (shown above) are read from the vector
+paths of their PDFs (`hhs_lz_curves`): the x axis spans $0$–$10^4/\omega_p$ and the left-axis grid
+lines mark the decades $10^{-5},10^{-3},10^{-1},10^{1}$; the solid black curve is the energy gained
+per electron, red the field energy, purple the linear theory, and the grey dotted line their
+thermal energy per particle, $T_0/2$. Their energies are taken as published (the factor $1/2$ of
+J1 is not applied). The table compares the energy gained per electron, $\Delta K_e$ [$m_ec^2$],
+with Entity at the same point (literal ramp, $T_0=10^{-3}\,m_ec^2$), as a median over
+$\pm$`DT_MARK` around each time: its change across the crossing (`T_ACROSS`), its final value in
+thermal energies, and its final value over $Q_{\rm lin}$.
+
+CELL 23 code
+lz = {}
+rows = []
+for v, (pdf, name) in HHS_LZ.items():
+    curves, run = hhs_lz_curves(pdf), entity_J3[name]
+    if not np.isclose(curves['thermal'], run['T0']/2, rtol=0.02):
+        raise ValueError(f'{pdf}: thermal level {curves["thermal"]:.3e}, expected T0/2')
+    t_e, E_e = curves['electrons']
+    series = {'HHS': (t_e, E_e), 'Entity': (run['t'], run['dKE_e'])}
+    lz[v] = {'curves': curves, 'run': run}
+    for code, (ts, Es) in series.items():
+        marks = [median_at(ts, Es, t) for t in T_MARKS]
+        across = median_at(ts, Es, T_ACROSS[1])/median_at(ts, Es, T_ACROSS[0]) - 1
+        lz[v][code] = {'marks': marks, 'across': across, 'end_thermal': marks[-1]/(run['T0']/2),
+                       'end_Q_lin': marks[-1]/run['Q_lin'], 't_jump': ts[np.argmax(Es > 0.01)]}
+        rows.append((f'{v:g}', code, *(pl.tex_cell(m, 1) for m in marks), f'{across:+.1%}',
+                     f'{marks[-1]/(run["T0"]/2):.3g}', f'{marks[-1]/run["Q_lin"]:.2%}'))
+headers = [r'$v_q/v_{\rm th}$', 'code',
+           *(rf'$\Delta K_e$ at $\omega_pt={t:.0f}$' for t in T_MARKS),
+           rf'change {T_ACROSS[0]:.0f}$\to${T_ACROSS[1]:.0f}', r'end / $(T_0/2)$',
+           r'end / $Q_{\rm lin}$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| $v_q/v_{\rm th}$ | code | $\Delta K_e$ at $\omega_pt=1000$ | $\Delta K_e$ at $\omega_pt=3000$ | $\Delta K_e$ at $\omega_pt=4000$ | $\Delta K_e$ at $\omega_pt=6000$ | $\Delta K_e$ at $\omega_pt=9950$ | change 4000$\to$6000 | end / $(T_0/2)$ | end / $Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | HHS | $5.2\times 10^{-2}$ | $6.4\times 10^{-2}$ | $6.8\times 10^{-2}$ | $7.3\times 10^{-2}$ | $9.2\times 10^{-2}$ | +7.5% | 184 | 0.47% |
+| 1 | Entity | $1.9\times 10^{-2}$ | $3.7\times 10^{-1}$ | $3.8\times 10^{-1}$ | $4.1\times 10^{-1}$ | $4.1\times 10^{-1}$ | +7.9% | 817 | 2.08% |
+| 0.1 | HHS | $1.5\times 10^{-5}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | -0.5% | 0.343 | 0.09% |
+| 0.1 | Entity | $4.0\times 10^{-5}$ | $1.6\times 10^{-4}$ | $2.8\times 10^{-3}$ | $4.9\times 10^{-2}$ | $6.6\times 10^{-2}$ | +1657.7% | 132 | 33.57% |
+
+CELL 24 markdown
+The figure shows the energy gained per electron against $\omega_pt$: Entity (red, solid) and
+HHS's curve as published (black, dashed), at $v_q/v_{\rm th}=1$ (left) and $0.1$ (right), with the
+thermal energy per particle $T_0/2$ (grey dotted) and the crossing at $\omega_pt=5000$ (grey
+dashed).
+
+CELL 25 code
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+axes_lz = {1.0: fig1.add_subplot(gs1[1:-1, 0:20]), 0.1: fig1.add_subplot(gs1[1:-1, 23:43])}
+ylims_lz = {1.0: (1e-5, 1), 0.1: (1e-7, 1e-1)}
+
+for v, ax in axes_lz.items():
+    run, (t_e, E_e) = lz[v]['run'], lz[v]['curves']['electrons']
+    keep = run['t'] <= HHS_LZ_T_MAX
+    ax.plot(run['t'][keep], run['dKE_e'][keep], c='tab:red', lw=pl.LW_MAIN, zorder=0.8,
+            label=r'Entity')
+    ax.plot(t_e, E_e, c='k', ls='--', lw=pl.LW_MAIN, zorder=0.7, label=r'HHS (as published)')
+    ax.axhline(run['T0']/2, c=pl.C_GUIDE, ls=':', lw=pl.LW_GUIDE, zorder=0.3)
+    ax.axvline(run['t_cross'], c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_yscale('log')
+    ax.set_xlim(0, HHS_LZ_T_MAX)
+    ax.set_xticks([0, 2000, 4000, 6000, 8000])
+    ax.set_ylim(*ylims_lz[v])
+    ax.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel(pl.TEX['t'])
+    ax.set_title(r'$v_q/v_{\rm th}=' + f'{v:g}' + r'$, literal ramp', fontsize=8)
+axes_lz[1.0].set_yticks([1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1])
+axes_lz[0.1].set_yticks([1e-7, 1e-5, 1e-3, 1e-1])
+axes_lz[1.0].set_ylabel(r'$\Delta K_e$ per electron [$m_ec^2$]')
+axes_lz[1.0].text(9800, 0.65*T0_HHS, r'$T_0/2$', fontsize=mpl.rcParams['legend.fontsize'],
+                  ha='right', va='bottom')
+axes_lz[1.0].legend(loc='center right', handletextpad=0.3, handlelength=2.5)
+
+pl.savefig('10_swept_against_hhs')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 26 code
+h1, e1 = lz[1.0]['HHS'], lz[1.0]['Entity']
+h01, e01 = lz[0.1]['HHS'], lz[0.1]['Entity']
+i_agree = T_MARKS.index(T_AGREE)
+print(f'Result (v_q/v_th = 1): reproduced qualitatively. HHS\'s electrons jump past 0.01 m_e c^2 '
+      f'at omega_p t = {h1["t_jump"]:.0f}, reach {h1["marks"][0]:.3f} by '
+      f'{T_MARKS[0]:.0f} and end at '
+      f'{h1["marks"][-1]:.3f} m_e c^2 = {h1["end_thermal"]:.0f} thermal energies; across the '
+      f'crossing ({T_ACROSS[0]:.0f}-{T_ACROSS[1]:.0f}) they change by {h1["across"]:+.0%}, Entity '
+      f'by {e1["across"]:+.0%} ({e1["marks"][2]:.3f} -> {e1["marks"][3]:.3f} m_e c^2). Both shut '
+      f'off at the crossing; Entity heats {e1["marks"][-1]/h1["marks"][-1]:.1f}x more in total '
+      f'(electron gain {e1["end_Q_lin"]:.1%} of Q_lin at omega_p t = 1e4, HHS '
+      f'{h1["end_Q_lin"]:.1%}). "{HHS_QUOTE}" describes the change across the crossing.')
+print(f'Result (v_q/v_th = 0.1): not reproduced. The codes agree up to omega_p t = {T_AGREE:.0f} '
+      f'(Entity {e01["marks"][i_agree]:.1e}, HHS {h01["marks"][i_agree]:.1e} m_e c^2); then Entity '
+      f'climbs to {e01["marks"][-1]:.3f} while HHS stay at {h01["marks"][-1]:.1e}, a factor '
+      f'{e01["marks"][-1]/h01["marks"][-1]:.0f}. Neither code\'s behaviour there is explained.')
+Result (v_q/v_th = 1): reproduced qualitatively. HHS's electrons jump past 0.01 m_e c^2 at omega_p t = 260, reach 0.052 by 1000 and end at 0.092 m_e c^2 = 184 thermal energies; across the crossing (4000-6000) they change by +8%, Entity by +8% (0.378 -> 0.408 m_e c^2). Both shut off at the crossing; Entity heats 4.4x more in total (electron gain 2.1% of Q_lin at omega_p t = 1e4, HHS 0.5%). "the kinetic energy of the electrons is not even changed by a factor of 2" describes the change across the crossing.
+Result (v_q/v_th = 0.1): not reproduced. The codes agree up to omega_p t = 3000 (Entity 1.6e-04, HHS 1.7e-04 m_e c^2); then Entity climbs to 0.066 while HHS stay at 1.7e-04, a factor 385. Neither code's behaviour there is explained.
+
+
+CELL 27 markdown
+**Relativity in HHS's own run.** "Relativity, not dimension" holds for the Entity runs only. In
+HHS's run at $v_q/v_{\rm th}=0.1$ the electrons end at $T_e=T_0+2\Delta K_e$ (1V), and the
+Langmuir shift that heating produces, $\frac34\,2\Delta K_e/m_ec^2$, is compared with the width
+$\dot\omega^{1/2}$ of their sweep.
+
+**HHS's own reason for a lasting shutoff** is ion sound, which is undamped for
+$T_e/T_i>30$ (`ION_SOUND_TE_TI`). Before recombination electrons and ions exchange energy at
+$\nu_{\rm eq}=2(m_e/m_p)\,\nu_{ei}$; the table compares it with the deposit time $t_{\rm dep}$
+of notebook 07 (G1: the crossing of the turbulent line at the budget-saturating coupling,
+`pe.compton_table`), at $T_e=T_\gamma$ and, as a pessimistic case, with $\nu_{ei}\propto
+T_e^{-3/2}$ evaluated at the electron heating $\Delta T_e/T_\gamma$ of G1 (Compton-balanced,
+before self-detuning).
+
+CELL 28 code
+# --- Relativistic shift in HHS's v_q/v_th = 0.1 run ---
+T_end_HHS = 1 + 2*h01['marks'][-1]/T0_HHS                     # T_e/T0 at the end (1V)
+shift_HHS = SHIFT_1V*2*h01['marks'][-1]                       # [omega_p]
+width_HHS = np.sqrt(lz[0.1]['run']['wdot'])                   # omega_dot^(1/2) [omega_p]
+print(f'HHS, v_q/v_th = 0.1: T_e(end) = {T_end_HHS:.2f} T0; shift {shift_HHS:.1e} omega_p '
+      f'against the sweep width {width_HHS:.1e} omega_p (ratio {shift_HHS/width_HHS:.2f})')
+
+# --- Electron-ion equilibration against the deposit time before recombination ---
+table_eq = pe.compton_table()
+nu_ei = pe.background(table_eq['z'])[6]                      # [1/s] at T_e = T_gamma
+nu_eq = 2*an.me_over_mp*nu_ei                                # energy exchange [1/s]
+eq_cold = nu_eq*table_eq['t_dep']
+eq_hot = eq_cold*(1 + table_eq['dT_over_T'])**-1.5
+rows = [(pl.tex_cell(z, 0), pl.tex_cell(1/n, 1), pl.tex_cell(t, 1), pl.tex_cell(a, 1),
+         pl.tex_cell(d, 1), pl.tex_cell(b, 1))
+        for z, n, t, a, d, b in zip(table_eq['z'], nu_eq, table_eq['t_dep'], eq_cold,
+                                    table_eq['dT_over_T'], eq_hot)]
+display(pl.md_table(['$z$', r'$1/\nu_{\rm eq}$ [s]', r'$t_{\rm dep}$ [s]',
+                     r'$\nu_{\rm eq}t_{\rm dep}$', r'$\Delta T_e/T_\gamma$ (G1)',
+                     r'$\nu_{\rm eq}t_{\rm dep}$ at $T_\gamma+\Delta T_e$'], rows))
+HHS, v_q/v_th = 0.1: T_e(end) = 1.34 T0; shift 2.6e-04 omega_p against the sweep width 6.3e-03 omega_p (ratio 0.04)
+
+<IPython.core.display.Markdown object>
+| $z$ | $1/\nu_{\rm eq}$ [s] | $t_{\rm dep}$ [s] | $\nu_{\rm eq}t_{\rm dep}$ | $\Delta T_e/T_\gamma$ (G1) | $\nu_{\rm eq}t_{\rm dep}$ at $T_\gamma+\Delta T_e$ |
+|:---|---:|---:|---:|---:|---:|
+| $10^{6}$ | $2.3\times 10^{-1}$ | $1.6\times 10^{3}$ | $7.2\times 10^{3}$ | $4.0\times 10^{-3}$ | $7.1\times 10^{3}$ |
+| $3\times 10^{5}$ | $1.4\times 10^{0}$ | $1.5\times 10^{4}$ | $1.1\times 10^{4}$ | $5.5\times 10^{-2}$ | $9.7\times 10^{3}$ |
+| $10^{5}$ | $7.2\times 10^{0}$ | $1.1\times 10^{5}$ | $1.5\times 10^{4}$ | $6.1\times 10^{-1}$ | $7.4\times 10^{3}$ |
+| $3\times 10^{4}$ | $4.4\times 10^{1}$ | $9.5\times 10^{5}$ | $2.2\times 10^{4}$ | $8.5\times 10^{0}$ | $7.4\times 10^{2}$ |
+| $10^{4}$ | $2.3\times 10^{2}$ | $6.6\times 10^{6}$ | $2.9\times 10^{4}$ | $9.9\times 10^{1}$ | $2.9\times 10^{1}$ |
+| $3\times 10^{3}$ | $1.4\times 10^{3}$ | $5.1\times 10^{7}$ | $3.7\times 10^{4}$ | $1.6\times 10^{3}$ | $5.9\times 10^{-1}$ |
+
+CELL 29 code
+z_hold = table_eq['z'][eq_hot >= 10]
+print(f'Result: relativity cannot stop HHS\'s own v_q/v_th = 0.1 run: their electrons end at '
+      f'{T_end_HHS:.2f} T0, a shift of {shift_HHS:.0e} omega_p, {width_HHS/shift_HHS:.0f} times '
+      f'below their sweep width. Their mechanism for a lasting shutoff, undamped ion sound at '
+      f'T_e/T_i > {ION_SOUND_TE_TI:.0f}, needs electrons and ions out of equilibrium; before '
+      f'recombination they exchange energy {eq_cold.min():.0e}-{eq_cold.max():.0e} times during '
+      f'the deposit at T_e = T_gamma, and still >= 10 times for z >= {z_hold.min():.0e} with the '
+      f'heating of G1 ({eq_hot.min():.1g} at z = {table_eq["z"][np.argmin(eq_hot)]:.0e}, where '
+      'G1 overstates the heating, notebook 09).')
+Result: relativity cannot stop HHS's own v_q/v_th = 0.1 run: their electrons end at 1.34 T0, a shift of 3e-04 omega_p, 25 times below their sweep width. Their mechanism for a lasting shutoff, undamped ion sound at T_e/T_i > 30, needs electrons and ions out of equilibrium; before recombination they exchange energy 7e+03-4e+04 times during the deposit at T_e = T_gamma, and still >= 10 times for z >= 1e+04 with the heating of G1 (0.6 at z = 3e+03, where G1 overstates the heating, notebook 09).
+
+
+CELL 30 markdown
+Caveats. All Entity runs are 1D1V and single-seed, and `lzT3`/`lzT4` use fewer particles per
+cell than the fixed-resonance runs (see their decks). The relativistic shift in the table is an
+estimate from the mean electron energy; the heated electrons are far from a Maxwellian. The ES PIC
+runs at $v_q/v_{\rm th}=1$ are outside the validity of a non-relativistic code and are shown to
+make that point. This strong-drive case does not test the weak-drive regime of the other
+notebooks. HHS's swept curves are read from their PDFs as published; the x axis of the
+$v_q/v_{\rm th}=1$ panel carries no labels and is taken to span the same $0$–$10^4$ as the
+labelled $0.1$ panel (same frame and grid in both files). If their energies carry the
+factor 2 of J1, their curves halve: the $v_q/v_{\rm th}=1$ reading is unchanged in kind, and
+the agreement at $0.1$ up to $\omega_pt=3000$ becomes a factor 2. The equilibration estimate
+takes $\nu_{ei}$ of a Maxwellian plasma and the G1 heating, which ignores the self-detuning
+that limits it at low redshift.
+
+CELL 31 markdown
+## Summary
+
+The note has no values for this notebook, so rows are "new", except where the reading of HHS's
+swept runs was corrected after `review/REVIEW_2.md` (H3): status "corrected", with the reason.
+HHS's sentence is quoted.
+
+CELL 32 code
+rows = [
+    ('J1', 'Entity / HHS Fig. 2 halved, geometric mean (fast; slow): field, electrons, ions',
+     '; '.join(', '.join(f'{stats_J1[(case, q)]["geo"]:.2f}' for q in QUANTITIES)
+               for case in fixed), '–', 'new'),
+    ('J2', r'ES PIC $f$ at $v_q/v_{\rm th}=0.1$, ramp as written: '
+     + ', '.join(f'`{label}`' for label in es_J2), ', '.join(f'{f:.3f}' for f in fs_J2), '–',
+     'new'),
+    ('J2', r'electron heating $K_e/K_e(0)$ there',
+     ', '.join(f'{s["heat_e"]:.0f}' for s in es_J2.values()), '–', 'new'),
+    ('J3', r'$f$ at $v_q/v_{\rm th}=0.1$, literal ramp: Entity $T_0=10^{-3}$, $10^{-4}$; ES PIC',
+     f'{T3["f"]:.3f}, {T4["f"]:.3f}; {nrel["f"]:.3f}', '–', 'new'),
+    ('J3', r'$f$ at $v_q/v_{\rm th}=1$ (as written; literal): Entity; ES PIC',
+     f'{entity_J3["lz1p0_s"]["f"]:.4f}, {entity_J3["lz1p0n"]["f"]:.4f}; '
+     f'{es_J3["HHSv1"]["f"]:.2f}, {es_J3["HHSv1-n"]["f"]:.2f}', '–', 'new'),
+    ('J3', r'ES PIC largest rms electron speed at $v_q/v_{\rm th}=1$ [$c$]', f'{v_max:.1f}', '–',
+     'new'),
+    ('J3', 'electron heating, Entity at HHS\'s parameters ($v_q/v_{\\rm th}=0.1$; 1)',
+     f'{T3["heat_e"]:.0f}; {entity_J3["lz1p0n"]["heat_e"]:.0f}', '"not even ... a factor of 2"',
+     'corrected (REVIEW_2 H3): HHS\'s sentence is the change across the crossing, not a '
+     'contradiction'),
+    ('J3', r'$v_q/v_{\rm th}=1$: $\Delta K_e$ change across the crossing, HHS; Entity',
+     f'{h1["across"]:+.0%}; {e1["across"]:+.0%}', '"not even ... a factor of 2"',
+     'corrected (REVIEW_2 H3): swept run at 1 reproduced qualitatively'),
+    ('J3', r'$v_q/v_{\rm th}=1$: final $\Delta K_e$ in thermal energies, HHS; Entity; '
+     r'Entity/HHS', f'{h1["end_thermal"]:.0f}; {e1["end_thermal"]:.0f}; '
+     f'{e1["marks"][-1]/h1["marks"][-1]:.1f}', '–',
+     'corrected (REVIEW_2 H3): HHS also heat ~100x; Entity ~4x more'),
+    ('J3', r'$v_q/v_{\rm th}=0.1$: $\Delta K_e$ [$m_ec^2$] at $\omega_pt=3000$ and at the end, '
+     'HHS; Entity', f'{h01["marks"][i_agree]:.1e}, {h01["marks"][-1]:.1e}; '
+     f'{e01["marks"][i_agree]:.1e}, {e01["marks"][-1]:.3f}', '–',
+     'corrected (REVIEW_2 H3): agree to 3000, then differ by '
+     f'{e01["marks"][-1]/h01["marks"][-1]:.0f}x, unexplained'),
+    ('J3', r'Langmuir shift from heating, Entity $T_0=10^{-3}$, $10^{-4}$ [$\omega_p$]',
+     f'{T3["shift"]:.3f}, {T4["shift"]:.3f}', '–',
+     'corrected (REVIEW_2 H3): 1V coefficient 3/4, not 5/4'),
+    ('J3', r'HHS $v_q/v_{\rm th}=0.1$: $T_e/T_0$ at the end; shift / sweep width',
+     f'{T_end_HHS:.2f}; {shift_HHS/width_HHS:.2f}', '–',
+     'corrected (REVIEW_2 H3): relativity cannot stop their run'),
+    ('J3', r'electron-ion exchanges during the deposit, $\nu_{\rm eq}t_{\rm dep}$, $z=10^6$ '
+     r'to $3\times10^3$ ($T_e=T_\gamma$)', f'{eq_cold.min():.0e} to {eq_cold.max():.0e}', '–',
+     'new: HHS\'s ion-sound shutoff ($T_e/T_i>30$) cannot set in'),
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'HHS / note', 'status'], rows,
+                    align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | HHS / note | status |
+|:---|:---|:---|:---|:---|
+| J1 | Entity / HHS Fig. 2 halved, geometric mean (fast; slow): field, electrons, ions | 1.92, 1.25, 0.88; 0.92, 1.19, 1.28 | – | new |
+| J2 | ES PIC $f$ at $v_q/v_{\rm th}=0.1$, ramp as written: `HHS1D`, `HHS1D-noise`, `HHS2D` | 0.576, 0.528, 0.639 | – | new |
+| J2 | electron heating $K_e/K_e(0)$ there | 453, 415, 252 | – | new |
+| J3 | $f$ at $v_q/v_{\rm th}=0.1$, literal ramp: Entity $T_0=10^{-3}$, $10^{-4}$; ES PIC | 0.338, 0.709; 0.618 | – | new |
+| J3 | $f$ at $v_q/v_{\rm th}=1$ (as written; literal): Entity; ES PIC | 0.0125, 0.0216; 1.24, 1.40 | – | new |
+| J3 | ES PIC largest rms electron speed at $v_q/v_{\rm th}=1$ [$c$] | 11.1 | – | new |
+| J3 | electron heating, Entity at HHS's parameters ($v_q/v_{\rm th}=0.1$; 1) | 133; 826 | "not even ... a factor of 2" | corrected (REVIEW_2 H3): HHS's sentence is the change across the crossing, not a contradiction |
+| J3 | $v_q/v_{\rm th}=1$: $\Delta K_e$ change across the crossing, HHS; Entity | +8%; +8% | "not even ... a factor of 2" | corrected (REVIEW_2 H3): swept run at 1 reproduced qualitatively |
+| J3 | $v_q/v_{\rm th}=1$: final $\Delta K_e$ in thermal energies, HHS; Entity; Entity/HHS | 184; 817; 4.4 | – | corrected (REVIEW_2 H3): HHS also heat ~100x; Entity ~4x more |
+| J3 | $v_q/v_{\rm th}=0.1$: $\Delta K_e$ [$m_ec^2$] at $\omega_pt=3000$ and at the end, HHS; Entity | 1.7e-04, 1.7e-04; 1.6e-04, 0.066 | – | corrected (REVIEW_2 H3): agree to 3000, then differ by 385x, unexplained |
+| J3 | Langmuir shift from heating, Entity $T_0=10^{-3}$, $10^{-4}$ [$\omega_p$] | 0.099, 0.021 | – | corrected (REVIEW_2 H3): 1V coefficient 3/4, not 5/4 |
+| J3 | HHS $v_q/v_{\rm th}=0.1$: $T_e/T_0$ at the end; shift / sweep width | 1.34; 0.04 | – | corrected (REVIEW_2 H3): relativity cannot stop their run |
+| J3 | electron-ion exchanges during the deposit, $\nu_{\rm eq}t_{\rm dep}$, $z=10^6$ to $3\times10^3$ ($T_e=T_\gamma$) | 7e+03 to 4e+04 | – | new: HHS's ion-sound shutoff ($T_e/T_i>30$) cannot set in |

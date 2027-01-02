@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "bounded_checks": 46,
+  "late_ignition_checks": 8,
+  "sha256": {
+    "software/qualify_l1.py": "ff3d27acd27935682fc15bf372d7e5ea7c2207facddecd5d36e51d0402db2f7d",
+    "software/run_fixed.py": "e20db792d4588162a5bb68f59201c7a5a9c305b076facf604e6d6651f7c4e255",
+    "software/run_staged.py": "044787c8187cf65babc9c32833117aa1c4ce536688374ed7668f70312af2e989",
+    "operations/worker.py": "afbea90b0bc8d77540cd57e47b78af136f5fea5374b4c22c6d33ee34346568a3"
+  }
+}

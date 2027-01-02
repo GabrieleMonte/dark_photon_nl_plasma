@@ -1,0 +1,42 @@
+{
+  "existing_results": [
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/results/result.npz",
+      "bytes": 10934748,
+      "sha256": "45063fbee7d0fd23222486452791ab2eef6c17fe6335aee56368fcf52b67d09b"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/results/result.npz",
+      "bytes": 11999834,
+      "sha256": "e3fee9f35de3d15f3c55fd3fd20e5237b653a948f537d1d5dfec836e557353ae"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/results/result.npz",
+      "bytes": 12756954,
+      "sha256": "dd8db260efbdacd45d7c4c36c162ad2194024c45f3544d3fa9cae2def49c06fb"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed2/attempt001/results/result.npz",
+      "bytes": 11602346,
+      "sha256": "dd895f711a0be3bc453e06b884b0e9e348a58f0be34872e5d7ccee4ec8ba3492"
+    },
+    {
+      "path_relative_to_Expensive_Runs": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed3/attempt001/results/result.npz",
+      "bytes": 12643386,
+      "sha256": "77f7341f59f90845caba9ade7238e0c054c13199192d529908650117e18bdd8a"
+    }
+  ],
+  "D_matrix": {
+    "dt": [
+      0.5,
+      0.25
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "existing_member": "dt0.5 seed0"
+  },
+  "L1": "Full four-seed A3.3 dt0.25 baseline plus matched seeds0/1; A10 exploratory, unequal ensemble sizes.",
+  "review": "Progress_Reviews/2027-01-01/REVIEW.md"
+}

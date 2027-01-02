@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "case_id": "D1_unshifted_twin",
+  "checks": {
+    "reference_table_exact": true,
+    "reference_fields_exact": true,
+    "reference_snapshots_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "4fccc2bb1f858b29d43f3d8954655802cb01b04c92411bf6af28f67be05d51c8",
+    "bytes": 1336947220
+  },
+  "hot_probe": {
+    "N": 3584,
+    "initial_theta": 100.0,
+    "finite": true,
+    "free_device_bytes_after_probe": 75103731712,
+    "total_device_bytes": 85028372480,
+    "pool_reserved_bytes": 9364045824
+  },
+  "runtime": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 12080,
+    "runtime_version": 12090,
+    "device_total_bytes": 85028372480,
+    "host_max_rss_kib": 84220,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

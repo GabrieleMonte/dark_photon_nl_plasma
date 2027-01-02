@@ -1,0 +1,16 @@
+{
+  "failed_job": "12923288.0",
+  "archive": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results_12923288_0.tar",
+  "archive_bytes": 2243932160,
+  "compact_evidence_sha256": {
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Progress_Reviews/2026-12-30_held_job_review/D1_checkpoint_inspection.json": "0df745adcc7374861ec3525e39007d20f25761f77075f68303299ecceaf6e574",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Progress_Reviews/2026-12-30_held_job_review/D1_partial_history.npz": "9a08943e6d36b66dcc946b9ca26b9e24d7fdf9fa66510c540253f600ba76620b",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Progress_Reviews/2026-12-30_held_job_review/held_D1_before_removal.json": "c597f373354d0cf83d01945f32fb35ea2d8f2cad37156324a8c6adf691870e89",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results/failure.txt": "915b56d1a172dc9e86a2afb4f3f33d034c1607bd31dcf65221943a65c5dccf1e",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results/preflight.json": "3def7c4f9fdb932cdd4c25d5c4b88133fa4da28c183b9220c6c117fe606b2ec9",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results/runtime.json": "608e5434cafe67c07fda3560836c9af8c95f6080034c6965209c431a2f91723c",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results/config.json": "41d1c3cfeb01f9c649d486bb7b985b21150d427307e60280e155456b58d37eb4",
+    "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results/exit_code.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "replacement_job": "12930249.0"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "new_case": "L1_2_A30_dt0.25_seed0",
+    "baseline_case": "L1_1_A10_dt0.25_seed0",
+    "path": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001/results/result.npz",
+    "sha256": "5c72dda18d1170ca16dfc8b199d6dc9f6d20dcfbeafa7795e91a0835c23e3464"
+  },
+  {
+    "new_case": "L1_2_A30_dt0.25_seed1",
+    "baseline_case": "L1_1_A10_dt0.25_seed1",
+    "path": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001/results/result.npz",
+    "sha256": "ff813ee379bc29d7dde6c29109e678a5613a0b638310983a1dc3f63c45413d6b"
+  }
+]

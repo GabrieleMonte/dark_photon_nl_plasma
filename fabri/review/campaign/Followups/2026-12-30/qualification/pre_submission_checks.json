@@ -1,0 +1,30 @@
+{
+  "D1_unshifted_twin": {
+    "passed": true,
+    "input_sha256": "0629f599a59b8be1609f3c9f25e91fa4ed37aa2cd8c243f649e7366d4fcd5155"
+  },
+  "D3_unshifted_twin": {
+    "passed": true,
+    "input_sha256": "61b080a56802c4bf21bfc7357cffee3774944cb9cead1c9c504cebaa79aeee59"
+  },
+  "L1_0_A3.3_dt0.5_seed0": {
+    "passed": true,
+    "input_sha256": "97d957555c04122cd8a3294cbe792276e7ab295cb530c751ed527c114a4df880"
+  },
+  "L1_0_A3.3_dt1_seed1": {
+    "passed": true,
+    "input_sha256": "7c40d7c24932966b92e708489039a2ba529f89d9bd0255ff2f58224725ee3a8d"
+  },
+  "L1_5_TiTe0.5_seed0_dt1": {
+    "passed": true,
+    "input_sha256": "2b080ab8db0b6d9d34ab578bda244afcf5e892a8b8f28efb81b860bff5a237c3"
+  },
+  "L1_5_TiTe1_seed0_dt1": {
+    "passed": true,
+    "input_sha256": "4373d0a09fcbf409103a8d8fa248dd475c6aa6e2255f07bcc82bbb95d3b7f661"
+  },
+  "B2_x+1.00_dt1": {
+    "passed": true,
+    "input_sha256": "b37eb95bb7cc68688027277505f8a3de57a411a0e325098734cde17b98929144"
+  }
+}

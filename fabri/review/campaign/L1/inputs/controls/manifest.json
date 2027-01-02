@@ -1,0 +1,30 @@
+{
+  "acc_Zh_R30_seed0": {
+    "repository_path": "review/out/acc_Zh_R30_seed0.npz",
+    "materialized_source": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Reviews_of_Gabs_Work/Dec_29/Review_of_Existing/01_Gab_Repository/snapshot/review/out/acc_Zh_R30_seed0.npz",
+    "sha256": "cdb8b03d3c7df4ba34ca923959d564aa5dad00e61e29b2062cc8523211279eeb",
+    "size": 5011360,
+    "local_file": "acc_Zh_R30_seed0.npz"
+  },
+  "acc_Zh_R30_seed1": {
+    "repository_path": "review/out/acc_Zh_R30_seed1.npz",
+    "materialized_source": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Reviews_of_Gabs_Work/Dec_29/Review_of_Existing/01_Gab_Repository/snapshot/review/out/acc_Zh_R30_seed1.npz",
+    "sha256": "436a1bee1cecd11dcb794c7a6f81910e98ec4cdd009f233ae1f5198e038af7c0",
+    "size": 5011360,
+    "local_file": "acc_Zh_R30_seed1.npz"
+  },
+  "Zh": {
+    "repository_path": "data/tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz",
+    "materialized_source": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Reviews_of_Gabs_Work/Dec_29/Review_of_Existing/01_Gab_Repository/snapshot/data/tables/zak2d_Edp3e-04_N256_L512_nus0.5_wdot1e-08_seed0_v0.npz",
+    "sha256": "b7541f0612ebad08de29f78082485cdcb1bf1ea004dbbaa9283158c91a7afc55",
+    "size": 3175709,
+    "local_file": "Zh.npz"
+  },
+  "Z3d-2d-fixed_unmatched_box": {
+    "repository_path": "data/tables/zak2d_Edp3e-04_N256_L768_nus0.5_wdot0e+00_seed0_v0.npz",
+    "materialized_source": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Reviews_of_Gabs_Work/Dec_29/Review_of_Existing/01_Gab_Repository/snapshot/data/tables/zak2d_Edp3e-04_N256_L768_nus0.5_wdot0e+00_seed0_v0.npz",
+    "sha256": "82cddabb2aa4e1a40f5f39d8cf25f2e3db0589e97d8933b4b37c001a8eb48928",
+    "size": 91284,
+    "local_file": "Z3d-2d-fixed_unmatched_box.npz"
+  }
+}

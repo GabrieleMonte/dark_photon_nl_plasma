@@ -1,0 +1,97 @@
+{
+  "utc": "2026-12-30T03:40:30.369593+00:00",
+  "review_metrics_sha256": "46c57fc07410ded0ba77a3ee5d8a791b772c24290f2a46e392123a549623955b",
+  "D": {
+    "release_unshifted_twins": true,
+    "fractional_changes": {
+      "D0_Zrel10_baseline": 0.0,
+      "D0_Zrel10_dt1": 0.004135893895754972,
+      "D0_Zrel10_ttol1e-5": 0.0013896322926107985
+    },
+    "numerics": {
+      "dt": 2,
+      "theta_tol": 0.0001
+    },
+    "shifted_cases": "wait for measured accepted twin heating"
+  },
+  "L1": {
+    "release_slow_ladder": false,
+    "reason": "8.2 percent c shift and 7.2 percent Q shift exceed convergence target; refine and add matched dt1 seed before slow ladder.",
+    "next": [
+      "dt0.5 seed0",
+      "dt1 seed1",
+      "fixed TiTe0.5/1 at dt1"
+    ]
+  },
+  "B": {
+    "release_area_calibration": false,
+    "reason": "Active completed holds exceed 0.1 percent local budget; run one dt1 refinement of most discrepant hot hold.",
+    "next": "B2 x+1.0 dt1 with same hot-state input, physical diagnostic cadence and 300000 duration"
+  },
+  "A": {
+    "release_smooth_ZA40": false,
+    "reason": "Paired mean below 0.03, individual differences change sign; slow seed jobs ongoing. Individual magnitudes do exceed 0.03; not evidence of no start effect.",
+    "paired_comparison": {
+      "pairs": [
+        {
+          "seed": 0,
+          "abrupt": 0.7157164431966462,
+          "smooth": 0.6702199101928674,
+          "delta": -0.04549653300377876,
+          "old_endpoint_metrics": {
+            "t_final": 400000.0,
+            "rows": 40000,
+            "ordered": true,
+            "finite": true,
+            "Q_in": 1.12424476,
+            "budget_fraction": 6.760805929840402e-05,
+            "max_budget_over_final_work": 6.760985196853397e-05,
+            "late_power_fraction": 0.18027786486837108,
+            "late_work_range": 0.00581305800349039
+          }
+        },
+        {
+          "seed": 1,
+          "abrupt": 0.6866824881115481,
+          "smooth": 0.7187173904097444,
+          "delta": 0.03203490229819628,
+          "old_endpoint_metrics": {
+            "t_final": 400000.0,
+            "rows": 40000,
+            "ordered": true,
+            "finite": true,
+            "Q_in": 1.07863833,
+            "budget_fraction": 6.279997680037941e-05,
+            "max_budget_over_final_work": 6.280018409877943e-05,
+            "late_power_fraction": 0.019679418592397198,
+            "late_work_range": 0.0006773076569604067
+          }
+        },
+        {
+          "seed": 2,
+          "abrupt": 0.6321381919870339,
+          "smooth": 0.7098447017847552,
+          "delta": 0.07770650979772131,
+          "old_endpoint_metrics": {
+            "t_final": 400000.0,
+            "rows": 40000,
+            "ordered": true,
+            "finite": true,
+            "Q_in": 0.99296035,
+            "budget_fraction": 7.038119870546693e-05,
+            "max_budget_over_final_work": 7.038343615633797e-05,
+            "late_power_fraction": 0.19575664902596823,
+            "late_work_range": 0.0071420656423995055
+          }
+        }
+      ],
+      "mean_delta": 0.02141495969737961,
+      "sample_sd": 0.06228430640635364,
+      "mean_threshold_exceeded": false,
+      "individual_threshold_exceeded": true
+    }
+  },
+  "E": {
+    "reason": "GPU qualification passed; E1 running and E2/E3 queued; no production result yet."
+  }
+}

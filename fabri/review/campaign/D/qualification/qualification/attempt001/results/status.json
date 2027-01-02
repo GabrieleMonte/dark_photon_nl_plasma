@@ -1,0 +1,23 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "qualification",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_CONVERGENCE_REVIEW",
+  "t_final": 1200.0,
+  "rows": 60,
+  "resumes": 1,
+  "wall_seconds": 4.911353689618409,
+  "Q_in": 0.03236708712875177,
+  "Q_lin": 14.137166941154065,
+  "f": 0.0022895030711230697,
+  "theta_peak": 1.0595500104448594,
+  "theta_final": 1.0476002355727427,
+  "Q_loss": 0.0009511542985263688,
+  "Q_cool": 0.00032164238841031993,
+  "relative_budget_residual": 0.0057601445898269755,
+  "heat_closure_absolute": 0.0005604939792025196,
+  "heat_closure_relative_to_final_loss": 0.5892776598611787,
+  "max_heat_closure_over_final_loss": 0.5892776598611787,
+  "late_max_abs_power_over_peak": 1.0,
+  "late_Q_range_over_final_Q": 0.18984800750221115,
+  "restart_operator_policy": "Exact saved coefficients, refresh temperature and integrating-factor cache"
+}

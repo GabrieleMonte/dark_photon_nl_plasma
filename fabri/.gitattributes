@@ -1,0 +1,2 @@
+# Scoped to Fabri's handoff; Gab's root attributes are unchanged.
+data/**/*.npz filter=lfs diff=lfs merge=lfs -text

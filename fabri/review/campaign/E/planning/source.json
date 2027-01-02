@@ -1,0 +1,12 @@
+{
+  "commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "sha256": {
+    "python/espic.py": "d1301914f798b2913b1a1f239c755a93b9ba759f6cadfc17486f03e3c2a2c4ed",
+    "python/run_espic.py": "8bdfd29f0b59d415a4c83895c43462f3580f289b3feb546172459df373c6c103",
+    "next_runs/RUN_PLAN.md": "34ea76630e1de548b570b2ea38c1d18aa4d33ce33b30fd9dadc14f685ee3f1ec",
+    "next_runs/README.md": "e8d763916682e8a54e630b19e42d9f6c214a66d9fffecc131fc501b9799c2bc2",
+    "next_runs/tests/test_espic_energy.py": "afd5eea58956d6f5bf6ebdbeb6cca8916ccaf81c3a7ad3270c75e0885767ad65",
+    "data/verification/e0_energy/README.md": "2b9c2be5fcb336e5303e9282e2fbab27d3fa5321b29c2604fdf3833895aea8cc"
+  },
+  "runtime_bundle": "../B/software/vendor_bundle.tar.gz"
+}

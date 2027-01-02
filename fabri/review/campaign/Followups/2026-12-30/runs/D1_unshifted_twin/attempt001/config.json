@@ -1,0 +1,27 @@
+{
+  "case_id": "D1_unshifted_twin",
+  "adapter": "D",
+  "reference_case": [
+    "ZheatD1-twin",
+    2,
+    3584,
+    7168.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    2.0,
+    {
+      "heat_capacity": 0.0027,
+      "relax_rate": 0.0002
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 129600,
+  "resources": {
+    "gpu_memory_GB": 39,
+    "host_memory_GB": 32,
+    "disk_GB": 80
+  },
+  "purpose": "Measure unshifted heating after D0 passed convergence; shifted counterpart requires this result."
+}

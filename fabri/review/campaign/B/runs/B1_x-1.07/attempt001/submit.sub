@@ -1,0 +1,35 @@
+universe = vanilla
+container_image = file:///staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif
+requirements = (TARGET.HasCHTCStaging == true) && (TARGET.CUDAMaxSupportedVersion >= 12080) && regexp("A100|H100|H200", TARGET.GPUs_DeviceName) && !regexp("MIG", TARGET.GPUs_DeviceName)
+initialdir = /home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/B1_x-1.07/attempt001
+executable = /home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/B1_x-1.07/attempt001/run.sh
+transfer_input_files = file:///staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.07/attempt001/input.tar,file:///staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/software/vendor_bundle.tar.gz
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_output_files = results.tar
+transfer_output_remaps = "results.tar=file:///staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.07/attempt001/results_$(Cluster)_$(Process).tar"
+checkpoint_exit_code = 85
+transfer_checkpoint_files = restart.npz
+request_gpus = 1
+gpus_minimum_memory = 39GB
+gpus_minimum_capability = 8.0
+request_cpus = 2
+request_memory = 24GB
+request_disk = 30GB
++WantGPULab = true
++GPUJobLength = "long"
++is_resumable = true
+getenv = false
+notification = Never
+stream_output = true
+stream_error = true
+on_exit_hold = (ExitBySignal == true) || ((ExitCode != 0) && (ExitCode != 85))
+periodic_hold = (JobStatus == 2) && ((time() - JobCurrentStartDate) > 72000)
+output = /home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/B1_x-1.07/attempt001/$(Cluster).$(Process).out
+error = /home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/B1_x-1.07/attempt001/$(Cluster).$(Process).err
+log = /home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/B1_x-1.07/attempt001/$(Cluster).$(Process).log
++JobBatchName = "Gab_B_20261229"
++GabBCampaign = "Gab_B_20261229"
++GabBCase = "B1_x-1.07"
++GabBAttempt = "attempt001"
+queue 1

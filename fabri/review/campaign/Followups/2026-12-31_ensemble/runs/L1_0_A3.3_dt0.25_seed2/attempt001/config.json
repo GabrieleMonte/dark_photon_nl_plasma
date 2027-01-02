@@ -1,0 +1,23 @@
+{
+  "kind": "staged",
+  "checkpoint_wall_seconds": 1800,
+  "max_total_wall_seconds": 43200,
+  "env": {
+    "SL_AEFF": "3.3",
+    "SL_DTHETA": "0.03",
+    "SL_XSW": "-0.3",
+    "SL_N": "256",
+    "SL_L": "512",
+    "SL_DT": "0.25",
+    "SL_SEED": "2"
+  },
+  "case_id": "L1_0_A3.3_dt0.25_seed2",
+  "adapter": "L1",
+  "resources": {
+    "gpu_memory_GB": 4,
+    "host_memory_GB": 4,
+    "disk_GB": 20
+  },
+  "purpose": "Predeclared matched seed expansion at both finest timesteps to distinguish scatter from discretization shift; preserve all realizations.",
+  "comparison_case": "L1_0_A3.3_dt0.5_seed2"
+}

@@ -1,0 +1,10 @@
+# Handoff verification
+
+The transfer was reviewed in distinct passes:
+
+1. **Scientific reproduction:** [reproduction.log](reproduction.log) records a successful audit of all 45 histories, 17 historical controls and four optional snapshot files. Recomputed headline values agree with the dated campaign analysis. The [overview notebook](../../notebooks/00_campaign_overview.ipynb) executed all seven code cells without errors; [environment.json](environment.json) records the actual versions.
+2. **Copy and editorial review:** [frozen_source_review.json](frozen_source_review.json) verifies 1,129 copied non-Markdown artifacts against their recorded original hashes. [copy_provenance.json](copy_provenance.json) records source paths and adapted document links. Historical critiques are distinguished from current findings in the summary and context guide.
+3. **Package review:** [package_review.json](package_review.json) checks file selection, Python syntax, local Markdown links, credential patterns, executed-notebook state and unchanged bytes for all 517 pre-existing tracked files. The [package manifest](../../PACKAGE_MANIFEST.json) lists final file sizes and hashes. This is a scoped integrity check, not a general security proof.
+4. **Isolated Git/LFS export:** [clean_export.json](clean_export.json) records an export of the staged deliverable, with all ordinary Git blobs and 67 numerical files verified against the staged tree/LFS hashes. [clean_reproduction.log](clean_reproduction.log) records successful reproduction using only that export. Its analysis source, reproduced numerical JSON, PNG and PDF match the delivered versions. The export preceded final additions to the sharing-review records; those additions do not change the science data or analysis.
+
+These passes establish that the delivered data and documented calculations are reproducible. They do not establish continuum convergence, physical validity of every model, cosmological constraints, remote upload success or future job completion. The original failed D1 prefix stays excluded from successful-run statistics. No simulation was launched during this handoff.

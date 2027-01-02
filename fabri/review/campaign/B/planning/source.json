@@ -1,0 +1,8 @@
+{
+  "commit": "9c3a9d74f89d0279cc0a0af579c471273cdcf4fc",
+  "sha256": {
+    "python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "review/run_ramp_hold.py": "a5f8b515f838998b03d38a7d7ac18e7b99ac6f26be653ae2b961345eafb83dec",
+    "review/run_offresonance_long.py": "3973caf98cba6e29479615aad8609b0afe1b07adbf45ae49393c311223237124"
+  }
+}

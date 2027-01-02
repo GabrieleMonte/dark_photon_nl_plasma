@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "checks": {
+    "D3_unshifted_twin_dt0.25_seed0": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "D3_unshifted_twin_dt0.25_seed1": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "D3_unshifted_twin_dt0.5_seed1": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_1_A10_dt0.25_seed0": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_1_A10_dt0.25_seed1": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    }
+  },
+  "runtime": {
+    "D3_unshifted_twin_dt0.25_seed0": {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 85028372480,
+      "host_max_rss_kib": 1284012,
+      "pool_reserved_bytes": 1698720768
+    },
+    "D3_unshifted_twin_dt0.25_seed1": {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 85028372480,
+      "host_max_rss_kib": 1287152,
+      "pool_reserved_bytes": 1698720768
+    },
+    "D3_unshifted_twin_dt0.5_seed1": {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 85028372480,
+      "host_max_rss_kib": 1215780,
+      "pool_reserved_bytes": 1698720768
+    },
+    "L1_1_A10_dt0.25_seed0": {
+      "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 42144366592,
+      "host_max_rss_kib": 372648,
+      "pool_reserved_bytes": 41418752
+    },
+    "L1_1_A10_dt0.25_seed1": {
+      "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 42144366592,
+      "host_max_rss_kib": 370848,
+      "pool_reserved_bytes": 41418752
+    }
+  }
+}

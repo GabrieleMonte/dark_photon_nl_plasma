@@ -1,0 +1,258 @@
+{
+  "new_L1": {
+    "L1_0_A3.3_dt0.5_seed0": {
+      "manifest_matches": true,
+      "exit_code": 0,
+      "finite_ordered_history": true,
+      "result_sha256": "8cb5aa6deb2edfe81e514b96082a8bf42ecb18bc3247f1cb3fbf729428ee5500",
+      "t_final": 313680.0,
+      "Q_in": 1.7391326208553148,
+      "budget_fraction": 2.5348360281363402e-06,
+      "late_work_range": 0.004510076618076205,
+      "status": {
+        "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+        "case_id": "L1_0_A3.3_dt0.5_seed0",
+        "scientific_acceptance": "PENDING_ENERGY_COMPLETION_CONVERGENCE_REVIEW",
+        "t_final": 313680.0,
+        "rows": 62736,
+        "resumes": 1,
+        "wall_seconds": 3161.237516257912,
+        "t_sw1": 151680.0,
+        "t_sw2": 178680.0,
+        "stage2_end": "reached",
+        "Ws_switch": 0.05799229619589602,
+        "turbulent_at_switch": true,
+        "c_core": 1.8157524318370142,
+        "c_wing": 0.41708340040659997,
+        "c_total": 2.232835832243614,
+        "Q_in": 1.7391326208553148,
+        "Q_loss": 1.735469042297061,
+        "relative_budget_residual": 2.5348360281363402e-06,
+        "heat_closure_absolute": 1.9173684862039408e-10,
+        "heat_closure_relative_to_loss": 1.1048128427955813e-10,
+        "late_max_abs_power_over_peak": 0.2366477734745747,
+        "late_Q_range_over_final_Q": 0.004510076618076205,
+        "restart_operator_policy": "Exact saved coefficient arrays and integrating-factor cache"
+      },
+      "dt": 0.5,
+      "seed": 0,
+      "c_core": 1.8157524318370142,
+      "c_wing": 0.41708340040659997,
+      "c_total": 2.232835832243614,
+      "heat_final_fraction": 1.1048128427955813e-10,
+      "stage2_end": "reached"
+    },
+    "L1_0_A3.3_dt1_seed1": {
+      "manifest_matches": true,
+      "exit_code": 0,
+      "finite_ordered_history": true,
+      "result_sha256": "84b95fd66ec0fd8fd6f3a6a65fbfd5d87318c3e7e6f92e959558ce87badfd1da",
+      "t_final": 309680.0,
+      "Q_in": 1.655850977869439,
+      "budget_fraction": 5.369651092187813e-05,
+      "late_work_range": 0.004862869538266427,
+      "status": {
+        "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+        "case_id": "L1_0_A3.3_dt1_seed1",
+        "scientific_acceptance": "PENDING_ENERGY_COMPLETION_CONVERGENCE_REVIEW",
+        "t_final": 309680.0,
+        "rows": 30968,
+        "resumes": 0,
+        "wall_seconds": 1497.6900660432875,
+        "t_sw1": 151680.0,
+        "t_sw2": 175680.0,
+        "stage2_end": "reached",
+        "Ws_switch": 0.051624973852740105,
+        "turbulent_at_switch": true,
+        "c_core": 1.8042681443296569,
+        "c_wing": 0.43883778481936436,
+        "c_total": 2.243105929149021,
+        "Q_in": 1.655850977869439,
+        "Q_loss": 1.6441565983288198,
+        "relative_budget_residual": 5.369651092187813e-05,
+        "heat_closure_absolute": 1.6193935081787458e-11,
+        "heat_closure_relative_to_loss": 9.849387277493859e-12,
+        "late_max_abs_power_over_peak": 0.23328374574504784,
+        "late_Q_range_over_final_Q": 0.004862869538266427,
+        "restart_operator_policy": "Exact saved coefficient arrays and integrating-factor cache"
+      },
+      "dt": 1.0,
+      "seed": 1,
+      "c_core": 1.8042681443296569,
+      "c_wing": 0.43883778481936436,
+      "c_total": 2.243105929149021,
+      "heat_final_fraction": 9.849387277493859e-12,
+      "stage2_end": "reached"
+    },
+    "L1_5_TiTe0.5_seed0_dt1": {
+      "manifest_matches": true,
+      "exit_code": 0,
+      "finite_ordered_history": true,
+      "result_sha256": "e781920c99b8d400db535df7f3702e9cbc58e91dd98dbf85c4a454c91e692081",
+      "t_final": 30000.0,
+      "Q_in": 1.6089921209234683,
+      "budget_fraction": 0.00031504912861369047,
+      "late_work_range": 0.04410630783689676,
+      "status": {
+        "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+        "case_id": "L1_5_TiTe0.5_seed0_dt1",
+        "scientific_acceptance": "PENDING_ENERGY_STATIONARITY_AND_MATCHED_COMPARISON_REVIEW",
+        "t_final": 30000.0,
+        "rows": 3000,
+        "resumes": 0,
+        "wall_seconds": 155.9002654068172,
+        "Q_in": 1.6089921209234683,
+        "Ti_over_Te": 0.5,
+        "relative_budget_residual": 0.00031504912861369047,
+        "late_max_abs_power_over_peak": 0.12923191710845722,
+        "late_Q_range_over_final_Q": 0.04410630783689676,
+        "late_mean_P_in": 1.84929173760695e-05,
+        "late_mean_W0": 0.007949989273030627
+      },
+      "fixed_windows": [
+        {
+          "start": 15000,
+          "end": 30000,
+          "P": 1.8496863937560472e-05,
+          "zeta": 0.0016820898140925955
+        },
+        {
+          "start": 15000,
+          "end": 22500,
+          "P": 1.5482208318994255e-05,
+          "zeta": 0.001963786439990483
+        },
+        {
+          "start": 22500,
+          "end": 30000,
+          "P": 2.15115195561267e-05,
+          "zeta": 0.0014947837418650062
+        }
+      ],
+      "Ti_over_Te": 0.5,
+      "two_half_power_drift": 0.32596397191899557,
+      "two_half_zeta_drift": 0.27882143640378726
+    },
+    "L1_5_TiTe1_seed0_dt1": {
+      "manifest_matches": true,
+      "exit_code": 0,
+      "finite_ordered_history": true,
+      "result_sha256": "a922140624c68a209b5fdac3ee4d2c8067507963a91b0891fb1e8784a32e160e",
+      "t_final": 30000.0,
+      "Q_in": 1.878537209232038,
+      "budget_fraction": 0.00026682539369644317,
+      "late_work_range": 0.02146161221934376,
+      "status": {
+        "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+        "case_id": "L1_5_TiTe1_seed0_dt1",
+        "scientific_acceptance": "PENDING_ENERGY_STATIONARITY_AND_MATCHED_COMPARISON_REVIEW",
+        "t_final": 30000.0,
+        "rows": 3000,
+        "resumes": 0,
+        "wall_seconds": 154.69419853016734,
+        "Q_in": 1.878537209232038,
+        "Ti_over_Te": 1.0,
+        "relative_budget_residual": 0.00026682539369644317,
+        "late_max_abs_power_over_peak": 0.06800487230718355,
+        "late_Q_range_over_final_Q": 0.02146161221934376,
+        "late_mean_P_in": 2.7831831273034418e-05,
+        "late_mean_W0": 0.01947010923617205
+      },
+      "fixed_windows": [
+        {
+          "start": 15000,
+          "end": 30000,
+          "P": 2.7847152181125804e-05,
+          "zeta": 0.0010747162765607648
+        },
+        {
+          "start": 15000,
+          "end": 22500,
+          "P": 2.8920224794821207e-05,
+          "zeta": 0.0010153341654822092
+        },
+        {
+          "start": 22500,
+          "end": 30000,
+          "P": 2.6774079567430405e-05,
+          "zeta": 0.0011459060702578333
+        }
+      ],
+      "Ti_over_Te": 1.0,
+      "two_half_power_drift": 0.07706875063674959,
+      "two_half_zeta_drift": 0.12149430284379018
+    }
+  },
+  "slow_A": {
+    "cases": [
+      {
+        "seed": 0,
+        "source": "historical Gab control",
+        "f": 0.5726394852446395
+      },
+      {
+        "seed": 1,
+        "source": "new campaign",
+        "f": 0.5806216356807928,
+        "budget_fraction": 0.0006065200046039368,
+        "late_work_range": 0.0005085812834030097
+      },
+      {
+        "seed": 2,
+        "source": "new campaign",
+        "f": 0.5737854243586412,
+        "budget_fraction": 0.0006067382992479458,
+        "late_work_range": 0.0002634113521572177
+      }
+    ],
+    "mean": 0.5756821817613579,
+    "sample_sd": 0.00431589479481556,
+    "scope": "Three seeds including a historical seed-zero runtime. Scatter is not a systematic-error or continuum-convergence estimate."
+  },
+  "L1_timestep_seed_table": [
+    {
+      "dt": 2.0,
+      "seed": 0,
+      "c_total": 2.2622194676276313,
+      "Q_in": 1.7563587600919737,
+      "budget_fraction": 0.0008433304331516733
+    },
+    {
+      "dt": 2.0,
+      "seed": 1,
+      "c_total": 2.2338345524460603,
+      "Q_in": 1.7084038533947918,
+      "budget_fraction": 0.0008128706386067073
+    },
+    {
+      "dt": 1.0,
+      "seed": 0,
+      "c_total": 2.075944687090214,
+      "Q_in": 1.6296103024350304,
+      "budget_fraction": 5.468876028397976e-05
+    },
+    {
+      "dt": 1.0,
+      "seed": 1,
+      "c_total": 2.243105929149021,
+      "Q_in": 1.655850977869439,
+      "budget_fraction": 5.369651092187813e-05
+    },
+    {
+      "dt": 0.5,
+      "seed": 0,
+      "c_total": 2.232835832243614,
+      "Q_in": 1.7391326208553148,
+      "budget_fraction": 2.5348360281363402e-06
+    }
+  ],
+  "L1_seed0_dt1_to_half": {
+    "c_total": 0.07557578298163126,
+    "Q_in": 0.06720767428668784
+  },
+  "fixed_TiTe": {
+    "zeta_ratio_TiTe0.5_over_1": 1.565147798333814,
+    "power_ratio_TiTe0.5_over_1": 0.6642282060747757,
+    "scope": "Matched finite late-half windows, not a demonstrated stationary linewidth calibration."
+  }
+}

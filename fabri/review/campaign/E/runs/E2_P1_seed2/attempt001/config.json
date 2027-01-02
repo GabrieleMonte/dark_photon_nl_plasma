@@ -1,0 +1,16 @@
+{
+  "case_id": "E2_P1_seed2",
+  "reference_case": [
+    "P1-s2",
+    0.0001,
+    1e-08,
+    200000.0,
+    400000.0,
+    0,
+    {
+      "seed": 2
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 172800
+}

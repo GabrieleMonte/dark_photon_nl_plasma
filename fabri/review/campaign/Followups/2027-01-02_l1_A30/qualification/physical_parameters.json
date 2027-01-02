@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "checks": {
+    "L1_2_A30_dt0.25_seed0_kappa_scaling": true,
+    "L1_2_A30_dt0.25_seed0_capacity_scaling": true,
+    "L1_2_A30_dt0.25_seed0_shift_unchanged": true,
+    "L1_2_A30_dt0.25_seed0_stage_rules_unchanged": true,
+    "L1_2_A30_dt0.25_seed0_physical_reference_result_exact": true,
+    "L1_2_A30_dt0.25_seed0_physical_reference_fields_exact": true,
+    "L1_2_A30_dt0.25_seed0_physical_finite_ordered_history": true,
+    "L1_2_A30_dt0.25_seed0_physical_one_restart_completed": true,
+    "L1_2_A30_dt0.25_seed1_kappa_scaling": true,
+    "L1_2_A30_dt0.25_seed1_capacity_scaling": true,
+    "L1_2_A30_dt0.25_seed1_shift_unchanged": true,
+    "L1_2_A30_dt0.25_seed1_stage_rules_unchanged": true,
+    "L1_2_A30_dt0.25_seed1_physical_reference_result_exact": true,
+    "L1_2_A30_dt0.25_seed1_physical_reference_fields_exact": true,
+    "L1_2_A30_dt0.25_seed1_physical_finite_ordered_history": true,
+    "L1_2_A30_dt0.25_seed1_physical_one_restart_completed": true
+  },
+  "derived_parameters": [
+    {
+      "case": "L1_2_A30_dt0.25_seed0",
+      "A_EFF": 30.0,
+      "KAPPA": 3.5617067795414466e-05,
+      "HEAT_CAPACITY": 2957.3836324307,
+      "REL_SHIFT": 0.10533333333333333,
+      "T1": 151680.0,
+      "T_EST": 2348863.2911392404,
+      "DIAG_EVERY": 46
+    },
+    {
+      "case": "L1_2_A30_dt0.25_seed1",
+      "A_EFF": 30.0,
+      "KAPPA": 3.5617067795414466e-05,
+      "HEAT_CAPACITY": 2957.3836324307,
+      "REL_SHIFT": 0.10533333333333333,
+      "T1": 151680.0,
+      "T_EST": 2348863.2911392404,
+      "DIAG_EVERY": 46
+    }
+  ],
+  "scope": "Small-grid shortened schedules with the actual derived heat capacity and original initial noise; not physical ignition qualification."
+}

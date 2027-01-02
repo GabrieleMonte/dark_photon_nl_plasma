@@ -1,0 +1,17 @@
+{
+  "D0": 20.0,
+  "zeta0": 0.001,
+  "theta0": 1e-12,
+  "result": {
+    "F": 1.1087996911715226,
+    "f": 0.8133805954780066,
+    "D": 15.706230079457395,
+    "sigma": 1.427479149213484e-09,
+    "shift_over_width": 2.2420315951175075e-08,
+    "in_tested_range": false,
+    "F_lower": 1.1313196230270826,
+    "n_eval": 14,
+    "message": "converged; outside the tested range, lower limit converged"
+  },
+  "note": "Not a sampled cosmological configuration. Tests the unconditional lower-limit claim."
+}

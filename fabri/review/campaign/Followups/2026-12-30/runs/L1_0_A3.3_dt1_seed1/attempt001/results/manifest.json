@@ -1,0 +1,43 @@
+{
+  "campaign": "Gab_Followups_20261230",
+  "created_utc": "2026-12-30T03:42:51.331054+00:00",
+  "case": {
+    "kind": "staged",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 14400,
+    "env": {
+      "SL_AEFF": "3.3",
+      "SL_DTHETA": "0.03",
+      "SL_XSW": "-0.3",
+      "SL_N": "256",
+      "SL_L": "512",
+      "SL_DT": "1",
+      "SL_SEED": "1"
+    },
+    "case_id": "L1_0_A3.3_dt1_seed1",
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Resolve the 8.2 percent timestep shift before the slow ladder."
+  },
+  "files": {
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "1b8d41f33345efa025e3f50f09bb7ce476bd3194fc18b01ab02b3672943b0c74",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/preflight.py": "efd18833480f49dcfa24282630317c2776fcaf691e4c325c820e9ceff8c33e73",
+    "worker.py": "6aeffb1964d1500c7681385766617177dd20b02d2ff60fadd1111b3f37c0252c",
+    "config.json": "41e8898de0665ac1d822372f3df0fd99a2076917dc8cd059df02e79f703cba16",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256_recorded": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "science_release_sha256": "53a487812b47df41c2dee57dba9c44815c23a086a65e8f2e7b40d834f0b9e0a1",
+  "local_validation_sha256": "bdea6b4b16dec4713afddb3d91b806b65f77c1f8a7ba2ada1e90f94dcaf6c10f"
+}

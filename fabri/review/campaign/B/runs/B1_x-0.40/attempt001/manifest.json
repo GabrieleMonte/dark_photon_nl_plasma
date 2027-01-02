@@ -1,0 +1,43 @@
+{
+  "campaign": "Gab_B_20261229",
+  "kind": "production",
+  "created_utc": "2026-12-29T20:05:57.590620+00:00",
+  "source_commit": "9c3a9d74f89d0279cc0a0af579c471273cdcf4fc",
+  "case": {
+    "ndim": 3,
+    "N": 256,
+    "L": 512.0,
+    "E_DP": 0.0001,
+    "zeta_ref": 0.000464,
+    "dt": 2.0,
+    "seed": 1,
+    "noise_Ws": 1e-12,
+    "diag_every": 10,
+    "chunk_steps": 2000,
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 64800,
+    "case_id": "B1_x-0.40",
+    "family": "B1",
+    "x": -0.4,
+    "hold_time": 200000
+  },
+  "files": {
+    "software/reference/review/run_offresonance_long.py": "3973caf98cba6e29479615aad8609b0afe1b07adbf45ae49393c311223237124",
+    "software/reference/review/run_ramp_hold.py": "a5f8b515f838998b03d38a7d7ac18e7b99ac6f26be653ae2b961345eafb83dec",
+    "software/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/run_b.py": "f9a51737495da87b5d89752c4be20de8ecbd5877b6319eae2361a580ae17fd73",
+    "software/qualify_b.py": "ef62c64ad0fdeee9682499afb2ee6cad7208300574ce3c4e757c22320d16eaa4",
+    "worker.py": "f0ecac64adf05e7443db731be7c8725b5920094d7377c5974c9c01413d59bf50",
+    "config.json": "5ae2b6b5a277e34228ba1ee843977fb5b72b10fadcbe97903c7413a113305330",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "resources": {
+    "gpus": 1,
+    "minimum_gpu_memory_GB": 40,
+    "cpus": 2,
+    "memory_GB": 24,
+    "disk_GB": 30
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "reference_sources_identical": true,
+  "intentional_changes": [
+    "A_eff 10 to 30; reference-derived capacity times 9 and kappa divided by 9",
+    "case/output labels",
+    "compute-time cap 24 to 48 hours"
+  ],
+  "unchanged": [
+    "dt .25",
+    "seeds 0/1",
+    "N256 L512",
+    "dtheta .03",
+    "stage endpoints, fast rate, stall rules, noise",
+    "A100 scheduling family",
+    "thermal update and energy ledger",
+    "restart and native-transfer gates"
+  ],
+  "evolution_equations_unchanged": true
+}

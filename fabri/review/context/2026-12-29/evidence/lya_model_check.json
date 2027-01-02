@@ -1,0 +1,12 @@
+{
+  "z": 4.0,
+  "eps_lin": 3.0256647157893495e-15,
+  "E_lin": 3.6215821001180253e-10,
+  "R_lin": 20.324254172538023,
+  "tau": 0.9453582907922102,
+  "F_closed": 19.873377903950143,
+  "F_ode_fixed": 19.85505880658939,
+  "F_ode_heating": 25.097177280528438,
+  "budget_ratio_refined": 1.0000000294407552,
+  "interpretation": "Phenomenological sensitivity, not a kinetic plasma or a Lyman-alpha likelihood."
+}

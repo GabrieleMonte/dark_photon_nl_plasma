@@ -1,0 +1,8 @@
+{
+  "gpu": "NVIDIA H200",
+  "numpy": "2.3.5",
+  "cupy": "13.6.0",
+  "python": "3.11.14 (main, Feb 24 2026, 19:47:17) [GCC 12.2.0]",
+  "driver_version": 13010,
+  "runtime_version": 12090
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "D3_unshifted_twin_dt0.5",
+    "file": "data/snapshots/D3_unshifted_twin_dt0.5.npz",
+    "bytes": 104859956,
+    "sha256": "5abedfc93d0332648fa981d724f29d7b96683283c7333eaf4db47b8c3ec76a86",
+    "source_archive": "Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/results_12943402_0.tar",
+    "source_member": "resume/production/native/zak2d_Edp3e-04_N1536_L3072_nus0.5_C0.012_nur0.0002_wdot1e-08_seed0_dt0p5_v0_snaps.npz",
+    "scope": "Strided density and intensity, not E sideband spectrum; aliasing and sparse snapshot times prevent spatial certification."
+  },
+  {
+    "case": "D3_unshifted_twin_dt0.5_seed1",
+    "file": "data/snapshots/D3_unshifted_twin_dt0.5_seed1.npz",
+    "bytes": 104859956,
+    "sha256": "839ee2769541d3c54cb87b0b9eb182e3a84519b4d364591d5728975749857722",
+    "source_archive": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001/results_12944099_0.tar",
+    "source_member": "resume/production/native/zak2d_Edp3e-04_N1536_L3072_nus0.5_C0.012_nur0.0002_wdot1e-08_seed1_dt0p5_v0_snaps.npz",
+    "scope": "Strided density and intensity, not E sideband spectrum; aliasing and sparse snapshot times prevent spatial certification."
+  },
+  {
+    "case": "D3_unshifted_twin_dt0.25_seed0",
+    "file": "data/snapshots/D3_unshifted_twin_dt0.25_seed0.npz",
+    "bytes": 104859956,
+    "sha256": "a75ae59e00ba907a697257e4e0993bfdddaa80d4da00534fd66ab91744065dec",
+    "source_archive": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001/results_12944100_0.tar",
+    "source_member": "resume/production/native/zak2d_Edp3e-04_N1536_L3072_nus0.5_C0.012_nur0.0002_wdot1e-08_seed0_dt0p25_v0_snaps.npz",
+    "scope": "Strided density and intensity, not E sideband spectrum; aliasing and sparse snapshot times prevent spatial certification."
+  },
+  {
+    "case": "D3_unshifted_twin_dt0.25_seed1",
+    "file": "data/snapshots/D3_unshifted_twin_dt0.25_seed1.npz",
+    "bytes": 104859956,
+    "sha256": "35242349706da17ba0b1ada78179468fadcc3472ad92df2cf99e89910aff720d",
+    "source_archive": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001/results_12944101_0.tar",
+    "source_member": "resume/production/native/zak2d_Edp3e-04_N1536_L3072_nus0.5_C0.012_nur0.0002_wdot1e-08_seed1_dt0p25_v0_snaps.npz",
+    "scope": "Strided density and intensity, not E sideband spectrum; aliasing and sparse snapshot times prevent spatial certification."
+  }
+]

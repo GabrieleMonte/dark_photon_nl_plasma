@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "case_id": "L1_0_A3.3_dt0.25_seed2",
+  "checks": {
+    "reference_result_exact": true,
+    "reference_fields_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "fc05cad08ff66f713fe172ab653ea3ce4ca65b6aeec29ee9d39bd50de6eb17f0",
+    "bytes": 6833399
+  },
+  "hot_probe": null,
+  "runtime": {
+    "gpu": "NVIDIA H200",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 13010,
+    "runtime_version": 12090,
+    "device_total_bytes": 150111715328,
+    "host_max_rss_kib": 82104,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

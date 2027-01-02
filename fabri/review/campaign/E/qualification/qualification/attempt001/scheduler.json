@@ -1,0 +1,6 @@
+{
+  "observed_utc": "2026-12-31T15:41:30.787107+00:00",
+  "JobStatus": 4,
+  "ExitCode": 0,
+  "observation_source": "Final scheduler event and returned exit_code; outside bounded history snapshot"
+}

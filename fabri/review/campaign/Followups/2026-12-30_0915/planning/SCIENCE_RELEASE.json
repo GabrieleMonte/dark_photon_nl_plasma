@@ -1,0 +1,28 @@
+{
+  "utc": "2026-12-30T12:26:42.293965+00:00",
+  "release_cases": {
+    "D1_unshifted_twin_dt1": true,
+    "L1_0_A3.3_dt0.5_seed1": true
+  },
+  "D1": {
+    "replaces": "12923288.0",
+    "fresh_initial_state": true,
+    "dt": 1.0,
+    "theta_tol": 0.0001,
+    "ion_stability_guard_fraction": 0.8,
+    "reason": "Old run crossed the dt2 linear-ion stability boundary and then became nonfinite. Last valid prefix has 0.6294 percent budget error; it is excluded from replacement.",
+    "ion_stability_evidence_sha256": "94e75f78d2c5c2071fefe97b0c0933f70ac0c47b195d40bb746da288f2857f46",
+    "release_shifted_runs": false
+  },
+  "L1": {
+    "reason": "Complete fine-step two-seed pairing after nonmonotonic seed-zero response; neither budget closure nor single-seed comparisons establish convergence.",
+    "release_slow_ladder": false
+  },
+  "unchanged_active_jobs": [
+    "12923289.0",
+    "12923294.0",
+    "12923158.0",
+    "12923159.0",
+    "12923160.0"
+  ]
+}

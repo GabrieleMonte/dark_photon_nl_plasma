@@ -1,0 +1,40 @@
+{
+  "observed_utc": "2027-01-02T05:09:04.468613+00:00",
+  "jobs": [
+    {
+      "case": "D3_unshifted_twin_dt0.25_seed0",
+      "job": "12944100.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "D3_unshifted_twin_dt0.25_seed1",
+      "job": "12944101.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "D3_unshifted_twin_dt0.5_seed1",
+      "job": "12944099.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "L1_1_A10_dt0.25_seed0",
+      "job": "12944102.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "L1_1_A10_dt0.25_seed1",
+      "job": "12944103.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    }
+  ]
+}

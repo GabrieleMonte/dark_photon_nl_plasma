@@ -1,0 +1,43 @@
+{
+  "utc": "2027-01-01T07:35:44.539458+00:00",
+  "authorization": "User requested audit and deciding on a new round; prior authorization to launch evidence-supported follow-ups remains in force.",
+  "release_cases": {
+    "D3_unshifted_twin_dt0.5_seed1": true,
+    "D3_unshifted_twin_dt0.25_seed0": true,
+    "D3_unshifted_twin_dt0.25_seed1": true,
+    "L1_1_A10_dt0.25_seed0": true,
+    "L1_1_A10_dt0.25_seed1": true
+  },
+  "review_metrics_sha256": "154af00d13b3887e6e620b32d99459c89ddc129ea150a71915c77b23c115377d",
+  "D": {
+    "reason": "dt0.5 wave budget passes narrowly but f shifts -13.15%; complete minimal two-by-two seed/timestep matrix on H100 to reduce confounding.",
+    "matrix_dt": [
+      0.5,
+      0.25
+    ],
+    "matrix_seeds": [
+      0,
+      1
+    ],
+    "existing_member": "D3_unshifted_twin_dt0.5 seed0 (12943402.0)",
+    "gpu": "full H100; matched to most recent baseline",
+    "release_shifted_cases": false,
+    "release_D1": false
+  },
+  "L1": {
+    "reason": "Four-seed mean c and Q shifts are -0.313% and -1.339%, but uncertainty does not certify 3% equivalence. Authorize only exploratory first A10 pair at dt0.25; retain uncertainty.",
+    "status": "LIMITED_EXPLORATORY_PROGRESSION_NOT_CALIBRATION_ACCEPTANCE",
+    "A_eff": 10,
+    "dt": 0.25,
+    "seeds": [
+      0,
+      1
+    ],
+    "gpu": "A100 family, matched to baseline seeds0/1",
+    "release_A30_or_A100": false,
+    "precision_claim": null
+  },
+  "estimated_A100_equivalent_science_hours": 51.2,
+  "estimation": "D3 dt0.5 8 + two dt0.25 16 each; A10 two dt0.25 5.6 each. Queue, GPU qualification and transfer overhead excluded.",
+  "analysis_plan": "Keep all seeds. Review paired and ensemble changes with explicit small-sample/hardware limits; energy/endpoint/stage checks separate from acceptance. No automatic downstream release."
+}

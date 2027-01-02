@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-30T03:48:30.506558+00:00",
+  "passed": true,
+  "checks": {
+    "qualified_sources_unchanged": true,
+    "case_registry_unchanged": true,
+    "D1_unshifted_twin_frozen_input": true,
+    "D3_unshifted_twin_frozen_input": true,
+    "L1_0_A3.3_dt0.5_seed0_frozen_input": true,
+    "L1_0_A3.3_dt1_seed1_frozen_input": true,
+    "L1_5_TiTe0.5_seed0_dt1_frozen_input": true,
+    "L1_5_TiTe1_seed0_dt1_frozen_input": true,
+    "B2_x+1.00_dt1_frozen_input": true,
+    "upstream_clean": true,
+    "2026-12-30_README.md_links_exist": true,
+    "2026-12-30_REVIEW.md_links_exist": true
+  }
+}

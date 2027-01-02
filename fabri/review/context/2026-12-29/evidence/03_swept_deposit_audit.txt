@@ -1,0 +1,1724 @@
+
+CELL 0 markdown
+# 03. The swept deposit (class C)
+
+The drive frequency is swept linearly through the resonance, with detuning $\Delta = \dot\omega\,(t - t_{\rm cross})$. A linear oscillator of any damping absorbs the Landau–Zener energy $Q_{\rm lin} = \pi E_{\rm DP}^2/(2\dot\omega)$. The question is what fraction $f = Q_{\rm in}/Q_{\rm lin}$ a nonlinear plasma absorbs, how $f$ depends on the adiabaticity $A = |\zeta|/\dot\omega^{1/2}$ (with $|\zeta|$ the turbulent linewidth measured at fixed resonance in notebook 02), and what its slow-sweep limit is. The checks: 2D sweeps at four rates (C1), their 1D companions, completed past the production window (C2), weaker drives at the same $A$ (C3), the limit $A\to\infty$ from a scan at fixed detunings and from adiabatic holds (C4), the slowest real sweep (C5), and the comparison with Li et al.'s estimate $Q_{\rm Li} = P_{\rm ss}\,(1.5/\dot\omega)^{1/2}$, where $P_{\rm ss}$ is the fixed-resonance power (C6). Three analytic checks follow: the deposit of the damping closure, $f = 1-p/2$ with $p$ the exponent of $|\zeta|\propto E_{\rm DP}^p$ (C7), the direction of the sweep and the ignition point (C8), and how shifts and folds link them (C9).
+
+Units: times in $1/\omega_p$, energies in $W_* = n_0T_e/2$, powers in $\omega_p W_*$, frequencies in $\omega_p$, sweep rate in $\omega_p^2$, drive $E_{\rm DP} = v_q/v_{\rm th}$. $A$ uses the linewidth of the fixed-resonance run on the sweep's own grid, over its late half (`an.FIXED_OF`); the tables name that run. Every sweep is a single seed unless stated.
+
+**Corrections after the two reviews** (`review/REVIEW.md`, `review/REVIEW_2.md`; 2026-12-27). The verification runs of the second review are in `../data/verification` (`an.load_verification`, `an.load_holds`). Rows of the Summary marked "corrected" give the finding.
+- C2: the stored 1D deposits (0.10–0.25) stop while the plasma is still absorbing. Completed, the slow 1D sweeps deposit 0.65–0.99 (H2).
+- C4: the quiet points of the scan's cold branch are a linear beat. The slow-sweep limit rebuilt from adiabatic holds is $0.56\pm0.06$ (first review, #3; M6).
+- C7: $p$ in 3D rests on two drives and is box-dependent, so Li's 4/7 is not excluded (first review, #7; M2).
+- C8, C9: the direction dependence disappears for slow sweeps ($A\approx20$), and the ignition model matches the measured deposits only qualitatively once each run enters at its own ignition point (M3). The 1D shift does not explain a smaller deposit, because the completed 1D deposit is not smaller.
+
+| Check | What is run | Runs |
+|---|---|---|
+| C1 | 2D Zakharov sweeps at $E_{\rm DP}=10^{-4}$, four rates | `Z2d-w1e-7`, `Z2d-w1e-8`, `Z2d-w3e-9`, `Z2d-w1e-9` |
+| C2 | The same in 1D; the 1D sweeps continued to $\vert\Delta\vert = 1.2\times10^{-2}$ (seeds, box, $dt$) and one 2D sweep continued | `Z2d-1D-w*`; `ext-*`, `cont-Z2d-w1e-8` (verification) |
+| C3 | Weaker drives at the same $A$ | `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6` |
+| C4 | Steady power at fixed detunings (2D); the linear beat of the quiet points; the limit from ramp-and-hold runs | detuning scan `an.detune_profile(2)`; holds and long runs (verification) |
+| C5 | The slowest real sweep against the scan | `ZA40` |
+| C6 | Measured deposit against Li's estimate | every 2D sweep above |
+| C7 | Analytic deposit $f = 1-p/2$: closed form, measured $p$, damping against shift on resonance | `Z1a-1D`, `Z1a`, `Zlong`, `Zw3e-5-fixed`, `Zw1e-5-fixed`, `Zw3e-6-fixed`, `Z3d-2d-fixed`, `Z3long`, `Z3e3-fixed`, `Z3p`; both detuning scans |
+| C8 | Reversed sweeps at three rates; the closure line entered at each run's own ignition point | `Zrev-1D`, `Zrev-2D`, `rev-w3e-9`, `rev-w1e-9`, `cont-Zrev-2D`, `ext-Zrev-1D` against `Zp`, `Zp-s1`, `Zp-s2`, `Z2d-w*`, `ZA40`; 2D detuning scan |
+| C9 | Shifts, folds and the direction of the sweep | C7, C8 and `Zrel-*` (notebook 07, G6) |
+
+Output: `03_deposit_history_v1`, `03_1d_completed_v1`, `03_detuning_profile_v1`, `03_f_vs_A_v2`, `03_ratio_to_li_v1`, `03_analytic_deposit_v2` (in `../figures`, each as `.png` and `.pdf`). `03_f_vs_A_v1` and `03_analytic_deposit_v1` are superseded and no longer written.
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 code
+# --- Helpers used by several cells ---
+def sweep_table(sweeps):
+    """Table of sweeps: parameters, linewidth, A, deposited fraction and deposit history."""
+    headers = ['run', r'$E_{\rm DP}$', r'$\dot\omega$ [$\omega_p^2$]', 'fixed run',
+               r'$\vert\zeta\vert$ [$\omega_p$]', '$A$', r'$f=Q_{\rm in}/Q_{\rm lin}$',
+               r'max $W_0/Q_{\rm lin}$']
+    headers += [r'$Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ '
+                + f'{an.HISTORY_X[0]:g}'] + [f'{x:g}' for x in an.HISTORY_X[1:]]
+    rows = []
+    for label, s in sweeps.items():
+        rows.append([f'`{label}`', pl.sci(s['E_DP'], strip=True), pl.sci(s['wdot'], strip=True),
+                     f'`{s["fixed"]}`', pl.sci(s['zeta']), f'{s["A"]:.1f}', f'{s["f"]:.3f}',
+                     f'{s["peak_pump"]:.3f}'] + [f'{h:.3f}' for h in s['history']])
+    return pl.md_table(headers, rows, align='l' + 'r'*(len(headers) - 1))
+
+
+def cumulative_fraction(branch, zeta_ref, norm):
+    """Running trapezoid integral of a scan profile over Delta = x zeta_ref, from its first
+    point, divided by norm."""
+    Deltas = branch['x']*zeta_ref
+    steps = np.diff(Deltas)*(branch['P'][1:] + branch['P'][:-1])/2
+    return np.concatenate([[0.0], np.cumsum(steps)])/norm
+
+def swept_f(run):
+    """Deposited fraction f = Q_in(end)/Q_lin of a sweep in either direction, Q_lin with
+    |wdot| (an.Q_lin takes wdot > 0)."""
+    if run['wdot'] == 0:
+        raise ValueError(f'run {run["label"]!r} is a fixed-resonance run, not a sweep')
+    return float(run['Q_in'][-1]/an.Q_lin(run['E_DP'], abs(run['wdot'])))
+
+CELL 3 markdown
+## C1. 2D sweeps at four rates (`Z2d-w*`)
+
+Four 2D Zakharov sweeps at $E_{\rm DP}=10^{-4}$ in the box of $1024\,\lambda_{\rm De}$, with $\dot\omega = 10^{-7}$, $10^{-8}$, $3\times10^{-9}$ and $10^{-9}$, each from about $-6|\zeta|$ to $+6|\zeta|$. The linewidth is that of `Z1a`. The table gives $A$, the deposited fraction $f$, the largest pump energy in units of $Q_{\rm lin}$ (the regime indicator of notebook 04) and the deposit history at six detunings. The figure shows the histories: 2D solid, and the 1D companions of C2 dashed (they stop at the production end while still absorbing; C2 completes them). Left: the three slower sweeps. Right: the fastest sweep, where the pump first stores about the full linear deposit and the collapse starts after the crossing. In the left panel, look at where the 2D deposit arrives ($0<\Delta\lesssim2|\zeta|$) and at the level it saturates at.
+
+CELL 4 code
+labels_C1 = ['Z2d-w1e-7', 'Z2d-w1e-8', 'Z2d-w3e-9', 'Z2d-w1e-9']
+labels_C2 = ['Z2d-1D-w1e-7', 'Z2d-1D-w1e-8', 'Z2d-1D-w3e-9', 'Z2d-1D-w1e-9']
+sweeps_C1 = an.load_sweeps(labels_C1)
+sweeps_C2 = an.load_sweeps(labels_C2)
+display(sweep_table(sweeps_C1))
+<IPython.core.display.Markdown object>
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | 1e-4 | 1e-7 | `Z1a` | 6.33e-4 | 2.0 | 0.925 | 1.324 | 0.090 | 0.231 | 0.686 | 1.302 | 0.866 | 1.120 |
+| `Z2d-w1e-8` | 1e-4 | 1e-8 | `Z1a` | 6.33e-4 | 6.3 | 0.673 | 0.178 | 0.018 | 0.200 | 0.356 | 0.522 | 0.638 | 0.671 |
+| `Z2d-w3e-9` | 1e-4 | 3e-9 | `Z1a` | 6.33e-4 | 11.6 | 0.540 | 0.009 | 0.005 | 0.077 | 0.220 | 0.393 | 0.515 | 0.540 |
+| `Z2d-w1e-9` | 1e-4 | 1e-9 | `Z1a` | 6.33e-4 | 20.0 | 0.578 | 0.002 | 0.002 | 0.108 | 0.269 | 0.452 | 0.562 | 0.576 |
+
+CELL 5 code
+wdot_fast = max(s['wdot'] for s in sweeps_C1.values())  # collapse after the crossing
+X_MIN, X_MAX = -2, 5
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:25])    # the slower sweeps
+ax2 = fig1.add_subplot(gs1[1:-1, 29:42])   # the fastest sweep
+ax1t = ax1.twinx()                         # hidden axis for the second legend
+ax1t.get_yaxis().set_visible(False)
+ax1t.get_xaxis().set_visible(False)
+
+# --- 2D solid, 1D dashed; darker = slower ---
+for sweeps, key, ls, axl, loc in [(sweeps_C1, 'zak2d', '-', ax1, 'upper left'),
+                                  (sweeps_C2, 'zak1d', '--', ax1t, 'center left')]:
+    slow = sorted((label for label in sweeps if sweeps[label]['wdot'] < wdot_fast),
+                  key=lambda label: sweeps[label]['wdot'])
+    shades = pl.color_shades(pl.MODEL_COLORS[key], len(slow), lightest_alpha=0.4)
+    handles = []
+    for i in range(len(slow)):
+        s = sweeps[slow[i]]
+        x, y = an.history_xy(slow[i], s['zeta'])
+        ax1.plot(x, y, c=shades[i], ls=ls, lw=pl.LW_MAIN, zorder=0.8 - 0.05*i)
+        handles.append(axl.plot(np.nan, np.nan, c=shades[i], ls=ls, lw=pl.LW_MAIN,
+                                label=rf'$A={s["A"]:.1f}$')[0])
+    axl.legend(handles=handles[::-1], loc=loc, handletextpad=0.4, handlelength=2.5,
+               title=pl.MODEL_TEX[key], title_fontsize=mpl.rcParams['legend.fontsize'])
+    for label in sweeps:
+        s = sweeps[label]
+        if s['wdot'] == wdot_fast:
+            x, y = an.history_xy(label, s['zeta'])
+            ax2.plot(x, y, c=pl.MODEL_COLORS[key], ls=ls, lw=pl.LW_MAIN,
+                     label=pl.MODEL_TEX[key] + rf', $A={s["A"]:.1f}$')
+
+for ax in [ax1, ax2]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.2)
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_xticks([-2, -1, 0, 1, 2, 3, 4, 5])
+    ax.set_xlabel(pl.TEX['x'])
+ax1.set_ylim(0, 0.8)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+ax2.set_ylim(0, 1.6)
+ax2.set_yticks([0, 0.4, 0.8, 1.2, 1.6])
+ax1.set_ylabel(pl.TEX['f'])
+ax1.text(4.85, 0.74, r'$\dot\omega\leq' + pl.tex_sci(max(s['wdot'] for s in sweeps_C1.values()
+                                                       if s['wdot'] < wdot_fast)) + '$',
+         fontsize=mpl.rcParams['legend.fontsize'], ha='right', va='center')
+ax2.text(4.85, 0.06, r'$\dot\omega=' + pl.tex_sci(wdot_fast) + '$',
+         fontsize=mpl.rcParams['legend.fontsize'], ha='right')
+ax2.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+pl.savefig('03_deposit_history')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 3 Axes>
+
+CELL 6 code
+slow_C1 = [s for s in sweeps_C1.values() if s['wdot'] < wdot_fast]
+fast_C1 = [s for s in sweeps_C1.values() if s['wdot'] == wdot_fast][0]
+print(f'Result: the three slower 2D sweeps (A = {min(s["A"] for s in slow_C1):.1f} to '
+      f'{max(s["A"] for s in slow_C1):.1f}) deposit f = {min(s["f"] for s in slow_C1):.3f} to '
+      f'{max(s["f"] for s in slow_C1):.3f} of Q_lin while the pump never holds more than '
+      f'{max(s["peak_pump"] for s in slow_C1):.2f} Q_lin; the fastest (A = {fast_C1["A"]:.1f}) '
+      f'stores {fast_C1["peak_pump"]:.2f} Q_lin in the pump and ends at f = '
+      f'{fast_C1["f"]:.3f}.')
+Result: the three slower 2D sweeps (A = 6.3 to 20.0) deposit f = 0.540 to 0.673 of Q_lin while the pump never holds more than 0.18 Q_lin; the fastest (A = 2.0) stores 1.32 Q_lin in the pump and ends at f = 0.925.
+
+
+CELL 7 markdown
+## C2. The same in 1D (`Z2d-1D-w*`), and the completed 1D sweeps
+
+The same four sweeps in one dimension (512 points, same box and drive), with the linewidth of `Z1a-1D`. They are the dashed curves of the figure above. The second table gives the scaling of the deposit with the sweep rate, $Q_{\rm in}\propto\dot\omega^{-p}$: the local exponent between neighbouring rates, and a fit over the three slower sweeps. A plasma that follows the sweep has $p = 1$ ($f$ independent of $\dot\omega$); Li's estimate has $p = 1/2$.
+
+**These 1D values are not final deposits.** The stored tables end at $\Delta = +4\times10^{-3}$ after the crossing (the production end), and the slower three 1D sweeps are still absorbing there (second review, H2). The two tables and the first result below describe the deposit up to the production end only. The verification runs after them complete the sweeps.
+
+CELL 8 code
+display(sweep_table(sweeps_C2))
+
+# Scaling Q_in ~ wdot^-p: local exponents between neighbouring rates, fit over the slower three
+scaling = {}
+for name, sweeps in [('2D', sweeps_C1), ('1D', sweeps_C2)]:
+    ordered = sorted(sweeps.values(), key=lambda s: -s['wdot'])
+    wdots = np.array([s['wdot'] for s in ordered])
+    Q_ins = np.array([s['Q_in'] for s in ordered])
+    scaling[name] = {'wdot': wdots, 'local': -np.diff(np.log(Q_ins))/np.diff(np.log(wdots)),
+                     'fit': an.fit_power_law(wdots[wdots < wdot_fast], Q_ins[wdots < wdot_fast])}
+wdots = scaling['2D']['wdot']
+rows = [[f'{pl.sci(wdots[i], strip=True)} to {pl.sci(wdots[i + 1], strip=True)}',
+         f'{scaling["2D"]["local"][i]:.2f}', f'{scaling["1D"]["local"][i]:.2f}']
+        for i in range(len(wdots) - 1)]
+rows.append([r'fit, $\dot\omega<$ ' + pl.sci(wdot_fast, strip=True)]
+            + [f'{-scaling[name]["fit"]["exponent"]:.2f} ± '
+               f'{scaling[name]["fit"]["exponent_err"]:.2f}' for name in ('2D', '1D')])
+display(pl.md_table([r'exponent $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$', '2D', '1D'], rows))
+<IPython.core.display.Markdown object>
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-1D-w1e-7` | 1e-4 | 1e-7 | `Z1a-1D` | 5.81e-4 | 1.8 | 1.252 | 1.324 | 0.095 | 0.231 | 0.633 | 1.242 | 1.054 | 0.891 |
+| `Z2d-1D-w1e-8` | 1e-4 | 1e-8 | `Z1a-1D` | 5.81e-4 | 5.8 | 0.251 | 0.127 | 0.019 | 0.147 | 0.151 | 0.160 | 0.167 | 0.174 |
+| `Z2d-1D-w3e-9` | 1e-4 | 3e-9 | `Z1a-1D` | 5.81e-4 | 10.6 | 0.125 | 0.009 | 0.005 | 0.014 | 0.016 | 0.018 | 0.024 | 0.028 |
+| `Z2d-1D-w1e-9` | 1e-4 | 1e-9 | `Z1a-1D` | 5.81e-4 | 18.4 | 0.100 | 0.003 | 0.002 | 0.004 | 0.006 | 0.010 | 0.014 | 0.017 |
+<IPython.core.display.Markdown object>
+| exponent $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$ | 2D | 1D |
+|:---|---:|---:|
+| 1e-7 to 1e-8 | 0.86 | 0.30 |
+| 1e-8 to 3e-9 | 0.82 | 0.42 |
+| 3e-9 to 1e-9 | 1.06 | 0.79 |
+| fit, $\dot\omega<$ 1e-7 | 0.93 ± 0.07 | 0.60 ± 0.11 |
+
+CELL 9 code
+slow_C2 = [s for s in sweeps_C2.values() if s['wdot'] < wdot_fast]
+fast_C2 = [s for s in sweeps_C2.values() if s['wdot'] == wdot_fast][0]
+ratios_2D_1D = [s2['f']/s1['f'] for s2, s1 in zip(slow_C1, slow_C2)]
+
+
+def last_tenth_share(label):
+    """Share of Q_in(end) absorbed over the last tenth of the sweep window."""
+    run = an.load_run(label)
+    Delta = an.detuning(run)
+    Delta_90 = Delta[0] + 0.9*(Delta[-1] - Delta[0])
+    return float(1 - np.interp(Delta_90, Delta, run['Q_in'])/run['Q_in'][-1])
+
+
+shares = {D: [last_tenth_share(s['label']) for s in slow] for D, slow in (('1D', slow_C2),
+                                                                          ('2D', slow_C1))}
+print(f'Result (to the production end only): for A = {min(s["A"] for s in slow_C2):.1f} to '
+      f'{max(s["A"] for s in slow_C2):.1f} the 1D sweeps have deposited f = '
+      + ', '.join(f'{s["f"]:.3f}' for s in slow_C2)
+      + f' when the window ends, {min(ratios_2D_1D):.1f} to {max(ratios_2D_1D):.1f} times less '
+      f'than 2D, with Q_in ~ wdot^-({-scaling["1D"]["fit"]["exponent"]:.2f} +- '
+      f'{scaling["1D"]["fit"]["exponent_err"]:.2f}) against wdot^-('
+      f'{-scaling["2D"]["fit"]["exponent"]:.2f} +- {scaling["2D"]["fit"]["exponent_err"]:.2f}) '
+      f'in 2D. But the last tenth of the window supplies '
+      + ', '.join(f'{x:.0%}' for x in shares['1D'])
+      + f' of these 1D deposits, against at most {max(shares["2D"]):.1%} in 2D: the 1D '
+      'sweeps are still absorbing, at a rising rate, and the values are '
+      f'truncated (completed below). The fastest 1D sweep (A = {fast_C2["A"]:.1f}) has '
+      f'f = {fast_C2["f"]:.2f}, with {fast_C2["peak_pump"]:.2f} Q_lin stored in the pump on the '
+      f'way.')
+Result (to the production end only): for A = 5.8 to 18.4 the 1D sweeps have deposited f = 0.251, 0.125, 0.100 when the window ends, 2.7 to 5.8 times less than 2D, with Q_in ~ wdot^-(0.60 +- 0.11) against wdot^-(0.93 +- 0.07) in 2D. But the last tenth of the window supplies 15%, 35%, 45% of these 1D deposits, against at most 0.1% in 2D: the 1D sweeps are still absorbing, at a rising rate, and the values are truncated (completed below). The fastest 1D sweep (A = 1.8) has f = 1.25, with 1.32 Q_lin stored in the pump on the way.
+
+
+CELL 10 markdown
+### The completed 1D sweeps (verification runs)
+
+The second review repeated the 1D sweeps with the repository's solver and continued them to $|\Delta| = 1.2\times10^{-2}$ after the crossing (`../data/verification`, `an.load_verification`). At the stored settings they must reproduce the stored tables up to the production end; the table checks this. Four variants test the seed (two more), the box and grid (doubled) and the time step ($dt = 1$ at $3\times10^{-9}$, where the stored run has $dt = 2$). `ext-Zrev-1D` continues the reversed 1D sweep of C8. For comparison, `cont-Z2d-w1e-8` continues the 2D sweep at $10^{-8}$ from its archived checkpoint at the production end. The columns give $f$ at the production end, at $9\times10^{-3}$ and at the end, the dissipated fraction $Q_{\rm loss}/Q_{\rm lin}$ at the end, and the sideband energy at the production end. $A$ uses the linewidth of `Z1a-1D`.
+
+Figure, left: $Q_{\rm in}/Q_{\rm lin}$ against the detuning swept since the crossing, $\Delta\,{\rm sgn}\,\dot\omega$. Right: the sideband energy $W_s$. 1D at the stored settings is drawn in the 1D colour (darker = slower), the 1D variants in thin lines, the reversed sweeps dash-dotted, and the continued 2D sweep in the 2D colour. The dotted line marks the production end.
+
+CELL 11 code
+# --- 1D sweeps continued to |Delta| = 1.2e-2 after the crossing (data/verification) ---
+X_PROD = 4e-3                                   # production end after the crossing [omega_p]
+X_LATE = 9e-3                                   # the late 1D deposit is in by here [omega_p]
+zeta_1D = an.linewidth('Z1a-1D')                # [omega_p]
+ext = {label: an.load_verification(label) for label in an.EXT1D_RUNS}
+cont_2D = an.load_verification('cont-Z2d-w1e-8')
+
+
+def progress(run):
+    """Detuning swept since the crossing, Delta sgn(wdot) [omega_p], increasing along the run."""
+    Delta = run['Delta'] if 'Delta' in run else an.detuning(run)
+    x = np.sign(run['wdot'])*Delta
+    if np.any(np.diff(x) <= 0):
+        raise ValueError(f'{run["label"]}: the detuning is not monotonic along the sweep')
+    return x
+
+
+def f_after(run, x, key='Q_in'):
+    """run[key]/Q_lin when the sweep has moved x [omega_p] past the crossing."""
+    return float(np.interp(x, progress(run), run[key])/an.Q_lin(run['E_DP'], abs(run['wdot'])))
+
+
+def Ws_after(run, x):
+    """Sideband energy W_s [W_*] when the sweep has moved x [omega_p] past the crossing."""
+    return float(np.interp(x, progress(run), run['Ws']))
+
+
+rows, repro = [], {}
+for label, run in list(ext.items()) + [('cont-Z2d-w1e-8', cont_2D)]:
+    stored = '–'
+    if run['production'] is not None and run['ndim'] == 1:
+        prod = an.load_run(run['production'])
+        in_window = run['t'] <= prod['t'][-1]
+        f_prod = np.interp(run['t'][in_window], prod['t'], prod['Q_in'])/run['Q_lin']
+        repro[label] = np.abs(run['Q_in'][in_window]/run['Q_lin'] - f_prod).max()
+        stored = f'{prod["Q_in"][-1]/run["Q_lin"]:.4f} ({pl.sci(repro[label], 1)})'
+    zeta = zeta_1D if run['ndim'] == 1 else sweeps_C1['Z2d-w1e-8']['zeta']
+    rows.append([f'`{label}`', f'{run["ndim"]}D', run['variant'],
+                 pl.sci(run['wdot'], strip=True), f'{zeta/np.sqrt(abs(run["wdot"])):.1f}',
+                 f'{f_after(run, X_PROD):.4f}', stored, f'{f_after(run, X_LATE):.3f}',
+                 f'{run["Q_in"][-1]/run["Q_lin"]:.3f}',
+                 f'{run["Q_loss"][-1]/run["Q_lin"]:.3f}', pl.sci(Ws_after(run, X_PROD))])
+display(pl.md_table(['run', '$D$', 'variant', r'$\dot\omega$', '$A$',
+                     r'$f$ at $4\times10^{-3}$', r'stored $f$ (max $\vert$diff$\vert$)',
+                     r'$f$ at $9\times10^{-3}$', r'$f$ at $1.2\times10^{-2}$',
+                     r'$Q_{\rm loss}/Q_{\rm lin}$, end', r'$W_s$ at $4\times10^{-3}$ [$W_*$]'],
+                    rows, align='lllrrrrrrrr'))
+print(f'stored-settings runs reproduce their production tables to {max(repro.values()):.1e} in f '
+      f'over the whole production window')
+<IPython.core.display.Markdown object>
+| run | $D$ | variant | $\dot\omega$ | $A$ | $f$ at $4\times10^{-3}$ | stored $f$ (max $\vert$diff$\vert$) | $f$ at $9\times10^{-3}$ | $f$ at $1.2\times10^{-2}$ | $Q_{\rm loss}/Q_{\rm lin}$, end | $W_s$ at $4\times10^{-3}$ [$W_*$] |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ext-Z2d-1D-w1e-7` | 1D | stored settings | 1e-7 | 1.8 | 1.2518 | 1.2518 (3e-9) | 1.498 | 1.501 | 0.862 | 1.12e-1 |
+| `ext-Z2d-1D-w1e-8` | 1D | stored settings (seed 0) | 1e-8 | 5.8 | 0.2509 | 0.2509 (3e-10) | 0.648 | 0.651 | 0.610 | 1.32e-1 |
+| `ext-Z2d-1D-w1e-8-s1` | 1D | seed 1 | 1e-8 | 5.8 | 0.2880 | – | 0.800 | 0.802 | 0.759 | 1.29e-1 |
+| `ext-Z2d-1D-w1e-8-s2` | 1D | seed 2 | 1e-8 | 5.8 | 0.2799 | – | 0.951 | 0.953 | 0.914 | 1.21e-1 |
+| `ext-Z2d-1D-w1e-8-L2048` | 1D | box and grid doubled | 1e-8 | 5.8 | 0.2544 | – | 0.743 | 0.744 | 0.705 | 1.30e-1 |
+| `ext-Z2d-1D-w3e-9` | 1D | stored settings (dt = 2) | 3e-9 | 10.6 | 0.1253 | 0.1253 (1e-6) | 0.986 | 0.988 | 0.980 | 1.33e-1 |
+| `ext-Z2d-1D-w3e-9-dt1` | 1D | dt = 1 | 3e-9 | 10.6 | 0.1247 | – | 0.777 | 0.780 | 0.770 | 1.28e-1 |
+| `ext-Z2d-1D-w1e-9` | 1D | stored settings (dt = 2) | 1e-9 | 18.4 | 0.1000 | 0.1000 (3e-10) | 0.764 | 0.775 | 0.772 | 1.18e-1 |
+| `ext-Zrev-1D` | 1D | stored settings | -1e-8 | 5.8 | 0.1360 | 0.1360 (3e-10) | 0.609 | 0.942 | 0.913 | 6.10e-2 |
+| `cont-Z2d-w1e-8` | 2D | continued | 1e-8 | 6.3 | 0.6730 | – | 0.672 | 0.672 | 0.671 | 1.79e-4 |
+stored-settings runs reproduce their production tables to 1.5e-06 in f over the whole production window
+
+
+CELL 12 code
+X_MIN, X_MAX = -4, 12
+SLOW_1D = ['ext-Z2d-1D-w1e-8', 'ext-Z2d-1D-w3e-9', 'ext-Z2d-1D-w1e-9']   # stored settings
+VARIANTS_1D = ['ext-Z2d-1D-w1e-8-s1', 'ext-Z2d-1D-w1e-8-s2', 'ext-Z2d-1D-w1e-8-L2048',
+               'ext-Z2d-1D-w3e-9-dt1']
+c1d, c2d = pl.MODEL_COLORS['zak1d'], pl.MODEL_COLORS['zak2d']
+shades_1d = pl.color_shades(c1d, 3, lightest_alpha=0.4)[::-1]    # darker = slower
+zrev_2D = an.load_verification('cont-Zrev-2D')
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:20])    # left: deposit
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])   # right: sideband energy
+
+
+def draw(run, **style):
+    step = max(1, run['t'].size//4000)
+    x = progress(run)[::step]/1e-3
+    ax1.plot(x, run['Q_in'][::step]/run['Q_lin'], **style)
+    ax2.plot(x, run['Ws'][::step], **style)
+
+
+# --- 1D: stored settings by rate, variants thin; reversed dash-dotted; 2D continued ---
+for label in VARIANTS_1D:
+    draw(ext[label], c=pl.color_shades(c1d, 3)[1], ls=(0, (3, 1.5)), lw=pl.LW_THIN, zorder=0.6)
+for i in range(len(SLOW_1D)):
+    run = ext[SLOW_1D[i]]
+    draw(run, c=shades_1d[i], lw=pl.LW_MAIN, zorder=0.8,
+         label=r'1D, $\dot\omega=' + pl.tex_sci(run['wdot']) + '$')
+draw(ext['ext-Zrev-1D'], c=c1d, ls='-.', lw=pl.LW_MAIN, zorder=0.75,
+     label=r'1D, $\dot\omega=-10^{-8}$')
+draw(cont_2D, c=c2d, lw=pl.LW_MAIN, zorder=0.9, label=r'2D, $\dot\omega=10^{-8}$')
+draw(zrev_2D, c=c2d, ls='-.', lw=pl.LW_MAIN, zorder=0.85, label=r'2D, $\dot\omega=-10^{-8}$')
+ax1.plot(np.nan, np.nan, c=pl.color_shades(c1d, 3)[1], ls=(0, (3, 1.5)), lw=pl.LW_THIN,
+         label=r'1D variants (seed, box, $dt$)')
+
+for ax in [ax1, ax2]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.2)
+    ax.axvline(X_PROD/1e-3, c='k', ls=':', lw=pl.LW_GUIDE, zorder=0.2)
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_xticks([-4, -2, 0, 2, 4, 6, 8, 10, 12])
+    ax.set_xlabel(r'$\Delta\,{\rm sgn}\,\dot\omega$ [$10^{-3}\,\omega_p$]')
+ax1.text(X_PROD/1e-3 + 0.2, 1.12, r'production end', rotation=90, va='top', ha='left',
+         fontsize=0.8*mpl.rcParams['legend.fontsize'])
+ax1.set_ylim(0, 1.2)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2])
+ax1.set_ylabel(pl.TEX['f'])
+ax2.legend(*ax1.get_legend_handles_labels(), loc='lower right', handletextpad=0.4,
+           handlelength=2.5, frameon=True, facecolor='white', framealpha=0.8, edgecolor='none')
+ax2.set_yscale('log')
+ax2.set_ylim(1e-13, 1)
+ax2.set_yticks([1e-12, 1e-9, 1e-6, 1e-3, 1])
+pl.log_minor_ticks(ax2, axis='y')
+ax2.set_ylabel(r'$W_s$ [$W_*$]')
+ax2.yaxis.set_label_position('right')
+ax2.tick_params(axis='y', which='both', labelright=True, labelleft=False)
+pl.savefig('03_1d_completed')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 2 Axes>
+
+CELL 13 code
+slow_ext = [ext[label] for label in SLOW_1D + VARIANTS_1D]
+f_end_slow = np.array([run['Q_in'][-1]/run['Q_lin'] for run in slow_ext])
+late_part = np.array([f_after(run, X_LATE) - f_after(run, X_PROD) for run in slow_ext])
+after_late = np.array([run['Q_in'][-1]/run['Q_lin'] - f_after(run, X_LATE) for run in slow_ext])
+
+
+def late_band(run, lo=0.1, hi=0.9):
+    """Detunings [omega_p] past the crossing where the part absorbed after the production end
+    reaches lo and hi of its final value."""
+    x, f = progress(run), run['Q_in']/run['Q_lin']
+    f_prod = f_after(run, X_PROD)
+    added = f[-1] - f_prod
+    return tuple(float(x[np.argmax(f >= f_prod + frac*added)]) for frac in (lo, hi))
+
+
+bands = np.array([late_band(run) for run in slow_ext])
+ratio_1d_2d = [ext[f'ext-{label}']['Q_in'][-1]/ext[f'ext-{label}']['Q_lin']
+               / sweeps_C1[label.replace('-1D', '')]['f'] for label in labels_C2]
+Ws_ratio = [Ws_after(ext[label], X_PROD)/Ws_after(an.load_run(f'Z2d-w{label[-4:]}'), X_PROD)
+            for label in SLOW_1D]
+f_rev_1D = ext['ext-Zrev-1D']
+print(f'Result: completed, the {len(slow_ext)} slow forward 1D sweeps (|wdot| <= 1e-8: three '
+      f'rates at the stored settings and four variants) deposit f = {f_end_slow.min():.2f} to '
+      f'{f_end_slow.max():.2f} (' + ', '.join(f'{f:.3f}' for f in f_end_slow) + '), with as much '
+      f'scatter between seeds as between rates, and the reversed 1D sweep deposits '
+      f'{f_rev_1D["Q_in"][-1]/f_rev_1D["Q_lin"]:.3f}. The stored 1D values (0.10-0.25) are '
+      f'truncated; the stored-settings runs reproduce them to {max(repro.values()):.0e} up to the '
+      f'production end. Between {X_PROD/1e-3:g}e-3 and {X_LATE/1e-3:g}e-3 a further '
+      f'{late_part.min():.2f}-{late_part.max():.2f} Q_lin is absorbed, and at most '
+      f'{after_late.max():.3f} after that; 10-90% of this late deposit arrives between '
+      f'{bands[:, 0].min()/zeta_1D:.1f} and {bands[:, 1].max()/zeta_1D:.1f} |zeta_1D| past the '
+      f'crossing. At the production end the 1D plasma holds W_s = '
+      + ', '.join(pl.sci(Ws_after(ext[label], X_PROD), 2) for label in SLOW_1D)
+      + f' W_*, {min(Ws_ratio):.0f}-{max(Ws_ratio):.0f} times more than the 2D sweeps at the '
+      f'same rates. The continued 2D sweep stays at f = {f_after(cont_2D, X_PROD):.3f} -> '
+      f'{cont_2D["Q_in"][-1]/cont_2D["Q_lin"]:.3f}: its deposit is complete at the production '
+      f'end. What holds of C2: the part absorbed by the production end falls with the sweep '
+      'rate, and the 1D deposit arrives late, through a band the 2D runs do not have. Once '
+      'complete, the 1D deposit is not smaller than the 2D one: at the stored settings it is '
+      + ', '.join(f'{r:.2f}' for r in ratio_1d_2d) + ' times the 2D deposit at the same rate '
+      '(fastest first).')
+Result: completed, the 7 slow forward 1D sweeps (|wdot| <= 1e-8: three rates at the stored settings and four variants) deposit f = 0.65 to 0.99 (0.651, 0.988, 0.775, 0.802, 0.953, 0.744, 0.780), with as much scatter between seeds as between rates, and the reversed 1D sweep deposits 0.942. The stored 1D values (0.10-0.25) are truncated; the stored-settings runs reproduce them to 1e-06 up to the production end. Between 4e-3 and 9e-3 a further 0.40-0.86 Q_lin is absorbed, and at most 0.011 after that; 10-90% of this late deposit arrives between 7.6 and 14.8 |zeta_1D| past the crossing. At the production end the 1D plasma holds W_s = 1.3e-1, 1.3e-1, 1.2e-1 W_*, 224-738 times more than the 2D sweeps at the same rates. The continued 2D sweep stays at f = 0.673 -> 0.672: its deposit is complete at the production end. What holds of C2: the part absorbed by the production end falls with the sweep rate, and the 1D deposit arrives late, through a band the 2D runs do not have. Once complete, the 1D deposit is not smaller than the 2D one: at the stored settings it is 1.62, 0.97, 1.83, 1.34 times the 2D deposit at the same rate (fastest first).
+
+
+CELL 14 markdown
+## C3. Weaker drives at the same $A$ (`Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6`)
+
+Three 2D sweeps at $E_{\rm DP}=3\times10^{-5}$ and $10^{-5}$, in larger boxes, with sweep rates chosen to give $A\approx6$ and $A\approx11$ with the linewidth of their own fixed runs. The table lists them next to the $10^{-4}$ sweeps of C1 at similar $A$, sorted by $A$. Compare $f$ and the history columns within each group of $A$: if the deposit depends on $A$ only, the rows of a group agree.
+
+CELL 15 code
+labels_C3 = ['Zw3e-5-A6', 'Zw3e-5-A11', 'Zw1e-5-A6']
+sweeps_C3 = an.load_sweeps(labels_C3)
+A_GROUPS = {6: (5, 7), 11: (10, 13)}  # nominal A: (A_min, A_max) of the group
+
+sweeps_2d = {**sweeps_C1, **sweeps_C3}
+groups = {A_nom: sorted((s for s in sweeps_2d.values() if A_lo < s['A'] < A_hi),
+                        key=lambda s: -s['E_DP'])
+          for A_nom, (A_lo, A_hi) in A_GROUPS.items()}
+display(sweep_table({s['label']: s for A_nom in groups for s in groups[A_nom]}))
+<IPython.core.display.Markdown object>
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-8` | 1e-4 | 1e-8 | `Z1a` | 6.33e-4 | 6.3 | 0.673 | 0.178 | 0.018 | 0.200 | 0.356 | 0.522 | 0.638 | 0.671 |
+| `Zw3e-5-A6` | 3e-5 | 2.2e-9 | `Zw3e-5-fixed` | 2.64e-4 | 5.6 | 0.706 | 0.189 | 0.022 | 0.201 | 0.352 | 0.523 | 0.649 | 0.698 |
+| `Zw1e-5-A6` | 1e-5 | 5e-10 | `Zw1e-5-fixed` | 1.25e-4 | 5.6 | 0.644 | 0.131 | 0.017 | 0.148 | 0.304 | 0.464 | 0.584 | 0.628 |
+| `Z2d-w3e-9` | 1e-4 | 3e-9 | `Z1a` | 6.33e-4 | 11.6 | 0.540 | 0.009 | 0.005 | 0.077 | 0.220 | 0.393 | 0.515 | 0.540 |
+| `Zw3e-5-A11` | 3e-5 | 5.5e-10 | `Zw3e-5-fixed` | 2.64e-4 | 11.3 | 0.584 | 0.006 | 0.005 | 0.102 | 0.260 | 0.435 | 0.549 | 0.578 |
+
+CELL 16 code
+parts = []
+for A_nom, group in groups.items():
+    fs = np.array([s['f'] for s in group])
+    parts.append(f'at A = {min(s["A"] for s in group):.1f} to {max(s["A"] for s in group):.1f} '
+                 f'the {len(group)} drives E_DP = '
+                 + ', '.join(pl.sci(s['E_DP'], strip=True) for s in group)
+                 + ' give f = ' + ', '.join(f'{f:.3f}' for f in fs)
+                 + f' (spread {(fs.max() - fs.min())/fs.mean():.0%} of the mean)')
+print('Result: ' + '; '.join(parts) + '. Within a group the deposit does not depend on the '
+      'drive beyond this spread, which is single-seed; f falls from the first group to the '
+      'second.')
+Result: at A = 5.6 to 6.3 the 3 drives E_DP = 1e-4, 3e-5, 1e-5 give f = 0.673, 0.706, 0.644 (spread 9% of the mean); at A = 11.3 to 11.6 the 2 drives E_DP = 1e-4, 3e-5 give f = 0.540, 0.584 (spread 8% of the mean). Within a group the deposit does not depend on the drive beyond this spread, which is single-seed; f falls from the first group to the second.
+
+
+CELL 17 markdown
+## C4. The slow-sweep limit from a detuning scan (2D)
+
+`detune_scan.py` holds the drive at a fixed detuning, at $E_{\rm DP}=10^{-4}$ on the box-512 grid, and measures the steady absorbed power over the late half of $3\times10^4/\omega_p$. Each detuning is run from a turbulent on-resonance state ("hot") and from quiet plasma ("cold"). If the plasma tracks its steady state during an infinitely slow sweep, it deposits $f_\infty = \int P\,d\Delta\,/\,(\pi E_{\rm DP}^2/2)$. The reference is the linear line of the same width, $P_{\rm lin}(\Delta) = (E_{\rm DP}^2/2)\,\zeta_{\rm ref}/(\Delta^2+\zeta_{\rm ref}^2)$, whose integral is $\pi E_{\rm DP}^2/2$, so $f_\infty = 1$; $\zeta_{\rm ref}$ is the reference width of the scan grid (printed below). The "sweep-like" profile takes the cold branch for $\Delta<0$ and the hot branch for $\Delta\ge0$, as a sweep coming from below would meet them. The integral is over the scanned detunings only; errors are the block errors of each point, propagated through the trapezoid weights.
+
+Figure, top: the two branches with their block errors, the sweep-like profile (shaded), the linear line, and the power of the slowest real sweep `ZA40` (C5) averaged in bins of $\Delta$. Bottom: the running integrals, which end at $f_\infty$, with the deposit history of `ZA40`.
+
+CELL 18 code
+scan = an.detune_profile(2)
+zeta_ref, norm = scan['zeta_ref'], scan['norm']
+hot, cold, sweep_like = scan['hot'], scan['cold'], scan['sweep']
+if not np.array_equal(hot['x'], cold['x']):
+    raise ValueError('the hot and cold branches are not on the same detunings')
+P_lin_scan = scan['P_linear_peak']/(1 + hot['x']**2)  # linear line at the scan points
+
+headers = [r'$\Delta/\zeta_{\rm ref}$', r'$\Delta$ [$10^{-4}\,\omega_p$]',
+           r'$P_{\rm hot}$ [$10^{-6}\,\omega_p W_*$]', r'$P_{\rm cold}$', r'$P_{\rm lin}$',
+           'sweep-like takes']
+rows = [[f'{hot["x"][i]:+g}' if hot['x'][i] else '0', f'{hot["x"][i]*zeta_ref/1e-4:.2f}',
+         f'{hot["P"][i]/1e-6:.2f} ± {hot["P_err"][i]/1e-6:.2f}',
+         f'{cold["P"][i]/1e-6:.2f} ± {cold["P_err"][i]/1e-6:.2f}', f'{P_lin_scan[i]/1e-6:.2f}',
+         sweep_like['branch'][i]] for i in range(hot['x'].size)]
+display(pl.md_table(headers, rows))
+print(f'zeta_ref = {pl.sci(zeta_ref)} omega_p; linear peak E_DP^2/(2 zeta_ref) = '
+      f'{pl.sci(scan["P_linear_peak"])} omega_p W_*')
+<IPython.core.display.Markdown object>
+| $\Delta/\zeta_{\rm ref}$ | $\Delta$ [$10^{-4}\,\omega_p$] | $P_{\rm hot}$ [$10^{-6}\,\omega_p W_*$] | $P_{\rm cold}$ | $P_{\rm lin}$ | sweep-like takes |
+|:---|---:|---:|---:|---:|---:|
+| -6 | -41.40 | -0.17 ± 0.10 | 0.01 ± 0.07 | 0.20 | cold |
+| -4 | -27.60 | 0.09 ± 0.21 | -0.06 ± 0.04 | 0.43 | cold |
+| -3 | -20.70 | 0.12 ± 0.22 | 0.01 ± 0.15 | 0.72 | cold |
+| -2 | -13.80 | -0.24 ± 0.42 | 0.10 ± 0.77 | 1.45 | cold |
+| -1.5 | -10.35 | 0.31 ± 1.64 | -0.60 ± 1.13 | 2.23 | cold |
+| -1 | -6.90 | 0.77 ± 0.55 | -0.23 ± 2.14 | 3.62 | cold |
+| -0.5 | -3.45 | 3.51 ± 1.11 | 2.92 ± 3.77 | 5.80 | cold |
+| 0 | 0.00 | 5.66 ± 1.28 | 5.24 ± 1.53 | 7.25 | hot |
+| +0.5 | 3.45 | 10.14 ± 1.53 | 3.34 ± 3.57 | 5.80 | hot |
+| +1 | 6.90 | 6.95 ± 0.82 | -0.23 ± 2.14 | 3.62 | hot |
+| +1.5 | 10.35 | 0.61 ± 0.71 | -0.60 ± 1.13 | 2.23 | hot |
+| +2 | 13.80 | -0.15 ± 0.95 | 0.10 ± 0.77 | 1.45 | hot |
+| +3 | 20.70 | 0.17 ± 0.33 | 0.01 ± 0.15 | 0.72 | hot |
+| +4 | 27.60 | -0.07 ± 0.24 | -0.06 ± 0.04 | 0.43 | hot |
+| +6 | 41.40 | 0.13 ± 0.35 | 0.01 ± 0.07 | 0.20 | hot |
+| +8 | 55.20 | -0.06 ± 0.13 | 0.01 ± 0.03 | 0.11 | hot |
+zeta_ref = 6.90e-4 omega_p; linear peak E_DP^2/(2 zeta_ref) = 7.25e-6 omega_p W_*
+
+
+CELL 19 code
+f_inf = {name: an.f_infinity(2, name) for name in ('sweep', 'hot', 'cold')}
+cold_share = np.sum((sweep_like['weight']*sweep_like['P'])[sweep_like['branch'] == 'cold'])/norm
+f_lin_grid = np.sum(hot['weight']*P_lin_scan)/norm  # the same trapezoid on the linear line
+
+rows = [['sweep-like (cold for $\\Delta<0$, hot for $\\Delta\\ge0$)',
+         f'{f_inf["sweep"][0]:.3f} ± {f_inf["sweep"][1]:.3f}'],
+        ['– of which from the cold points', f'{cold_share:.3f}'],
+        ['all hot', f'{f_inf["hot"][0]:.3f} ± {f_inf["hot"][1]:.3f}'],
+        ['all cold', f'{f_inf["cold"][0]:.3f} ± {f_inf["cold"][1]:.3f}'],
+        ['linear line on the same detunings (1 with its tails)', f'{f_lin_grid:.3f}']]
+display(pl.md_table(['profile', r'$f_\infty$'], rows))
+<IPython.core.display.Markdown object>
+| profile | $f_\infty$ |
+|:---|---:|
+| sweep-like (cold for $\Delta<0$, hot for $\Delta\ge0$) | 0.567 ± 0.124 |
+| – of which from the cold points | 0.047 |
+| all hot | 0.617 ± 0.086 |
+| all cold | 0.219 ± 0.146 |
+| linear line on the same detunings (1 with its tails) | 0.917 |
+
+CELL 20 code
+ZA40 = an.load_run('ZA40')
+x_ZA40 = an.detuning(ZA40)/zeta_ref
+X_MIN, X_MAX = -3.3, 4.3
+
+# --- Power of ZA40 averaged in bins of Delta/zeta_ref ---
+edges = np.linspace(-2.75, 2.75, 23)
+i_bin = np.digitize(x_ZA40, edges) - 1
+P_ZA40 = np.array([ZA40['P_in'][i_bin == i].mean() for i in range(edges.size - 1)])
+
+c_scan = pl.MODEL_COLORS['zak2d']
+c_fill = pl.color_shades(c_scan, 3)[2]
+c_real = 'maroon'  # the real sweep, dark shade of the model colour
+fig1 = plt.figure(figsize=(4.5, 4.5))
+gs1 = GridSpec(20, 23, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:11, :])   # top: steady power
+ax2 = fig1.add_subplot(gs1[11:, :])   # bottom: running integral
+
+# --- Top: power against detuning ---
+xs = np.linspace(X_MIN, X_MAX, 400)
+ax1.fill_between(sweep_like['x'], sweep_like['P']/1e-6, color=c_fill, alpha=0.6, lw=0,
+                 zorder=0.2, label=r'sweep-like profile')
+ax1.plot(xs, scan['P_linear_peak']/(1 + xs**2)/1e-6, c='k', ls=pl.LS_REF, lw=pl.LW_MAIN,
+         zorder=0.5, label=r'linear line of width $\zeta_{\rm ref}$')
+ax1.errorbar(hot['x'], hot['P']/1e-6, yerr=hot['P_err']/1e-6, c=c_scan, ls=pl.BRANCH_LS['hot'],
+             lw=pl.LW_MAIN, marker='o', ms=pl.MS, elinewidth=0.6, zorder=0.8, label=r'hot start')
+ax1.errorbar(cold['x'], cold['P']/1e-6, yerr=cold['P_err']/1e-6, c=c_scan,
+             ls=pl.BRANCH_LS['cold'], lw=pl.LW_MAIN, marker='o', ms=pl.MS, mfc='w', mew=0.7,
+             elinewidth=0.6, zorder=0.7, label=r'cold start')
+ax1.stairs(P_ZA40/1e-6, edges, color=c_real, lw=pl.LW_THIN, zorder=0.9,
+           label=r'sweep \texttt{ZA40}, binned $P_{\rm in}$')
+ax1.axhline(0, ls=':', c='k', lw=0.6, zorder=-30)
+
+# --- Bottom: running integral over detuning ---
+ax2.axhspan(f_inf['sweep'][0] - f_inf['sweep'][1], f_inf['sweep'][0] + f_inf['sweep'][1],
+            color=c_fill, alpha=0.6, lw=0, zorder=0.2,
+            label=pl.TEX['f_inf'] + r' $\pm$ error, sweep-like')
+ax2.plot(xs, 0.5 + np.arctan(xs)/np.pi, c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.5)
+ax2.plot(hot['x'], cumulative_fraction(hot, zeta_ref, norm), c=c_scan, ls=pl.BRANCH_LS['hot'],
+         lw=pl.LW_MAIN, zorder=0.7, label=r'scan, all hot')
+ax2.plot(sweep_like['x'], cumulative_fraction(sweep_like, zeta_ref, norm), c=c_scan,
+         ls=pl.BRANCH_LS['sweep'], lw=pl.LW_MAIN, zorder=0.8, label=r'scan, sweep-like')
+step = max(1, x_ZA40.size//4000)
+ax2.plot(x_ZA40[::step], ZA40['Q_in'][::step]/an.Q_lin(ZA40['E_DP'], ZA40['wdot']), c=c_real,
+         lw=pl.LW_THIN, zorder=0.9, label=r'sweep \texttt{ZA40}')
+ax2.axhline(0, ls=':', c='k', lw=0.6, zorder=-30)
+
+for ax in [ax1, ax2]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.1)
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_xticks([-3, -2, -1, 0, 1, 2, 3, 4])
+ax1.set_xticklabels([])
+ax1.set_ylim(-2.5, 13)
+ax1.set_yticks([0, 4, 8, 12])
+ax2.set_ylim(-0.08, 1.02)
+ax2.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+ax1.set_ylabel(pl.TEX['P_in_mean'].replace(r'[$\omega_p', r'[$10^{-6}\,\omega_p'))
+ax2.set_ylabel(r'$\int^{\Delta}\!P\,d\Delta^\prime/(\pi E_{\rm DP}^2/2)$')
+ax2.set_xlabel(r'$\Delta/\zeta_{\rm ref}$')
+ax1.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+ax2.legend(loc='lower right', bbox_to_anchor=(1, 0.1), handletextpad=0.4, handlelength=2.5)
+pl.savefig('03_detuning_profile')
+plt.show()
+plt.close()
+<Figure size 1620x1620 with 2 Axes>
+
+CELL 21 code
+i_peak = np.argmax(hot['P'])
+beyond = hot['x'] >= 2
+tail_sigma = np.abs(hot['P'][beyond]/hot['P_err'][beyond]).max()
+print(f'Result: f_inf = {f_inf["sweep"][0]:.2f} +- {f_inf["sweep"][1]:.2f} for the sweep-like '
+      f'profile and {f_inf["hot"][0]:.2f} +- {f_inf["hot"][1]:.2f} for the all-hot one. The '
+      f'turbulent line is asymmetric: it peaks at Delta = {hot["x"][i_peak]:+g} zeta_ref, at '
+      f'{hot["P"][i_peak]/scan["P_linear_peak"]:.2f} times the linear peak, and for Delta >= '
+      f'2 zeta_ref the hot power is within {tail_sigma:.1f} block errors of zero. The cold '
+      f'points contribute {cold_share:.2f} of the sweep-like '
+      f'integral.')
+Result: f_inf = 0.57 +- 0.12 for the sweep-like profile and 0.62 +- 0.09 for the all-hot one. The turbulent line is asymmetric: it peaks at Delta = +0.5 zeta_ref, at 1.40 times the linear peak, and for Delta >= 2 zeta_ref the hot power is within 0.5 block errors of zero. The cold points contribute 0.05 of the sweep-like integral.
+
+
+CELL 22 markdown
+### Correction: the quiet points are a linear beat, and the limit from adiabatic holds
+
+The first review (#3) showed that the cold branch is not the state a slow sweep meets. A quiet, undamped plasma switched on at fixed detuning absorbs the linear beat $P(t) = E_{\rm DP}^2\sin(\Delta t)/(2\Delta)$. Over the late half of a run of length $T = 3\times10^4$ its mean is $E_{\rm DP}^2[\cos(\Delta T/2)-\cos(\Delta T)]/(\Delta^2T)$, which is not zero. Every cold point whose density perturbation never grew ($\max\nu_{\rm rms} < 10^{-3}$) equals this beat (first table). Their block "errors" are the beat too, and they dominate the $\pm0.12$. In addition, the sudden switch-on doubles the mean pump, so the cold branch ignites where a slow sweep would not.
+
+The limit is rebuilt from runs in which the drive arrives adiabatically (`an.adiabatic_f_infinity`). The detuning is ramped slowly to a value below the resonance and held there (`an.load_holds`). Below the linear ignition threshold $\Delta_{\rm th} = (E_{\rm DP}/8)^{2/3}$ (0.78 $\zeta_{\rm ref}$; 0.685 $\zeta_{\rm ref}$ for the longest mode of the 512 box) the plasma stays quiet and absorbs nothing. Between the threshold and the resonance the late-half power of the ignited holds is used. Above the resonance the hot branch is used, with the runs ten times the scan length at $+0.5$ and $+1$ (`an.load_long_hot`) and the late half of `Zlong` at 0. The second table gives the holds, the third the limit.
+
+CELL 23 code
+# --- Quiet cold points against the linear beat; f_inf with them set to zero (2D, 3D) ---
+quiet = {D: an.scan_quiet_points(D) for D in (2, 3)}
+rows = [[f'{x:+g}', f'{d["nu_max"]:.1e}', f'{d["P"]/1e-6:+.3f}', f'{d["beat"]/1e-6:+.3f}']
+        for (branch, x), d in sorted(quiet[2].items(), key=lambda item: item[0][1])
+        if branch == 'cold' and d['quiet']]
+display(pl.md_table([r'cold, $\Delta/\zeta_{\rm ref}$', r'max $\nu_{\rm rms}$',
+                     r'$P$ stored [$10^{-6}\,\omega_p W_*$]', r'linear beat [$10^{-6}$]'], rows))
+
+
+def f_inf_beat_free(D):
+    """Sweep-like f_inf of the D-dimensional scan with its quiet points set to zero."""
+    branch = an.detune_profile(D)['sweep']
+    is_quiet = np.array([quiet[D][(b, float(x))]['quiet']
+                         for b, x in zip(branch['branch'], branch['x'])])
+    P, P_err = np.where(is_quiet, 0.0, branch['P']), np.where(is_quiet, 0.0, branch['P_err'])
+    norm = an.detune_profile(D)['norm']
+    return (float(np.sum(branch['weight']*P)/norm),
+            float(np.sqrt(np.sum((branch['weight']*P_err)**2))/norm))
+
+
+f_inf_bf = {D: f_inf_beat_free(D) for D in (2, 3)}
+beat_dev = max(abs(d['P']/d['beat'] - 1) for D in (2, 3) for (b, x), d in quiet[D].items()
+               if d['quiet'] and abs(d['beat']) > 5e-8)
+
+# --- Limit from the adiabatic holds ---
+holds = an.load_holds()
+rows = [[f'{x:+.2f}', d['file'], f'{d["P"]/1e-6:.2f} ± {d["P_err"]/1e-6:.2f}',
+         pl.sci(d['Ws_end']), 'ignited' if d['ignited'] else 'quiet'] for x, d in holds.items()]
+display(pl.md_table([r'hold, $\Delta/\zeta_{\rm ref}$', 'file', r'$P$ [$10^{-6}\,\omega_p W_*$]',
+                     r'$W_s$ at the end [$W_*$]', 'state'], rows))
+X_TH_INF = -(an.DETUNE_E_DP/8)**(2/3)/zeta_ref   # infinite-plasma threshold [zeta_ref]
+f_adiab = {name: an.adiabatic_f_infinity(x_th)
+           for name, x_th in (('box', an.X_TH_BOX), ('infinite', X_TH_INF))}
+f_inf_D3 = an.f_infinity(3)
+rows = [['sweep-like, as stored', f'{f_inf["sweep"][0]:.3f} ± {f_inf["sweep"][1]:.3f}',
+         f'{f_inf_D3[0]:.3f} ± {f_inf_D3[1]:.3f}'],
+        ['sweep-like, quiet points set to zero', f'{f_inf_bf[2][0]:.3f} ± {f_inf_bf[2][1]:.3f}',
+         f'{f_inf_bf[3][0]:.3f} ± {f_inf_bf[3][1]:.3f}'],
+        [rf'holds, ignition at the box threshold ({an.X_TH_BOX:+.3f})',
+         f'{f_adiab["box"]["f"]:.3f} ± {f_adiab["box"]["f_err"]:.3f}', 'not run'],
+        [rf'holds, ignition at the infinite-plasma threshold ({X_TH_INF:+.3f})',
+         f'{f_adiab["infinite"]["f"]:.3f} ± {f_adiab["infinite"]["f_err"]:.3f}', 'not run']]
+display(pl.md_table(['profile', r'$f_\infty$, 2D', r'$f_\infty$, 3D'], rows))
+<IPython.core.display.Markdown object>
+| cold, $\Delta/\zeta_{\rm ref}$ | max $\nu_{\rm rms}$ | $P$ stored [$10^{-6}\,\omega_p W_*$] | linear beat [$10^{-6}$] |
+|:---|---:|---:|---:|
+| -6 | 8.6e-11 | +0.012 | +0.012 |
+| -4 | 1.3e-10 | -0.056 | -0.056 |
+| -3 | 1.8e-10 | +0.014 | +0.015 |
+| -2 | 2.8e-10 | +0.101 | +0.100 |
+| -1.5 | 3.8e-10 | -0.596 | -0.597 |
+| -1 | 5.4e-10 | -0.227 | -0.228 |
+| -0.5 | 1.4e-05 | +2.925 | +2.935 |
+| +1 | 3.3e-09 | -0.227 | -0.228 |
+| +1.5 | 5.7e-10 | -0.596 | -0.597 |
+| +2 | 4.5e-10 | +0.101 | +0.100 |
+| +3 | 3.5e-10 | +0.014 | +0.015 |
+| +4 | 2.6e-10 | -0.056 | -0.056 |
+| +6 | 1.7e-10 | +0.012 | +0.012 |
+| +8 | 1.3e-10 | +0.012 | +0.012 |
+<IPython.core.display.Markdown object>
+| hold, $\Delta/\zeta_{\rm ref}$ | file | $P$ [$10^{-6}\,\omega_p W_*$] | $W_s$ at the end [$W_*$] | state |
+|:---|---:|---:|---:|---:|
+| -1.00 | hold_x-1.00.npz | 0.01 ± 0.06 | 1.68e-13 | quiet |
+| -0.75 | hold_x-0.75.npz | -0.04 ± 0.09 | 1.42e-13 | quiet |
+| -0.72 | rhold_x-0.72_L512_seed0.npz | -0.01 ± 0.03 | 1.37e-13 | quiet |
+| -0.65 | rhold_x-0.65_L512_seed0.npz | 0.38 ± 0.14 | 3.93e-3 | ignited |
+| -0.55 | rhold_x-0.55_L512_seed0.npz | 0.41 ± 0.01 | 9.03e-3 | ignited |
+| -0.40 | rhold_x-0.40_L512_seed0.npz | 4.15 ± 0.38 | 1.17e-2 | ignited |
+| -0.25 | rhold_x-0.25_L512_seed0.npz | 5.20 ± 0.43 | 2.32e-2 | ignited |
+<IPython.core.display.Markdown object>
+| profile | $f_\infty$, 2D | $f_\infty$, 3D |
+|:---|---:|---:|
+| sweep-like, as stored | 0.567 ± 0.124 | 0.569 ± 0.079 |
+| sweep-like, quiet points set to zero | 0.520 ± 0.070 | 0.530 ± 0.045 |
+| holds, ignition at the box threshold (-0.685) | 0.559 ± 0.055 | not run |
+| holds, ignition at the infinite-plasma threshold (-0.781) | 0.561 ± 0.055 | not run |
+
+CELL 24 code
+f_inf_adiab = (f_adiab['box']['f'], f_adiab['box']['f_err'])     # the limit quoted from here on
+print(f'Result (corrected): the quiet cold points equal the linear beat to '
+      f'{beat_dev:.1%}, so they are not steady states. The slow-sweep limit rebuilt from the '
+      f'adiabatic holds is f_inf = {f_adiab["box"]["f"]:.3f} +- {f_adiab["box"]["f_err"]:.3f} '
+      f'({f_adiab["infinite"]["f"]:.3f} with the infinite-plasma threshold), of which '
+      f'{f_adiab["box"]["f_above"]:.3f} +- {f_adiab["box"]["f_above_err"]:.3f} comes from above '
+      f'the resonance, where the error comes from. The stored {f_inf["sweep"][0]:.3f} +- '
+      f'{f_inf["sweep"][1]:.3f} is close by compensation: the beat adds '
+      f'{f_inf["sweep"][0] - f_inf_bf[2][0]:+.3f} and the missing scan points between -0.5 and '
+      f'0, where the absorption turns on, subtract. With the quiet points set to zero the '
+      f'sweep-like value is {f_inf_bf[2][0]:.3f} +- {f_inf_bf[2][1]:.3f} in 2D and '
+      f'{f_inf_bf[3][0]:.3f} +- {f_inf_bf[3][1]:.3f} in 3D, so the near-equality of the stored '
+      f'2D and 3D limits ({f_inf["sweep"][0]:.3f}, {f_inf_D3[0]:.3f}) is partly accidental. '
+      f'Second review (M6): a state and box systematic of about +0.05/-0.07 comes on top, in 2D '
+      f'at one drive.')
+Result (corrected): the quiet cold points equal the linear beat to 1.2%, so they are not steady states. The slow-sweep limit rebuilt from the adiabatic holds is f_inf = 0.559 +- 0.055 (0.561 with the infinite-plasma threshold), of which 0.445 +- 0.055 comes from above the resonance, where the error comes from. The stored 0.567 +- 0.124 is close by compensation: the beat adds +0.047 and the missing scan points between -0.5 and 0, where the absorption turns on, subtract. With the quiet points set to zero the sweep-like value is 0.520 +- 0.070 in 2D and 0.530 +- 0.045 in 3D, so the near-equality of the stored 2D and 3D limits (0.567, 0.569) is partly accidental. Second review (M6): a state and box systematic of about +0.05/-0.07 comes on top, in 2D at one drive.
+
+
+CELL 25 markdown
+## C5. The slowest real sweep (`ZA40`)
+
+`ZA40` is a 2D sweep at $E_{\rm DP}=10^{-4}$ on the scan's grid (box $512\,\lambda_{\rm De}$) with $\dot\omega = 2\times10^{-10}$, fifty times slower than the $10^{-8}$ sweeps, over $\Delta=\pm2\times10^{-3}$. Its deposit should equal the $f_\infty$ of C4 if the plateau is the adiabatic limit. The first table gives its $A$; the second compares its deposit history with the running integral of the sweep-like scan profile at the same detunings (also drawn in the figure of C4). The figure collects $f$ against $A$ for every sweep of this notebook.
+
+**Convention for $A$.** The primary linewidth of a sweep is that of the fixed-resonance run on the same grid over its late half: for `ZA40` this is `Zlong`. The note used the box-1024 run `Z1a` over $1.5$–$3\times10^4$, which gives a larger $A$; the first table lists the alternatives (`an.ALT_FIXED_OF`). $A$ of the box-512 sweeps therefore carries this convention uncertainty; $f$ does not depend on it. The horizontal bar on `ZA40` in the figure spans the alternatives.
+
+CELL 26 code
+sweeps_C5 = an.load_sweeps(['ZA40'])
+s40 = sweeps_C5['ZA40']
+A_alts = [alt['A'] for alt in s40['alternatives']]
+
+rows = [[f'`{s40["fixed"]}`, late half (primary)', pl.sci(s40['zeta']), f'{s40["A"]:.1f}']]
+for alt in s40['alternatives']:
+    window = '–'.join(pl.sci(t, strip=True) for t in alt['window'])
+    rows.append([f'`{alt["fixed"]}`, {window}', pl.sci(alt['zeta']), f'{alt["A"]:.1f}'])
+display(pl.md_table(['linewidth of `ZA40` from', r'$\vert\zeta\vert$ [$\omega_p$]', '$A$'],
+                    rows))
+print(f'ZA40: wdot = {pl.sci(s40["wdot"], strip=True)}, f = {s40["f"]:.3f}, '
+      f'max W0/Q_lin = {pl.sci(s40["peak_pump"], 2)}')
+
+# Deposit history against the running integral of the scan (sweep-like), same detunings
+DELTAS_C5 = np.array([-4, 0, 4, 8, 12, 20])*1e-4  # detunings of the note's table [omega_p]
+history_ZA40 = an.deposit_history('ZA40', 1.0, DELTAS_C5)
+history_scan = np.interp(DELTAS_C5, sweep_like['x']*zeta_ref,
+                         cumulative_fraction(sweep_like, zeta_ref, norm))
+rows = [[f'{Delta/1e-4:g}', f'{Delta/s40["zeta"]:.2f}', f'{history_ZA40[i]:.3f}',
+         f'{history_scan[i]:.3f}'] for i, Delta in enumerate(DELTAS_C5)]
+rows.append(['end', '', f'{s40["f"]:.3f}', f'{f_inf["sweep"][0]:.3f} ± {f_inf["sweep"][1]:.3f}'])
+display(pl.md_table([r'$\Delta$ [$10^{-4}\,\omega_p$]', r'$\Delta/\vert\zeta\vert$',
+                     r'`ZA40` $Q_{\rm in}/Q_{\rm lin}$', 'scan, running integral'], rows))
+<IPython.core.display.Markdown object>
+| linewidth of `ZA40` from | $\vert\zeta\vert$ [$\omega_p$] | $A$ |
+|:---|---:|---:|
+| `Zlong`, late half (primary) | 4.94e-4 | 34.9 |
+| `Zlong`, 1.5e4–3e4 | 5.44e-4 | 38.5 |
+| `Z1a`, 1.5e4–3e4 | 6.93e-4 | 49.0 |
+ZA40: wdot = 2e-10, f = 0.573, max W0/Q_lin = 7.0e-4
+
+<IPython.core.display.Markdown object>
+| $\Delta$ [$10^{-4}\,\omega_p$] | $\Delta/\vert\zeta\vert$ | `ZA40` $Q_{\rm in}/Q_{\rm lin}$ | scan, running integral |
+|:---|---:|---:|---:|
+| -4 | -0.81 | 0.000 | 0.010 |
+| 0 | 0.00 | 0.127 | 0.109 |
+| 4 | 0.81 | 0.335 | 0.313 |
+| 8 | 1.62 | 0.538 | 0.497 |
+| 12 | 2.43 | 0.572 | 0.556 |
+| 20 | 4.05 | 0.573 | 0.559 |
+| end |  | 0.573 | 0.567 ± 0.124 |
+
+CELL 27 code
+# every sweep of this notebook; Li's estimate Q_Li/Q_lin for the 2D ones (discussed in C6)
+sweeps_all_2d = {**sweeps_C1, **sweeps_C3, **sweeps_C5}
+A_MIN, A_MAX = 1.5, 70
+c_band = pl.color_shades(pl.MODEL_COLORS['zak2d'], 3)[2]
+c1d_light = pl.color_shades(pl.MODEL_COLORS['zak1d'], 3)[2]
+
+fig1, ax1 = plt.subplots(figsize=(4.5, 4.5/1.61803398875*1.15))
+
+# --- Slow-sweep limit from the adiabatic holds (C4) and the swept-closure value ---
+ax1.axhspan(f_inf_adiab[0] - f_inf_adiab[1], f_inf_adiab[0] + f_inf_adiab[1], color=c_band,
+            alpha=0.6, lw=0, zorder=0.2)
+ax1.axhline(f_inf_adiab[0], c=pl.MODEL_COLORS['zak2d'], lw=pl.LW_THIN, zorder=0.3)
+ax1.axhline(2/3, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.4)
+
+# --- Li's estimate for the same 2D sweeps ---
+ordered = sorted(sweeps_all_2d.values(), key=lambda s: s['A'])
+ax1.plot([s['A'] for s in ordered], [s['Q_Li']/s['Q_lin'] for s in ordered],
+         c=pl.MODEL_COLORS['li'], ls=pl.MODEL_LS['li'], lw=pl.LW_THIN,
+         marker=pl.MODEL_MARKERS['li'], ms=pl.MS, zorder=0.6)
+
+# --- 1D: completed (C2), the variants at the A of their rate, and the truncated values ---
+ordered_1d = sorted(sweeps_C2.values(), key=lambda s: s['A'])
+f_1d_end = [ext[f'ext-{s["label"]}']['Q_in'][-1]/ext[f'ext-{s["label"]}']['Q_lin']
+            for s in ordered_1d]
+ax1.plot([s['A'] for s in ordered_1d], f_1d_end, c=pl.MODEL_COLORS['zak1d'], lw=pl.LW_THIN,
+         marker=pl.MODEL_MARKERS['zak1d'], ms=pl.MS, zorder=0.7)
+for label in VARIANTS_1D:
+    run = ext[label]
+    A_var = zeta_1D/np.sqrt(abs(run['wdot']))
+    ax1.plot(A_var, run['Q_in'][-1]/run['Q_lin'], c=pl.MODEL_COLORS['zak1d'], ls='none',
+             marker=pl.MODEL_MARKERS['zak1d'], ms=pl.MS, mfc='w', mew=0.7, zorder=0.7)
+ax1.plot([s['A'] for s in ordered_1d], [s['f'] for s in ordered_1d], c=c1d_light, ls=':',
+         lw=pl.LW_THIN, marker=pl.MODEL_MARKERS['zak1d'], ms=0.8*pl.MS, zorder=0.65)
+for s in sweeps_all_2d.values():
+    ax1.plot(s['A'], s['f'], c=pl.drive_color(s['E_DP']), marker=pl.MODEL_MARKERS['zak2d'],
+             ms=1.6*pl.MS, mec='k', mew=0.4, ls='none', zorder=0.9)
+ax1.errorbar(s40['A'], s40['f'], xerr=[[0], [max(A_alts) - s40['A']]], c='k', ls='none',
+             elinewidth=0.6, capsize=1.5, capthick=0.6, zorder=0.85)
+ax1.text(s40['A'], s40['f'] + 0.05, r'\texttt{ZA40}', ha='center', va='bottom',
+         fontsize=0.8*mpl.rcParams['legend.fontsize'])
+
+ax1.text(1.6, 2/3 + 0.02, r'$2/3$', color=pl.C_GUIDE, ha='left', va='bottom',
+         fontsize=0.8*mpl.rcParams['legend.fontsize'])
+
+# --- Legends: sweeps (upper right); Li and the limit (lower right, hidden twin axis) ---
+for E_DP in sorted({s['E_DP'] for s in sweeps_all_2d.values()}, reverse=True):
+    ax1.plot(np.nan, np.nan, c=pl.drive_color(E_DP), marker=pl.MODEL_MARKERS['zak2d'],
+             ms=1.6*pl.MS, mec='k', mew=0.4, ls='none', label=r'2D, ' + pl.drive_label(E_DP))
+ax1.plot(np.nan, np.nan, c=pl.MODEL_COLORS['zak1d'], lw=pl.LW_THIN,
+         marker=pl.MODEL_MARKERS['zak1d'], ms=pl.MS, label=r'1D, completed (open: variants)')
+ax1.plot(np.nan, np.nan, c=c1d_light, ls=':', lw=pl.LW_THIN, marker=pl.MODEL_MARKERS['zak1d'],
+         ms=0.8*pl.MS, label=r'1D, to the production end')
+ax1t = ax1.twinx()
+ax1t.get_yaxis().set_visible(False)
+ax1t.get_xaxis().set_visible(False)
+l_li = ax1t.plot(np.nan, np.nan, c=pl.MODEL_COLORS['li'], ls=pl.MODEL_LS['li'], lw=pl.LW_THIN,
+                 marker=pl.MODEL_MARKERS['li'], ms=pl.MS,
+                 label=r'Li et al., $Q_{\rm Li}/Q_{\rm lin}$')[0]
+l_band = ax1t.fill_between([np.nan], [np.nan], [np.nan], color=c_band, alpha=0.6, lw=0,
+                           label=pl.TEX['f_inf'] + r' $\pm$ error, 2D holds')
+
+ax1.set_xscale('log')
+ax1.set_xlim(A_MIN, A_MAX)
+ax1.set_xticks([2, 5, 10, 20, 50])
+ax1.set_xticklabels([2, 5, 10, 20, 50])
+pl.log_minor_ticks(ax1, axis='x')
+ax1.set_ylim(0, 1.8)
+ax1.set_yticks([0, 0.4, 0.8, 1.2, 1.6])
+ax1.set_xlabel(pl.TEX['A'])
+ax1.set_ylabel(pl.TEX['f'])
+ax1.legend(loc='upper right', handletextpad=0.4)
+ax1t.legend(handles=[l_li, l_band], loc='lower right', bbox_to_anchor=(1, 0.04),
+            handletextpad=0.4)
+pl.savefig('03_f_vs_A', version=2)
+plt.show()
+plt.close()
+<Figure size 1620x1151.4 with 2 Axes>
+
+CELL 28 code
+print(f'Result: ZA40 (A = {s40["A"]:.1f} with the primary linewidth; {min(A_alts):.1f} and '
+      f'{max(A_alts):.1f} with the alternatives) deposits f = {s40["f"]:.3f}, against f_inf = '
+      f'{f_inf_adiab[0]:.3f} +- {f_inf_adiab[1]:.3f} from the adiabatic holds (C4; the stored '
+      f'scan gives {f_inf["sweep"][0]:.3f} +- {f_inf["sweep"][1]:.3f}); its history follows the '
+      f'running integral of the stored scan to within '
+      f'{np.abs(history_ZA40 - history_scan).max():.3f}, and its pump never holds more than '
+      f'{s40["peak_pump"]:.2%} of Q_lin. Nothing is deposited before Delta = '
+      f'{DELTAS_C5[0]/1e-4:+g}e-4 and {history_ZA40[-2]/s40["f"]:.1%} of the total has '
+      f'arrived by {DELTAS_C5[-2]/1e-4:+g}e-4 = {DELTAS_C5[-2]/s40["zeta"]:+.1f} |zeta|. In the '
+      f'figure the completed 1D deposits at the stored settings (C2) are '
+      + ', '.join(f'{r:.2f}' for r in ratio_1d_2d) + ' times the 2D ones at the same rate '
+      f'(fastest first).')
+Result: ZA40 (A = 34.9 with the primary linewidth; 38.5 and 49.0 with the alternatives) deposits f = 0.573, against f_inf = 0.559 +- 0.055 from the adiabatic holds (C4; the stored scan gives 0.567 +- 0.124); its history follows the running integral of the stored scan to within 0.041, and its pump never holds more than 0.07% of Q_lin. Nothing is deposited before Delta = -4e-4 and 99.9% of the total has arrived by +12e-4 = +2.4 |zeta|. In the figure the completed 1D deposits at the stored settings (C2) are 1.62, 0.97, 1.83, 1.34 times the 2D ones at the same rate (fastest first).
+
+
+CELL 29 markdown
+## C6. Measured deposit against Li's estimate
+
+Li et al. multiply the fixed-resonance power by the linear Landau–Zener time, $Q_{\rm Li} = P_{\rm ss}\,(1.5/\dot\omega)^{1/2}$. Here $P_{\rm ss}$ is the late-half power of the same fixed run that defines $|\zeta|$. From the definitions, $Q_{\rm in}/Q_{\rm Li} = \kappa\,A f$ with $\kappa = \pi E_{\rm DP}^2/(\sqrt6\,|\zeta|\,P_{\rm ss})$, a number that depends on the fixed run only; a linear line of width $|\zeta|$, which absorbs $E_{\rm DP}^2/(2|\zeta|)$ on resonance, has $\kappa = 2\pi/\sqrt6$. The table gives the measured ratio for the eight 2D sweeps of this notebook, next to $2Af$ and $3Af$. Figure, left: the ratio against $A$, with the guides $2Af_\infty$ and $3Af_\infty$ ($f_\infty$ from C4). Right: $\kappa = (Q_{\rm in}/Q_{\rm Li})/(Af)$.
+
+CELL 30 code
+headers = ['run', r'$E_{\rm DP}$', '$A$', '$f$', 'fixed run', r'$P_{\rm ss}$ [$\omega_p W_*$]',
+           r'$Q_{\rm in}/Q_{\rm Li}$', '$2Af$', '$3Af$', r'$\kappa=(Q_{\rm in}/Q_{\rm Li})/(Af)$']
+rows = []
+for s in sorted(sweeps_all_2d.values(), key=lambda s: (-s['E_DP'], s['A'])):
+    s['kappa'] = s['Q_in_over_Q_Li']/(s['A']*s['f'])
+    rows.append([f'`{s["label"]}`', pl.sci(s['E_DP'], strip=True), f'{s["A"]:.1f}',
+                 f'{s["f"]:.3f}', f'`{s["fixed"]}`', pl.sci(s['P_ss']),
+                 f'{s["Q_in_over_Q_Li"]:.1f}', f'{s["two_A_f"]:.1f}',
+                 f'{1.5*s["two_A_f"]:.1f}', f'{s["kappa"]:.2f}'])
+display(pl.md_table(headers, rows, align='lrrrlrrrrr'))
+print(f'linear line: kappa = 2 pi/sqrt(6) = {2*np.pi/np.sqrt(6):.2f}')
+<IPython.core.display.Markdown object>
+| run | $E_{\rm DP}$ | $A$ | $f$ | fixed run | $P_{\rm ss}$ [$\omega_p W_*$] | $Q_{\rm in}/Q_{\rm Li}$ | $2Af$ | $3Af$ | $\kappa=(Q_{\rm in}/Q_{\rm Li})/(Af)$ |
+|:---|---:|---:|---:|:---|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | 1e-4 | 2.0 | 0.925 | `Z1a` | 6.48e-6 | 5.8 | 3.7 | 5.6 | 3.13 |
+| `Z2d-w1e-8` | 1e-4 | 6.3 | 0.673 | `Z1a` | 6.48e-6 | 13.3 | 8.5 | 12.8 | 3.13 |
+| `Z2d-w3e-9` | 1e-4 | 11.6 | 0.540 | `Z1a` | 6.48e-6 | 19.5 | 12.5 | 18.7 | 3.13 |
+| `Z2d-w1e-9` | 1e-4 | 20.0 | 0.578 | `Z1a` | 6.48e-6 | 36.2 | 23.1 | 34.7 | 3.13 |
+| `ZA40` | 1e-4 | 34.9 | 0.573 | `Zlong` | 6.84e-6 | 75.9 | 40.0 | 60.0 | 3.80 |
+| `Zw3e-5-A6` | 3e-5 | 5.6 | 0.706 | `Zw3e-5-fixed` | 1.33e-6 | 13.0 | 7.9 | 11.9 | 3.28 |
+| `Zw3e-5-A11` | 3e-5 | 11.3 | 0.584 | `Zw3e-5-fixed` | 1.33e-6 | 21.6 | 13.1 | 19.7 | 3.28 |
+| `Zw1e-5-A6` | 1e-5 | 5.6 | 0.644 | `Zw1e-5-fixed` | 3.43e-7 | 10.8 | 7.2 | 10.8 | 2.99 |
+linear line: kappa = 2 pi/sqrt(6) = 2.57
+
+
+CELL 31 code
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:19])    # left: Q_in/Q_Li against A
+ax2 = fig1.add_subplot(gs1[1:-1, 24:42])   # right: the coefficient kappa
+
+# --- Guides ---
+As_ref = np.array([A_MIN, A_MAX])
+fs_small = mpl.rcParams['legend.fontsize']
+for factor, ls in [(2, pl.LS_GUIDE), (3, ':')]:
+    ax1.plot(As_ref, factor*As_ref*f_inf['sweep'][0], c=pl.C_GUIDE, ls=ls, lw=pl.LW_GUIDE,
+             zorder=0.3, label=rf'${factor}\,Af_\infty$')
+    ax2.axhline(factor, c=pl.C_GUIDE, ls=ls, lw=pl.LW_GUIDE, zorder=0.3)
+    ax2.text(0.94*A_MAX, factor + 0.05, rf'${factor}\,Af$', color=pl.C_GUIDE, ha='right',
+             fontsize=fs_small)
+ax1.axhline(1, **pl.model_style('li'), zorder=0.4, label=r'$Q_{\rm in}=Q_{\rm Li}$')
+ax2.axhline(2*np.pi/np.sqrt(6), c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.4,
+            label=r'linear line, $2\pi/\sqrt{6}$')
+
+# --- Sweeps, by drive ---
+for s in sweeps_all_2d.values():
+    style = dict(c=pl.drive_color(s['E_DP']), marker=pl.MODEL_MARKERS['zak2d'], ms=1.4*pl.MS,
+                 mec='k', mew=0.4, ls='none', zorder=0.9)
+    ax1.plot(s['A'], s['Q_in_over_Q_Li'], **style)
+    ax2.plot(s['A'], s['kappa'], **style)
+for E_DP in sorted({s['E_DP'] for s in sweeps_all_2d.values()}, reverse=True):
+    ax1.plot(np.nan, np.nan, c=pl.drive_color(E_DP), marker=pl.MODEL_MARKERS['zak2d'],
+             ms=1.4*pl.MS, mec='k', mew=0.4, ls='none', label=pl.drive_label(E_DP))
+ax1.text(s40['A'], 0.75*s40['Q_in_over_Q_Li'], r'\texttt{ZA40}', ha='center', va='top',
+         fontsize=0.8*fs_small)
+ax2.text(s40['A'], s40['kappa'] + 0.12, r'\texttt{ZA40}', ha='center', va='bottom',
+         fontsize=0.8*fs_small)
+for ax in [ax1, ax2]:
+    ax.set_xscale('log')
+    ax.set_xlim(A_MIN, A_MAX)
+    ax.set_xticks([2, 5, 10, 20, 50])
+    ax.set_xticklabels([2, 5, 10, 20, 50])
+    pl.log_minor_ticks(ax, axis='x')
+    ax.set_xlabel(pl.TEX['A'])
+ax1.set_yscale('log')
+ax1.set_ylim(0.5, 200)
+ax1.set_yticks([1, 10, 100])
+pl.log_minor_ticks(ax1, axis='y')
+ax2.set_ylim(1.5, 4.5)
+ax2.set_yticks([2, 3, 4])
+ax1.set_ylabel(pl.TEX['Q_Li_ratio'])
+ax2.set_ylabel(r'$(Q_{\rm in}/Q_{\rm Li})/(Af)$')
+ax1.legend(loc='upper left', handletextpad=0.4, ncol=2, columnspacing=1.0)
+ax2.legend(loc='lower left', handletextpad=0.4, handlelength=2.5)
+pl.savefig('03_ratio_to_li')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 2 Axes>
+
+CELL 32 code
+note_runs = [s for s in sweeps_all_2d.values() if s['label'] != 'ZA40']  # the note's table
+kappas_note = [s['kappa'] for s in note_runs]
+ratios = [s['Q_in_over_Q_Li'] for s in sweeps_all_2d.values()]
+print(f'Result: the measured deposit exceeds Li\'s estimate by {min(ratios):.1f} to '
+      f'{max(ratios):.0f} for A = {min(s["A"] for s in sweeps_all_2d.values()):.1f} to '
+      f'{max(s["A"] for s in sweeps_all_2d.values()):.1f}, growing in proportion to A f. The '
+      f'coefficient kappa = (Q_in/Q_Li)/(A f) is {min(kappas_note):.2f} to '
+      f'{max(kappas_note):.2f} for the {len(note_runs)} sweeps of the note\'s table '
+      f'({min(kappas_note)/2:.2f} to {max(kappas_note)/2:.2f} times 2Af) and '
+      f'{s40["kappa"]:.2f} for ZA40, whose fixed run Zlong has the narrower line: Q_in/Q_Li is '
+      f'close to 3 A f, not 2 A f.')
+Result: the measured deposit exceeds Li's estimate by 5.8 to 76 for A = 2.0 to 34.9, growing in proportion to A f. The coefficient kappa = (Q_in/Q_Li)/(A f) is 2.99 to 3.28 for the 7 sweeps of the note's table (1.49 to 1.64 times 2Af) and 3.80 for ZA40, whose fixed run Zlong has the narrower line: Q_in/Q_Li is close to 3 A f, not 2 A f.
+
+
+CELL 33 markdown
+## C7. Analytic deposit: $f = 1 - p/2$
+
+Gabriele's derivation (`Dark_Photon_NL (1).pdf`, Sec. II A), in short. Averaging the pump equation over the box, with the response along the drive, gives for the uniform mode
+$$\frac{d\langle E\rangle}{dt} = i\Delta\langle E\rangle - \frac{i}{2}E_{\rm DP} - \frac{i}{2}\langle\nu E\rangle .$$
+The closure writes the last term as $-\frac{i}{2}\langle\nu E\rangle = (-\gamma - i\,\delta\omega)\langle E\rangle$, a damping $\gamma$ and a frequency shift $\delta\omega$, and drops $\delta\omega$. With $W_0 = |\langle E\rangle|^2$,
+$$\frac{dW_0}{dt} = P_{\rm in} - 2\gamma W_0,\qquad P_{\rm in} = -E_{\rm DP}\,{\rm Im}\langle E\rangle .$$
+The steady state is $\langle E\rangle = E_{\rm DP}(\Delta - i\gamma)/[2(\gamma^2+\Delta^2)]$, so $W_0 = E_{\rm DP}^2/[4(\gamma^2+\Delta^2)]$ and $P_{\rm in} = 2\gamma W_0 = E_{\rm DP}^2\gamma/[2(\gamma^2+\Delta^2)]$, which integrates to $Q_{\rm lin}$ for any constant $\gamma$. Li's closure, $P_{\rm transfer} = C\,W_0W_s$ from the pump to the sidebands and $P_{\rm loss} = \alpha_D W_s^{1+D/2}$ by the burnout of collapsing cavities, balanced in the steady state of $W_s$, gives $W_s\propto W_0^{2/D}$ and $\gamma = P_{\rm transfer}/(2W_0)\propto W_0^{2/D}$. Integrating $f = \pi^{-1}\int\gamma/(\gamma^2+\Delta^2)\,d\Delta$ with this $\gamma(\Delta)$ gives the PDF's $f = (2+D)/(4+D)$.
+
+Two slips in the PDF, neither of which changes the result:
+- (a) the steady state gives $|\langle E\rangle|^2 = E_{\rm DP}^2/[4(\gamma^2+\Delta^2)]$, not $/2$ (Eq. 13). $f$ does not depend on this constant, which only rescales $g$.
+- (b) $-E_{\rm DP}\,{\rm Im}\langle E\rangle$ (Eq. 12) is the power put in by the drive, $P_{\rm in}$, not heat. Eq. (11) states $P_{\rm in} = 2\gamma W_0$ in the steady state. $P_{\rm transfer} = P_{\rm loss}$ (Eq. 17) follows from the stationarity of $W_s$, $dW_s/dt = P_{\rm transfer} - P_{\rm loss} = 0$, not from Eq. (11).
+
+**Generalisation.** For any $\gamma = g\,W_0^q$ the line obeys $\gamma(\gamma^2+\Delta^2)^q = K \equiv g\,(E_{\rm DP}^2/4)^q$. On resonance $\gamma_0 = K^{1/(1+2q)}$. Parametrising the line by $u = (\gamma/\gamma_0)^{2+1/q}$ turns the integral into Beta functions:
+$$f = \frac{q}{\pi(1+2q)}\int_0^1\Big(\frac1q + 2u\Big)\frac{du}{\sqrt{u(1-u)}} = \frac{1+q}{1+2q},$$
+for any $g$ and $E_{\rm DP}$. Since $K\propto E_{\rm DP}^{2q}$, the fixed-resonance linewidth $|\zeta| = \gamma_0$ scales as $E_{\rm DP}^p$ with $p = 2q/(1+2q)$, so
+$$f = 1 - \frac{p}{2}.$$
+One measurable number fixes the deposit: the exponent of the linewidth against the drive. The linear line has $p=0$ and $f=1$. Li's closure, $q = 2/D$, has $p = 4/(D+4)$ and gives $f = 3/5$, $2/3$, $5/7$ in 1D, 2D and 3D. The cell below checks the closed form. At each $x$ it solves $\gamma(\gamma^2+x^2)^q = K$ and then integrates numerically (`an.closure_deposit`).
+
+CELL 34 code
+# --- Closed form f = (1+q)/(1+2q) against the numerical integral of the closure line ---
+qs_check = [0.25, 0.5, 2/3, 1.0, 2.0, 5.0]   # 2/3, 1, 2: Li's closure in 3D, 2D, 1D
+Ks_check = [1e-6, 1.0, 1e6]                   # K = g (E_DP^2/4)^q
+Ks_tex = [r'10^{-6}', r'1', r'10^{6}']
+
+rows, deviations = [], []
+for q in qs_check:
+    f_exact = (1 + q)/(1 + 2*q)
+    f_nums = [an.closure_deposit(q, K=K) for K in Ks_check]
+    deviations += [abs(f_num/f_exact - 1) for f_num in f_nums]
+    rows.append([f'{q:.3g}', f'{2*q/(1 + 2*q):.3f}', f'{f_exact:.6f}']
+                + [f'{f_num:.6f}' for f_num in f_nums])
+display(pl.md_table(['$q$', '$p=2q/(1+2q)$', '$(1+q)/(1+2q)$']
+                    + [f'numerical, $K={K_tex}$' for K_tex in Ks_tex], rows))
+print(f'largest relative difference between the numerical and the closed-form f: '
+      f'{max(deviations):.1e}')
+<IPython.core.display.Markdown object>
+| $q$ | $p=2q/(1+2q)$ | $(1+q)/(1+2q)$ | numerical, $K=10^{-6}$ | numerical, $K=1$ | numerical, $K=10^{6}$ |
+|:---|---:|---:|---:|---:|---:|
+| 0.25 | 0.333 | 0.833333 | 0.833333 | 0.833333 | 0.833333 |
+| 0.5 | 0.500 | 0.750000 | 0.750000 | 0.750000 | 0.750000 |
+| 0.667 | 0.571 | 0.714286 | 0.714286 | 0.714286 | 0.714286 |
+| 1 | 0.667 | 0.666667 | 0.666667 | 0.666667 | 0.666667 |
+| 2 | 0.800 | 0.600000 | 0.600000 | 0.600000 | 0.600000 |
+| 5 | 0.909 | 0.545455 | 0.545455 | 0.545455 | 0.545455 |
+largest relative difference between the numerical and the closed-form f: 2.7e-14
+
+
+CELL 35 markdown
+### The measured exponent $p$
+
+$p$ is measured from the fixed-resonance runs. In 2D it comes from the four drives $E_{\rm DP} = 10^{-4}$ to $3\times10^{-6}$ (`an.zeta_power_law`, notebook 02). In 3D it comes from two points, `Z3long` ($10^{-4}$) and `Z3e3-fixed` ($3\times10^{-4}$), on the same grid. Both use the late half of each run, and the first table also gives the window that starts at $0.3\,t_{\rm end}$. The second table tests the 3D exponent the way it is measured: the same pair of drives in 2D, with `Z3d-2d-fixed` at $3\times10^{-4}$ and either 2D run at $10^{-4}$ (box 1024 or 512). The third table compares $f = 1-p/2$ with Li's closure and with the measured slow-sweep limits:
+- $f_\infty$: in 2D from the adiabatic holds (C4), in 3D the sweep-like scan profile with its quiet points set to zero (no holds were run in 3D), and the stored sweep-like values;
+- the slowest sweep of each dimension; in 1D the completed run of C2.
+
+CELL 36 code
+# --- Linewidth exponent p: 2D from four drives, 3D from two; late half and from 0.3 t_end ---
+WINDOW_FRACS = (0.5, 0.3)                     # window start t_min/t_end of the linewidths
+labels_line = {2: list(an.ZETA_FIT_LABELS), 3: ['Z3long', 'Z3e3-fixed']}
+runs_line = {D: [an.load_run(label) for label in labels] for D, labels in labels_line.items()}
+zetas_line, p_line = {}, {}
+for D, runs in runs_line.items():
+    if any(run['ndim'] != D or run['wdot'] != 0 for run in runs):
+        raise ValueError(f'{D}D linewidth runs must be fixed-resonance runs in {D}D')
+    E_DPs = [run['E_DP'] for run in runs]
+    for frac in WINDOW_FRACS:
+        zetas_line[(D, frac)] = [an.linewidth(run, frac*run['t'][-1], None) for run in runs]
+        p_line[(D, frac)] = an.fit_power_law(E_DPs, zetas_line[(D, frac)])
+fit_2D = an.zeta_power_law()
+if not np.isclose(fit_2D['exponent'], p_line[(2, 0.5)]['exponent']):
+    raise ValueError('the late-half 2D exponent differs from an.zeta_power_law')
+
+rows = [[f'`{run["label"]}`', f'{D}D', pl.sci(run['E_DP'], strip=True),
+         pl.sci(zetas_line[(D, 0.5)][i]), pl.sci(zetas_line[(D, 0.3)][i])]
+        for D, runs in runs_line.items() for i, run in enumerate(runs)]
+display(pl.md_table(['fixed run', '$D$', r'$E_{\rm DP}$', r'$\vert\zeta\vert$, late half',
+                     r'$\vert\zeta\vert$ from $0.3\,t_{\rm end}$'], rows))
+
+
+def p_text(D, frac):
+    fit = p_line[(D, frac)]
+    err = '' if not np.isfinite(fit['exponent_err']) else f' ± {fit["exponent_err"]:.3f}'
+    return f'{fit["exponent"]:.3f}{err}'
+
+
+rows = [[f'{D}D', f'{len(runs_line[D])}', p_text(D, 0.5), p_text(D, 0.3)] for D in runs_line]
+display(pl.md_table(['$D$', 'drives', r'$p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$, late half',
+                     r'$p$, from $0.3\,t_{\rm end}$'], rows))
+
+# --- The 3D pair of drives (1e-4, 3e-4) repeated in 2D, with either box at 1e-4 ---
+run_2D_hi = an.load_run('Z3d-2d-fixed')
+p_pair_2D = {}
+for label in ('Z1a', 'Zlong'):
+    run_lo = an.load_run(label)
+    p_pair_2D[label] = (np.log(an.linewidth(run_2D_hi)/an.linewidth(run_lo))
+                        / np.log(run_2D_hi['E_DP']/run_lo['E_DP']))
+rows = [[f'`{label}` (box {an.load_run(label)["L"]:.0f}), `Z3d-2d-fixed` (box '
+         f'{run_2D_hi["L"]:.0f})', f'{p:.3f}', f'{1 - p/2:.3f}'] for label, p in p_pair_2D.items()]
+rows.append(['3D: `Z3long`, `Z3e3-fixed`', f'{p_line[(3, 0.5)]["exponent"]:.3f}',
+             f'{1 - p_line[(3, 0.5)]["exponent"]/2:.3f}'])
+display(pl.md_table([r'pair at $E_{\rm DP} = 10^{-4}$, $3\times10^{-4}$', '$p$', '$1-p/2$'], rows))
+
+# --- f = 1 - p/2 against Li's closure and the measured slow-sweep limits ---
+s_Z3p = an.load_sweeps(['Z3p'])['Z3p']
+s_slowest = {1: ext['ext-Z2d-1D-w1e-9'], 2: s40, 3: s_Z3p}
+f_inf_D = {2: {'limit': f_inf_adiab, 'stored': f_inf['sweep']},
+           3: {'limit': f_inf_bf[3], 'stored': f_inf_D3}}
+p_meas = {D: p_line[(D, 0.5)]['exponent'] for D in (2, 3)}
+f_closure = {D: 1 - p_meas[D]/2 for D in (2, 3)}
+rows = []
+for D in (1, 2, 3):
+    p_Li, f_Li = 4/(D + 4), (D + 2)/(D + 4)
+    if D in p_meas:
+        p_cell = (f'{p_meas[D]:.3f}' if D == 2 else
+                  f'{p_meas[D]:.3f} ({p_line[(D, 0.3)]["exponent"]:.3f})')
+        f_cell = (f'{f_closure[D]:.3f}' if D == 2 else
+                  f'{f_closure[D]:.3f} ({1 - p_line[(D, 0.3)]["exponent"]/2:.3f})')
+    else:
+        p_cell, f_cell = '–', '–'
+    f_inf_cells = [f'{f_inf_D[D][name][0]:.3f} ± {f_inf_D[D][name][1]:.3f}'
+                   if D in f_inf_D else '–' for name in ('limit', 'stored')]
+    s = s_slowest[D]
+    if D == 1:
+        slow_cell = (f'{s["Q_in"][-1]/s["Q_lin"]:.3f} (`{s["label"]}`, '
+                     f'$A={zeta_1D/np.sqrt(s["wdot"]):.1f}$)')
+    else:
+        slow_cell = f'{s["f"]:.3f} (`{s["label"]}`, $A={s["A"]:.1f}$)'
+    rows.append([f'{D}D', p_cell, f_cell, f'{p_Li:.3f}', f'{f_Li:.3f}'] + f_inf_cells
+                + [slow_cell])
+display(pl.md_table(['$D$', '$p$ measured', '$f=1-p/2$', r'Li: $p=4/(D+4)$',
+                     r'Li: $f=(D+2)/(D+4)$', r'$f_\infty$: 2D holds, 3D beat removed',
+                     r'$f_\infty$, sweep-like as stored', 'slowest sweep: $f$'], rows))
+Z3p_ignition = an.ignition_detuning('Z3p')/an.ZETA_REF_2D
+print(f'3D in brackets: linewidths from 0.3 t_end. Z3p ignites at Delta = {Z3p_ignition:+.2f} '
+      f'zeta_ref (W_s > 1e-3 W_*) with max W0/Q_lin = {s_Z3p["peak_pump"]:.2f}.')
+<IPython.core.display.Markdown object>
+| fixed run | $D$ | $E_{\rm DP}$ | $\vert\zeta\vert$, late half | $\vert\zeta\vert$ from $0.3\,t_{\rm end}$ |
+|:---|---:|---:|---:|---:|
+| `Z1a` | 2D | 1e-4 | 6.33e-4 | 6.42e-4 |
+| `Zw3e-5-fixed` | 2D | 3e-5 | 2.64e-4 | 2.57e-4 |
+| `Zw1e-5-fixed` | 2D | 1e-5 | 1.25e-4 | 1.23e-4 |
+| `Zw3e-6-fixed` | 2D | 3e-6 | 5.21e-5 | 5.15e-5 |
+| `Z3long` | 3D | 1e-4 | 4.64e-4 | 4.60e-4 |
+| `Z3e3-fixed` | 3D | 3e-4 | 9.86e-4 | 1.01e-3 |
+<IPython.core.display.Markdown object>
+| $D$ | drives | $p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$, late half | $p$, from $0.3\,t_{\rm end}$ |
+|:---|---:|---:|---:|
+| 2D | 4 | 0.709 ± 0.007 | 0.715 ± 0.011 |
+| 3D | 2 | 0.686 | 0.717 |
+<IPython.core.display.Markdown object>
+| pair at $E_{\rm DP} = 10^{-4}$, $3\times10^{-4}$ | $p$ | $1-p/2$ |
+|:---|---:|---:|
+| `Z1a` (box 1024), `Z3d-2d-fixed` (box 768) | 0.629 | 0.685 |
+| `Zlong` (box 512), `Z3d-2d-fixed` (box 768) | 0.856 | 0.572 |
+| 3D: `Z3long`, `Z3e3-fixed` | 0.686 | 0.657 |
+<IPython.core.display.Markdown object>
+| $D$ | $p$ measured | $f=1-p/2$ | Li: $p=4/(D+4)$ | Li: $f=(D+2)/(D+4)$ | $f_\infty$: 2D holds, 3D beat removed | $f_\infty$, sweep-like as stored | slowest sweep: $f$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| 1D | – | – | 0.800 | 0.600 | – | – | 0.775 (`ext-Z2d-1D-w1e-9`, $A=18.4$) |
+| 2D | 0.709 | 0.645 | 0.667 | 0.667 | 0.559 ± 0.055 | 0.567 ± 0.124 | 0.573 (`ZA40`, $A=34.9$) |
+| 3D | 0.686 (0.717) | 0.657 (0.641) | 0.571 | 0.714 | 0.530 ± 0.045 | 0.569 ± 0.079 | 0.614 (`Z3p`, $A=4.6$) |
+3D in brackets: linewidths from 0.3 t_end. Z3p ignites at Delta = -0.02 zeta_ref (W_s > 1e-3 W_*) with max W0/Q_lin = 0.21.
+
+
+CELL 37 markdown
+### Damping against shift on resonance
+
+With the shift kept, the steady state has $|\langle E\rangle| = E_{\rm DP}/(2\sqrt{\gamma^2+(\Delta-\delta\omega)^2})$. On resonance the linewidth of notebook 02, $|\zeta| = E_{\rm DP}/(2\sqrt{W_0})$, is therefore $\sqrt{\gamma^2+\delta\omega^2}$, while the power balance gives the damping alone, $\gamma = P_{\rm in}/(2W_0)$. Their ratio says how much of the line is damping, and $|\delta\omega|/|\zeta| = [1-(\gamma/|\zeta|)^2]^{1/2}$ (the sign of $\delta\omega$ is not determined). $P_{\rm in}$, $W_0$ and the sideband energy $W_s$ are means over the late half of each fixed run. Both quantities use the time mean $\langle W_0\rangle$, so for a fluctuating pump they are effective values. The derivation needs $\gamma\approx|\zeta|$.
+
+**1D at fixed resonance.** In 1D, Langmuir collapse is arrested: the ponderomotive cavities settle into solitons that trap the sideband energy instead of burning it out. There is no sink $P_{\rm loss}\propto W_s^{1+D/2}$ for the transfer to balance, so the closure does not apply, $W_s$ piles up, and the trapped density cavities shift the pump's frequency. The response on resonance is then reactive, set by $\delta\omega$ rather than by $\gamma$. This is a statement about the fixed-resonance state only. It does not make the 1D swept deposit smaller: completed, the slow 1D sweeps deposit 0.65–0.99 (C2), most of it late, after the plasma has passed the resonance.
+
+CELL 38 code
+# --- gamma = P_in/(2 W0) against |zeta| = E_DP/(2 sqrt W0), late half of each fixed run ---
+labels_gz = {1: ['Z1a-1D'], 2: ['Z1a', 'Zlong', 'Zw3e-5-fixed', 'Zw1e-5-fixed', 'Zw3e-6-fixed'],
+             3: ['Z3long', 'Z3e3-fixed']}
+damping = {}
+for D, labels in labels_gz.items():
+    for label in labels:
+        run = an.load_run(label)
+        if run['ndim'] != D or run['wdot'] != 0:
+            raise ValueError(f'{label} is not a {D}D fixed-resonance run')
+        P_in = an.late_power(run)[0]
+        W0, Ws = an.window_mean(run, 'W0'), an.window_mean(run, 'Ws')
+        zeta = an.linewidth(run)
+        ratio = P_in/(2*W0)/zeta
+        damping[label] = {'ndim': D, 'E_DP': run['E_DP'], 'zeta': zeta, 'gamma': ratio*zeta,
+                          'ratio': ratio, 'shift': np.sqrt(1 - ratio**2) if ratio <= 1 else np.nan,
+                          'Ws_over_W0': Ws/W0}
+
+rows = [[f'`{label}`', f'{d["ndim"]}D', pl.sci(d['E_DP'], strip=True), pl.sci(d['zeta']),
+         pl.sci(d['gamma']), f'{d["ratio"]:.3f}', f'{d["shift"]:.3f}', f'{d["Ws_over_W0"]:.2f}']
+        for label, d in damping.items()]
+display(pl.md_table(['fixed run', '$D$', r'$E_{\rm DP}$', r'$\vert\zeta\vert$ [$\omega_p$]',
+                     r'$\gamma=P_{\rm in}/2W_0$ [$\omega_p$]', r'$\gamma/\vert\zeta\vert$',
+                     r'$\vert\delta\omega\vert/\vert\zeta\vert$', '$W_s/W_0$'], rows))
+<IPython.core.display.Markdown object>
+| fixed run | $D$ | $E_{\rm DP}$ | $\vert\zeta\vert$ [$\omega_p$] | $\gamma=P_{\rm in}/2W_0$ [$\omega_p$] | $\gamma/\vert\zeta\vert$ | $\vert\delta\omega\vert/\vert\zeta\vert$ | $W_s/W_0$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Z1a-1D` | 1D | 1e-4 | 5.81e-4 | 4.25e-5 | 0.073 | 0.997 | 14.73 |
+| `Z1a` | 2D | 1e-4 | 6.33e-4 | 5.19e-4 | 0.820 | 0.572 | 4.66 |
+| `Zlong` | 2D | 1e-4 | 4.94e-4 | 3.33e-4 | 0.675 | 0.737 | 2.72 |
+| `Zw3e-5-fixed` | 2D | 3e-5 | 2.64e-4 | 2.07e-4 | 0.783 | 0.623 | 3.89 |
+| `Zw1e-5-fixed` | 2D | 1e-5 | 1.25e-4 | 1.07e-4 | 0.858 | 0.514 | 3.61 |
+| `Zw3e-6-fixed` | 2D | 3e-6 | 5.21e-5 | 4.24e-5 | 0.814 | 0.581 | 3.36 |
+| `Z3long` | 3D | 1e-4 | 4.64e-4 | 4.17e-4 | 0.899 | 0.438 | 2.61 |
+| `Z3e3-fixed` | 3D | 3e-4 | 9.86e-4 | 9.26e-4 | 0.939 | 0.343 | 2.67 |
+
+CELL 39 code
+ratios_D = {D: [d['ratio'] for d in damping.values() if d['ndim'] == D] for D in (1, 2, 3)}
+Ws_D = {D: [d['Ws_over_W0'] for d in damping.values() if d['ndim'] == D] for D in (1, 2, 3)}
+ratios_23, Ws_23 = ratios_D[2] + ratios_D[3], Ws_D[2] + Ws_D[3]
+print(f'Result: the closure line deposits f = 1 - p/2 for any gamma ~ W0^q (checked to '
+      f'{max(deviations):.0e}). In 2D p = {p_meas[2]:.3f} +- {fit_2D["exponent_err"]:.3f} from '
+      f'four drives, so f = 1 - p/2 = {f_closure[2]:.3f}, above the slow-sweep limit '
+      f'{f_inf_adiab[0]:.3f} +- {f_inf_adiab[1]:.3f}. In 3D p = {p_meas[3]:.3f} '
+      f'({p_line[(3, 0.3)]["exponent"]:.3f} from 0.3 t_end) rests on two drives, and the same '
+      f'pair in 2D gives p = ' + ' or '.join(f'{p:.2f}' for p in p_pair_2D.values())
+      + ' depending on the box at 1e-4: the 3D exponent is not determined well enough to '
+      f'exclude Li\'s 4/7 = {4/7:.3f}, and "the 3D line scales like the 2D one" is not '
+      f'established. Nor is the 3D limit: the stored {f_inf_D3[0]:.3f} becomes '
+      f'{f_inf_bf[3][0]:.3f} +- {f_inf_bf[3][1]:.3f} without its quiet points, no hold was run, '
+      f'and the only 3D sweep, Z3p (f = {s_Z3p["f"]:.3f}), ignites at the crossing with '
+      f'{s_Z3p["peak_pump"]:.2f} Q_lin in the pump: it is transitional, not a slow sweep. On '
+      f'resonance the damping makes up gamma/|zeta| = {min(ratios_23):.2f}-{max(ratios_23):.2f} '
+      f'of the line in 2D and 3D (W_s/W_0 = {min(Ws_23):.1f}-{max(Ws_23):.1f}), but only '
+      f'{ratios_D[1][0]:.3f} in 1D, where the shift dominates and W_s/W_0 = {Ws_D[1][0]:.1f}: '
+      f'at fixed resonance the closure describes the collapsing plasmas, not the 1D solitons. '
+      'This does not carry over to the swept deposit, which in 1D is not smaller (C2).')
+Result: the closure line deposits f = 1 - p/2 for any gamma ~ W0^q (checked to 3e-14). In 2D p = 0.709 +- 0.007 from four drives, so f = 1 - p/2 = 0.645, above the slow-sweep limit 0.559 +- 0.055. In 3D p = 0.686 (0.717 from 0.3 t_end) rests on two drives, and the same pair in 2D gives p = 0.63 or 0.86 depending on the box at 1e-4: the 3D exponent is not determined well enough to exclude Li's 4/7 = 0.571, and "the 3D line scales like the 2D one" is not established. Nor is the 3D limit: the stored 0.569 becomes 0.530 +- 0.045 without its quiet points, no hold was run, and the only 3D sweep, Z3p (f = 0.614), ignites at the crossing with 0.21 Q_lin in the pump: it is transitional, not a slow sweep. On resonance the damping makes up gamma/|zeta| = 0.68-0.94 of the line in 2D and 3D (W_s/W_0 = 2.6-4.7), but only 0.073 in 1D, where the shift dominates and W_s/W_0 = 14.7: at fixed resonance the closure describes the collapsing plasmas, not the 1D solitons. This does not carry over to the swept deposit, which in 1D is not smaller (C2).
+
+
+CELL 40 markdown
+## C8. Sweep direction and the ignition point
+
+If the response were a single-valued function of the detuning, $f$ would be the same whichever way the line is crossed, since $Q_{\rm in} = |\dot\omega|^{-1}\int P\,d\Delta$ in both directions. `Zrev-1D` and `Zrev-2D` repeat `Z2d-1D-w1e-8` and `Zp` with $\dot\omega\to-\dot\omega$: the drive starts above the resonance and the detuning falls. The second review continued both past their production ends (`ext-Zrev-1D`, `cont-Zrev-2D`) and added two reversed 2D sweeps on the grid of `Zrev-2D`, 3 and 10 times slower (`rev-w3e-9`, `rev-w1e-9`, from $\Delta = +2\times10^{-3}$). The table pairs each reversed sweep with the forward sweeps at the same $|\dot\omega|$; the 1D forward runs are the completed ones of C2. $Q_{\rm lin}$ and $A$ use $|\dot\omega|$, and $|\zeta|$ is that of the fixed run of the grid (`Zlong` for the box-512 grid, `Z1a` for box 1024, `Z1a-1D` in 1D). The ignition point of a run is where its sideband energy first exceeds $10^{-3}\,W_*$ (`an.ignition_detuning`), given in units of the scan's $\zeta_{\rm ref}$.
+
+CELL 41 code
+# --- Forward against reversed sweeps at the same |wdot|; ignition where W_s > an.WS_IGNITED ---
+zeta_box = {512: an.linewidth('Zlong'), 1024: an.linewidth('Z1a')}   # 2D grids [omega_p]
+PAIRS_C8 = [  # (D, |wdot|, forward runs, reversed runs); 'v:' marks a verification run
+    (1, 1e-8, ['v:ext-Z2d-1D-w1e-8', 'v:ext-Z2d-1D-w1e-8-s1', 'v:ext-Z2d-1D-w1e-8-s2'],
+     ['v:ext-Zrev-1D']),
+    (2, 1e-8, ['Zp', 'Zp-s1', 'Zp-s2', 'v:cont-Z2d-w1e-8'], ['v:cont-Zrev-2D']),
+    (2, 3e-9, ['Z2d-w3e-9'], ['v:rev-w3e-9']),
+    (2, 1e-9, ['Z2d-w1e-9'], ['v:rev-w1e-9']),
+    (2, 2e-10, ['ZA40'], []),
+]
+
+
+def sweep_record(name):
+    """f, A, box and ignition point (in zeta_ref) of a manifest or verification sweep."""
+    run = an.load_verification(name[2:]) if name.startswith('v:') else an.load_run(name)
+    zeta = zeta_1D if run['ndim'] == 1 else zeta_box[int(run['L'])]
+    f = run['Q_in'][-1]/run['Q_lin'] if 'Q_lin' in run else swept_f(run)
+    return {'label': run['label'], 'ndim': run['ndim'], 'wdot': run['wdot'], 'L': run['L'],
+            'f': float(f), 'A': zeta/np.sqrt(abs(run['wdot'])),
+            'x_ign': an.ignition_detuning(run)/zeta_ref}
+
+
+records, rows = {}, []
+for D, rate, labels_fwd, labels_rev in PAIRS_C8:
+    for name in labels_fwd + labels_rev:
+        rec = sweep_record(name)
+        if rec['ndim'] != D or not np.isclose(abs(rec['wdot']), rate):
+            raise ValueError(f'{name} is not a {D}D sweep at |wdot| = {rate}')
+        if (rec['wdot'] > 0) != (name in labels_fwd):
+            raise ValueError(f'{name} runs in the wrong direction for its column')
+        records[rec['label']] = rec
+        rows.append([f'{D}D', pl.sci(rate, strip=True),
+                     'forward' if rec['wdot'] > 0 else 'reversed', f'`{rec["label"]}`',
+                     f'{rec["L"]:.0f}', f'{rec["A"]:.1f}', f'{rec["x_ign"]:+.2f}',
+                     f'{rec["f"]:.3f}'])
+display(pl.md_table(['$D$', r'$\vert\dot\omega\vert$', 'direction', 'run',
+                     r'box [$\lambda_{\rm De}$]', '$A$', r'ignition $\Delta/\zeta_{\rm ref}$',
+                     '$f$'], rows, align='llllrrrr'))
+
+direction = {}
+for D, rate, labels_fwd, labels_rev in PAIRS_C8:
+    for name, labels in (('forward', labels_fwd), ('reversed', labels_rev)):
+        fs = np.array([records[label.removeprefix('v:')]['f'] for label in labels])
+        if fs.size:
+            direction[(D, rate, name)] = {'fs': fs, 'f': fs.mean(),
+                                          'std': fs.std(ddof=1) if fs.size > 1 else np.nan}
+<IPython.core.display.Markdown object>
+| $D$ | $\vert\dot\omega\vert$ | direction | run | box [$\lambda_{\rm De}$] | $A$ | ignition $\Delta/\zeta_{\rm ref}$ | $f$ |
+|:---|:---|:---|:---|---:|---:|---:|---:|
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8` | 1024 | 5.8 | -0.11 | 0.651 |
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8-s1` | 1024 | 5.8 | -0.08 | 0.802 |
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8-s2` | 1024 | 5.8 | -0.10 | 0.953 |
+| 1D | 1e-8 | reversed | `ext-Zrev-1D` | 1024 | 5.8 | +0.46 | 0.942 |
+| 2D | 1e-8 | forward | `Zp` | 512 | 4.9 | -0.04 | 0.716 |
+| 2D | 1e-8 | forward | `Zp-s1` | 512 | 4.9 | -0.04 | 0.687 |
+| 2D | 1e-8 | forward | `Zp-s2` | 512 | 4.9 | -0.05 | 0.632 |
+| 2D | 1e-8 | forward | `cont-Z2d-w1e-8` | 1024 | 6.3 | -0.06 | 0.672 |
+| 2D | 1e-8 | reversed | `cont-Zrev-2D` | 512 | 4.9 | +0.36 | 0.336 |
+| 2D | 3e-9 | forward | `Z2d-w3e-9` | 1024 | 11.6 | -0.33 | 0.540 |
+| 2D | 3e-9 | reversed | `rev-w3e-9` | 512 | 9.0 | +0.77 | 0.440 |
+| 2D | 1e-9 | forward | `Z2d-w1e-9` | 1024 | 20.0 | -0.47 | 0.578 |
+| 2D | 1e-9 | reversed | `rev-w1e-9` | 512 | 15.6 | +1.17 | 0.555 |
+| 2D | 2e-10 | forward | `ZA40` | 512 | 34.9 | -0.56 | 0.573 |
+
+CELL 42 markdown
+### The ignition model
+
+A sweep from below meets quiet plasma, which hardly absorbs until it ignites close to the resonance; after that the plasma stays on the turbulent (hot) line, whose centre lies above the bare resonance. The model takes the closure line of C7, with the $q$ of the measured 2D $p$, centred on the hot line of the 2D scan and entered at the ignition point:
+$$f(x_{\rm on}) = \frac1\pi\int_{x_{\rm on}}^{\infty}\frac{\gamma\,dx}{\gamma^2+x^2},\qquad \gamma(\gamma^2+x^2)^q = 1,\qquad x_{\rm on} = \frac{\Delta_{\rm on}-\Delta_c}{w}.$$
+Here $x$ is in units of the line-centre width $w = \zeta_{\rm ref}$, $\Delta_c$ is the centre of the hot line and $\Delta_{\rm on}$ the ignition detuning. The limits are $f(-\infty) = 1-p/2$ and $f(0) = (1-p/2)/2$. A sweep from above that ignites at $\Delta'_{\rm on}$ deposits $f(-x'_{\rm on})$, with $x'_{\rm on} = (\Delta'_{\rm on}-\Delta_c)/w$, since the line is even in $x$.
+
+**What changed (second review, M3).** The earlier version read the ignition points from the cold branch of the scan, at half its peak, and the result reproduced both directions at $|\dot\omega| = 10^{-8}$ (first table, for reference). Those points are interpolated between beat values (C4), and the runs do not ignite there. The second table enters the line at each run's own ignition point (C8 table above), with the primary centre of the scan, so the model meets the measured inputs. Two limits follow from the model itself. From below, a slow sweep ignites at the threshold $-(E_{\rm DP}/8)^{2/3}$ and no earlier. From above, the adiabatic pump has no threshold (first review, #3), so a slow reversed sweep ignites ever earlier and tends to $f(-\infty) = 1-p/2$. The third table tests the closure off resonance on the hot branch of the scan: the measured damping $\gamma = P/(2W_0)$ against the closure's $\gamma_0\,(W_0/W_0(0))^q$, with $\gamma_0$ the measured damping at $\Delta = 0$.
+
+CELL 43 code
+# --- Earlier inputs: ignition read from the cold scan branch (for reference) ---
+VARIANTS_C8 = [('primary', {}), ('centre: highest point', {'centre': 'peak'}),
+               ('centre: first moment', {'centre': 'moment'}),
+               ('ignition at 1/4 of the cold peak', {'frac': 0.25}),
+               ('ignition at 1/10 of the cold peak', {'frac': 0.1}),
+               (r'width $E_{\rm DP}^2/(2P_{\rm peak})$', {'width': 'peak'})]
+preds = {name: an.ignition_prediction(**kwargs) for name, kwargs in VARIANTS_C8}
+ign = preds['primary']
+q_2D = ign['q']
+f_full = an.closure_deposit(q_2D)               # the whole line, 1 - p/2
+if not np.isclose(f_full, 1 - p_meas[2]/2, rtol=1e-8):
+    raise ValueError(f'closure line {f_full} differs from 1 - p/2 = {1 - p_meas[2]/2}')
+rows = [[name, f'{d["centre"]:+.3f}', f'{d["on_forward"]:+.3f}', f'{d["on_reversed"]:+.3f}',
+         f'{d["width"]:.3f}', f'{d["f_forward"]:.3f}', f'{d["f_reversed"]:.3f}']
+        for name, d in preds.items()]
+display(pl.md_table(['earlier inputs', r'$\Delta_c/\zeta_{\rm ref}$',
+                     r'$\Delta_{\rm on}/\zeta_{\rm ref}$', r"$\Delta'_{\rm on}/\zeta_{\rm ref}$",
+                     r'$w/\zeta_{\rm ref}$', '$f$, forward', '$f$, reversed'], rows,
+                    align='l' + 'r'*6))
+print(f'q = {q_2D:.3f} from p = {p_meas[2]:.3f}; f(-inf) = {f_full:.3f}, '
+      f'f(0) = {an.closure_deposit(q_2D, 0.0):.3f}')
+
+# --- Each 2D run entered at its own ignition point (primary centre, w = zeta_ref) ---
+model = {}
+for label, rec in records.items():
+    if rec['ndim'] != 2:
+        continue
+    sign = np.sign(rec['wdot'])
+    x_entry = sign*(rec['x_ign'] - ign['centre'])           # x_on, or -x'_on when reversed
+    model[label] = {'x': x_entry, 'f_model': an.closure_deposit(q_2D, x_entry), **rec}
+rows = [[f'`{label}`', 'forward' if d['wdot'] > 0 else 'reversed',
+         pl.sci(abs(d['wdot']), strip=True), f'{d["L"]:.0f}', f'{d["x_ign"]:+.2f}',
+         f'{d["x"]:+.2f}', f'{d["f_model"]:.3f}', f'{d["f"]:.3f}',
+         f'{d["f_model"] - d["f"]:+.3f}'] for label, d in model.items()]
+display(pl.md_table(['run', 'direction', r'$\vert\dot\omega\vert$', 'box',
+                     r'ignition $\Delta/\zeta_{\rm ref}$', r"$x_{\rm on}$ or $-x'_{\rm on}$",
+                     'model $f$', 'measured $f$', 'model − measured'], rows,
+                    align='llrrrrrrr'))
+
+# --- The closure off resonance: measured damping against gamma0 (W0/W0(0))^q, hot branch ---
+X_OFF = (-0.5, 0.5, 1.0)                        # detunings where the hot line absorbs [zeta_ref]
+i0 = int(np.flatnonzero(hot['x'] == 0)[0])
+gamma0 = hot['P'][i0]/(2*hot['W0'][i0])
+closure_off = {}
+for x in X_OFF:
+    i = int(np.flatnonzero(np.isclose(hot['x'], x))[0])
+    closure_off[x] = (hot['P'][i]/(2*hot['W0'][i])/zeta_ref,
+                      gamma0*(hot['W0'][i]/hot['W0'][i0])**q_2D/zeta_ref)
+display(pl.md_table([r'hot, $\Delta/\zeta_{\rm ref}$', r'measured $\gamma/\zeta_{\rm ref}$',
+                     r'closure $\gamma/\zeta_{\rm ref}$'],
+                    [[f'{x:+g}', f'{g:.2f}', f'{g_cl:.2f}'] for x, (g, g_cl) in
+                     closure_off.items()]))
+<IPython.core.display.Markdown object>
+| earlier inputs | $\Delta_c/\zeta_{\rm ref}$ | $\Delta_{\rm on}/\zeta_{\rm ref}$ | $\Delta'_{\rm on}/\zeta_{\rm ref}$ | $w/\zeta_{\rm ref}$ | $f$, forward | $f$, reversed |
+|:---|---:|---:|---:|---:|---:|---:|
+| primary | +0.542 | -0.548 | +0.601 | 1.000 | 0.591 | 0.342 |
+| centre: highest point | +0.500 | -0.548 | +0.601 | 1.000 | 0.585 | 0.355 |
+| centre: first moment | +0.372 | -0.548 | +0.601 | 1.000 | 0.566 | 0.395 |
+| ignition at 1/4 of the cold peak | +0.542 | -0.756 | +0.785 | 1.000 | 0.611 | 0.399 |
+| ignition at 1/10 of the cold peak | +0.542 | -0.881 | +0.895 | 1.000 | 0.619 | 0.432 |
+| width $E_{\rm DP}^2/(2P_{\rm peak})$ | +0.542 | -0.548 | +0.601 | 0.715 | 0.624 | 0.349 |
+q = 1.219 from p = 0.709; f(-inf) = 0.645, f(0) = 0.323
+
+<IPython.core.display.Markdown object>
+| run | direction | $\vert\dot\omega\vert$ | box | ignition $\Delta/\zeta_{\rm ref}$ | $x_{\rm on}$ or $-x'_{\rm on}$ | model $f$ | measured $f$ | model − measured |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Zp` | forward | 1e-8 | 512 | -0.04 | -0.58 | 0.495 | 0.716 | -0.220 |
+| `Zp-s1` | forward | 1e-8 | 512 | -0.04 | -0.58 | 0.494 | 0.687 | -0.192 |
+| `Zp-s2` | forward | 1e-8 | 512 | -0.05 | -0.59 | 0.498 | 0.632 | -0.134 |
+| `cont-Z2d-w1e-8` | forward | 1e-8 | 1024 | -0.06 | -0.60 | 0.500 | 0.672 | -0.172 |
+| `cont-Zrev-2D` | reversed | 1e-8 | 512 | +0.36 | +0.18 | 0.266 | 0.336 | -0.070 |
+| `Z2d-w3e-9` | forward | 3e-9 | 1024 | -0.33 | -0.87 | 0.557 | 0.540 | +0.017 |
+| `rev-w3e-9` | reversed | 3e-9 | 512 | +0.77 | -0.23 | 0.395 | 0.440 | -0.045 |
+| `Z2d-w1e-9` | forward | 1e-9 | 1024 | -0.47 | -1.01 | 0.580 | 0.578 | +0.002 |
+| `rev-w1e-9` | reversed | 1e-9 | 512 | +1.17 | -0.63 | 0.506 | 0.555 | -0.050 |
+| `ZA40` | forward | 2e-10 | 512 | -0.56 | -1.10 | 0.592 | 0.573 | +0.019 |
+<IPython.core.display.Markdown object>
+| hot, $\Delta/\zeta_{\rm ref}$ | measured $\gamma/\zeta_{\rm ref}$ | closure $\gamma/\zeta_{\rm ref}$ |
+|:---|---:|---:|
+| -0.5 | 0.23 | 1.03 |
+| +0.5 | 0.47 | 1.52 |
+| +1 | 0.48 | 0.95 |
+
+CELL 44 code
+c2d, c3d = pl.MODEL_COLORS['zak2d'], pl.MODEL_COLORS['zak3d']
+c_real = 'maroon'                               # the slowest real sweeps, as in C4
+marker_dir = {'forward': '>', 'reversed': '<'}
+RATES_C8 = (1e-8, 3e-9, 1e-9, 2e-10)
+shade_rate = dict(zip(RATES_C8, pl.color_shades(c2d, 4, lightest_alpha=0.45)[::-1]))
+xs_on = np.linspace(-3, 2, 121)
+fs_on = np.array([an.closure_deposit(q_2D, x) for x in xs_on])
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:19])    # left: f against the linewidth exponent p
+ax2 = fig1.add_subplot(gs1[1:-1, 24:42])   # right: f against the run's own ignition point
+
+# --- Left: f = 1 - p/2, Li's closure, measured slow-sweep limits ---
+ps = np.linspace(0, 1, 101)
+ax1.plot(ps, 1 - ps/2, c='k', lw=pl.LW_MAIN, zorder=0.5)
+for D in (1, 2, 3):
+    key = f'zak{D}d'
+    ax1.plot(4/(D + 4), (D + 2)/(D + 4), marker=pl.MODEL_MARKERS[key], c=pl.MODEL_COLORS[key],
+             mfc='w', mew=0.8, ms=1.6*pl.MS, ls='none', zorder=0.8)
+    below = D == 2                                # the 2D label clears the measured points
+    dx, dy = (-0.03, -0.015) if below else (0.025, 0.012)
+    ax1.text(4/(D + 4) + dx, (D + 2)/(D + 4) + dy, rf'Li, $D={D}$',
+             ha='right' if below else 'left', va='top' if below else 'bottom',
+             fontsize=0.8*mpl.rcParams['legend.fontsize'])
+p_lo, p_hi = sorted([p_line[(2, frac)]['exponent'] for frac in WINDOW_FRACS])
+ax1.errorbar(p_meas[2], f_inf_adiab[0], xerr=[[p_meas[2] - p_lo + fit_2D['exponent_err']],
+                                              [p_hi - p_meas[2] + fit_2D['exponent_err']]],
+             yerr=f_inf_adiab[1], marker=pl.MODEL_MARKERS['zak2d'], c=c2d, ms=1.6*pl.MS,
+             mec='k', mew=0.4, ls='none', elinewidth=0.6, zorder=0.9)
+ax1.errorbar(p_meas[3], f_inf_bf[3][0], yerr=f_inf_bf[3][1], marker=pl.MODEL_MARKERS['zak3d'],
+             c=c3d, ms=1.6*pl.MS, mec='k', mew=0.4, ls='none', elinewidth=0.6, zorder=0.9)
+p_pair = sorted(p_pair_2D.values())
+ax1.plot(p_pair, [f_inf_bf[3][0] - 0.035]*2, c=c3d, lw=0.8, alpha=0.6, zorder=0.6,
+         marker='|', ms=4)
+ax1.plot(p_meas[2] + 0.03, s40['f'], marker=pl.MODEL_MARKERS['zak2d'], c=c_real, ms=pl.MS,
+         ls='none', zorder=0.95)
+ax1.plot(p_meas[3] - 0.03, s_Z3p['f'], marker=pl.MODEL_MARKERS['zak3d'], c=c_real, ms=pl.MS,
+         mfc='w', mew=0.8, ls='none', zorder=0.95)
+
+# --- Legend proxies (left) ---
+ax1.plot(np.nan, np.nan, c='k', lw=pl.LW_MAIN, label=r'$f=1-p/2$')
+ax1.plot(np.nan, np.nan, marker='o', c=pl.C_GUIDE, mfc='w', mew=0.8, ms=1.6*pl.MS, ls='none',
+         label=r"Li's closure, $q=2/D$")
+ax1.plot(np.nan, np.nan, marker=pl.MODEL_MARKERS['zak2d'], c=c2d, ms=1.6*pl.MS, mec='k',
+         mew=0.4, ls='none', label=r'2D: $f_\infty$, holds')
+ax1.plot(np.nan, np.nan, marker=pl.MODEL_MARKERS['zak3d'], c=c3d, ms=1.6*pl.MS, mec='k',
+         mew=0.4, ls='none', label=r'3D: $f_\infty$, beat removed')
+ax1.plot(np.nan, np.nan, c=c3d, lw=0.8, alpha=0.6, marker='|', ms=4,
+         label=r'3D drive pair in 2D: $p$')
+ax1.plot(np.nan, np.nan, marker='o', c=c_real, ms=pl.MS, ls='none',
+         label=r'\texttt{ZA40}; \texttt{Z3p} (open)')
+
+# --- Right: closure line; each run at its own ignition point (reversed at -x'_on) ---
+ax2.plot(xs_on, fs_on, c='k', lw=pl.LW_MAIN, zorder=0.5)
+for level, text in [(f_full, r'$1-p/2$'), (f_full/2, r'$(1-p/2)/2$')]:
+    ax2.axhline(level, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax2.text(1.95, level - 0.015, text, color=pl.C_GUIDE, ha='right', va='top',
+             fontsize=0.8*mpl.rcParams['legend.fontsize'])
+ax2.axvline(0, c=pl.C_GUIDE, ls=':', lw=pl.LW_GUIDE, zorder=0.3)
+for label, d in model.items():
+    name = 'forward' if d['wdot'] > 0 else 'reversed'
+    ax2.plot(d['x'], d['f'], marker=marker_dir[name], c=shade_rate[abs(d['wdot'])],
+             ms=1.6*pl.MS, mec='k', mew=0.4, ls='none', zorder=0.9)
+for name, x_old in (('forward', ign['x_on']), ('reversed', -ign['x_on_rev'])):
+    ax2.plot(x_old, direction[(2, 1e-8, name)]['f'], marker=marker_dir[name], c=c2d,
+             mfc='w', mew=0.8, ms=1.6*pl.MS, ls='none', zorder=0.85)
+
+# --- Legend proxies (right): rates upper left; directions on a hidden twin, upper right ---
+ax2t = ax2.twinx()
+ax2t.get_yaxis().set_visible(False)
+ax2t.get_xaxis().set_visible(False)
+for rate in RATES_C8:
+    ax2.plot(np.nan, np.nan, marker='s', c=shade_rate[rate], ms=1.2*pl.MS, mec='k', mew=0.4,
+             ls='none', label=r'$|\dot\omega|=' + pl.tex_sci(rate) + '$')
+for name in ('forward', 'reversed'):
+    ax2t.plot(np.nan, np.nan, marker=marker_dir[name], c=pl.C_GUIDE, ms=1.6*pl.MS, ls='none',
+              label=name)
+ax2t.plot(np.nan, np.nan, marker='>', c=c2d, mfc='w', mew=0.8, ms=1.6*pl.MS, ls='none',
+          label=r'$10^{-8}$, earlier inputs')
+
+ax1.set_xlim(0, 1)
+ax1.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+ax1.set_ylim(0.4, 1.05)
+ax1.set_yticks([0.4, 0.6, 0.8, 1.0])
+ax1.set_xlabel(r'$p$ of $|\zeta|\propto E_{\rm DP}^{\,p}$')
+ax1.set_ylabel(pl.TEX['f'])
+ax1.legend(loc='upper right', handletextpad=0.3)
+ax2.set_xlim(-3, 2)
+ax2.set_xticks([-3, -2, -1, 0, 1, 2])
+ax2.set_ylim(0, 1.1)
+ax2.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+ax2.set_xlabel(r"$x_{\rm on}$ (forward), $-x'_{\rm on}$ (reversed)")
+ax2.set_ylabel(pl.TEX['f'])
+ax2.legend(loc='upper left', handletextpad=0.3)
+ax2t.legend(loc='upper right', handletextpad=0.3)
+pl.savefig('03_analytic_deposit', version=2)
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 3 Axes>
+
+CELL 45 code
+d1_fwd, d1_rev = direction[(1, 1e-8, 'forward')], direction[(1, 1e-8, 'reversed')]
+rates_2D = [rate for rate in RATES_C8 if (2, rate, 'reversed') in direction]
+fwd_text = ', '.join(f'{direction[(2, rate, "forward")]["fs"].min():.2f}'
+                     + (f'-{direction[(2, rate, "forward")]["fs"].max():.2f}'
+                        if direction[(2, rate, 'forward')]['fs'].size > 1 else '')
+                     for rate in rates_2D)
+rev_text = ', '.join(f'{direction[(2, rate, "reversed")]["f"]:.3f}' for rate in rates_2D)
+rev_labels = [label for label, d in model.items() if d['wdot'] < 0]
+fwd_fast = [model[label] for label in ('Zp', 'Zp-s1', 'Zp-s2')]
+fwd_slow = [model[label] for label in ('Z2d-w3e-9', 'Z2d-w1e-9', 'ZA40')]
+gap_rev = [model[label]['f_model'] - model[label]['f'] for label in rev_labels]
+gap_slow = [d['f_model'] - d['f'] for d in fwd_slow]
+print('Result (corrected): at |wdot| = ' + ', '.join(pl.sci(r, strip=True) for r in rates_2D)
+      + f' the reversed 2D sweeps deposit f = {rev_text}, against {fwd_text} forward. A slower '
+      'reversed sweep ignites earlier (' + ', '.join(f'{model[label]["x_ign"]:+.2f}'
+                                                      for label in rev_labels)
+      + ' zeta_ref above the resonance) and deposits more; at |wdot| = 1e-9 (A = 16-20 with the '
+      'linewidth of either box) it '
+      f'deposits what the forward sweep does, within the box and seed systematic of about 0.05 '
+      f'(the forward runs at 3e-9 and 1e-9 are on the 1024 box). The direction matters only for '
+      '|wdot| >= 3e-9 (A <~ 12), far from the cosmological A ~ 2-3e4, and the slow reversed '
+      'value is the common '
+      f'~0.56 (f_inf = {f_inf_adiab[0]:.3f} +- {f_inf_adiab[1]:.3f}), not the model\'s own slow '
+      f'reversed limit 1 - p/2 = {f_full:.3f}. In 1D the completed sweeps at 1e-8 give '
+      f'{d1_rev["f"]:.3f} reversed against {d1_fwd["fs"].min():.3f}-{d1_fwd["fs"].max():.3f} '
+      f'forward (three seeds): no direction effect beyond the seed scatter. The ignition model '
+      f'agreed with both 2D directions at 1e-8 only with the ignition points read from the beat '
+      f'branch ({ign["f_forward"]:.3f}, {ign["f_reversed"]:.3f}); at the runs\' own ignition '
+      f'points it gives ' + ', '.join(f'{model[label]["f_model"]:.3f}' for label in rev_labels)
+      + f' for the reversed sweeps ({-max(gap_rev):.3f}-{-min(gap_rev):.3f} below the runs) '
+      f'and {np.mean([d["f_model"] for d in fwd_fast]):.2f} for the forward Zp sweeps, which '
+      f'ignite at {np.mean([d["x_ign"] for d in fwd_fast]):+.2f} zeta_ref and deposit '
+      f'{np.mean([d["f"] for d in fwd_fast]):.2f}. It is close only for the slow forward '
+      f'sweeps ({min(gap_slow):+.3f} to {max(gap_slow):+.3f}). Off resonance the closure does '
+      f'not hold on the scan either: measured damping '
+      + ', '.join(f'{g:.2f}' for g, _ in closure_off.values()) + ' against '
+      + ', '.join(f'{g_cl:.2f}' for _, g_cl in closure_off.values())
+      + ' zeta_ref at Delta = ' + ', '.join(f'{x:+g}' for x in closure_off) + ' zeta_ref. The '
+      f'model therefore explains the direction dependence at A <~ 12 only qualitatively: a '
+      f'reversed sweep enters the line late, near its centre, and the later it enters the less '
+      f'it deposits.')
+Result (corrected): at |wdot| = 1e-8, 3e-9, 1e-9 the reversed 2D sweeps deposit f = 0.336, 0.440, 0.555, against 0.63-0.72, 0.54, 0.58 forward. A slower reversed sweep ignites earlier (+0.36, +0.77, +1.17 zeta_ref above the resonance) and deposits more; at |wdot| = 1e-9 (A = 16-20 with the linewidth of either box) it deposits what the forward sweep does, within the box and seed systematic of about 0.05 (the forward runs at 3e-9 and 1e-9 are on the 1024 box). The direction matters only for |wdot| >= 3e-9 (A <~ 12), far from the cosmological A ~ 2-3e4, and the slow reversed value is the common ~0.56 (f_inf = 0.559 +- 0.055), not the model's own slow reversed limit 1 - p/2 = 0.645. In 1D the completed sweeps at 1e-8 give 0.942 reversed against 0.651-0.953 forward (three seeds): no direction effect beyond the seed scatter. The ignition model agreed with both 2D directions at 1e-8 only with the ignition points read from the beat branch (0.591, 0.342); at the runs' own ignition points it gives 0.266, 0.395, 0.506 for the reversed sweeps (0.045-0.070 below the runs) and 0.50 for the forward Zp sweeps, which ignite at -0.04 zeta_ref and deposit 0.68. It is close only for the slow forward sweeps (+0.002 to +0.019). Off resonance the closure does not hold on the scan either: measured damping 0.23, 0.47, 0.48 against 1.03, 1.52, 0.95 zeta_ref at Delta = -0.5, +0.5, +1 zeta_ref. The model therefore explains the direction dependence at A <~ 12 only qualitatively: a reversed sweep enters the line late, near its centre, and the later it enters the less it deposits.
+
+
+CELL 46 markdown
+## C9. Links: shifts, folds and the direction of the sweep
+
+Keep the shift. In the steady state $W_0 = E_{\rm DP}^2/[4(\gamma^2+\Delta_{\rm eff}^2)]$ with $\Delta_{\rm eff} = \Delta-\delta\omega$. On a branch where $\gamma$ and $\delta\omega$ are functions of $W_0$, the pump energy $W_0$ and the damping $\gamma$ are then even functions of $\Delta_{\rm eff}$ alone, and $f = \pi^{-1}\int\gamma/(\gamma^2+\Delta_{\rm eff}^2)\,d\Delta$. Changing variables, $d\Delta = d\Delta_{\rm eff}\,[1+\delta\omega'(W_0)\,dW_0/d\Delta_{\rm eff}]$, and the extra term is an even function times an odd one, which integrates to zero. **A single-valued shift $\delta\omega(W_0)$ leaves $f$ unchanged**: it moves and skews the line without changing its area, provided $\Delta(\Delta_{\rm eff})$ is monotonic. When it is not, the response has a fold. A fold needs a shift that changes faster than the detuning, which a shift larger than the damping makes possible. With a fold, or when the plasma enters the line only at an ignition point, the two directions follow different branches, and $f$ depends on the direction and on where the branch is entered. The table collects the cases met in this project. The relativistic shift is that of notebook 07 (G6): `rel_shift`$\,(\theta_{\rm max}-1)$ at the peak temperature of each `Zrel-*` run, in units of the unheated linewidth $|\zeta_0|$ of `Zh`.
+
+CELL 47 code
+# --- Shift against damping, and the direction dependence, for the cases of this project ---
+zeta_G6 = an.sweep_linewidth('Zh')[0]          # unheated |zeta0| of the G6 runs [omega_p]
+runs_G6 = [an.load_run(label) for label in an.labels_of_check('G6')]
+shift_G6 = [run['pars']['rel_shift']*(run['theta'].max() - 1)/zeta_G6 for run in runs_G6]
+f_G6 = [an.deposit_fraction(run) for run in runs_G6]
+shift_over_gamma = {D: [d['shift']/d['ratio'] for d in damping.values() if d['ndim'] == D]
+                    for D in (1, 2, 3)}
+sg_23 = shift_over_gamma[2] + shift_over_gamma[3]
+d_fwd, d_rev = direction[(2, 1e-8, 'forward')], direction[(2, 1e-8, 'reversed')]
+d_rev_slow = direction[(2, 1e-9, 'reversed')]
+
+rows = [
+    ['2D, 3D: collapse, ignition point', 'C7, C8',
+     rf'$\vert\delta\omega\vert/\gamma$ = {min(sg_23):.2f}–{max(sg_23):.2f}',
+     f'2D at $10^{{-8}}$: $f$ forward {d_fwd["fs"].min():.2f}–{d_fwd["fs"].max():.2f}, reversed '
+     f'{d_rev["f"]:.3f}; at $10^{{-9}}$: {direction[(2, 1e-9, "forward")]["f"]:.3f}, '
+     f'{d_rev_slow["f"]:.3f}'],
+    ['1D: solitons', 'C2, C7, C8',
+     rf'$\vert\delta\omega\vert/\gamma$ = {shift_over_gamma[1][0]:.1f}, $W_s/W_0$ = '
+     f'{Ws_D[1][0]:.1f}',
+     f'completed at $10^{{-8}}$: $f$ forward {d1_fwd["fs"].min():.2f}–{d1_fwd["fs"].max():.2f}, '
+     f'reversed {d1_rev["f"]:.3f}; slow forward {f_end_slow.min():.2f}–{f_end_slow.max():.2f}'],
+    ['relativistic self-detuning', '07, G6',
+     r'shift at peak $\theta$ / $\vert\zeta_0\vert$ = ' + ', '.join(f'{s:.1f}' for s in shift_G6),
+     '$f$ = ' + ', '.join(f'{f:.3f}' for f in f_G6) + ' (forward; '
+     + ', '.join(f'`{run["label"]}`' for run in runs_G6) + ')'],
+]
+display(pl.md_table(['case', 'checks', 'shift against damping', 'deposit'], rows, align='llll'))
+print(f'Result: a single-valued shift leaves f unchanged, and where the shift is at most '
+      f'comparable to the damping (2D, 3D: |delta omega|/gamma = {min(sg_23):.2f}-'
+      f'{max(sg_23):.2f}) the direction enters through the ignition point, at A <~ 12 only '
+      f'(C8). A large shift does not by itself set the deposit. The 1D plasma, with '
+      f'|delta omega|/gamma = {shift_over_gamma[1][0]:.1f} on resonance, deposits '
+      f'{f_end_slow.min():.2f}-{f_end_slow.max():.2f} once its sweeps are complete, no less '
+      f'than 2D. The relativistic self-detuning, whose shift grows with the heating to '
+      f'{min(shift_G6):.1f}-{max(shift_G6):.1f} |zeta0|, deposits f = {min(f_G6):.3f}-'
+      f'{max(f_G6):.3f} (notebook 07). The two are not the same failure, and the 1D shift does '
+      f'not explain a smaller deposit, since there is none.')
+<IPython.core.display.Markdown object>
+| case | checks | shift against damping | deposit |
+|:---|:---|:---|:---|
+| 2D, 3D: collapse, ignition point | C7, C8 | $\vert\delta\omega\vert/\gamma$ = 0.36–1.09 | 2D at $10^{-8}$: $f$ forward 0.63–0.72, reversed 0.336; at $10^{-9}$: 0.578, 0.555 |
+| 1D: solitons | C2, C7, C8 | $\vert\delta\omega\vert/\gamma$ = 13.6, $W_s/W_0$ = 14.7 | completed at $10^{-8}$: $f$ forward 0.65–0.95, reversed 0.942; slow forward 0.65–0.99 |
+| relativistic self-detuning | 07, G6 | shift at peak $\theta$ / $\vert\zeta_0\vert$ = 2.1, 4.9, 15.0 | $f$ = 0.236, 0.083, 0.031 (forward; `Zrel-2`, `Zrel-10`, `Zrel-50`) |
+Result: a single-valued shift leaves f unchanged, and where the shift is at most comparable to the damping (2D, 3D: |delta omega|/gamma = 0.36-1.09) the direction enters through the ignition point, at A <~ 12 only (C8). A large shift does not by itself set the deposit. The 1D plasma, with |delta omega|/gamma = 13.6 on resonance, deposits 0.65-0.99 once its sweeps are complete, no less than 2D. The relativistic self-detuning, whose shift grows with the heating to 2.1-15.0 |zeta0|, deposits f = 0.031-0.236 (notebook 07). The two are not the same failure, and the 1D shift does not explain a smaller deposit, since there is none.
+
+
+CELL 48 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`). A value "matches" when it rounds to the number quoted in the note.
+
+CELL 49 code
+# Values quoted in the note, as text, used only for this table
+NOTE = {
+    'C1_f': ('0.925', '0.673', '0.540', '0.578'), 'C1_A': ('2.0', '6.3', '11.6', '20.0'),
+    'C2_f': ('1.25', '0.25', '0.125', '0.10'), 'C2_A': ('5.8', '10.6', '18.4'),
+    'C2_slope_2D': '0.9', 'C2_slope_1D': '0.43',
+    'C3_f': ('0.706', '0.584', '0.644'), 'C3_A': ('5.6', '11.3', '5.6'),
+    'C4_f_inf_sweep': ('0.57', '0.12'), 'C4_f_inf_hot': ('0.62', '0.09'),
+    'C4_x': (-1, -0.5, 0, 0.5, 1, 1.5), 'C4_P_hot': ('0.8', '3.5', '5.7', '10.1', '6.9', '0.6'),
+    'C4_x_cold': (-0.5, 0, 0.5), 'C4_P_cold': ('2.9', '5.2', '3.3'), 'C4_P_lin_peak': '7.3e-6',
+    'C5_f': '0.573', 'C5_history': ('0.000', '0.127', '0.335', '0.538', '0.572', '0.573'),
+    'C5_A': '40', 'C5_peak_pump_percent': '0.07',
+    'C6_ratio': {'Z2d-w1e-7': '5.8', 'Z2d-w1e-8': '13.3', 'Z2d-w3e-9': '19.5',
+                 'Z2d-w1e-9': '36.2', 'Zw3e-5-A6': '13.0', 'Zw3e-5-A11': '21.6',
+                 'Zw1e-5-A6': '10.8'},
+    'C6_coefficient': '2',
+}
+note = NOTE
+
+
+def at_x(branch, xs):
+    # Power of a scan branch [1e-6 omega_p W_*] at the detunings xs (in zeta_ref)
+    return [branch['P'][np.flatnonzero(np.isclose(branch['x'], x))[0]]/1e-6 for x in xs]
+
+
+f_C1 = [sweeps_C1[label]['f'] for label in labels_C1]
+A_C1 = [sweeps_C1[label]['A'] for label in labels_C1]
+f_C2 = [sweeps_C2[label]['f'] for label in labels_C2]
+A_C2 = [sweeps_C2[label]['A'] for label in labels_C2[1:]]
+f_C3 = [sweeps_C3[label]['f'] for label in labels_C3]
+A_C3 = [sweeps_C3[label]['A'] for label in labels_C3]
+p_2D = -scaling['2D']['fit']['exponent']
+p_1D = -scaling['1D']['fit']['exponent']
+ratio_C6 = [sweeps_all_2d[label]['Q_in_over_Q_Li'] for label in note['C6_ratio']]
+
+rows = [
+    ['C1', '$f$ of `Z2d-w*` (fastest first)', ', '.join(f'{f:.3f}' for f in f_C1),
+     ', '.join(note['C1_f']), pl.compare(f_C1, note['C1_f'], 'deposit')],
+    ['C1', '$A$ of `Z2d-w*`', ', '.join(f'{A:.1f}' for A in A_C1), ', '.join(note['C1_A']),
+     pl.compare(A_C1, note['C1_A'], 'adiabaticity')],
+    ['C2', '$f$ of `Z2d-1D-w*` (fastest first)', ', '.join(f'{f:.3f}' for f in f_C2),
+     ', '.join(note['C2_f']),
+     'corrected: reproduced to the production end, where the slower three are still '
+     f'absorbing; completed {f_end_slow.min():.2f}–{f_end_slow.max():.2f} (REVIEW_2 H2)'],
+    ['C2', '$A$ of the three slower 1D sweeps', ', '.join(f'{A:.1f}' for A in A_C2),
+     ', '.join(note['C2_A']), pl.compare(A_C2, note['C2_A'], 'adiabaticity')],
+    ['C2', r'2D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps',
+     f'{p_2D:.2f} ± {scaling["2D"]["fit"]["exponent_err"]:.2f}', note['C2_slope_2D'],
+     pl.compare([p_2D], [note['C2_slope_2D']], 'exponent')],
+    ['C2', r'1D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps',
+     f'{p_1D:.2f} ± {scaling["1D"]["fit"]["exponent_err"]:.2f}', note['C2_slope_1D'],
+     'corrected: an exponent of truncated deposits, a window artefact (REVIEW_2 H2)'],
+    ['C3', '$f$ of `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6`',
+     ', '.join(f'{f:.3f}' for f in f_C3), ', '.join(note['C3_f']),
+     pl.compare(f_C3, note['C3_f'], 'deposit')],
+    ['C3', '$A$ of the same', ', '.join(f'{A:.1f}' for A in A_C3), ', '.join(note['C3_A']),
+     pl.compare(A_C3, note['C3_A'], 'adiabaticity')],
+    ['C4', r'$f_\infty$, sweep-like', f'{f_inf["sweep"][0]:.3f} ± {f_inf["sweep"][1]:.3f}',
+     ' ± '.join(note['C4_f_inf_sweep']),
+     'corrected: the quiet cold points are a linear beat; the adiabatic holds give '
+     f'{f_inf_adiab[0]:.3f} ± {f_inf_adiab[1]:.3f} (REVIEW #3, REVIEW_2 M6)'],
+    ['C4', r'$f_\infty$, all hot', f'{f_inf["hot"][0]:.3f} ± {f_inf["hot"][1]:.3f}',
+     ' ± '.join(note['C4_f_inf_hot']), pl.compare(f_inf['hot'], note['C4_f_inf_hot'], 'limit')],
+    ['C4', r'$P_{\rm hot}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-1$ to $+1.5$',
+     ', '.join(f'{P:.1f}' for P in at_x(hot, note['C4_x'])), ', '.join(note['C4_P_hot']),
+     pl.compare(at_x(hot, note['C4_x']), note['C4_P_hot'], 'power')],
+    ['C4', r'$P_{\rm cold}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-0.5,\,0,\,+0.5$',
+     ', '.join(f'{P:.1f}' for P in at_x(cold, note['C4_x_cold'])),
+     ', '.join(note['C4_P_cold']),
+     'corrected: the point at −0.5 is the linear beat of a quiet plasma (REVIEW #3)'],
+    ['C4', r'linear peak $E_{\rm DP}^2/(2\zeta_{\rm ref})$', pl.sci(scan['P_linear_peak']),
+     note['C4_P_lin_peak'],
+     pl.compare([scan['P_linear_peak']], [note['C4_P_lin_peak']],
+                f'last digit only; with zeta_ref = {pl.sci(zeta_ref)} the peak is '
+                f'{pl.sci(scan["P_linear_peak"])}')],
+    ['C5', '$f$ of `ZA40`', f'{s40["f"]:.3f}', note['C5_f'],
+     pl.compare([s40['f']], [note['C5_f']], 'deposit')],
+    ['C5', r'`ZA40` history at $\Delta=-4,0,4,8,12,20\times10^{-4}$',
+     ', '.join(f'{h:.3f}' for h in history_ZA40), ', '.join(note['C5_history']),
+     pl.compare(history_ZA40, note['C5_history'], 'history')],
+    ['C5', '$A$ of `ZA40`',
+     f'{s40["A"]:.1f} (primary); {min(A_alts):.1f}, {max(A_alts):.1f} (alternatives)',
+     '~' + note['C5_A'],
+     pl.compare([s40['A']], [note['C5_A']],
+                'linewidth convention; the range of conventions contains the note\'s value')],
+    ['C5', r'max $W_0/Q_{\rm lin}$ of `ZA40` [%]', f'{100*s40["peak_pump"]:.2f}',
+     note['C5_peak_pump_percent'],
+     pl.compare([100*s40['peak_pump']], [note['C5_peak_pump_percent']], 'pump')],
+    ['C6', r'$Q_{\rm in}/Q_{\rm Li}$ of the seven sweeps of the note',
+     ', '.join(f'{r:.1f}' for r in ratio_C6), ', '.join(note['C6_ratio'].values()),
+     pl.compare(ratio_C6, list(note['C6_ratio'].values()), 'ratio')],
+    ['C6', r'$(Q_{\rm in}/Q_{\rm Li})/(Af)$, same sweeps',
+     f'{min(kappas_note):.2f}–{max(kappas_note):.2f}', '~' + note['C6_coefficient'],
+     pl.compare([min(kappas_note), max(kappas_note)], [note['C6_coefficient']]*2,
+                f'the ratios are reproduced, but they are {min(kappas_note)/2:.2f}–'
+                f'{max(kappas_note)/2:.2f} times 2Af: close to 3Af')],
+]
+rows += [
+    ['C2', r'completed 1D $f$: slow forward (stored settings and variants); reversed',
+     f'{f_end_slow.min():.3f}–{f_end_slow.max():.3f}; {d1_rev["f"]:.3f}', '–',
+     'new: verification runs (REVIEW_2 H2)'],
+    ['C4', r'$f_\infty$ from adiabatic holds (box; infinite-plasma threshold)',
+     f'{f_adiab["box"]["f"]:.3f} ± {f_adiab["box"]["f_err"]:.3f}; '
+     f'{f_adiab["infinite"]["f"]:.3f}', '–', 'new (REVIEW #3)'],
+    ['C7', r'$p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$: 2D; 3D (late half; from '
+     r'$0.3\,t_{\rm end}$); the 3D pair in 2D',
+     f'{p_meas[2]:.3f} ± {fit_2D["exponent_err"]:.3f}; {p_meas[3]:.3f}, '
+     f'{p_line[(3, 0.3)]["exponent"]:.3f}; ' + ', '.join(f'{p:.2f}' for p in p_pair_2D.values()),
+     '–', 'corrected: the 3D exponent rests on two box-dependent drives, Li\'s 4/7 is not '
+     'excluded (REVIEW #7, REVIEW_2 M2)'],
+    ['C7', r"$f=1-p/2$: 2D, 3D (Li's closure: $2/3$, $5/7$)",
+     f'{f_closure[2]:.3f}, {f_closure[3]:.3f}', '–',
+     'corrected: the 3D value is not established; the 3D sweep Z3p is transitional '
+     '(REVIEW_2 M2)'],
+    ['C7', r'$\gamma/\vert\zeta\vert$ on resonance: 1D; 2D; 3D',
+     f'{ratios_D[1][0]:.3f}; ' + ', '.join(f'{r:.2f}' for r in ratios_D[2]) + '; '
+     + ', '.join(f'{r:.2f}' for r in ratios_D[3]), '–', 'new'],
+    ['C8', r'$f$ forward, reversed at $\vert\dot\omega\vert=10^{-8}$: 1D completed (3 seeds); '
+     r'2D (`Zp`, 3 seeds)',
+     f'{d1_fwd["f"]:.3f} ± {d1_fwd["std"]:.3f}, {d1_rev["f"]:.3f}; '
+     f'{np.mean([model[label]["f"] for label in ("Zp", "Zp-s1", "Zp-s2")]):.3f}, '
+     f'{d_rev["f"]:.3f}', '–',
+     'corrected: the 1D values were truncated, 0.251 and 0.136 (REVIEW_2 H2)'],
+    ['C8', r'2D reversed $f$ at $\vert\dot\omega\vert = 10^{-8}, 3\times10^{-9}, 10^{-9}$',
+     rev_text, '–', 'corrected: the direction dependence is gone by A ≈ 20 (REVIEW_2 M3)'],
+    ['C8', r"ignition model at the runs' own ignition points: reversed sweeps; `Zp`",
+     ', '.join(f'{model[label]["f_model"]:.3f}' for label in rev_labels) + '; '
+     f'{np.mean([d["f_model"] for d in fwd_fast]):.3f}', '–',
+     f'corrected: the earlier {ign["f_forward"]:.3f}, {ign["f_reversed"]:.3f} used ignition '
+     'points read from beat values (REVIEW_2 M3)'],
+    ['C9', r'$\vert\delta\omega\vert/\gamma$: 1D; 2D and 3D. G6 shift at peak $\theta$ '
+     r'[$\vert\zeta_0\vert$]',
+     f'{shift_over_gamma[1][0]:.1f}; {min(sg_23):.2f}–{max(sg_23):.2f}. '
+     + ', '.join(f'{s:.1f}' for s in shift_G6), '–',
+     'new; the 1D shift no longer explains a smaller deposit (REVIEW_2 H2)'],
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows,
+                    align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| C1 | $f$ of `Z2d-w*` (fastest first) | 0.925, 0.673, 0.540, 0.578 | 0.925, 0.673, 0.540, 0.578 | matches |
+| C1 | $A$ of `Z2d-w*` | 2.0, 6.3, 11.6, 20.0 | 2.0, 6.3, 11.6, 20.0 | matches |
+| C2 | $f$ of `Z2d-1D-w*` (fastest first) | 1.252, 0.251, 0.125, 0.100 | 1.25, 0.25, 0.125, 0.10 | corrected: reproduced to the production end, where the slower three are still absorbing; completed 0.65–0.99 (REVIEW_2 H2) |
+| C2 | $A$ of the three slower 1D sweeps | 5.8, 10.6, 18.4 | 5.8, 10.6, 18.4 | matches |
+| C2 | 2D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps | 0.93 ± 0.07 | 0.9 | matches |
+| C2 | 1D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps | 0.60 ± 0.11 | 0.43 | corrected: an exponent of truncated deposits, a window artefact (REVIEW_2 H2) |
+| C3 | $f$ of `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6` | 0.706, 0.584, 0.644 | 0.706, 0.584, 0.644 | matches |
+| C3 | $A$ of the same | 5.6, 11.3, 5.6 | 5.6, 11.3, 5.6 | matches |
+| C4 | $f_\infty$, sweep-like | 0.567 ± 0.124 | 0.57 ± 0.12 | corrected: the quiet cold points are a linear beat; the adiabatic holds give 0.559 ± 0.055 (REVIEW #3, REVIEW_2 M6) |
+| C4 | $f_\infty$, all hot | 0.617 ± 0.086 | 0.62 ± 0.09 | matches |
+| C4 | $P_{\rm hot}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-1$ to $+1.5$ | 0.8, 3.5, 5.7, 10.1, 6.9, 0.6 | 0.8, 3.5, 5.7, 10.1, 6.9, 0.6 | matches |
+| C4 | $P_{\rm cold}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-0.5,\,0,\,+0.5$ | 2.9, 5.2, 3.3 | 2.9, 5.2, 3.3 | corrected: the point at −0.5 is the linear beat of a quiet plasma (REVIEW #3) |
+| C4 | linear peak $E_{\rm DP}^2/(2\zeta_{\rm ref})$ | 7.25e-6 | 7.3e-6 | differs: last digit only; with zeta_ref = 6.90e-4 the peak is 7.25e-6 |
+| C5 | $f$ of `ZA40` | 0.573 | 0.573 | matches |
+| C5 | `ZA40` history at $\Delta=-4,0,4,8,12,20\times10^{-4}$ | 0.000, 0.127, 0.335, 0.538, 0.572, 0.573 | 0.000, 0.127, 0.335, 0.538, 0.572, 0.573 | matches |
+| C5 | $A$ of `ZA40` | 34.9 (primary); 38.5, 49.0 (alternatives) | ~40 | differs: linewidth convention; the range of conventions contains the note's value |
+| C5 | max $W_0/Q_{\rm lin}$ of `ZA40` [%] | 0.07 | 0.07 | matches |
+| C6 | $Q_{\rm in}/Q_{\rm Li}$ of the seven sweeps of the note | 5.8, 13.3, 19.5, 36.2, 13.0, 21.6, 10.8 | 5.8, 13.3, 19.5, 36.2, 13.0, 21.6, 10.8 | matches |
+| C6 | $(Q_{\rm in}/Q_{\rm Li})/(Af)$, same sweeps | 2.99–3.28 | ~2 | differs: the ratios are reproduced, but they are 1.49–1.64 times 2Af: close to 3Af |
+| C2 | completed 1D $f$: slow forward (stored settings and variants); reversed | 0.651–0.988; 0.942 | – | new: verification runs (REVIEW_2 H2) |
+| C4 | $f_\infty$ from adiabatic holds (box; infinite-plasma threshold) | 0.559 ± 0.055; 0.561 | – | new (REVIEW #3) |
+| C7 | $p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$: 2D; 3D (late half; from $0.3\,t_{\rm end}$); the 3D pair in 2D | 0.709 ± 0.007; 0.686, 0.717; 0.63, 0.86 | – | corrected: the 3D exponent rests on two box-dependent drives, Li's 4/7 is not excluded (REVIEW #7, REVIEW_2 M2) |
+| C7 | $f=1-p/2$: 2D, 3D (Li's closure: $2/3$, $5/7$) | 0.645, 0.657 | – | corrected: the 3D value is not established; the 3D sweep Z3p is transitional (REVIEW_2 M2) |
+| C7 | $\gamma/\vert\zeta\vert$ on resonance: 1D; 2D; 3D | 0.073; 0.82, 0.68, 0.78, 0.86, 0.81; 0.90, 0.94 | – | new |
+| C8 | $f$ forward, reversed at $\vert\dot\omega\vert=10^{-8}$: 1D completed (3 seeds); 2D (`Zp`, 3 seeds) | 0.802 ± 0.151, 0.942; 0.678, 0.336 | – | corrected: the 1D values were truncated, 0.251 and 0.136 (REVIEW_2 H2) |
+| C8 | 2D reversed $f$ at $\vert\dot\omega\vert = 10^{-8}, 3\times10^{-9}, 10^{-9}$ | 0.336, 0.440, 0.555 | – | corrected: the direction dependence is gone by A ≈ 20 (REVIEW_2 M3) |
+| C8 | ignition model at the runs' own ignition points: reversed sweeps; `Zp` | 0.266, 0.395, 0.506; 0.496 | – | corrected: the earlier 0.591, 0.342 used ignition points read from beat values (REVIEW_2 M3) |
+| C9 | $\vert\delta\omega\vert/\gamma$: 1D; 2D and 3D. G6 shift at peak $\theta$ [$\vert\zeta_0\vert$] | 13.6; 0.36–1.09. 2.1, 4.9, 15.0 | – | new; the 1D shift no longer explains a smaller deposit (REVIEW_2 H2) |

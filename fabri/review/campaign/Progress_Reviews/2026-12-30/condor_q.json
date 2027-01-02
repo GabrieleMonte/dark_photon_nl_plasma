@@ -1,0 +1,116 @@
+[
+{
+  "ClusterId": 12920462,
+  "JobBatchName": "Gab_B_20261229",
+  "JobStartDate": 1798575016,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798575016,
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12920474,
+  "ExitCode": 85,
+  "GabBAttempt": "attempt001",
+  "GabBCase": "B1_x-0.92",
+  "JobBatchName": "Gab_B_20261229",
+  "JobStartDate": 1798575771,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798575097,
+  "RemoteHost": "slot2_1@gpulab2004.chtc.wisc.edu",
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12922879,
+  "JobBatchName": "Gab_A_20261229",
+  "JobStartDate": 1798587566,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798587566,
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12922924,
+  "ExitCode": 85,
+  "GabAAttempt": "attempt001",
+  "GabACase": "A1_ZA40_seed1",
+  "JobBatchName": "Gab_A_20261229",
+  "JobStartDate": 1798591469,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798590384,
+  "RemoteHost": "slot2_7@gpu5001.chtc.wisc.edu",
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12922925,
+  "GabAAttempt": "attempt001",
+  "GabACase": "A1_ZA40_seed2",
+  "JobBatchName": "Gab_A_20261229",
+  "JobStartDate": 1798599600,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798590384,
+  "RemoteHost": "slot2_2@gpu4003.chtc.wisc.edu",
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12922973,
+  "JobBatchName": "Gab_E_20261229",
+  "JobStartDate": 1798590964,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798590963,
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12923158,
+  "GabEAttempt": "attempt001",
+  "GabECase": "E1_P1_seed1",
+  "JobBatchName": "Gab_E_20261229",
+  "JobStartDate": 1798600004,
+  "JobStatus": 2,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798598506,
+  "RemoteHost": "slot2_3@gpu5000.chtc.wisc.edu",
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12923159,
+  "GabEAttempt": "attempt001",
+  "GabECase": "E2_P1_seed2",
+  "JobBatchName": "Gab_E_20261229",
+  "JobStatus": 1,
+  "NumJobStarts": 0,
+  "ProcId": 0,
+  "QDate": 1798598506,
+  "RemoteWallClockTime": 0.0
+}
+,
+{
+  "ClusterId": 12923160,
+  "GabEAttempt": "attempt001",
+  "GabECase": "E3_H3_seed1",
+  "JobBatchName": "Gab_E_20261229",
+  "JobStatus": 1,
+  "NumJobStarts": 0,
+  "ProcId": 0,
+  "QDate": 1798598506,
+  "RemoteWallClockTime": 0.0
+}
+]

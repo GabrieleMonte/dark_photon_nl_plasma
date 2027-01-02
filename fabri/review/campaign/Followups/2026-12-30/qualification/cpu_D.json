@@ -1,0 +1,14 @@
+{
+  "D1_unshifted_twin_reference_table_exact": true,
+  "D1_unshifted_twin_reference_fields_exact": true,
+  "D1_unshifted_twin_reference_snapshots_exact": true,
+  "D1_unshifted_twin_finite_ordered_history": true,
+  "D1_unshifted_twin_one_restart_completed": true,
+  "D1_unshifted_twin_wrong_config_rejected": true,
+  "D3_unshifted_twin_reference_table_exact": true,
+  "D3_unshifted_twin_reference_fields_exact": true,
+  "D3_unshifted_twin_reference_snapshots_exact": true,
+  "D3_unshifted_twin_finite_ordered_history": true,
+  "D3_unshifted_twin_one_restart_completed": true,
+  "D3_unshifted_twin_wrong_config_rejected": true
+}

@@ -1,0 +1,446 @@
+
+CELL 0 markdown
+# 04. The regime condition (class D)
+
+Notebook 03 found that a slow sweep deposits a fraction $f = Q_{\rm in}/Q_{\rm lin}$ below one of the linear Landau–Zener energy $Q_{\rm lin} = \pi E_{\rm DP}^2/(2\dot\omega)$, in a narrow range. Some sweeps deposit the full linear energy or more instead. The question here is what separates the two. The checks show that it is the order of two events: if the collapse of the pump starts before the drive crosses the resonance, the plasma is turbulent during the crossing and $f$ is in the universal range; if it starts after, the pump first stores the linear deposit as a coherent oscillation and then dumps it.
+
+The reference is the linear solution: an undamped oscillator swept through resonance holds $W_0 = Q_{\rm lin}/4$ at the crossing, overshoots, and keeps $Q_{\rm lin}$ (Fresnel integrals; `linear_pump` below). The regime indicator is the largest pump energy of a sweep, $\max W_0/Q_{\rm lin}$. $\Delta = \dot\omega\,(t-t_{\rm cross})$ is the detuning, $|\zeta|$ the linewidth of the matching fixed-resonance run and $A = |\zeta|/\dot\omega^{1/2}$ (`an.FIXED_OF`). Units: times in $1/\omega_p$, energies in $W_* = n_0T_e/2$, drive $E_{\rm DP} = v_q/v_{\rm th}$. Every sweep is a single seed unless its label ends in `-s1` or `-s2`.
+
+| Check | What is run | Runs |
+|---|---|---|
+| D1 | Pump energy and deposit through the crossing: sweeps where the collapse starts after the crossing, next to sweeps where it starts before | `Z2d-w1e-7`, `Z3d-2d-A4`, `Zstrong-A6`, `Zo-A2`, `Zo-A4`; `Z2d-w1e-8`, `ZA40`, `Zw3e-6-A6` |
+| D2 | $f$ against $\max W_0/Q_{\rm lin}$, and collapse onset time against crossing time | every sweep of the manifest that has a table |
+
+Output: `04_pump_storage`, `04_f_vs_peak_pump` (in `../figures`, each as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from scipy.special import fresnel
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 code
+# --- Helpers used by several cells ---
+NU_LINEAR = 1e-3     # a run whose rms density perturbation stays below this never collapsed
+
+
+def linear_pump(run):
+    """Pump energy of the linear solution over Q_lin at the table times of a sweep.
+
+    An undamped oscillator driven from t = 0 with detuning wdot (t - t_cross) holds
+    W0/Q_lin = [(C(u) - C(u0))^2 + (S(u) - S(u0))^2]/2, with C, S the Fresnel integrals,
+    u = (t - t_cross) sqrt(wdot/pi) and u0 its value at t = 0. For a sweep from far below
+    resonance this is 1/4 at the crossing and tends to 1.
+    """
+    u = (run['t'] - run['t_cross'])*np.sqrt(run['wdot']/np.pi)
+    S, C = fresnel(u)
+    S0, C0 = fresnel(-run['t_cross']*np.sqrt(run['wdot']/np.pi))
+    return ((C - C0)**2 + (S - S0)**2)/2
+
+
+def shades_by_drive(sweeps):
+    """One colour per sweep: the colour of its drive, in shades where sweeps share a drive."""
+    colors = {}
+    for E_DP in {s['E_DP'] for s in sweeps.values()}:
+        same = [label for label, s in sweeps.items() if s['E_DP'] == E_DP]
+        shades = pl.color_shades(pl.drive_color(E_DP), len(same), lightest_alpha=0.5)
+        colors.update(dict(zip(same, shades)))
+    return colors
+
+CELL 3 markdown
+## D1. The pump through the crossing
+
+Five 2D Zakharov sweeps in which the collapse starts after the crossing (`Z2d-w1e-7` at $10^{-4}$, `Z3d-2d-A4` at $3\times10^{-4}$, `Zstrong-A6` at $10^{-3}$, `Zo-A2` and `Zo-A4` at $3\times10^{-3}$), next to three in which it starts before (`Z2d-w1e-8` and `ZA40` at $10^{-4}$, `Zw3e-6-A6` at $3\times10^{-6}$). The table gives, for each, the pump energy at the crossing and its maximum, both in units of $Q_{\rm lin}$ and next to the same quantity of the linear solution (in brackets), the deposited fraction $f$, and the largest rms density perturbation and pump energy. The drives $10^{-3}$ and $3\times10^{-3}$ are outside the validity of the Zakharov model ($W_0\ll W_*$, $\delta n/n_0\ll1$): read those rows as a model exercise.
+
+Figure, left column: the collapse-after sweeps. The pump (top) follows the linear solution through the crossing, where it holds $Q_{\rm lin}/4$ (lower guide), fills to about $Q_{\rm lin}$ (upper guide) and is then dumped; the deposit (bottom) overshoots and ends near or above 1. Right column: the collapse-first sweeps on the same axes. Their pump is already drained at the crossing and the deposit rises smoothly to the universal range.
+
+CELL 4 code
+labels_after = ['Z2d-w1e-7', 'Z3d-2d-A4', 'Zstrong-A6', 'Zo-A2', 'Zo-A4']
+labels_first = ['Z2d-w1e-8', 'ZA40', 'Zw3e-6-A6']
+sweeps_after = an.load_sweeps(labels_after)
+sweeps_first = an.load_sweeps(labels_first)
+
+rows = []
+for sweeps in (sweeps_after, sweeps_first):
+    for label, s in sweeps.items():
+        run = an.load_run(label)
+        lin = linear_pump(run)
+        i_cross = np.searchsorted(run['t'], run['t_cross'])
+        before = run['t'] <= run['t_cross']
+        s.update({'W0_cross': run['W0'][i_cross]/s['Q_lin'], 'lin_cross': lin[i_cross],
+                  'lin_max': lin.max(), 'nu_max': run['nu_rms'].max(),
+                  'W0_max': run['W0'].max(),
+                  'dev_before': np.abs(run['W0'][before]/s['Q_lin'] - lin[before]).max()})
+        rows.append([f'`{label}`', 'after' if sweeps is sweeps_after else 'before',
+                     pl.sci(s['E_DP'], strip=True), pl.sci(s['wdot'], strip=True), f'{s["A"]:.2f}',
+                     f'{s["W0_cross"]:.3f} ({s["lin_cross"]:.3f})',
+                     f'{s["peak_pump"]:.3f} ({s["lin_max"]:.3f})', f'{s["f"]:.3f}',
+                     pl.sci(s['nu_max'], 2), f'{s["W0_max"]:.3g}'])
+headers = ['run', 'collapse starts', r'$E_{\rm DP}$', r'$\dot\omega$ [$\omega_p^2$]', '$A$',
+           r'$W_0/Q_{\rm lin}$ at $\Delta=0$ (linear)', r'max $W_0/Q_{\rm lin}$ (linear)',
+           '$f$', r'max $\nu_{\rm rms}$', r'max $W_0$ [$W_*$]']
+display(pl.md_table(headers, rows, align='ll' + 'r'*8))
+u = np.linspace(-20, 20, 400001)
+S, C = fresnel(u)
+print(f'linear solution swept from far below resonance: W0/Q_lin = '
+      f'{((C[u.size//2] + 0.5)**2 + (S[u.size//2] + 0.5)**2)/2:.3f} at the crossing, maximum '
+      f'{(((C + 0.5)**2 + (S + 0.5)**2)/2).max():.3f}')
+<IPython.core.display.Markdown object>
+| run | collapse starts | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | $A$ | $W_0/Q_{\rm lin}$ at $\Delta=0$ (linear) | max $W_0/Q_{\rm lin}$ (linear) | $f$ | max $\nu_{\rm rms}$ | max $W_0$ [$W_*$] |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | after | 1e-4 | 1e-7 | 2.00 | 0.231 (0.231) | 1.324 (1.324) | 0.925 | 1.9e-2 | 0.208 |
+| `Z3d-2d-A4` | after | 3e-4 | 1e-7 | 4.00 | 0.235 (0.235) | 0.949 (1.336) | 1.457 | 7.6e-2 | 1.34 |
+| `Zstrong-A6` | after | 1e-3 | 2.67e-7 | 6.36 | 0.258 (0.258) | 0.546 (1.384) | 1.000 | 1.2e-1 | 3.21 |
+| `Zo-A2` | after | 3e-3 | 9.68e-6 | 2.24 | 0.250 (0.250) | 1.354 (1.354) | 0.973 | 1.2e-4 | 1.98 |
+| `Zo-A4` | after | 3e-3 | 2.42e-6 | 4.47 | 0.276 (0.276) | 1.429 (1.429) | 1.206 | 2.1e-1 | 8.35 |
+| `Z2d-w1e-8` | before | 1e-4 | 1e-8 | 6.33 | 0.010 (0.260) | 0.178 (1.393) | 0.673 | 2.5e-2 | 0.279 |
+| `ZA40` | before | 1e-4 | 2e-10 | 34.91 | 0.000 (0.251) | 0.001 (1.373) | 0.573 | 1.5e-2 | 0.0551 |
+| `Zw3e-6-A6` | before | 3e-6 | 7.8e-11 | 5.90 | 0.004 (0.292) | 0.025 (1.465) | 0.578 | 2.9e-3 | 0.00458 |
+linear solution swept from far below resonance: W0/Q_lin = 0.250 at the crossing, maximum 1.370
+
+
+CELL 5 code
+X_MIN, X_MAX = -2, 4
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.85))
+gs1 = GridSpec(20, 30, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:10, :14])    # pump, collapse after the crossing
+ax2 = fig1.add_subplot(gs1[10:, :14])    # deposit, collapse after
+ax3 = fig1.add_subplot(gs1[:10, 15:29])  # pump, collapse before
+ax4 = fig1.add_subplot(gs1[10:, 15:29])  # deposit, collapse before
+
+for sweeps, axp, axq in [(sweeps_after, ax1, ax2), (sweeps_first, ax3, ax4)]:
+    colors = shades_by_drive(sweeps)
+    for label, s in sweeps.items():
+        x, W0 = an.history_xy(label, s['zeta'], 'W0')
+        x, Q_in = an.history_xy(label, s['zeta'], 'Q_in')
+        axp.plot(x, W0, c=colors[label], lw=pl.LW_MAIN, zorder=0.7)
+        axq.plot(x, Q_in, c=colors[label], lw=pl.LW_MAIN, zorder=0.7,
+                 label=rf'\texttt{{{label}}}, $A={s["A"]:.1f}$, $f={s["f"]:.2f}$')
+    axq.legend(loc='upper left', handletextpad=0.4, handlelength=1.5)
+for ax in [ax1, ax3]:
+    for level in (an.PEAK_SPLIT, 1):
+        ax.axhline(level, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_ylim(0, 1.6)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5])
+    ax.set_xticklabels([])
+for ax in [ax2, ax4]:
+    ax.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_ylim(0, 2.7)
+    ax.set_yticks([0, 0.5, 1.0, 1.5, 2.0, 2.5])
+    ax.set_xlabel(pl.TEX['x'])
+for ax in [ax1, ax2, ax3, ax4]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_xticks([-2, -1, 0, 1, 2, 3, 4])
+for ax in [ax3, ax4]:
+    ax.set_yticklabels([])
+ax1.set_ylabel(r'$W_0/Q_{\rm lin}$')
+ax2.set_ylabel(pl.TEX['f'])
+ax1.set_title(r'collapse starts after the crossing', fontsize=8)
+ax3.set_title(r'collapse starts before the crossing', fontsize=8)
+fs_small = mpl.rcParams['legend.fontsize']
+ax3.text(3.9, 1.03, r'$Q_{\rm lin}$', color=pl.C_GUIDE, ha='right', va='bottom',
+         fontsize=fs_small)
+ax3.text(3.9, an.PEAK_SPLIT + 0.03, r'$Q_{\rm lin}/4$', color=pl.C_GUIDE, ha='right',
+         va='bottom', fontsize=fs_small)
+pl.savefig('04_pump_storage')
+plt.show()
+plt.close()
+<Figure size 2844x1494.04 with 4 Axes>
+
+CELL 6 code
+after, first = list(sweeps_after.values()), list(sweeps_first.values())
+linear_runs = [s['label'] for s in after if s['nu_max'] < NU_LINEAR]
+strong_nu = [s['nu_max'] for s in after if s['E_DP'] >= an.E_STRONG and s['nu_max'] >= NU_LINEAR]
+print(f'Result: in the {len(after)} collapse-after sweeps the pump is still on the linear '
+      f'solution at the crossing (largest deviation before it '
+      f'{pl.sci(max(s["dev_before"] for s in after), 1)} Q_lin), then stores '
+      f'{min(s["peak_pump"] for s in after):.2f} to {max(s["peak_pump"] for s in after):.2f} '
+      f'Q_lin and ends at f = {min(s["f"] for s in after):.3f} to '
+      f'{max(s["f"] for s in after):.3f}. In the {len(first)} collapse-first sweeps the pump '
+      f'holds {min(s["W0_cross"] for s in first):.3f} to '
+      f'{max(s["W0_cross"] for s in first):.3f} Q_lin at the crossing (linear: '
+      f'{an.PEAK_SPLIT}), never more than {max(s["peak_pump"] for s in first):.2f}, and f = '
+      f'{min(s["f"] for s in first):.3f} to {max(s["f"] for s in first):.3f}.')
+print(f'        {", ".join(linear_runs)}: max nu_rms < {NU_LINEAR:g}, no collapse at all '
+      f'during the run, so it gives the linear answer f ~ 1. The other strong-drive sweeps '
+      f'reach nu_rms = {min(strong_nu):.2f} to {max(strong_nu):.2f} and W0 up to '
+      f'{max(s["W0_max"] for s in after):.1f} W_*: outside the validity of the model.')
+Result: in the 5 collapse-after sweeps the pump is still on the linear solution at the crossing (largest deviation before it 4e-9 Q_lin), then stores 0.55 to 1.43 Q_lin and ends at f = 0.925 to 1.457. In the 3 collapse-first sweeps the pump holds 0.000 to 0.010 Q_lin at the crossing (linear: 0.25), never more than 0.18, and f = 0.573 to 0.673.
+        Zo-A2: max nu_rms < 0.001, no collapse at all during the run, so it gives the linear answer f ~ 1. The other strong-drive sweeps reach nu_rms = 0.12 to 0.21 and W0 up to 8.3 W_*: outside the validity of the model.
+
+
+CELL 7 markdown
+## D2. Every sweep: two classes
+
+All sweeps of the manifest that have a table, in every model and dimension (2D, 3D and 1D Zakharov, ES PIC; all drives, model variants and seeds). Left panel: $f$ against $\max W_0/Q_{\rm lin}$; the vertical guide is $Q_{\rm lin}/4$, the pump energy of the linear solution at the crossing. A sweep to the left of it had started to collapse by the crossing. Right panel: $f$ against the ratio of the collapse onset time to the crossing time $\dot\omega^{-1/2}$. The onset time is the time of the first pump peak of the matching fixed-resonance run (`an.first_peak`), where the drive sits on resonance from $t = 0$; in the Zakharov model it depends on the seed level of the run.
+
+Where there is no matching fixed run this is said in the table: the ES PIC sweeps at $3\times10^{-4}$ (`H3`, `H3-cool`) use the onset of the 2D Zakharov run, which is an upper bound (PIC noise seeds the collapse earlier, notebook 02); they are drawn open in the right panel. The 1D sweeps (squares) are a separate case: their pump drains before the crossing as well, but 1D has no collapse and the plasma does not keep absorbing (notebook 03), so $f$ is low for a different reason. Open circles are the strong drives outside the validity of the Zakharov model.
+
+CELL 8 code
+manifest = an.load_manifest()
+labels_D2 = [label for label, row in manifest.items()
+             if row['status'] == 'ok' and row['wdot'] > 0 and label in an.FIXED_OF]
+not_ready = [label for label, row in manifest.items()
+             if row['status'] != 'ok' and label in an.FIXED_OF]
+print(f'{len(labels_D2)} sweeps with a table; no table yet, skipped: {", ".join(not_ready)}')
+sweeps_D2 = an.load_sweeps(labels_D2)
+
+rows = []
+for label, s in sweeps_D2.items():
+    s['key'] = pl.model_key(s)
+    s['t_cross'] = s['wdot']**-0.5
+    s['nu_max'] = an.load_run(label)['nu_rms'].max()
+    fixed_row = manifest.get(s['fixed'])
+    s['t_onset'] = an.first_peak(s['fixed'])[0] if fixed_row else np.nan
+    s['same_model'] = bool(fixed_row) and (fixed_row['model'], fixed_row['ndim']) == (
+        s['model'], s['ndim'])
+    s['onset_ratio'] = s['t_onset']/s['t_cross']
+    if s['ndim'] == 1:
+        s['class'] = '1D'
+    elif s['peak_pump'] < an.PEAK_SPLIT:
+        s['class'] = 'before'
+    else:
+        s['class'] = 'after'
+    onset_source = f'`{s["fixed"]}`' + ('' if s['same_model'] else ' (other model)')
+    rows.append([f'`{label}`', pl.MODEL_TEX[s['key']], pl.sci(s['E_DP'], strip=True),
+                 pl.sci(s['wdot'], strip=True), s['variant'], f'{s["A"]:.1f}',
+                 pl.sci(s['peak_pump'], 2), f'{s["f"]:.3f}', pl.sci(s['t_cross'], 2),
+                 onset_source if fixed_row else 'no fixed run',
+                 pl.sci(s['t_onset'], 2) if fixed_row else '–',
+                 f'{s["onset_ratio"]:.2f}' if fixed_row else '–', s['class']])
+headers = ['run', 'model', r'$E_{\rm DP}$', r'$\dot\omega$', 'variant', '$A$',
+           r'max $W_0/Q_{\rm lin}$', '$f$', r'$\dot\omega^{-1/2}$', 'onset from',
+           r'$t_{\rm onset}$', r'$t_{\rm onset}\,\dot\omega^{1/2}$', 'collapse starts']
+display(pl.md_table(headers, rows, align='lllrlrrrrlrrl'))
+42 sweeps with a table; no table yet, skipped: 
+
+<IPython.core.display.Markdown object>
+| run | model | $E_{\rm DP}$ | $\dot\omega$ | variant | $A$ | max $W_0/Q_{\rm lin}$ | $f$ | $\dot\omega^{-1/2}$ | onset from | $t_{\rm onset}$ | $t_{\rm onset}\,\dot\omega^{1/2}$ | collapse starts |
+|:---|:---|:---|---:|:---|---:|---:|---:|---:|:---|---:|---:|:---|
+| `Z2d-1D-w1e-7` | 1D Zakharov | 1e-4 | 1e-7 | - | 1.8 | 1.3e0 | 1.252 | 3.2e3 | `Z1a-1D` | 1.3e4 | 4.09 | 1D |
+| `Z2d-1D-w1e-8` | 1D Zakharov | 1e-4 | 1e-8 | - | 5.8 | 1.3e-1 | 0.251 | 1.0e4 | `Z1a-1D` | 1.3e4 | 1.29 | 1D |
+| `Z2d-1D-w3e-9` | 1D Zakharov | 1e-4 | 3e-9 | - | 10.6 | 9.4e-3 | 0.125 | 1.8e4 | `Z1a-1D` | 1.3e4 | 0.71 | 1D |
+| `Z2d-1D-w1e-9` | 1D Zakharov | 1e-4 | 1e-9 | - | 18.4 | 3.0e-3 | 0.100 | 3.2e4 | `Z1a-1D` | 1.3e4 | 0.41 | 1D |
+| `Z2d-w1e-7` | 2D Zakharov | 1e-4 | 1e-7 | - | 2.0 | 1.3e0 | 0.925 | 3.2e3 | `Z1a` | 1.4e4 | 4.36 | after |
+| `Z2d-w1e-8` | 2D Zakharov | 1e-4 | 1e-8 | - | 6.3 | 1.8e-1 | 0.673 | 1.0e4 | `Z1a` | 1.4e4 | 1.38 | before |
+| `Z2d-w3e-9` | 2D Zakharov | 1e-4 | 3e-9 | - | 11.6 | 8.7e-3 | 0.540 | 1.8e4 | `Z1a` | 1.4e4 | 0.75 | before |
+| `Z2d-w1e-9` | 2D Zakharov | 1e-4 | 1e-9 | - | 20.0 | 1.7e-3 | 0.578 | 3.2e4 | `Z1a` | 1.4e4 | 0.44 | before |
+| `Zp` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.716 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Zp-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.687 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Zp-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.7e-1 | 0.632 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `ZA40` | 2D Zakharov | 1e-4 | 2e-10 | - | 34.9 | 7.0e-4 | 0.573 | 7.1e4 | `Zlong` | 1.4e4 | 0.20 | before |
+| `Zw3e-5-A6` | 2D Zakharov | 3e-5 | 2.2e-9 | - | 5.6 | 1.9e-1 | 0.706 | 2.1e4 | `Zw3e-5-fixed` | 2.8e4 | 1.29 | before |
+| `Zw3e-5-A6-s1` | 2D Zakharov | 3e-5 | 2.2e-9 | - | 5.6 | 1.8e-1 | 0.698 | 2.1e4 | `Zw3e-5-fixed` | 2.8e4 | 1.29 | before |
+| `Zw3e-5-A11` | 2D Zakharov | 3e-5 | 5.5e-10 | - | 11.3 | 6.5e-3 | 0.584 | 4.3e4 | `Zw3e-5-fixed` | 2.8e4 | 0.65 | before |
+| `Zs-nus0.25` | 2D Zakharov | 3e-5 | 2.2e-9 | nu_s=0.25 | 6.3 | 1.3e-1 | 0.558 | 2.1e4 | `Zs-nus0.25-fixed` | 2.6e4 | 1.22 | before |
+| `Zs-nus1` | 2D Zakharov | 3e-5 | 2.2e-9 | nu_s=1 | 6.8 | 2.5e-1 | 0.747 | 2.1e4 | `Zs-nus1-fixed` | 3.0e4 | 1.42 | before |
+| `Zs-kc0.125` | 2D Zakharov | 3e-5 | 2.2e-9 | k_c=0.125 | 5.4 | 1.9e-1 | 0.696 | 2.1e4 | `Zs-kc0.125-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-kc0.5` | 2D Zakharov | 3e-5 | 2.2e-9 | k_c=0.5 | 5.8 | 1.8e-1 | 0.650 | 2.1e4 | `Zs-kc0.5-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Gc2` | 2D Zakharov | 3e-5 | 2.2e-9 | Gamma_c=2 | 5.5 | 1.9e-1 | 0.675 | 2.1e4 | `Zs-Gc2-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Gc8` | 2D Zakharov | 3e-5 | 2.2e-9 | Gamma_c=8 | 5.7 | 1.9e-1 | 0.744 | 2.1e4 | `Zs-Gc8-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Ti0.3` | 2D Zakharov | 3e-5 | 2.2e-9 | Ti/Te=0.3 | 8.1 | 7.0e-2 | 0.553 | 2.1e4 | `Zs-Ti0.3-fixed` | 2.5e4 | 1.15 | before |
+| `Zw1e-5-A6` | 2D Zakharov | 1e-5 | 5e-10 | - | 5.6 | 1.3e-1 | 0.644 | 4.5e4 | `Zw1e-5-fixed` | 5.2e4 | 1.17 | before |
+| `Zw3e-6-A6` | 2D Zakharov | 3e-6 | 7.8e-11 | - | 5.9 | 2.5e-2 | 0.578 | 1.1e5 | `Zw3e-6-fixed` | 1.1e5 | 0.97 | before |
+| `Zw1e-6-A6` | 2D Zakharov | 1e-6 | 1.6e-11 | - | 6.0 | 1.9e-2 | 0.563 | 2.5e5 | no fixed run | – | – | before |
+| `Zh` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 5.0e-3 | 0.632 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Zh-s1` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 5.4e-3 | 0.659 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Zh-s2` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 3.9e-3 | 0.526 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Z3d-2d-A4` | 2D Zakharov | 3e-4 | 1e-7 | - | 4.0 | 9.5e-1 | 1.457 | 3.2e3 | `Z3d-2d-fixed` | 7.5e3 | 2.37 | after |
+| `Zstrong-A6` | 2D Zakharov | 1e-3 | 2.67e-7 | - | 6.4 | 5.5e-1 | 1.000 | 1.9e3 | `Zstrong-fixed` | 3.9e3 | 2.02 | after |
+| `Zo-A2` | 2D Zakharov | 3e-3 | 9.68e-6 | - | 2.2 | 1.4e0 | 0.973 | 3.2e2 | `Zo-fixed` | 2.1e3 | 6.60 | after |
+| `Zo-A4` | 2D Zakharov | 3e-3 | 2.42e-6 | - | 4.5 | 1.4e0 | 1.206 | 6.4e2 | `Zo-fixed` | 2.1e3 | 3.30 | after |
+| `Z3p` | 3D Zakharov | 1e-4 | 1e-8 | - | 4.6 | 2.1e-1 | 0.614 | 1.0e4 | `Z3long` | 1.4e4 | 1.44 | before |
+| `P1` | ES PIC | 1e-4 | 1e-8 | ppc=256 cool_every=0 | 7.0 | 1.6e-2 | 0.604 | 1.0e4 | `P1-fixed` | 4.8e3 | 0.48 | before |
+| `H3` | ES PIC | 3e-4 | 1e-8 | ppc=256 cool_every=0 | 12.6 | 2.7e-3 | 0.504 | 1.0e4 | `Z3d-2d-fixed` (other model) | 7.5e3 | 0.75 | before |
+| `H3-cool` | ES PIC | 3e-4 | 1e-8 | ppc=256 cool_every=100 | 12.6 | 1.8e-3 | 0.454 | 1.0e4 | `Z3d-2d-fixed` (other model) | 7.5e3 | 0.75 | before |
+| `Znum-dt2-s0` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.694 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dt2-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.722 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dt2-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.7e-1 | 0.652 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s0` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.6e-1 | 0.664 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.673 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.6e-1 | 0.619 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+
+CELL 9 code
+classes = {name: [s for s in sweeps_D2.values() if s['class'] == name]
+           for name in ('before', 'after', '1D')}
+f_band = (min(s['f'] for s in classes['before']), max(s['f'] for s in classes['before']))
+c_band = pl.color_shades(pl.MODEL_COLORS['zak2d'], 3)[2]
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:21])    # f against the largest pump energy
+ax2 = fig1.add_subplot(gs1[1:-1, 22:42])   # f against onset time over crossing time
+
+for ax in [ax1, ax2]:
+    ax.axhspan(*f_band, color=c_band, alpha=0.5, lw=0, zorder=0.2)
+    ax.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax1.axvline(an.PEAK_SPLIT, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+for s in sweeps_D2.values():
+    style = dict(**pl.model_style(s['key'], points=True), mew=0.7, zorder=0.8)
+    strong = s['E_DP'] >= an.E_STRONG
+    ax1.plot(s['peak_pump'], s['f'], **style, mfc='w' if strong else style['c'])
+    ax2.plot(s['onset_ratio'], s['f'], **style,
+             mfc='w' if strong or not s['same_model'] else style['c'])
+
+# --- Legend ---
+for key in dict.fromkeys(s['key'] for s in sweeps_D2.values()):
+    ax1.plot(np.nan, np.nan, **pl.model_style(key, points=True), mew=0.7,
+             label=pl.MODEL_TEX[key])
+ax1.plot(np.nan, np.nan, **pl.model_style('zak2d', points=True), mew=0.7, mfc='w',
+         label=pl.MODEL_TEX['zak2d'] + r', $E_{\rm DP}\geq10^{-3}$')
+ax1.fill_between([np.nan], [np.nan], [np.nan], color=c_band, alpha=0.5, lw=0,
+                 label=r'range of $f$, collapse first')
+ax1.legend(loc='upper left', handletextpad=0.2)
+ax2.plot(np.nan, np.nan, **pl.model_style('espic', points=True), mew=0.7, mfc='w',
+         label=pl.MODEL_TEX['espic'] + r', onset from 2D Zakharov')
+ax2.legend(loc='upper left', handletextpad=0.2)
+
+fs_small = mpl.rcParams['legend.fontsize']
+ax1.text(an.PEAK_SPLIT*0.88, 1.52, r'$Q_{\rm lin}/4$', color=pl.C_GUIDE, ha='right', va='top',
+         fontsize=fs_small)
+ax1.set_xscale('log')
+ax1.set_xlim(4e-4, 3)
+ax1.set_xticks([1e-3, 1e-2, 1e-1, 1])
+ax2.set_xscale('log')
+ax2.set_xlim(0.15, 9)
+ax2.set_xticks([0.2, 0.5, 1, 2, 5])
+ax2.set_xticklabels([0.2, 0.5, 1, 2, 5])
+for ax in [ax1, ax2]:
+    pl.log_minor_ticks(ax, axis='x')
+    ax.set_ylim(0, 1.6)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6])
+ax2.set_yticklabels([])
+ax1.set_xlabel(pl.TEX['peak_pump'])
+ax2.set_xlabel(r'$t_{\rm onset}\,\dot\omega^{1/2}$')
+ax1.set_ylabel(pl.TEX['f'])
+pl.savefig('04_f_vs_peak_pump')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 10 code
+before, after, one_d = classes['before'], classes['after'], classes['1D']
+before_zak2d = [s for s in before if s['key'] == 'zak2d']
+one_d_drained = [s for s in one_d if s['peak_pump'] < an.PEAK_SPLIT]
+ratio_before = np.nanmax([s['onset_ratio'] for s in before])
+ratio_after = np.nanmin([s['onset_ratio'] for s in after])
+print(f'Result: of the {len(before) + len(after)} sweeps in 2D, 3D and ES PIC, '
+      f'{len(before)} keep max W0/Q_lin <= {max(s["peak_pump"] for s in before):.3f} and '
+      f'deposit f = {f_band[0]:.3f} to {f_band[1]:.3f} '
+      f'({min(s["f"] for s in before_zak2d):.3f} to {max(s["f"] for s in before_zak2d):.3f} '
+      f'for the {len(before_zak2d)} 2D Zakharov ones); {len(after)} reach max W0/Q_lin >= '
+      f'{min(s["peak_pump"] for s in after):.2f} and deposit f = '
+      f'{min(s["f"] for s in after):.3f} to {max(s["f"] for s in after):.3f}. No sweep lies '
+      f'between.')
+print(f'        The onset time of the fixed run is at most {ratio_before:.2f} crossing times '
+      f'in the first class and at least {ratio_after:.2f} in the second, so the boundary '
+      f'lies between {ratio_before:.1f} and {ratio_after:.1f} wdot^-1/2 (an empirical '
+      f'bracket from these runs; the Zakharov onset depends on its seed level). The '
+      f'{len(one_d_drained)} 1D '
+      f'sweeps with a drained pump deposit only f = {min(s["f"] for s in one_d_drained):.3f} '
+      f'to {max(s["f"] for s in one_d_drained):.3f}.')
+Result: of the 38 sweeps in 2D, 3D and ES PIC, 33 keep max W0/Q_lin <= 0.247 and deposit f = 0.454 to 0.747 (0.526 to 0.747 for the 29 2D Zakharov ones); 5 reach max W0/Q_lin >= 0.55 and deposit f = 0.925 to 1.457. No sweep lies between.
+        The onset time of the fixed run is at most 1.44 crossing times in the first class and at least 2.02 in the second, so the boundary lies between 1.4 and 2.0 wdot^-1/2 (an empirical bracket from these runs; the Zakharov onset depends on its seed level). The 3 1D sweeps with a drained pump deposit only f = 0.100 to 0.251.
+
+
+CELL 11 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, section 4). A value "matches" when it rounds to the number quoted in the note.
+
+CELL 12 code
+# Values quoted in the note, as text, used only for this table
+NOTE = {
+    'D1_f': {'Z2d-w1e-7': '0.925', 'Z3d-2d-A4': '1.457', 'Zstrong-A6': '1.000',
+             'Zo-A2': '0.973', 'Zo-A4': '1.206'},
+    'D1_A': {'Z2d-w1e-7': '2.0', 'Z3d-2d-A4': '4.0'},
+    'D1_A_design': {'Zstrong-A6': '6', 'Zo-A2': '2', 'Zo-A4': '4'},
+    'D1_peak_range': ('0.95', '1.3'), 'D1_peak_Z3d': '0.95',
+    'D1_strong_W0': ('3.2', '8.3'), 'D1_strong_nu': ('0.12', '0.21'),
+    'D2_peak_before': '0.25', 'D2_f_before': ('0.54', '0.75'), 'D2_f_after': ('0.93', '1.46'),
+}
+note = NOTE
+f_D1 = [sweeps_after[label]['f'] for label in note['D1_f']]
+A_D1 = [sweeps_after[label]['A'] for label in note['D1_A']]
+A_design = [sweeps_after[label]['A'] for label in note['D1_A_design']]
+peaks_after = [s['peak_pump'] for s in after]
+strong_W0 = [sweeps_after[label]['W0_max'] for label in ('Zstrong-A6', 'Zo-A4')]
+strong_nu_note = [sweeps_after[label]['nu_max'] for label in ('Zstrong-A6', 'Zo-A4')]
+f_before_2d = [min(s['f'] for s in before_zak2d), max(s['f'] for s in before_zak2d)]
+f_after = [min(s['f'] for s in after), max(s['f'] for s in after)]
+
+rows = [
+    ['D1', '$f$ of ' + ', '.join(f'`{label}`' for label in note['D1_f']),
+     ', '.join(f'{f:.3f}' for f in f_D1), ', '.join(note['D1_f'].values()),
+     pl.compare(f_D1, list(note['D1_f'].values()), 'deposit')],
+    ['D1', '$A$ of `Z2d-w1e-7`, `Z3d-2d-A4`', ', '.join(f'{A:.2f}' for A in A_D1),
+     ', '.join(note['D1_A'].values()), pl.compare(A_D1, list(note['D1_A'].values()), 'A')],
+    ['D1', '$A$ of `Zstrong-A6`, `Zo-A2`, `Zo-A4`', ', '.join(f'{A:.2f}' for A in A_design),
+     ', '.join(note['D1_A_design'].values()) + ' (design, in the labels)',
+     pl.compare(A_design, list(note['D1_A_design'].values()),
+                'the measured linewidths of the strong fixed runs are above the design values')],
+    ['D1', r'max $W_0/Q_{\rm lin}$, collapse-after sweeps',
+     f'{min(peaks_after):.2f}–{max(peaks_after):.2f}', '–'.join(note['D1_peak_range']),
+     pl.compare([min(peaks_after), max(peaks_after)], note['D1_peak_range'],
+                f'the note\'s range leaves out Zstrong-A6 '
+                f'({sweeps_after["Zstrong-A6"]["peak_pump"]:.2f}) and rounds the two highest')],
+    ['D1', r'max $W_0/Q_{\rm lin}$ of `Z3d-2d-A4`',
+     f'{sweeps_after["Z3d-2d-A4"]["peak_pump"]:.3f}', note['D1_peak_Z3d'],
+     pl.compare([sweeps_after['Z3d-2d-A4']['peak_pump']], [note['D1_peak_Z3d']], 'pump')],
+    ['D1', r'max $W_0$ [$W_*$] of `Zstrong-A6`, `Zo-A4`',
+     ', '.join(f'{W:.1f}' for W in strong_W0), ', '.join(note['D1_strong_W0']),
+     pl.compare(strong_W0, note['D1_strong_W0'], 'pump energy')],
+    ['D1', r'max $\nu_{\rm rms}$ of `Zstrong-A6`, `Zo-A4`',
+     ', '.join(f'{nu:.2f}' for nu in strong_nu_note), '–'.join(note['D1_strong_nu']),
+     pl.compare(strong_nu_note, note['D1_strong_nu'], 'density perturbation')],
+    ['D2', r'largest max $W_0/Q_{\rm lin}$, collapse-first class',
+     f'{max(s["peak_pump"] for s in before):.3f}', '≤ ' + note['D2_peak_before'],
+     pl.compare([max(s['peak_pump'] for s in before)], [note['D2_peak_before']], 'pump')],
+    ['D2', '$f$, collapse-first class, 2D Zakharov',
+     f'{f_before_2d[0]:.3f}–{f_before_2d[1]:.3f} ({len(before_zak2d)} sweeps); with 3D and '
+     f'ES PIC {f_band[0]:.3f}–{f_band[1]:.3f}', '–'.join(note['D2_f_before']),
+     pl.compare(f_before_2d, note['D2_f_before'],
+                'the seed runs, added after that table of the note, extend the lower end '
+                '(Zh-s2); the ES PIC runs at 3e-4 lie lower still')],
+    ['D2', '$f$, collapse-after class', f'{f_after[0]:.3f}–{f_after[1]:.3f}',
+     '–'.join(note['D2_f_after']),
+     pl.compare(f_after, note['D2_f_after'],
+                f'last digit only: the lower end is {f_after[0]:.4f}')],
+    ['D2', r'$t_{\rm onset}\,\dot\omega^{1/2}$: largest collapse-first, smallest '
+     'collapse-after', f'{ratio_before:.2f}, {ratio_after:.2f}', '–',
+     'not quoted: the note states the criterion without numbers'],
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows,
+                    align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| D1 | $f$ of `Z2d-w1e-7`, `Z3d-2d-A4`, `Zstrong-A6`, `Zo-A2`, `Zo-A4` | 0.925, 1.457, 1.000, 0.973, 1.206 | 0.925, 1.457, 1.000, 0.973, 1.206 | matches |
+| D1 | $A$ of `Z2d-w1e-7`, `Z3d-2d-A4` | 2.00, 4.00 | 2.0, 4.0 | matches |
+| D1 | $A$ of `Zstrong-A6`, `Zo-A2`, `Zo-A4` | 6.36, 2.24, 4.47 | 6, 2, 4 (design, in the labels) | matches |
+| D1 | max $W_0/Q_{\rm lin}$, collapse-after sweeps | 0.55–1.43 | 0.95–1.3 | differs: the note's range leaves out Zstrong-A6 (0.55) and rounds the two highest |
+| D1 | max $W_0/Q_{\rm lin}$ of `Z3d-2d-A4` | 0.949 | 0.95 | matches |
+| D1 | max $W_0$ [$W_*$] of `Zstrong-A6`, `Zo-A4` | 3.2, 8.3 | 3.2, 8.3 | matches |
+| D1 | max $\nu_{\rm rms}$ of `Zstrong-A6`, `Zo-A4` | 0.12, 0.21 | 0.12–0.21 | matches |
+| D2 | largest max $W_0/Q_{\rm lin}$, collapse-first class | 0.247 | ≤ 0.25 | matches |
+| D2 | $f$, collapse-first class, 2D Zakharov | 0.526–0.747 (29 sweeps); with 3D and ES PIC 0.454–0.747 | 0.54–0.75 | differs: the seed runs, added after that table of the note, extend the lower end (Zh-s2); the ES PIC runs at 3e-4 lie lower still |
+| D2 | $f$, collapse-after class | 0.925–1.457 | 0.93–1.46 | differs: last digit only: the lower end is 0.9246 |
+| D2 | $t_{\rm onset}\,\dot\omega^{1/2}$: largest collapse-first, smallest collapse-after | 1.44, 2.02 | – | not quoted: the note states the criterion without numbers |

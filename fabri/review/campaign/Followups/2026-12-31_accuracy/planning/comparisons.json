@@ -1,0 +1,23 @@
+[
+  {
+    "new_case": "D3_unshifted_twin_dt1",
+    "comparison_job": "12923289.0",
+    "comparison_result_relative_to_Expensive_Runs": "Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/results/result.npz",
+    "comparison_sha256": "e69d2c97d513c2c9e93da9146bc9fc3e060130a0aa3481af405b96f58bcfae28",
+    "comparison_result_bytes": 2740224
+  },
+  {
+    "new_case": "L1_0_A3.3_dt0.25_seed0",
+    "comparison_job": "12923290.0",
+    "comparison_result_relative_to_Expensive_Runs": "Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/results/result.npz",
+    "comparison_sha256": "8cb5aa6deb2edfe81e514b96082a8bf42ecb18bc3247f1cb3fbf729428ee5500",
+    "comparison_result_bytes": 6536090
+  },
+  {
+    "new_case": "L1_0_A3.3_dt0.25_seed1",
+    "comparison_job": "12930250.0",
+    "comparison_result_relative_to_Expensive_Runs": "Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/results/result.npz",
+    "comparison_sha256": "dda204f1e81214387953aac390edff12acc2209b2fa36735372248ce96fb11a8",
+    "comparison_result_bytes": 6442490
+  }
+]

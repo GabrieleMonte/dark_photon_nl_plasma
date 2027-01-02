@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2027-01-02T05:09:04.468613+00:00",
+  "phase": "production",
+  "JobStatus": 4,
+  "ExitCode": 0,
+  "observation_source": "Final scheduler event"
+}

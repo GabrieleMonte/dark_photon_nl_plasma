@@ -1,0 +1,754 @@
+[
+  {
+    "source_relative": "A/runs/A1_ZA40_seed2/attempt001/results_12922925_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A1_ZA40_seed2/attempt001/results_12922925_0.tar",
+    "bytes": 274135040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A1_ZA40_seed2/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A1_ZA40_seed2/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "e7dfd680309a8cd04f1590d67141653129027a3d8cc6d70ad3251d10b456f81b",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A1_ZA40_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A1_ZA40_seed1/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "c5f1558d7ec2495953bb2153309022682ad5bb948a8eb464d4f0204c77edd84a",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A1_ZA40_seed1/attempt001/results_12922924_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A1_ZA40_seed1/attempt001/results_12922924_0.tar",
+    "bytes": 274135040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed0/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "6ca669f111bc94659304f5b362eb2dfb910b0e761b36a193637f7863ebb3754f",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed0/attempt001/results_12922926_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed0/attempt001/results_12922926_0.tar",
+    "bytes": 229355520,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed2/attempt001/results_12922928_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed2/attempt001/results_12922928_0.tar",
+    "bytes": 229355520,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed2/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed2/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "e2eafc75e5a9fa5a78efb371e1fc07e0d0630b6dc5d5a60a5f7b2d259fc3fb5f",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed1/attempt001/results_12922927_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed1/attempt001/results_12922927_0.tar",
+    "bytes": 229355520,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "A/runs/A2_Zp_Ton_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/runs/A2_Zp_Ton_seed1/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "63ae35f3373539c99be80fb5a7bb55476bb1a911d6c8fd4e72f10073e7d1533f",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B2_x+0.50/attempt001/results_12920478_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B2_x+0.50/attempt001/results_12920478_0.tar",
+    "bytes": 1344737280,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B2_x+0.50/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B2_x+0.50/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "910e4e588e865a48e75270c4f1ead7d842f05021959c14f6b515c36c1c793a56",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-1.07/attempt001/results_12920473_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.07/attempt001/results_12920473_0.tar",
+    "bytes": 1344153600,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-1.07/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.07/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "6169f8da179667358bd788c1ab62c47b549fbf94cc052f79b1dde0535dde08cb",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.82/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.82/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "2c38ce9b8927e0a9316a94c7f637069f654cbfebde74a2d5dd03cf64c61478af",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.82/attempt001/results_12920475_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.82/attempt001/results_12920475_0.tar",
+    "bytes": 1345095680,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B2_x+1.00/attempt001/results_12920479_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B2_x+1.00/attempt001/results_12920479_0.tar",
+    "bytes": 1344737280,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B2_x+1.00/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B2_x+1.00/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "4b23fbf032134ef0aeda70443be37d7c7a385d0082a95766fa38d03b8c5d4265",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-1.12/attempt001/results_12920472_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.12/attempt001/results_12920472_0.tar",
+    "bytes": 1344133120,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-1.12/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-1.12/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "27288ab42b265b85c145d21523b57e150757e3ca8e9c6798b88a761409425eb2",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.40/attempt001/results_12920477_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.40/attempt001/results_12920477_0.tar",
+    "bytes": 1344839680,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.40/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.40/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "fc5106ed5e50b947f6c611e51459341df4e2780eef597db850b9c48c2f7855e5",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.92/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.92/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "da5a256682c378c9e37cd0c37a1d1f21d33fef7a45118c0455454680c6d2d4f5",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.92/attempt001/results_12920474_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.92/attempt001/results_12920474_0.tar",
+    "bytes": 1345474560,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.60/attempt001/results_12920476_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.60/attempt001/results_12920476_0.tar",
+    "bytes": 1344757760,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "B/runs/B1_x-0.60/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/runs/B1_x-0.60/attempt001/input.tar",
+    "bytes": 81920,
+    "sha256": "dfb8f996f3a44a66f8243f7c57662eb20c8cd73bb42f4d4babc6b11465ae0f9b",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt2_seed1/attempt001/results_12922935_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt2_seed1/attempt001/results_12922935_0.tar",
+    "bytes": 17786880,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt2_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt2_seed1/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "287ee7c86a4238cc49226dba344a72c9b1853cefef66dbe7575f34823703de17",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_5_TiTe1_seed0/attempt001/results_12922937_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_5_TiTe1_seed0/attempt001/results_12922937_0.tar",
+    "bytes": 216473600,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_5_TiTe1_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_5_TiTe1_seed0/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "1993408a8aed944a162addae20468e4446bf6257a597bcd3290ef622d53d881a",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt1_seed0/attempt001/results_12922934_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt1_seed0/attempt001/results_12922934_0.tar",
+    "bytes": 23029760,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt1_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt1_seed0/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "d79e8fdd949035841f0fa487d3e916d668517907702bee415979c2be1b1f8f2c",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt2_seed0/attempt001/results_12922933_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt2_seed0/attempt001/results_12922933_0.tar",
+    "bytes": 17776640,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_0_A3.3_dt2_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_0_A3.3_dt2_seed0/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "5c6438d96dcbfc4fa171c1919ba77def350a14287c5bfa168ad46479170e9397",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_5_TiTe0.5_seed0/attempt001/results_12922936_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_5_TiTe0.5_seed0/attempt001/results_12922936_0.tar",
+    "bytes": 216473600,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "L1/runs/L1_5_TiTe0.5_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/L1/runs/L1_5_TiTe0.5_seed0/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "520c23afc45d7040e713e163337ec01da503d11398277498161b44f87aa4aa58",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_ttol1e-5/attempt001/results_12922940_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_ttol1e-5/attempt001/results_12922940_0.tar",
+    "bytes": 337674240,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_ttol1e-5/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_ttol1e-5/attempt001/input.tar",
+    "bytes": 92160,
+    "sha256": "24515c0ab82a7b65829328e46dea3458fc9715cb62f4a69cacb97e341f79c63e",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_dt1/attempt001/results_12922939_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_dt1/attempt001/results_12922939_0.tar",
+    "bytes": 347617280,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_dt1/attempt001/input.tar",
+    "bytes": 92160,
+    "sha256": "9770e35adc073fb332715a242eabfd151d852b53704505257a0dc9d57852ddc4",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_baseline/attempt001/results_12922938_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_baseline/attempt001/results_12922938_0.tar",
+    "bytes": 337674240,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "D/runs/D0_Zrel10_baseline/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_baseline/attempt001/input.tar",
+    "bytes": 92160,
+    "sha256": "9913651c2f8ebbeb69f0ea033f8cb09e57a838f3cf0dc053ed75a95d00dbf72e",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E1_P1_seed1/attempt001/results_12923158_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E1_P1_seed1/attempt001/results_12923158_0.tar",
+    "bytes": 8791726080,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E1_P1_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E1_P1_seed1/attempt001/input.tar",
+    "bytes": 112640,
+    "sha256": "ce5652f96aa6a2bd3ff85c7d02302f06bf2a54748ef809d09887ab5bdad1d72b",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E3_H3_seed1/attempt001/results_12923160_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E3_H3_seed1/attempt001/results_12923160_0.tar",
+    "bytes": 8793190400,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E3_H3_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E3_H3_seed1/attempt001/input.tar",
+    "bytes": 112640,
+    "sha256": "6468e0f4af2dc06871c02efba748d6338d095527bb2cabdd880a19f9728d748c",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E2_P1_seed2/attempt001/results_12923159_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E2_P1_seed2/attempt001/results_12923159_0.tar",
+    "bytes": 8791726080,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "E/runs/E2_P1_seed2/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E2_P1_seed2/attempt001/input.tar",
+    "bytes": 112640,
+    "sha256": "23503942db61cf3cd3f00e2f39a7bbe52e247f442ca6d6b580dc069fbebc7ace",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_0_A3.3_dt1_seed1/attempt001/results_12923291_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_0_A3.3_dt1_seed1/attempt001/results_12923291_0.tar",
+    "bytes": 25610240,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_0_A3.3_dt1_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_0_A3.3_dt1_seed1/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "7c40d7c24932966b92e708489039a2ba529f89d9bd0255ff2f58224725ee3a8d",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_5_TiTe1_seed0_dt1/attempt001/results_12923293_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_5_TiTe1_seed0_dt1/attempt001/results_12923293_0.tar",
+    "bytes": 217149440,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_5_TiTe1_seed0_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_5_TiTe1_seed0_dt1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "4373d0a09fcbf409103a8d8fa248dd475c6aa6e2255f07bcc82bbb95d3b7f661",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results_12923288_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/results_12923288_0.tar",
+    "bytes": 2243932160,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D1_unshifted_twin/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "0629f599a59b8be1609f3c9f25e91fa4ed37aa2cd8c243f649e7366d4fcd5155",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/results_12923290_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/results_12923290_0.tar",
+    "bytes": 38328320,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_0_A3.3_dt0.5_seed0/attempt001/input.tar",
+    "bytes": 122880,
+    "sha256": "97d957555c04122cd8a3294cbe792276e7ab295cb530c751ed527c114a4df880",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/B2_x+1.00_dt1/attempt001/results_12923294_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/B2_x+1.00_dt1/attempt001/results_12923294_0.tar",
+    "bytes": 1346211840,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/B2_x+1.00_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/B2_x+1.00_dt1/attempt001/input.tar",
+    "bytes": 92160,
+    "sha256": "b37eb95bb7cc68688027277505f8a3de57a411a0e325098734cde17b98929144",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_5_TiTe0.5_seed0_dt1/attempt001/results_12923292_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_5_TiTe0.5_seed0_dt1/attempt001/results_12923292_0.tar",
+    "bytes": 217149440,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/L1_5_TiTe0.5_seed0_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/L1_5_TiTe0.5_seed0_dt1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "2b080ab8db0b6d9d34ab578bda244afcf5e892a8b8f28efb81b860bff5a237c3",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/results_12923289_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/results_12923289_0.tar",
+    "bytes": 694343680,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30/runs/D3_unshifted_twin/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "61b080a56802c4bf21bfc7357cffee3774944cb9cead1c9c504cebaa79aeee59",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/results_12930250_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/results_12930250_0.tar",
+    "bytes": 37969920,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30_0915/runs/L1_0_A3.3_dt0.5_seed1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "016af1919973caca886971257030394cd160ab66620409066e96c958fd1d269c",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30_0915/runs/D1_unshifted_twin_dt1/attempt001/results_12930249_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30_0915/runs/D1_unshifted_twin_dt1/attempt001/results_12930249_0.tar",
+    "bytes": 2804183040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-30_0915/runs/D1_unshifted_twin_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-30_0915/runs/D1_unshifted_twin_dt1/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "ec30f10aa8e7cb09561b3e0af357860fe8ee9bd3cebd8037ccb44db6f34857f0",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/results_12939026_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/results_12939026_0.tar",
+    "bytes": 62269440,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "5e1abb099949ef8911a261943e199303749e928e0fc8faf805671e12173a5456",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/D3_unshifted_twin_dt1/attempt001/results_12939024_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/D3_unshifted_twin_dt1/attempt001/results_12939024_0.tar",
+    "bytes": 707020800,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/D3_unshifted_twin_dt1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/D3_unshifted_twin_dt1/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "3683c38487cad00dec17d6cdc6d806538a6c853d20a1d0748a98e5acdb5695c7",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/results_12939025_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/results_12939025_0.tar",
+    "bytes": 59351040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_accuracy/runs/L1_0_A3.3_dt0.25_seed0/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "7adbb858f8b729eceff705d002c514b342620538539b4060058a741751924ed4",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed3/attempt001/results_12943404_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed3/attempt001/results_12943404_0.tar",
+    "bytes": 39526400,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed3/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed3/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "9386edc8f08fe5c72eb059a4a1702d48c6940fa0b800e26946655ba55e9a1a46",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed2/attempt001/results_12943405_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed2/attempt001/results_12943405_0.tar",
+    "bytes": 57825280,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed2/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed2/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "953707ac5e7cfa14da551dca7ef401a46cee743ad0f847c4abe99e80bf9d5f3b",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed2/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed2/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "57b77436799e1439220fc1843b0719012b9ea62b114cb3045c5dc6582846c8ee",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed2/attempt001/results_12943403_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.5_seed2/attempt001/results_12943403_0.tar",
+    "bytes": 39321600,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/results_12943402_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/results_12943402_0.tar",
+    "bytes": 732375040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/D3_unshifted_twin_dt0.5/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "2dc8e07e60371320273ac5126e5a8cbef8c8f0d5d80e63d5595a5481a93e7a8d",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed3/attempt001/results_12943406_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed3/attempt001/results_12943406_0.tar",
+    "bytes": 61829120,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed3/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2026-12-31_ensemble/runs/L1_0_A3.3_dt0.25_seed3/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "827af208e77533c66f364e7a9a70924ddafb6d860ba872d0dac2bfed71279a2d",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001/results_12944099_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001/results_12944099_0.tar",
+    "bytes": 732375040,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "7e8f11e1347984027ad03657cae59690adb9692f71f3a353caf249d094d5020d",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001/results_12944100_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001/results_12944100_0.tar",
+    "bytes": 773836800,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "c7a0f1622e2c6881f0ba064eade62ec4ad2b1610e990560c374137dcd8b005cf",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001/results_12944103_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001/results_12944103_0.tar",
+    "bytes": 73297920,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "f1681473c7c42e49ded3943bfc37e356f97bc7e20f75a4a03c13ed1b7211bdd4",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001/results_12944101_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001/results_12944101_0.tar",
+    "bytes": 773836800,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001/input.tar",
+    "bytes": 102400,
+    "sha256": "01e64f68fc2cfb1f1b6f07221af0d12e90805a8d4643514212b93d0fbe9ed295",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001/results_12944102_0.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001/results_12944102_0.tar",
+    "bytes": 71260160,
+    "sha256": null,
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "2ac7057a0791b245cbfdbd86b98bdc5b16f26d5c3efdeaddd46b31ea66c1cf6a",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-02_l1_A30/runs/L1_2_A30_dt0.25_seed1/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-02_l1_A30/runs/L1_2_A30_dt0.25_seed1/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "6ddce971d527e24162eda1009aa417e7bd6406d518db5a6681afab0af8f0813f",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  },
+  {
+    "source_relative": "Followups/2027-01-02_l1_A30/runs/L1_2_A30_dt0.25_seed0/attempt001/input.tar",
+    "storage_path": "/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-02_l1_A30/runs/L1_2_A30_dt0.25_seed0/attempt001/input.tar",
+    "bytes": 133120,
+    "sha256": "aeabc7e86a63240ae22a7669d15b3ab41d9b86d16b44662ac99744715265a998",
+    "availability": "Project-storage access required; not uploaded to GitHub",
+    "reason": "Full restart/field/particle or input archive; compact diagnostic tables and selected snapshots are provided separately"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "native_restart_reference_exact": true,
+  "checks": {
+    "gpu_A1_reference_table_exact": true,
+    "gpu_A1_reference_fields_exact": true,
+    "gpu_A1_reference_snapshots_exact": true,
+    "gpu_A1_restart_fields_exact": true,
+    "gpu_A1_restart_history_snapshots_exact": true,
+    "gpu_A1_wrong_config_rejected": true,
+    "gpu_A1_envelope_values": true,
+    "gpu_A2_reference_table_exact": true,
+    "gpu_A2_reference_fields_exact": true,
+    "gpu_A2_reference_snapshots_exact": true,
+    "gpu_A2_restart_fields_exact": true,
+    "gpu_A2_restart_history_snapshots_exact": true,
+    "gpu_A2_wrong_config_rejected": true,
+    "gpu_A2_envelope_values": true
+  },
+  "seconds": 17.00212117889896
+}

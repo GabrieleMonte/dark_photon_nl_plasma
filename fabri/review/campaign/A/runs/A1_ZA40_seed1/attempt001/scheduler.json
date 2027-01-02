@@ -1,0 +1,20 @@
+{
+  "observed_utc": "2026-12-30T12:15:29.446853+00:00",
+  "ClusterId": 12922924,
+  "CompletionDate": 1798619091,
+  "DiskUsage": 7500000,
+  "ExitCode": 0,
+  "GabAAttempt": "attempt001",
+  "GabACase": "A1_ZA40_seed1",
+  "JobStartDate": 1798591469,
+  "JobStatus": 4,
+  "MemoryUsage": "/Expr(((ResidentSetSize + 1023) / 1024))/",
+  "NumCkpts": 0,
+  "NumJobStarts": 1,
+  "ProcId": 0,
+  "QDate": 1798590384,
+  "RemoteWallClockTime": 27622.0,
+  "RequestDisk": 20971520,
+  "RequestMemory": 4096,
+  "ResidentSetSize": 500000
+}

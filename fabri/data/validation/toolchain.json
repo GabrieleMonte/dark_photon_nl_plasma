@@ -1,0 +1,10 @@
+{
+  "git_lfs_version": "3.8.1",
+  "download": "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-linux-amd64-v3.8.1.tar.gz",
+  "release_page": "https://github.com/git-lfs/git-lfs/releases/tag/v3.8.1",
+  "archive_sha256": "e72cf723a4a660438862282e8aecf3885fc8123e88bfcad534cf6b941a354b75",
+  "verified_before_use": true,
+  "temporary_tool_committed": false,
+  "base_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "remote_main_https_check": "matched base during preparation; SSH signing unavailable"
+}

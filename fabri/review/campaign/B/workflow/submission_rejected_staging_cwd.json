@@ -1,0 +1,12 @@
+{
+  "state": "REJECTED_BEFORE_COMMIT",
+  "utc": "2026-12-29T20:08:21.693178+00:00",
+  "dag": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/workflow/batch.dag",
+  "submit_description_sha256": "9fbfcc428542387e044464ab10a2f8e1889b614fc002ca64f19bc71a73fc01f5",
+  "production_nodes": 8,
+  "qualification_job": "12920427.0",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "\nERROR: Failed to commit job submission into the queue.\nERROR: The initial working directory cannot be on /staging/ or /projects/ - move to your /home directory.\n",
+  "reconciled_no_matching_controller": true
+}

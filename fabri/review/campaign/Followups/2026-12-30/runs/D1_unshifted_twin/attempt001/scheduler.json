@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2026-12-31T15:40:49.527508+00:00",
+  "phase": "FAILED; inspect retained evidence",
+  "JobStatus": 3,
+  "observation_source": "Explicit removal receipt",
+  "replacement": "12930249.0"
+}

@@ -1,0 +1,9 @@
+{
+  "staged_tree": "f1c71cc087f78a68644f914c3e72327239d541ec",
+  "exported_files": 1204,
+  "hydrated_lfs_files": 67,
+  "hydrated_bytes": 829388183,
+  "all_regular_blobs_verified": true,
+  "data_source": "Git index/tree plus local Git LFS object store, not original project storage.",
+  "path": ".work/clean_export/fabri"
+}

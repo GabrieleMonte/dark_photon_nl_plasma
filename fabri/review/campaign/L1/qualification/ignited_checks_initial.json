@@ -1,0 +1,59 @@
+{
+  "passed": false,
+  "checks": {
+    "reference_result_exact": true,
+    "reference_fields_exact": true,
+    "restart_result_exact": true,
+    "restart_fields_exact": true,
+    "stage2_reached": true,
+    "turbulent_switch": false,
+    "operator_cache_exact": true
+  },
+  "status": {
+    "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+    "case_id": "cpu_ignited",
+    "scientific_acceptance": "FAILED_PREPARATION_OR_STAGE2_END",
+    "t_final": 23960.0,
+    "rows": 1198,
+    "resumes": 0,
+    "wall_seconds": 9.254711793037131,
+    "t_sw1": 18960.0,
+    "t_sw2": 23460.0,
+    "stage2_end": "reached",
+    "Ws_switch": 2.206013149930186e-13,
+    "turbulent_at_switch": false,
+    "c_core": 20.29642933153828,
+    "c_wing": 1.8495557023682034,
+    "c_total": 22.145985033906484,
+    "Q_in": 1.1122970821947837,
+    "Q_loss": 0.8732571822674001,
+    "relative_budget_residual": 0.002713795955213113,
+    "heat_closure_absolute": -1.5334215168749665e-06,
+    "heat_closure_relative_to_loss": -1.7559792785138724e-06,
+    "late_max_abs_power_over_peak": 1.0,
+    "late_Q_range_over_final_Q": 0.3727569121253133,
+    "restart_operator_policy": "Exact saved coefficient arrays and integrating-factor cache"
+  },
+  "config": {
+    "case_id": "cpu_ignited",
+    "kind": "staged",
+    "qualification": true,
+    "short_test_overrides": false,
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 1800,
+    "env": {
+      "SL_GPU": "0",
+      "SL_WDOT_FAST": "1e-7",
+      "SL_T_STALL": "2e4",
+      "SL_T_SMOOTH": "2e3",
+      "SL_T_CKPT": "1e3",
+      "SL_T2_MAX": "1e5",
+      "SL_N": "32",
+      "SL_L": "128",
+      "SL_XSW": "0",
+      "SL_AEFF": "1",
+      "SL_DT": "2",
+      "SL_SEED": "0"
+    }
+  }
+}

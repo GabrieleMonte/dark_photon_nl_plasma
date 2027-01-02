@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checks": {
+    "B1_reference_diagnostics_exact": true,
+    "B1_restart_fields_exact": true,
+    "B1_restart_history_exact": true,
+    "B1_wrong_config_rejected": true,
+    "B2_reference_diagnostics_exact": true,
+    "B2_restart_fields_exact": true,
+    "B2_restart_history_exact": true,
+    "B2_wrong_config_rejected": true,
+    "cpu_gpu_small_work": true,
+    "cpu_gpu_small_fields": true,
+    "hot_shape_time": true,
+    "full_grid_finite": true,
+    "gpu_hot_restart_exact": true
+  },
+  "native_scheduler_checkpoint_resume": true
+}

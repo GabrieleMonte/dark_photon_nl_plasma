@@ -1,0 +1,32 @@
+{
+  "case_id": "D3_unshifted_twin_dt0.25_seed0",
+  "adapter": "D",
+  "reference_case": [
+    "ZheatD3-twin-dt0p25-s0",
+    2,
+    1536,
+    3072.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    0.25,
+    {
+      "heat_capacity": 0.012,
+      "relax_rate": 0.0002,
+      "tag": "dt0p25"
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 172800,
+  "resources": {
+    "gpu_memory_GB": 15,
+    "host_memory_GB": 16,
+    "disk_GB": 40
+  },
+  "purpose": "Complete the dt0.5/dt0.25 seed0/1 matrix on H100 after dt0.5 passes the budget but absorption changes 13 percent; distinguish timestep sensitivity from seed/hardware variability.",
+  "ion_stability_margin": 0.8,
+  "comparison_case": "D3_unshifted_twin_dt0.5",
+  "gpu_device_regex": "H100",
+  "whole_gpu": true
+}

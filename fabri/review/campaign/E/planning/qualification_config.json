@@ -1,0 +1,19 @@
+{
+  "case_id": "qualification",
+  "qualification": true,
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 3600,
+  "reference_case": [
+    "test",
+    0.0001,
+    1e-08,
+    10.0,
+    30.0,
+    0,
+    {
+      "seed": 1,
+      "L": 512.0,
+      "ppc": 256
+    }
+  ]
+}

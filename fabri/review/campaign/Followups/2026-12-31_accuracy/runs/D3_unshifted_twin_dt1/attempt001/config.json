@@ -1,0 +1,31 @@
+{
+  "case_id": "D3_unshifted_twin_dt1",
+  "adapter": "D",
+  "reference_case": [
+    "ZheatD3-twin-dt1",
+    2,
+    1536,
+    3072.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    1.0,
+    {
+      "heat_capacity": 0.012,
+      "relax_rate": 0.0002,
+      "tag": "dt1"
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 86400,
+  "resources": {
+    "gpu_memory_GB": 15,
+    "host_memory_GB": 16,
+    "disk_GB": 40
+  },
+  "purpose": "Matched timestep refinement of the completed D3 twin, whose wave-budget residual is 0.452 percent; diagnose hot-solver accuracy before larger D1 refinements.",
+  "ion_stability_margin": 0.8,
+  "comparison_case": "D3_unshifted_twin",
+  "comparison_job": "12923289.0"
+}

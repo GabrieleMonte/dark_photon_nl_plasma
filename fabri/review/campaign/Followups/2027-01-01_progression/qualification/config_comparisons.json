@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "reference_sources_identical": true,
+  "D_changes": [
+    "named dt/seed matrix",
+    "distinct tags",
+    "H100 scheduling control"
+  ],
+  "L1_changes": [
+    "A_eff3.3 -> 10 with reference-derived capacity/kappa",
+    "retain dt0.25 and seeds0/1",
+    "A100 scheduling control"
+  ],
+  "evolution_equations_unchanged": true
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "branch": "cold",
+    "x": -6,
+    "P": 1.1710603038478954e-08,
+    "linear_finite_window_mean": 1.238947148321116e-08,
+    "difference": -6.788684447322054e-10
+  },
+  {
+    "branch": "cold",
+    "x": -4,
+    "P": -5.5947397297274024e-08,
+    "linear_finite_window_mean": -5.621102746903701e-08,
+    "difference": 2.636301717629849e-10
+  },
+  {
+    "branch": "cold",
+    "x": -3,
+    "P": 1.3933372211235603e-08,
+    "linear_finite_window_mean": 1.4769326985187155e-08,
+    "difference": -8.35954773951552e-10
+  },
+  {
+    "branch": "cold",
+    "x": -2,
+    "P": 1.0050252771038626e-07,
+    "linear_finite_window_mean": 1.0005111292904431e-07,
+    "difference": 4.514147813419438e-10
+  },
+  {
+    "branch": "cold",
+    "x": -1.5,
+    "P": -5.964251830436351e-07,
+    "linear_finite_window_mean": -5.965449198643893e-07,
+    "difference": 1.1973682075419903e-10
+  },
+  {
+    "branch": "cold",
+    "x": -1,
+    "P": -2.2744662199344861e-07,
+    "linear_finite_window_mean": -2.2799142418163899e-07,
+    "difference": 5.448021881903712e-10
+  },
+  {
+    "branch": "cold",
+    "x": -0.5,
+    "P": 2.92467856424379e-06,
+    "linear_finite_window_mean": 2.9347992832665493e-06,
+    "difference": -1.0120719022759353e-08
+  },
+  {
+    "branch": "cold",
+    "x": 1,
+    "P": -2.2744662195525002e-07,
+    "linear_finite_window_mean": -2.2799142418163899e-07,
+    "difference": 5.448022263889631e-10
+  },
+  {
+    "branch": "cold",
+    "x": 1.5,
+    "P": -5.96425183042692e-07,
+    "linear_finite_window_mean": -5.965449198643893e-07,
+    "difference": 1.1973682169726433e-10
+  },
+  {
+    "branch": "cold",
+    "x": 2,
+    "P": 1.0050252771221969e-07,
+    "linear_finite_window_mean": 1.0005111292904431e-07,
+    "difference": 4.5141478317537307e-10
+  },
+  {
+    "branch": "cold",
+    "x": 3,
+    "P": 1.3933372211560522e-08,
+    "linear_finite_window_mean": 1.4769326985187155e-08,
+    "difference": -8.359547736266338e-10
+  },
+  {
+    "branch": "cold",
+    "x": 4,
+    "P": -5.594739729800275e-08,
+    "linear_finite_window_mean": -5.621102746903701e-08,
+    "difference": 2.6363017103425864e-10
+  },
+  {
+    "branch": "cold",
+    "x": 6,
+    "P": 1.1710603038597426e-08,
+    "linear_finite_window_mean": 1.238947148321116e-08,
+    "difference": -6.788684446137333e-10
+  },
+  {
+    "branch": "cold",
+    "x": 8,
+    "P": 1.2040303883831238e-08,
+    "linear_finite_window_mean": 1.1542340641693044e-08,
+    "difference": 4.979632421381938e-10
+  }
+]

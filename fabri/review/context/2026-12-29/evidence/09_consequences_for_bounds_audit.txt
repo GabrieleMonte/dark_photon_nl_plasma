@@ -1,0 +1,1551 @@
+
+CELL 0 markdown
+# 09. Consequences for the bounds (class I)
+
+What does a swept deposit $Q_{\rm in}=f\,Q_{\rm lin}$, with the $f$ measured in the previous
+notebooks, mean for bounds on the kinetic mixing $\epsilon$? This notebook is analysis only: it runs nothing new. It first compares
+the measured deposits with the estimate of Li et al., $Q_{\rm Li}=P_{\rm ss}\,t_{\rm res}$ (the
+steady fixed-resonance power times the linear Landau–Zener time), and with the linear deposit
+$Q_{\rm lin}$, and states what follows for their bound. It then evaluates the
+pre-recombination case: the $\epsilon$ at which a swept deposit uses the spectral-distortion
+budget. Finally it rescales the published linear FIRAS bounds by the measured deposit. What is computed here and what is quoted from the note, from Li's paper or from HHS is marked in each section.
+
+| Check | What is done | Inputs |
+|---|---|---|
+| I1 | $Q_{\rm in}$ against $Q_{\rm Li}$ and $Q_{\rm lin}$ for every collapse-first 2D/3D sweep; scaling with the sweep rate $\dot\omega$ and with the adiabaticity $A$; extension to cosmological $A$ with the slow-sweep limit $f_\infty$ of the adiabatic holds; shift of a bound relative to linear response; Lyman-$\alpha$ ($z=2$–6) with the heat accumulated during the crossing | all sweeps of `analysis.FIXED_OF` with a table; `an.adiabatic_f_infinity` (the scan's `an.f_infinity` as a comparison); the 2D detuning scan |
+| I2 | Pre-recombination: $\epsilon$ that saturates the spectral-distortion budget against redshift and mass, for $f=1$, $0.6$, $f_\infty$ and the completed 1D sweeps; drive and adiabaticity there | `prerecomb_estimates.swept_table`, `linear_table` |
+| I3 | The FIRAS bounds of Arias et al. and McDermott & Witte rescaled by $f^{-1/2}$: validation of the $f=1$ pipeline against both, $f$ along the mass range (heating-corrected, and self-consistent with the relativistic self-detuning of notebook 07, G6, quoted only where the model is tested), test against the heated verification runs, comparison with the weakening claimed by HHS | `data/literature` (`SOURCES.md`), `swept_table`, `compton_table`, the quasi-static model of notebook 07 (G4, G6), the `Zrel-*` runs, `review/round2/lead/gpu/heat-*` |
+
+Units: energies in $W_*=n_0T_e/2$, sweep rate in $\omega_p^2$, $A=|\zeta|/\dot\omega^{1/2}$;
+eV and redshift in I2 and I3.
+
+Output: `09_li_deposit`, `09_prerecomb_bound`, `09_firas_bound` (in `../figures`, as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from scipy.optimize import brentq
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+import prerecomb_estimates as pe
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 markdown
+## Parameters and helpers
+
+`QUOTED` holds the numbers that are taken from the note and from Li's published curves; they are
+printed where they are used and are not recomputed here.
+
+CELL 3 code
+# ---- configuration --------------------------------------------------
+RATE_FAMILY = ('Z2d-w1e-7', 'Z2d-w1e-8', 'Z2d-w3e-9', 'Z2d-w1e-9')   # one drive, four rates
+A_EXTRAP = (1e2, 1e3, 1e4)     # cosmological adiabaticities of the extrapolation
+F_BAND = (0.5, 0.75)           # band of the measured f (notebooks 03, 05)
+HEATED_RUN = 'H3'              # ES PIC sweep that sets the tested heating factor (notebook 07)
+
+# Quoted, not computed here (read off the published papers).
+QUOTED = {'eps_li': 2.6e-12,              # Li et al.'s quoted Lyman-alpha bound on eps
+          'hhs_weakening': 3000}          # HHS 2510.13956: eps weaker by "at least" this
+
+# I1, Lyman-alpha (z = 2-6): heat accumulated during the crossing (review/REVIEW.md #1, REVIEW_2 H4)
+ZS_LYA = (2.0, 3.0, 4.0, 5.0, 6.0)
+BUDGET_LYA = 1.0               # heating budget [eV per baryon]
+T_IGM = 0.86                   # IGM temperature at mean density [eV] (1e4 K)
+X_E_LYA = 0.82                 # n_e/n_b, H and He singly ionised
+Y_P = 0.245                    # helium mass fraction
+X_ON, X_CORE = -0.58, 2.0      # ignition of a slow sweep (ZA40); end of the measured line [zeta]
+P_LYA = (0.65, pe.ZETA_EXP, 0.75)   # linewidth exponents: pe's law and +-0.05 about E_PIVOT
+E_PIVOT = 1e-6                 # weakest simulated drive, pivot of the exponent variation
+R_ACC_TESTED = 30              # largest shift ratio R of the accumulated-heat runs (REVIEW.md #1)
+
+# I3: published linear FIRAS bounds (data/literature/SOURCES.md; both files whitespace-delimited)
+LIT_DIR = '../data/literature'
+LIT_FILES = {'MW': 'Cosmology_Witte_homogeneous.txt',    # McDermott & Witte 2020, 1911.05086
+             'Arias': 'Cosmology_Arias.txt'}              # Arias et al. 2012, 1201.5902
+M_FIRAS = (1e-9, 5e-5)         # [eV] where both curves are the pre-recombination FIRAS bound
+ZS_C = np.logspace(3, 6.5, 36)  # redshifts of compton_table for D(z), zeta(z) over M_FIRAS
+R_VALID = 0.5                  # f without the shift only where shift/linewidth < R_VALID
+QS_GRID_I3 = (2001, 3001, 1e6) # quasi-static model grid along the masses (checked below)
+G6_REF = ('Zheat-ref', 'Zheat-ref-s1')   # G6 validation: unheated reference (notebook 07)
+G6_HEATED = 'Zheat-C10'        # the Compton-balanced run that Zrel-* repeat with the shift
+Z_I3 = (1e6, 3e5, 1e5, 3e4, 1e4, 3e3)  # resonance redshifts of the I3 table
+M_NO_MODEL = 1e-8              # [eV] below: recombination, helium ionisation (REVIEW_2 M5)
+HEAT_DIR = '../review/round2/lead/gpu'  # REVIEW_2 verification runs (2026-12-26)
+HEAT_TWIN = 'heat-twin'        # heated without the shift: measures the mean heating D
+HEAT_SHIFTED = ('heat-z1e5', 'heat-coded', 'heat-R25')   # heated with the relativistic shift
+
+CELL 4 markdown
+## I1. Li et al.'s deposit against the measured one
+
+**Computed here.** Li multiply the steady power of the turbulence at fixed resonance,
+$P_{\rm ss}$, by the linear resonance time: $Q_{\rm Li}=P_{\rm ss}(1.5/\dot\omega)^{1/2}$. The
+table lists every 2D or 3D sweep in which collapse starts before the crossing
+($\max W_0/Q_{\rm lin}\le$ `PEAK_MAX`), with $P_{\rm ss}$ from the fixed-resonance run and window
+that define its linewidth (`analysis.FIXED_OF`). The last column divides the ratio by $A f$.
+
+CELL 5 code
+manifest = an.load_manifest()
+
+sweeps, skipped = {}, []
+for label in an.FIXED_OF:
+    if manifest[label]['ndim'] < 2:
+        continue
+    if not an.is_available(label):
+        print(f'{label}: no table yet (status {manifest[label]["status"]!r}); skipped')
+        continue
+    sweep = an.sweep_summary(label)
+    if not np.isfinite(sweep['Q_Li']):
+        print(f'{label}: no fixed-resonance run, so no P_ss and no Q_Li; skipped')
+        continue
+    if sweep['peak_pump'] > an.PEAK_SPLIT:
+        skipped.append(label)
+        continue
+    sweep['kappa'] = sweep['Q_in_over_Q_Li']/(sweep['A']*sweep['f'])
+    sweeps[label] = sweep
+print(f'{len(sweeps)} collapse-first sweeps; collapse after the crossing (notebook 04), left '
+      f'out: {", ".join(skipped)}')
+
+rows = []
+for label, sweep in sweeps.items():
+    twin = ' †' if manifest[sweep['fixed']]['model'] != sweep['model'] else ''
+    rows.append((f'`{label}`{twin}', pl.MODEL_TEX[pl.model_key(sweep)],
+                 pl.tex_cell(sweep['E_DP'], 0), pl.tex_cell(sweep['wdot']), f'{sweep["A"]:.1f}',
+                 f'{sweep["f"]:.3f}', f'{sweep["Q_lin"]:.3g}', f'{sweep["Q_in"]:.3g}',
+                 f'{sweep["Q_Li"]:.3g}',
+                 f'{sweep["Q_in_over_Q_Li"]:.1f}', f'{sweep["kappa"]:.2f}'))
+
+headers = ['sweep', 'model', r'$E_{\rm DP}$', r'$\dot\omega$', '$A$', '$f$',
+           r'$Q_{\rm lin}$ [$W_*$]', r'$Q_{\rm in}$ [$W_*$]', r'$Q_{\rm Li}$ [$W_*$]',
+           r'$Q_{\rm in}/Q_{\rm Li}$', r'$Q_{\rm in}/Q_{\rm Li}/(Af)$']
+display(pl.md_table(headers, rows))
+print('† P_ss from the fixed run of the 2D Zakharov twin (no ES PIC fixed run at this drive)')
+Zw1e-6-A6: no fixed-resonance run, so no P_ss and no Q_Li; skipped
+
+32 collapse-first sweeps; collapse after the crossing (notebook 04), left out: Z2d-w1e-7, Z3d-2d-A4, Zstrong-A6, Zo-A2, Zo-A4
+
+<IPython.core.display.Markdown object>
+| sweep | model | $E_{\rm DP}$ | $\dot\omega$ | $A$ | $f$ | $Q_{\rm lin}$ [$W_*$] | $Q_{\rm in}$ [$W_*$] | $Q_{\rm Li}$ [$W_*$] | $Q_{\rm in}/Q_{\rm Li}$ | $Q_{\rm in}/Q_{\rm Li}/(Af)$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-8` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 6.3 | 0.673 | 1.57 | 1.06 | 0.0793 | 13.3 | 3.13 |
+| `Z2d-w3e-9` | 2D Zakharov | $10^{-4}$ | $3.0\times 10^{-9}$ | 11.6 | 0.540 | 5.24 | 2.83 | 0.145 | 19.5 | 3.13 |
+| `Z2d-w1e-9` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-9}$ | 20.0 | 0.578 | 15.7 | 9.08 | 0.251 | 36.2 | 3.13 |
+| `Zp` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.716 | 1.57 | 1.12 | 0.0838 | 13.4 | 3.80 |
+| `Zp-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.687 | 1.57 | 1.08 | 0.0838 | 12.9 | 3.80 |
+| `Zp-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.632 | 1.57 | 0.993 | 0.0838 | 11.9 | 3.80 |
+| `ZA40` | 2D Zakharov | $10^{-4}$ | $2.0\times 10^{-10}$ | 34.9 | 0.573 | 78.5 | 45 | 0.592 | 75.9 | 3.80 |
+| `Znum-dt2-s0` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.694 | 1.57 | 1.09 | 0.0838 | 13.0 | 3.80 |
+| `Znum-dt2-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.722 | 1.57 | 1.13 | 0.0838 | 13.5 | 3.80 |
+| `Znum-dt2-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.652 | 1.57 | 1.02 | 0.0838 | 12.2 | 3.80 |
+| `Znum-dx3-s0` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.664 | 1.57 | 1.04 | 0.0838 | 12.4 | 3.80 |
+| `Znum-dx3-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.673 | 1.57 | 1.06 | 0.0838 | 12.6 | 3.80 |
+| `Znum-dx3-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.619 | 1.57 | 0.973 | 0.0838 | 11.6 | 3.80 |
+| `Zw3e-5-A6` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.6 | 0.706 | 0.643 | 0.454 | 0.0348 | 13.0 | 3.28 |
+| `Zw3e-5-A6-s1` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.6 | 0.698 | 0.643 | 0.448 | 0.0348 | 12.9 | 3.28 |
+| `Zw3e-5-A11` | 2D Zakharov | $3\times 10^{-5}$ | $5.5\times 10^{-10}$ | 11.3 | 0.584 | 2.57 | 1.5 | 0.0697 | 21.6 | 3.28 |
+| `Zs-nus0.25` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 6.3 | 0.558 | 0.643 | 0.358 | 0.0351 | 10.2 | 2.91 |
+| `Zs-nus1` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 6.8 | 0.747 | 0.643 | 0.48 | 0.0272 | 17.7 | 3.47 |
+| `Zs-kc0.125` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.4 | 0.696 | 0.643 | 0.447 | 0.0362 | 12.3 | 3.30 |
+| `Zs-kc0.5` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.8 | 0.650 | 0.643 | 0.418 | 0.0347 | 12.0 | 3.19 |
+| `Zs-Gc2` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.5 | 0.675 | 0.643 | 0.434 | 0.0402 | 10.8 | 2.90 |
+| `Zs-Gc8` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.7 | 0.744 | 0.643 | 0.478 | 0.0329 | 14.5 | 3.40 |
+| `Zs-Ti0.3` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 8.1 | 0.553 | 0.643 | 0.356 | 0.0244 | 14.6 | 3.25 |
+| `Zw1e-5-A6` | 2D Zakharov | $10^{-5}$ | $5.0\times 10^{-10}$ | 5.6 | 0.644 | 0.314 | 0.202 | 0.0188 | 10.8 | 2.99 |
+| `Zw3e-6-A6` | 2D Zakharov | $3\times 10^{-6}$ | $7.8\times 10^{-11}$ | 5.9 | 0.578 | 0.181 | 0.105 | 0.00975 | 10.8 | 3.15 |
+| `Zh` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.632 | 14.1 | 8.93 | 0.343 | 26.0 | 3.26 |
+| `Zh-s1` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.659 | 14.1 | 9.31 | 0.343 | 27.1 | 3.26 |
+| `Zh-s2` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.526 | 14.1 | 7.44 | 0.343 | 21.7 | 3.26 |
+| `Z3p` | 3D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.6 | 0.614 | 1.57 | 0.964 | 0.119 | 8.1 | 2.85 |
+| `P1` | ES PIC | $10^{-4}$ | $1.0\times 10^{-8}$ | 7.0 | 0.604 | 1.57 | 0.948 | 0.0637 | 14.9 | 3.53 |
+| `H3` † | ES PIC | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.504 | 14.1 | 7.13 | 0.343 | 20.8 | 3.26 |
+| `H3-cool` † | ES PIC | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.454 | 14.1 | 6.42 | 0.343 | 18.7 | 3.26 |
+† P_ss from the fixed run of the 2D Zakharov twin (no ES PIC fixed run at this drive)
+
+
+CELL 6 markdown
+The scaling with the sweep rate separates the three pictures. For the family of four sweeps at
+one drive, $Q_{\rm lin}\propto\dot\omega^{-1}$ and $Q_{\rm Li}\propto\dot\omega^{-1/2}$ by
+construction; the measured $Q_{\rm in}$ is fitted (`an.fit_power_law`) over all four rates and
+over the three collapse-first ones.
+
+CELL 7 code
+family = [an.sweep_summary(label) for label in RATE_FAMILY]
+wdots = np.array([sweep['wdot'] for sweep in family])
+first = np.array([sweep['peak_pump'] <= an.PEAK_SPLIT for sweep in family])
+
+slopes = {}
+rows = []
+for key, name in (('Q_lin', r'$Q_{\rm lin}$'), ('Q_Li', r'$Q_{\rm Li}$'),
+                  ('Q_in', r'$Q_{\rm in}$')):
+    Qs = np.array([sweep[key] for sweep in family])
+    slopes[key] = (an.fit_power_law(wdots, Qs), an.fit_power_law(wdots[first], Qs[first]))
+    rows.append((name, *(f'{fit["exponent"]:+.2f} ± {fit["exponent_err"]:.2f}'
+                         for fit in slopes[key])))
+display(pl.md_table(['deposit', f'slope in $\\dot\\omega$, {len(family)} rates',
+                     f'{first.sum()} collapse-first rates'], rows))
+<IPython.core.display.Markdown object>
+| deposit | slope in $\dot\omega$, 4 rates | 3 collapse-first rates |
+|:---|---:|---:|
+| $Q_{\rm lin}$ | -1.00 ± 0.00 | -1.00 ± 0.00 |
+| $Q_{\rm Li}$ | -0.50 ± 0.00 | -0.50 ± 0.00 |
+| $Q_{\rm in}$ | -0.89 ± 0.03 | -0.93 ± 0.07 |
+
+CELL 8 markdown
+Since $Q_{\rm in}=f\,Q_{\rm lin}$, the ratio to Li's estimate is
+$Q_{\rm in}/Q_{\rm Li}=\kappa\,A f$ with
+$\kappa=\pi E_{\rm DP}^2/(2\sqrt{1.5}\,P_{\rm ss}|\zeta|)$, a property of the fixed-resonance
+run alone (last column of the table). The ratio therefore grows in proportion to $A$ once $f$
+has reached its plateau. **Extrapolation.** The second table extends it to cosmological
+adiabaticities with the slow-sweep limit $f_\infty$ rebuilt from the adiabatic holds
+(`an.adiabatic_f_infinity`; **corrected**, `review/REVIEW.md` #3: the plateau of the 2D
+detuning scan, `an.f_infinity`, rests on quiet scan points that are a linear beat, and is
+kept only as a comparison) and the median $\kappa$. The last column is the factor by which a bound on $\epsilon$ moves
+at a fixed energy budget, relative to one made with $Q_{\rm Li}$ at the same $A$ and
+$P_{\rm ss}$: since $Q_{\rm in}\propto\epsilon^2$ at fixed $f$, it is $(\kappa A f)^{-1/2}$.
+
+CELL 9 code
+kappas = np.array(sorted({round(sweep['kappa'], 6) for sweep in sweeps.values()}))
+kappa_med = float(np.median(kappas))
+holds = an.adiabatic_f_infinity()
+f_inf, f_inf_err = holds['f'], holds['f_err']              # slow-sweep limit (REVIEW #3)
+f_inf_scan, f_inf_scan_err = an.f_infinity(2)              # comparison only
+f_inf_3D, f_inf_3D_err = an.f_infinity(3)
+A_tested = max(sweep['A'] for sweep in sweeps.values())
+A_prerecomb = pe.swept_table()['A_nl']
+
+print(f'kappa = Q_in/Q_Li/(A f): {kappas.min():.2f} to {kappas.max():.2f} over '
+      f'{kappas.size} fixed runs, median {kappa_med:.2f} (the note: "~2 A f")')
+print(f'slow-sweep limit f_inf = {f_inf:.3f} +- {f_inf_err:.3f} (2D adiabatic holds); '
+      f'scan plateaus {f_inf_scan:.3f} +- {f_inf_scan_err:.3f} (2D), {f_inf_3D:.2f} +- '
+      f'{f_inf_3D_err:.2f} (3D); largest tested A = {A_tested:.0f}')
+
+rows = []
+for A in (*A_EXTRAP, A_prerecomb.min(), A_prerecomb.max()):
+    ratio = kappa_med*A*f_inf
+    what = 'pre-recombination (I2)' if A in A_prerecomb else ''
+    rows.append((pl.tex_cell(A), what, pl.tex_cell(ratio), pl.tex_cell(ratio*f_inf_err/f_inf),
+                 f'{ratio**-0.5:.3f}', f'{ratio**0.5:.0f}'))
+headers = ['$A$', 'where', r'$Q_{\rm in}/Q_{\rm Li}=\kappa A f_\infty$', r'error from $f_\infty$',
+           r'$\epsilon/\epsilon_{\rm Li}$ at fixed budget', r'tighter by']
+display(pl.md_table(headers, rows, align='llrrrr'))
+kappa = Q_in/Q_Li/(A f): 2.85 to 3.80 over 15 fixed runs, median 3.25 (the note: "~2 A f")
+slow-sweep limit f_inf = 0.559 +- 0.055 (2D adiabatic holds); scan plateaus 0.567 +- 0.124 (2D), 0.57 +- 0.08 (3D); largest tested A = 35
+
+<IPython.core.display.Markdown object>
+| $A$ | where | $Q_{\rm in}/Q_{\rm Li}=\kappa A f_\infty$ | error from $f_\infty$ | $\epsilon/\epsilon_{\rm Li}$ at fixed budget | tighter by |
+|:---|:---|---:|---:|---:|---:|
+| $1.0\times 10^{2}$ |  | $1.8\times 10^{2}$ | $1.8\times 10^{1}$ | 0.074 | 13 |
+| $1.0\times 10^{3}$ |  | $1.8\times 10^{3}$ | $1.8\times 10^{2}$ | 0.023 | 43 |
+| $1.0\times 10^{4}$ |  | $1.8\times 10^{4}$ | $1.8\times 10^{3}$ | 0.007 | 135 |
+| $2.0\times 10^{4}$ | pre-recombination (I2) | $3.7\times 10^{4}$ | $3.6\times 10^{3}$ | 0.005 | 192 |
+| $2.9\times 10^{4}$ | pre-recombination (I2) | $5.4\times 10^{4}$ | $5.2\times 10^{3}$ | 0.004 | 232 |
+
+CELL 10 markdown
+The figure shows (left) the three deposits against the sweep rate for the family at
+$E_{\rm DP}=10^{-4}$, with the fitted slope of $Q_{\rm in}$ (the open point is the sweep in
+which collapse starts after the crossing), and (right) $Q_{\rm in}/Q_{\rm Li}$ against $A$ for
+all collapse-first sweeps, with $\kappa A f_\infty$ continued to cosmological $A$ (dashed where
+it is an extrapolation; the band is the error of $f_\infty$) and the adiabaticities of the
+pre-recombination table shaded. Li's estimate is the horizontal line at one.
+
+CELL 11 code
+fs_text = mpl.rcParams['legend.fontsize']
+w_grid = np.logspace(np.log10(5e-10), np.log10(2e-7), 30)
+A_grid = np.logspace(0, 5, 60)
+fit_in = slopes['Q_in'][1]
+E_family = family[0]['E_DP']
+P_ss_family = family[0]['P_ss']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:20])      # deposits against the sweep rate
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])     # ratio against A
+
+# --- Left: Q_lin, Q_Li and Q_in against the sweep rate ---
+ax1.plot(w_grid, an.Q_lin(E_family, w_grid), zorder=0.5, **pl.model_style('linear'))
+ax1.plot(w_grid, an.Q_Li(P_ss_family, w_grid), zorder=0.5, **pl.model_style('li'))
+ax1.plot(w_grid, fit_in['amplitude']*w_grid**fit_in['exponent'], c=pl.MODEL_COLORS['zak2d'],
+         lw=pl.LW_THIN, zorder=0.6)
+for sweep in family:
+    fill = {} if sweep['peak_pump'] <= an.PEAK_SPLIT else {'mfc': 'w'}
+    ax1.plot(sweep['wdot'], sweep['Q_in'], mew=0.6, zorder=0.8,
+             **pl.model_style('zak2d', points=True), **fill)
+    ax1.plot(sweep['wdot'], sweep['Q_Li'], mew=0.6, zorder=0.7,
+             **pl.model_style('li', points=True))
+ax1.text(6e-10, 45, pl.MODEL_TEX['linear'] + r' $\propto\dot\omega^{-1}$', fontsize=fs_text,
+         ha='left')
+ax1.text(6e-10, 1.7, r'$Q_{\rm in}\propto\dot\omega^{' + f'{fit_in["exponent"]:.2f}' + r'}$',
+         color=pl.MODEL_COLORS['zak2d'], fontsize=fs_text, ha='left')
+ax1.text(6e-10, 0.03, pl.MODEL_TEX['li'] + r' $\propto\dot\omega^{-1/2}$',
+         color=pl.MODEL_COLORS['li'], fontsize=fs_text, ha='left')
+ax1.text(1.6e-7, 45, r'2D Zakharov, $E_{\rm DP}=10^{-4}$', fontsize=fs_text, ha='right')
+
+ax1.set_xscale('log')
+ax1.set_yscale('log')
+ax1.set_xlim(5e-10, 2e-7)
+ax1.set_ylim(1e-2, 1e2)
+ax1.set_xticks([1e-9, 1e-8, 1e-7])
+ax1.set_yticks([1e-2, 1e-1, 1, 1e1, 1e2])
+pl.log_minor_ticks(ax1, 'both')
+ax1.set_xlabel(pl.TEX['wdot'])
+ax1.set_ylabel(r'deposit [$W_*$]')
+
+# --- Right: Q_in/Q_Li against A ---
+ratio_grid = kappa_med*A_grid*f_inf
+tested = A_grid <= A_tested
+ax2.axvspan(A_prerecomb.min(), A_prerecomb.max(), color='silver', alpha=0.5, lw=0, zorder=0.2)
+ax2.axhline(1, zorder=0.4, **pl.model_style('li'))
+ax2.fill_between(A_grid, ratio_grid*(1 - f_inf_err/f_inf), ratio_grid*(1 + f_inf_err/f_inf),
+                 color='k', alpha=0.12, lw=0, zorder=0.3)
+ax2.plot(A_grid[tested], ratio_grid[tested], c='k', ls='-', lw=pl.LW_THIN, zorder=0.5)
+ax2.plot(A_grid[~tested], ratio_grid[~tested], c='k', ls='--', lw=pl.LW_THIN, zorder=0.5)
+for key in ('zak2d', 'zak3d', 'espic'):
+    points = [sweep for sweep in sweeps.values() if pl.model_key(sweep) == key]
+    ax2.plot([sweep['A'] for sweep in points], [sweep['Q_in_over_Q_Li'] for sweep in points],
+             mew=0.6, zorder=0.8, label=pl.MODEL_TEX[key], **pl.model_style(key, points=True))
+ax2.plot(np.nan, np.nan, c='k', ls='--', lw=pl.LW_THIN,
+         label=r'$\kappa A f_\infty$ (dashed: extrapolated)')
+ax2.legend(loc='upper left', handletextpad=0.3)
+ax2.text(8e4, 1.25, pl.MODEL_TEX['li'], color=pl.MODEL_COLORS['li'], fontsize=fs_text,
+         ha='right')
+ax2.text(A_prerecomb.min()/1.2, 3, 'pre-recombination', color=pl.C_GUIDE, fontsize=fs_text,
+         ha='right', rotation=90, va='bottom')
+
+ax2.set_xscale('log')
+ax2.set_yscale('log')
+ax2.set_xlim(1, 1e5)
+ax2.set_ylim(0.5, 3e5)
+ax2.set_xticks([1, 1e1, 1e2, 1e3, 1e4, 1e5])
+ax2.set_yticks([1, 1e1, 1e2, 1e3, 1e4, 1e5])
+pl.log_minor_ticks(ax2, 'both')
+ax2.set_xlabel(pl.TEX['A'])
+ax2.set_ylabel(pl.TEX['Q_Li_ratio'])
+
+pl.savefig('09_li_deposit')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 12 markdown
+**Implication, computed.** At a fixed heating budget $\epsilon\propto Q^{-1/2}$. Li also give a
+linear-response curve, which corresponds to $Q=Q_{\rm lin}$. With $Q_{\rm in}=f\,Q_{\rm lin}$ a
+bound sits a factor $f^{-1/2}$ above that curve, whatever the value of $A$, as long as the
+deposited heat does not move the resonance. At Lyman-$\alpha$ it does (computed below).
+
+CELL 13 code
+rows = [(r'$f_\infty$, 2D adiabatic holds (used)', f'{f_inf:.2f} ± {f_inf_err:.2f}',
+         f'{f_inf**-0.5:.2f}', f'{0.5*f_inf_err/f_inf*f_inf**-0.5:.2f}'),
+        (r'$f_\infty$, 2D detuning scan (comparison)',
+         f'{f_inf_scan:.2f} ± {f_inf_scan_err:.2f}', f'{f_inf_scan**-0.5:.2f}',
+         f'{0.5*f_inf_scan_err/f_inf_scan*f_inf_scan**-0.5:.2f}'),
+        (r'$f_\infty$, 3D detuning scan (comparison)', f'{f_inf_3D:.2f} ± {f_inf_3D_err:.2f}',
+         f'{f_inf_3D**-0.5:.2f}', f'{0.5*f_inf_3D_err/f_inf_3D*f_inf_3D**-0.5:.2f}'),
+        *((f'band of the sweeps', f'{f:.2f}', f'{f**-0.5:.2f}', '–') for f in F_BAND),
+        (f'reference of I2', f'{pe.F_2D:.2f}', f'{pe.F_2D**-0.5:.2f}', '–')]
+display(pl.md_table(['$f$ from', '$f$', r'$f^{-1/2}$', 'error'], rows))
+<IPython.core.display.Markdown object>
+| $f$ from | $f$ | $f^{-1/2}$ | error |
+|:---|---:|---:|---:|
+| $f_\infty$, 2D adiabatic holds (used) | 0.56 ± 0.05 | 1.34 | 0.07 |
+| $f_\infty$, 2D detuning scan (comparison) | 0.57 ± 0.12 | 1.33 | 0.15 |
+| $f_\infty$, 3D detuning scan (comparison) | 0.57 ± 0.08 | 1.33 | 0.09 |
+| band of the sweeps | 0.50 | 1.41 | – |
+| band of the sweeps | 0.75 | 1.15 | – |
+| reference of I2 | 0.60 | 1.29 | – |
+
+CELL 14 code
+slope_in, slope_in_first = (fit['exponent'] for fit in slopes['Q_in'])
+ratios_first = [sweep['Q_in_over_Q_Li'] for sweep in sweeps.values()]
+
+print(f'Result (computed): in the {len(sweeps)} collapse-first sweeps the deposit is '
+      f'{min(ratios_first):.0f} to {max(ratios_first):.0f} times Li\'s estimate, at A = '
+      f'{min(s["A"] for s in sweeps.values()):.1f} to {A_tested:.0f}. Q_in scales as '
+      f'wdot^{slope_in_first:.2f} (collapse-first rates; {slope_in:.2f} over all four), close '
+      f'to Q_lin (-1) and far from Q_Li (-1/2), so Q_in/Q_Li = kappa A f with kappa = '
+      f'{kappas.min():.1f}-{kappas.max():.1f}. Relative to linear response a bound moves by '
+      f'f^-1/2 = {f_inf**-0.5:.2f} (f_inf) and {F_BAND[1]**-0.5:.2f}-{F_BAND[0]**-0.5:.2f} '
+      f'(f = {F_BAND[1]}-{F_BAND[0]}).')
+print(f'Extrapolated: at A = {A_EXTRAP[0]:.0e} to {A_EXTRAP[-1]:.0e} the ratio is '
+      f'{kappa_med*A_EXTRAP[0]*f_inf:.1e} to {kappa_med*A_EXTRAP[-1]*f_inf:.1e} (kappa A '
+      f'f_inf, median kappa = {kappa_med:.2f}).')
+Result (computed): in the 32 collapse-first sweeps the deposit is 8 to 76 times Li's estimate, at A = 4.6 to 35. Q_in scales as wdot^-0.93 (collapse-first rates; -0.89 over all four), close to Q_lin (-1) and far from Q_Li (-1/2), so Q_in/Q_Li = kappa A f with kappa = 2.9-3.8. Relative to linear response a bound moves by f^-1/2 = 1.34 (f_inf) and 1.15-1.41 (f = 0.75-0.5).
+Extrapolated: at A = 1e+02 to 1e+04 the ratio is 1.8e+02 to 1.8e+04 (kappa A f_inf, median kappa = 3.25).
+
+
+CELL 15 markdown
+What is and is not established here. Li's mechanism is confirmed and their accounting is
+conservative: the measured deposit exceeds $Q_{\rm Li}$ in every sweep, by a factor that grows
+with $A$. The extension beyond the largest tested $A$ assumes that $f$ stays on its plateau and
+that the turbulent absorber does not fade (notebooks 03 and 06). The last column of the
+extrapolation table uses our measured $P_{\rm ss}$, not Li's own expression, and an $A$ that is
+not evaluated at their bound. Where Li's Lyman-$\alpha$ bound moves is computed next.
+
+CELL 16 markdown
+### Lyman-$\alpha$: the bound with the heat accumulated during the crossing
+
+**Corrected** (`review/REVIEW.md` finding 1, `review/REVIEW_2.md` H4). Li et al.'s Lyman-$\alpha$
+bound ($z_r=2$–6, a budget of about 1 eV per baryon) moves by $f^{-1/2}$ only if the deposited
+heat leaves the resonance where it is. It does not: the crossing is far shorter than the Hubble
+and Compton times, so the heat accumulates, and its relativistic shift of $\omega_p$,
+$\frac54\Delta T/m_ec^2$, exceeds the linewidth many times on the linear-response curve. With
+$g(x)$ the measured 2D line profile (hot branch of the detuning scan, zero below the ignition
+point `X_ON` and beyond `X_CORE`, where the scan is consistent with zero) and $R$ the shift that
+the full linear deposit would cause, in linewidths, the effective detuning moves at
+$\dot\omega(1+Rg/\pi)$ and
+$$f(R)=\frac1\pi\int\frac{g(x)}{1+R\,g(x)/\pi}\,dx .$$
+Since $R\propto\epsilon^{2-p}$ for $|\zeta|\propto E_{\rm DP}^{p}$, the bound solves
+$f(R(\epsilon))\,\epsilon^2=\epsilon_{\rm lin}^2$. The heat goes to the electrons and ions together
+or to the electrons alone, depending on the electron–ion equilibration time $t_{ei}$ against
+the crossing time. Inputs as in the review (`ZS_LYA`, `T_IGM`, `X_E_LYA`, `Y_P`), with `pe`'s
+cosmology and $\Omega_\Lambda=1-\Omega_m$; $t_{ei}$ from the NRL formulary. The linewidth exponent
+is varied by $\pm0.05$ about the weakest simulated drive `E_PIVOT` (range in brackets).
+
+CELL 17 code
+# --- Line profile of the 2D scan as a slow sweep meets it ---
+scan = an.detune_profile(2)
+xs_lya = np.linspace(scan['hot']['x'][0], scan['hot']['x'][-1], 4001)   # x = Delta/zeta_ref
+gs_lya = (np.interp(xs_lya, scan['hot']['x'], np.clip(scan['hot']['P'], 0, None))
+          *2*scan['zeta_ref']/scan['E_DP']**2)
+gs_lya[(xs_lya < X_ON) | (xs_lya > X_CORE)] = 0.0
+span_lya = float(np.ptp(xs_lya[gs_lya > 0.05*gs_lya.max()]))       # crossing span [zeta_ref]
+
+
+def f_accumulated(R):
+    """Deposit fraction with accumulated heat, (1/pi) int g/(1 + R g/pi) dx."""
+    return float(np.trapezoid(gs_lya/(1 + R*gs_lya/np.pi), xs_lya)/np.pi)
+
+
+def lya_bound(R_lin, p):
+    """eps/eps_lin at which f(R) (eps/eps_lin)^2 = 1, with R = R_lin (eps/eps_lin)^(2 - p)."""
+    def excess(log_F):
+        return np.log10(f_accumulated(R_lin*10**((2 - p)*log_F))) + 2*log_F
+
+    if excess(0.0)*excess(3.0) > 0:
+        raise RuntimeError(f'R_lin = {R_lin:.3g}, p = {p}: bound not within 1-1e3 eps_lin')
+    return 10**brentq(excess, 0.0, 3.0)
+
+
+# --- Inputs on the linear-response curve and the bound, z = 2-6 ---
+_m_e_g_, _m_p_g_ = 9.1093837e-28, 1.67262192e-24     # electron, proton mass [g]
+n_ion = (1 - Y_P) + Y_P/4                            # H and He nuclei per baryon
+carriers = {'ions share': X_E_LYA + n_ion, 'electrons only': X_E_LYA}   # per baryon
+i_mid = P_LYA.index(pe.ZETA_EXP)
+zeta_pivot = pe.ZETA_1E4*(E_PIVOT/1e-4)**pe.ZETA_EXP
+lya = []
+for z in ZS_LYA:
+    n_b = pe.nb0*(1 + z)**3
+    n_e = X_E_LYA*n_b
+    H = pe.H0*np.sqrt(pe.Om_rad*(1 + z)**4 + pe.Om_m*(1 + z)**3 + 1 - pe.Om_m)   # [1/s]
+    w_p = 5.64e4*np.sqrt(n_e)                                                    # [1/s]
+    rho_DM = pe.Om_c_h2*pe.rho_c0_h2*(1 + z)**3
+    wdot = 1.5*H/w_p
+    eps_lin = np.sqrt(BUDGET_LYA*n_b*3*H/(np.pi*rho_DM*w_p))    # Q_lin = P_LZ rho_DM = budget
+    E_lin = eps_lin*np.sqrt(2*rho_DM/(n_e*T_IGM))
+    zeta_lin = pe.ZETA_1E4*(E_lin/1e-4)**pe.ZETA_EXP
+    t_cross = span_lya*zeta_lin/(wdot*w_p)                      # [s]
+    lnL = 23 - np.log(np.sqrt(n_e)*T_IGM**-1.5)                 # NRL, T_e < 10 eV
+    nu_ei_eq = (1.8e-19*np.sqrt(_m_e_g_*_m_p_g_)*n_ion*n_b*lnL
+                /((_m_p_g_ + _m_e_g_)*T_IGM)**1.5)              # e-i equilibration [1/s]
+    row = {'z': z, 'm': w_p*pe.hbar, 'eps_lin': eps_lin, 'E_lin': E_lin, 'zeta': zeta_lin,
+           'A': zeta_lin/np.sqrt(wdot), 't_cross_H': t_cross*H,
+           'ei_over_cross': 1/(nu_ei_eq*t_cross)}
+    for key, n_heat in carriers.items():
+        R_lin = 1.25*BUDGET_LYA/(1.5*n_heat)/pe.me_c2/zeta_lin  # (5/4) Delta T/(m_e c^2)/|zeta|
+        Fs = np.array([lya_bound(R_lin*zeta_lin/(zeta_pivot*(E_lin/E_PIVOT)**p), p)
+                       for p in P_LYA])
+        row[key] = {'R_lin': R_lin, 'F': Fs, 'R_bound': R_lin*Fs[i_mid]**(2 - P_LYA[i_mid])}
+    lya.append(row)
+
+rows = [(f'{r["z"]:.0f}', pl.tex_cell(r['m']), pl.tex_cell(r['eps_lin']), pl.tex_cell(r['E_lin']),
+         pl.tex_cell(r['zeta']), f'{r["A"]:.0f}', pl.tex_cell(r['t_cross_H']),
+         f'{r["ei_over_cross"]:.0f}',
+         *(f'{r[key]["R_lin"]:.1f}' for key in carriers),
+         *(f'**{r[key]["F"][i_mid]:.1f}** ({r[key]["F"].min():.1f}–{r[key]["F"].max():.1f})'
+           for key in carriers))
+        for r in lya]
+headers = ['$z$', r"$m_{A'}$ [eV]", r'$\epsilon_{\rm lin}$', r'$E_{\rm DP}$',
+           r'$|\zeta|$ [$\omega_p$]', '$A$', r'$t_{\rm cross}H$', r'$t_{ei}/t_{\rm cross}$',
+           r'$R_{\rm lin}$, ions share', r'$R_{\rm lin}$, electrons only',
+           r'$\epsilon/\epsilon_{\rm lin}$, ions share',
+           r'$\epsilon/\epsilon_{\rm lin}$, electrons only']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| $z$ | $m_{A'}$ [eV] | $\epsilon_{\rm lin}$ | $E_{\rm DP}$ | $|\zeta|$ [$\omega_p$] | $A$ | $t_{\rm cross}H$ | $t_{ei}/t_{\rm cross}$ | $R_{\rm lin}$, ions share | $R_{\rm lin}$, electrons only | $\epsilon/\epsilon_{\rm lin}$, ions share | $\epsilon/\epsilon_{\rm lin}$, electrons only |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | $8.7\times 10^{-14}$ | $3.1\times 10^{-15}$ | $3.7\times 10^{-10}$ | $9.9\times 10^{-8}$ | 361 | $1.4\times 10^{-7}$ | 72 | 10.1 | 20.1 | **8.2** (5.8–11.4) | **19.6** (13.8–26.8) |
+| 3 | $1.3\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 47 | 10.2 | 20.3 | **8.2** (5.8–11.5) | **19.8** (14.0–27.1) |
+| 4 | $1.9\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 34 | 10.2 | 20.3 | **8.3** (5.8–11.5) | **19.9** (14.0–27.2) |
+| 5 | $2.5\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 26 | 10.2 | 20.3 | **8.3** (5.8–11.6) | **19.9** (14.0–27.3) |
+| 6 | $3.1\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 21 | 10.2 | 20.4 | **8.3** (5.8–11.6) | **19.9** (14.1–27.3) |
+
+CELL 18 code
+F_share = np.array([r['ions share']['F'] for r in lya])          # (redshift, exponent)
+F_elec = np.array([r['electrons only']['F'] for r in lya])
+eps_lins = np.array([r['eps_lin'] for r in lya])
+li_over_lin = QUOTED['eps_li']/eps_lins
+li_over_bound = QUOTED['eps_li']/(eps_lins[:, None]*F_elec)
+ei_cross = [r['ei_over_cross'] for r in lya]
+R_bounds = [r['electrons only']['R_bound'] for r in lya]
+decades = np.log10(E_PIVOT/max(r['E_lin'] for r in lya))
+
+print(f'Result (computed): with the heat accumulated during the crossing, the Lyman-alpha bound '
+      f'sits {F_share[:, i_mid].min():.1f}-{F_share[:, i_mid].max():.1f} times above the linear '
+      f'curve if the ions share the heat ({F_share.min():.1f}-{F_share.max():.1f} over p = '
+      f'{P_LYA[0]}-{P_LYA[-1]}) and {F_elec[:, i_mid].min():.1f}-{F_elec[:, i_mid].max():.1f} '
+      f'times ({F_elec.min():.1f}-{F_elec.max():.1f}) if only the electrons heat, not '
+      f'f_inf^-1/2 = {f_inf**-0.5:.2f}. Electron-ion equilibration takes {min(ei_cross):.0f}-'
+      f'{max(ei_cross):.0f} crossing times, so the electrons-only case applies.')
+print(f'Li\'s quoted eps = {QUOTED["eps_li"]:.1e} is {li_over_lin.min():.0f}-'
+      f'{li_over_lin.max():.0f} times the linear curve and {li_over_bound.min():.0f}-'
+      f'{li_over_bound.max():.0f} times the electrons-only bound '
+      f'(10^{np.log10(li_over_bound.min()):.1f}-10^{np.log10(li_over_bound.max()):.1f}): it '
+      f'stays conservative by {np.log10(li_over_bound.min()):.1f} orders of magnitude or more.')
+print(f'Extrapolation: the drive on the linear curve is {decades:.1f} decades below the weakest '
+      f'simulated drive ({E_PIVOT:.0e}), A = {min(r["A"] for r in lya):.0f}-'
+      f'{max(r["A"] for r in lya):.0f}, and the shift at the bound reaches R = '
+      f'{min(R_bounds):.0f}-{max(R_bounds):.0f} (electrons only), against R <= {R_ACC_TESTED} in '
+      f'the accumulated-heat runs.')
+Result (computed): with the heat accumulated during the crossing, the Lyman-alpha bound sits 8.2-8.3 times above the linear curve if the ions share the heat (5.8-11.6 over p = 0.65-0.75) and 19.6-19.9 times (13.8-27.3) if only the electrons heat, not f_inf^-1/2 = 1.34. Electron-ion equilibration takes 21-72 crossing times, so the electrons-only case applies.
+Li's quoted eps = 2.6e-12 is 847-862 times the linear curve and 32-61 times the electrons-only bound (10^1.5-10^1.8): it stays conservative by 1.5 orders of magnitude or more.
+Extrapolation: the drive on the linear curve is 3.4 decades below the weakest simulated drive (1e-06), A = 361-363, and the shift at the bound reaches R = 962-995 (electrons only), against R <= 30 in the accumulated-heat runs.
+
+
+CELL 19 markdown
+## I2. Pre-recombination: the kinetic mixing that saturates the distortion budget
+
+**Computed here**, analytically, by `prerecomb_estimates.swept_table`. At each resonance redshift
+(mass $m_{A'}=\hbar\omega_p$) the table gives the $\epsilon$ at which the deposit equals the
+spectral-distortion budget, for the linear deposit ($f=1$), the reference $f$ of the 2D/3D
+sweeps, the slow-sweep limit $f_\infty$ of the adiabatic holds (`review/REVIEW.md` #3), and the two ends of the completed slow
+1D sweeps, `pe.F_1D_DONE` (**corrected**, `review/REVIEW_2.md` H2: the earlier 1D-like $f(A)$,
+falling with $A$, was read off windows that ended before the 1D deposit was complete); then the drive there and the adiabaticity for the collisional
+line ($A_{\rm col}$) and for the turbulent line ($A_{\rm nl}$).
+
+CELL 20 code
+print(f'budget Delta rho/rho_gamma = {pe.DRHO_MAX:.0e}; reference f = {pe.F_2D}; turbulent '
+      f'|zeta| = {pe.ZETA_1E4:.1e} (E_DP/1e-4)^{pe.ZETA_EXP}')
+print(f'1D: completed slow sweeps deposit f = {pe.F_1D_DONE[0]}-{pe.F_1D_DONE[1]} '
+      '(REVIEW_2 H2), held constant in A')
+
+table_ref = pe.swept_table()
+table_inf = pe.swept_table(f=f_inf)
+
+rows = []
+for i in range(len(table_ref['z'])):
+    rows.append((pl.tex_cell(table_ref['z'][i], 0), pl.tex_cell(table_ref['m'][i]),
+                 pl.tex_cell(table_ref['eps_f1'][i]), pl.tex_cell(table_ref['eps_f'][i]),
+                 pl.tex_cell(table_inf['eps_f'][i]), pl.tex_cell(table_ref['eps_1D'][i, 1]),
+                 pl.tex_cell(table_ref['eps_1D'][i, 0]), pl.tex_cell(table_ref['E_DP'][i]),
+                 f'{table_ref["A_col"][i]:.0f}', pl.tex_cell(table_ref['A_nl'][i])))
+
+headers = ['$z$', r"$m_{A'}$ [eV]", r'$\epsilon$, $f=1$', f'$\\epsilon$, $f={pe.F_2D}$',
+           f'$\\epsilon$, $f_\\infty={f_inf:.2f}$', f'$\\epsilon$, 1D, $f={pe.F_1D_DONE[1]}$',
+           f'$\\epsilon$, 1D, $f={pe.F_1D_DONE[0]}$', f'$E_{{\\rm DP}}$ at $f={pe.F_2D}$',
+           r'$A_{\rm col}$', r'$A_{\rm nl}$']
+display(pl.md_table(headers, rows))
+budget Delta rho/rho_gamma = 6e-05; reference f = 0.6; turbulent |zeta| = 6.3e-04 (E_DP/1e-4)^0.7
+1D: completed slow sweeps deposit f = 0.65-0.99 (REVIEW_2 H2), held constant in A
+
+<IPython.core.display.Markdown object>
+| $z$ | $m_{A'}$ [eV] | $\epsilon$, $f=1$ | $\epsilon$, $f=0.6$ | $\epsilon$, $f_\infty=0.56$ | $\epsilon$, 1D, $f=0.99$ | $\epsilon$, 1D, $f=0.65$ | $E_{\rm DP}$ at $f=0.6$ | $A_{\rm col}$ | $A_{\rm nl}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $9.4\times 10^{-11}$ | $1.2\times 10^{-10}$ | $1.3\times 10^{-10}$ | $9.4\times 10^{-11}$ | $1.2\times 10^{-10}$ | $7.9\times 10^{-7}$ | 68 | $2.0\times 10^{4}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $3.8\times 10^{-11}$ | $4.9\times 10^{-11}$ | $5.1\times 10^{-11}$ | $3.8\times 10^{-11}$ | $4.7\times 10^{-11}$ | $5.9\times 10^{-7}$ | 91 | $2.2\times 10^{4}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $1.7\times 10^{-11}$ | $2.2\times 10^{-11}$ | $2.2\times 10^{-11}$ | $1.7\times 10^{-11}$ | $2.1\times 10^{-11}$ | $4.5\times 10^{-7}$ | 120 | $2.4\times 10^{4}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $6.9\times 10^{-12}$ | $9.0\times 10^{-12}$ | $9.3\times 10^{-12}$ | $7.0\times 10^{-12}$ | $8.6\times 10^{-12}$ | $3.4\times 10^{-7}$ | 159 | $2.6\times 10^{4}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $3.2\times 10^{-12}$ | $4.1\times 10^{-12}$ | $4.3\times 10^{-12}$ | $3.2\times 10^{-12}$ | $4.0\times 10^{-12}$ | $2.7\times 10^{-7}$ | 199 | $2.8\times 10^{4}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.5\times 10^{-12}$ | $1.9\times 10^{-12}$ | $1.9\times 10^{-12}$ | $1.5\times 10^{-12}$ | $1.8\times 10^{-12}$ | $2.2\times 10^{-7}$ | 240 | $2.9\times 10^{4}$ |
+
+CELL 21 markdown
+For reference, `linear_table` evaluates the linear swept deposit at the kinetic mixing of the
+earlier verdict (`pe.EPS_OLD`): the Landau–Zener conversion probability, the deposit and the
+dark-matter density (the cap when the probability exceeds one), each against the budget.
+
+CELL 22 code
+table_old = pe.linear_table()
+
+rows = []
+for i in range(len(table_old['z'])):
+    rows.append((pl.tex_cell(table_old['z'][i], 0), pl.tex_cell(table_old['E_DP'][i]),
+                 pl.tex_cell(table_old['P_LZ'][i]),
+                 pl.tex_cell(table_old['Q_lin'][i]/table_old['budget'][i]),
+                 pl.tex_cell(table_old['cap'][i]/table_old['budget'][i])))
+print(f'epsilon = {pe.EPS_OLD:.0e}; budget = {table_old["budget"][0]:.2e} eps_th at every '
+      f'redshift (eps_th = 1.5 n_e T_e)')
+display(pl.md_table(['$z$', r'$E_{\rm DP}$', r'$P_{\rm LZ}$', r'$Q_{\rm lin}$ / budget',
+                     r'$\rho_{\rm DM}$ / budget'], rows))
+epsilon = 1e-08; budget = 1.77e+05 eps_th at every redshift (eps_th = 1.5 n_e T_e)
+
+<IPython.core.display.Markdown object>
+| $z$ | $E_{\rm DP}$ | $P_{\rm LZ}$ | $Q_{\rm lin}$ / budget | $\rho_{\rm DM}$ / budget |
+|:---|---:|---:|---:|---:|
+| $10^{6}$ | $6.6\times 10^{-5}$ | $1.4\times 10^{2}$ | $1.1\times 10^{4}$ | $8.1\times 10^{1}$ |
+| $3\times 10^{5}$ | $1.2\times 10^{-4}$ | $2.6\times 10^{2}$ | $6.9\times 10^{4}$ | $2.7\times 10^{2}$ |
+| $10^{5}$ | $2.1\times 10^{-4}$ | $4.4\times 10^{2}$ | $3.5\times 10^{5}$ | $8.1\times 10^{2}$ |
+| $3\times 10^{4}$ | $3.8\times 10^{-4}$ | $7.7\times 10^{2}$ | $2.1\times 10^{6}$ | $2.7\times 10^{3}$ |
+| $10^{4}$ | $6.6\times 10^{-4}$ | $1.2\times 10^{3}$ | $9.8\times 10^{6}$ | $8.1\times 10^{3}$ |
+| $3\times 10^{3}$ | $1.2\times 10^{-3}$ | $1.8\times 10^{3}$ | $4.7\times 10^{7}$ | $2.7\times 10^{4}$ |
+
+CELL 23 markdown
+The figure shows the saturating $\epsilon$ against the resonant mass (redshift on the top axis):
+the linear deposit, the reference $f$ with the band of the measured $f$, and the range of the
+completed 1D sweeps. A bound from spectral distortions would exclude the region above a
+curve. To the left of the vertical line the electrons would heat during the crossing by more
+than the factor tested in notebook 07 (from `compton_table` and the heated run).
+
+CELL 24 code
+zs_fine = np.logspace(np.log10(2e3), np.log10(1.5e6), 50)
+curve = pe.swept_table(zs=zs_fine)
+curve_band = [pe.swept_table(f=f, zs=zs_fine)['eps_f'] for f in F_BAND]
+
+heated = an.load_run(HEATED_RUN)
+heating_tested = heated['K_e'][-1]/heated['K_e'][0] - 1
+z_tested = an.z_of_heating(heating_tested)
+m_tested = pe.swept_table(zs=[z_tested])['m'][0]
+m_per_zp1 = pe.background(0.0)[2]*pe.hbar      # m_A' = m_per_zp1 (1+z)^1.5 [eV]
+c_2d, c_1d = pl.MODEL_COLORS['zak2d'], pl.MODEL_COLORS['zak1d']
+
+fig1, ax1 = plt.subplots(figsize=(3.9, 3.9/1.61803398875*1.25))
+
+# --- 1D-like range, 2D/3D band and reference, linear deposit ---
+ax1.fill_between(curve['m'], curve['eps_1D'][:, 1], curve['eps_1D'][:, 0], color=c_1d,
+                 alpha=0.25, lw=0, zorder=0.3)
+ax1.fill_between(curve['m'], curve_band[1], curve_band[0], color=c_2d, alpha=0.3, lw=0,
+                 zorder=0.4)
+ax1.plot(curve['m'], curve['eps_f'], c=c_2d, lw=pl.LW_MAIN, zorder=0.7)
+ax1.plot(curve['m'], curve['eps_f1'], zorder=0.6, **pl.model_style('linear'))
+ax1.plot(table_ref['m'], table_ref['eps_f'], c=c_2d, marker='o', ls='none', ms=pl.MS, mew=0.6,
+         zorder=0.8)
+ax1.axvline(m_tested, ymax=0.76, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.2)
+
+# --- Legend (proxy artists) and annotations ---
+ax1.plot(np.nan, np.nan, label=r'linear deposit, $f=1$', **pl.model_style('linear'))
+ax1.plot(np.nan, np.nan, c=c_2d, lw=pl.LW_MAIN,
+         label=f'2D/3D, $f={pe.F_2D}$ (band: ${F_BAND[0]}$--${F_BAND[1]}$)')
+ax1.fill_between([np.nan], [np.nan], [np.nan], color=c_1d, alpha=0.25, lw=0,
+                 label=f'1D, completed: $f={pe.F_1D_DONE[0]}$--${pe.F_1D_DONE[1]}$')
+ax1.legend(loc='upper left', handletextpad=0.4)
+ax1.text(m_tested/1.25, 3e-11, 'heating beyond\nthe tested factor', color=pl.C_GUIDE,
+         fontsize=0.8*fs_text, ha='right', va='center')
+
+ax1.set_xscale('log')
+ax1.set_yscale('log')
+ax1.set_xlim(curve['m'].min(), curve['m'].max())
+ax1.set_ylim(5e-13, 1e-9)
+ax1.set_xticks([1e-8, 1e-7, 1e-6, 1e-5])
+ax1.set_yticks([1e-12, 1e-11, 1e-10, 1e-9])
+pl.log_minor_ticks(ax1, 'x')
+ax1.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax1.yaxis.set_minor_formatter(NullFormatter())
+ax1.set_xlabel(pl.TEX['m_A'])
+ax1.set_ylabel(pl.TEX['eps'] + r' saturating the budget')
+
+# --- Redshift on the top axis ---
+ax1.tick_params(axis='x', which='both', top=False)
+axz = ax1.secondary_xaxis('top', functions=(lambda m: (m/m_per_zp1)**(2/3) - 1,
+                                            lambda z: m_per_zp1*(1 + z)**1.5))
+axz.set_xticks([1e4, 1e5, 1e6])
+pl.log_minor_ticks(axz, 'x')
+axz.set_xlabel(pl.TEX['z'], labelpad=4)
+
+pl.savefig('09_prerecomb_bound')
+plt.show()
+plt.close()
+<Figure size 1404x1084.65 with 1 Axes>
+
+CELL 25 code
+eps_ref, eps_1D = table_ref['eps_f'], table_ref['eps_1D']
+
+print(f'Result (computed): with f = {pe.F_2D} the budget is met at epsilon = '
+      f'{eps_ref.min():.1e} (z = {table_ref["z"][np.argmin(eps_ref)]:.0e}) to '
+      f'{eps_ref.max():.1e} (z = {table_ref["z"][np.argmax(eps_ref)]:.0e}), '
+      f'{pe.F_2D**-0.5:.2f} times the linear value; with f_inf = {f_inf:.2f} it is '
+      f'{(pe.F_2D/f_inf)**0.5 - 1:+.0%} higher. The drive there is E_DP = '
+      f'{table_ref["E_DP"].min():.1e} to {table_ref["E_DP"].max():.1e}, with A_col = '
+      f'{table_ref["A_col"].min():.0f}-{table_ref["A_col"].max():.0f} and A_nl = '
+      f'{table_ref["A_nl"].min():.1e}-{table_ref["A_nl"].max():.1e}. The completed 1D sweeps '
+      f'(f = {pe.F_1D_DONE[0]}-{pe.F_1D_DONE[1]}) give epsilon = {eps_1D.min():.1e} to '
+      f'{eps_1D.max():.1e}.')
+print(f'Heating: Delta T_e/T_gamma exceeds the tested {heating_tested:.1f} for z < '
+      f'{z_tested:.1e} (m < {m_tested:.1e} eV).')
+Result (computed): with f = 0.6 the budget is met at epsilon = 1.9e-12 (z = 3e+03) to 1.2e-10 (z = 1e+06), 1.29 times the linear value; with f_inf = 0.56 it is +4% higher. The drive there is E_DP = 2.2e-07 to 7.9e-07, with A_col = 68-240 and A_nl = 2.0e+04-2.9e+04. The completed 1D sweeps (f = 0.65-0.99) give epsilon = 1.5e-12 to 1.2e-10.
+Heating: Delta T_e/T_gamma exceeds the tested 3.6 for z < 4.5e+04 (m < 1.7e-07 eV).
+
+
+CELL 26 markdown
+Assumptions (read off the functions). The plasma is fully ionised with $T_e=T_\gamma$; the drive
+follows from $E_{\rm DP}^2=2\epsilon^2\rho_{\rm DM}/(n_eT_e)$ and the sweep rate from the Hubble
+expansion, $\dot\omega=1.5H/\omega_p$. The deposit is $f\,Q_{\rm lin}$, and the budget is a
+single number, $\Delta\rho/\rho_\gamma$ from the FIRAS limits on $\mu$ and $y$, applied at every
+redshift without a thermalisation Green's function. The turbulent linewidth is the 2D Zakharov
+power law extrapolated below the weakest simulated drive (notebook 08);
+it enters only $A_{\rm nl}$, not the curves at constant $f$. The 1D range is that of the
+completed slow 1D sweeps, held constant in $A$ like the 2D $f$.
+
+Open dependencies. (1) Collisions: $A_{\rm col}\gg 1$ (table above) means that collisional and
+turbulent damping coexist during the crossing; the argument that connects the collisionless runs to this
+plasma has not been made. (2) For masses to the left of the vertical line the crossing heats the
+electrons by more than the factor tested in notebook 07; that $f$ survives there is an
+extrapolation. Further assumptions of the whole chain: the plateau of $f$ in $A$ (notebook 03),
+no fading of the absorber (notebook 06) and the extrapolation in drive across the regime line
+(notebook 08). The curve is therefore an estimate of where a bound would sit, not a bound.
+
+CELL 27 markdown
+## I3. The FIRAS bound with the measured deposit
+
+Two papers set the linear pre-recombination FIRAS bound on dark-photon dark matter from
+resonant conversion: Arias et al. 2012 (arXiv:1201.5902), with a simple distortion budget, and
+McDermott & Witte 2020 (arXiv:1911.05086), with the linear Landau–Zener deposit and
+Green's-function visibility functions for the FIRAS limits on $\mu$ and $y$. Both deposit the
+converted energy as heat in the plasma, as here, and at their bounds the conversion probability
+is small (computed below), so the deposit is linear in $\epsilon^2$. With $Q_{\rm in}=f\,Q_{\rm lin}$
+the same distortion is then reached at $\epsilon=\epsilon_{\rm lin}/\sqrt f$, exactly, whatever
+their distortion treatment. This holds only where the curves are the FIRAS bound,
+$10^{-9}\le m_{A'}\le 5\times10^{-5}$ eV (`M_FIRAS`): at lower masses the files switch to
+post-recombination bounds (energy injection, Lyman-$\alpha$, dark-matter depletion;
+`SOURCES.md`), and at higher masses the conversion probability at the bound keeps growing
+(it is printed at both ends below) before $N_{\rm eff}$ takes over.
+
+**Quoted, not recomputed.** Hook, Huang & Shalaby (arXiv:2510.13956) state that nonlinear
+dynamics invalidate these bounds, weakening $\epsilon$ by "at least a factor of 3000"; their
+replacement pre-recombination bound, from non-resonant heating, is "about 3000 times weaker
+compared to [Arias]" (`QUOTED['hhs_weakening']`).
+
+**Computed here.** The two curves are read from `data/literature` (`LIT_FILES`; `#` comment
+lines, whitespace-delimited, mass in eV against $\epsilon$) and interpolated in log–log. The
+first table checks our $f=1$ pipeline (`swept_table`, a single distortion budget without a
+Green's function) against both at the I2 redshifts, with the Landau–Zener probability
+$P_{\rm LZ}$ at the McDermott & Witte bound.
+
+CELL 28 code
+def load_limit(name):
+    """Limit curve eps(m) from LIT_DIR: columns m [eV], eps; '#' lines are comments."""
+    data = np.loadtxt(f'{LIT_DIR}/{name}', comments='#', ndmin=2)
+    if data.shape[1] != 2:
+        raise ValueError(f'{name}: expected 2 columns (m, eps), got {data.shape[1]}')
+    if not (np.all(np.isfinite(data)) and np.all(data > 0)):
+        raise ValueError(f'{name}: masses and eps must be finite and positive')
+    if np.any(np.diff(data[:, 0]) <= 0):
+        raise ValueError(f'{name}: masses must be strictly increasing')
+    if data[0, 0] > M_FIRAS[0] or data[-1, 0] < M_FIRAS[1]:
+        raise ValueError(f'{name}: covers {data[0, 0]:.1e}-{data[-1, 0]:.1e} eV, not M_FIRAS')
+    return {'m': data[:, 0], 'eps': data[:, 1]}
+
+
+def eps_lit(key, ms):
+    """Published eps at masses ms [eV] in M_FIRAS, log-log interpolation of the curve."""
+    ms = np.atleast_1d(np.asarray(ms, dtype=float))
+    if np.any(ms < M_FIRAS[0]*(1 - 1e-9)) or np.any(ms > M_FIRAS[1]*(1 + 1e-9)):
+        raise ValueError(f'masses {ms} eV outside M_FIRAS = {M_FIRAS} eV')
+    curve = curves[key]
+    return 10**np.interp(np.log10(ms), np.log10(curve['m']), np.log10(curve['eps']))
+
+
+curves = {key: load_limit(name) for key, name in LIT_FILES.items()}
+for key, curve in curves.items():
+    inside = (curve['m'] >= M_FIRAS[0]) & (curve['m'] <= M_FIRAS[1])
+    print(f'{key}: {curve["m"].size} points, {inside.sum()} in M_FIRAS; eps there '
+          f'{curve["eps"][inside].min():.1e} to {curve["eps"][inside].max():.1e}')
+
+# --- Validation: our f = 1 pipeline at the I2 redshifts against both curves ---
+val = {key: eps_lit(key, table_ref['m']) for key in LIT_FILES}
+P_LZ_MW = np.array([pe.deposit(eps, z)[3] for eps, z in zip(val['MW'], table_ref['z'])])
+val_ratio = {key: table_ref['eps_f1']/val[key] for key in LIT_FILES}
+
+rows = []
+for i in range(len(table_ref['z'])):
+    rows.append((pl.tex_cell(table_ref['z'][i], 0), pl.tex_cell(table_ref['m'][i]),
+                 pl.tex_cell(table_ref['eps_f1'][i]), pl.tex_cell(val['MW'][i]),
+                 f'{val_ratio["MW"][i]:.2f}', pl.tex_cell(val['Arias'][i]),
+                 f'{val_ratio["Arias"][i]:.2f}', pl.tex_cell(P_LZ_MW[i])))
+headers = ['$z$', r"$m_{A'}$ [eV]", r'$\epsilon$, ours, $f=1$', r'$\epsilon$, McD & W',
+           'ours / McD & W', r'$\epsilon$, Arias', 'ours / Arias', r'$P_{\rm LZ}$ at McD & W']
+display(pl.md_table(headers, rows))
+MW: 401 points, 94 in M_FIRAS; eps there 1.1e-12 to 2.0e-10
+Arias: 228 points, 40 in M_FIRAS; eps there 5.1e-13 to 2.2e-10
+
+<IPython.core.display.Markdown object>
+| $z$ | $m_{A'}$ [eV] | $\epsilon$, ours, $f=1$ | $\epsilon$, McD & W | ours / McD & W | $\epsilon$, Arias | ours / Arias | $P_{\rm LZ}$ at McD & W |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $9.4\times 10^{-11}$ | $9.9\times 10^{-11}$ | 0.95 | $5.9\times 10^{-11}$ | 1.59 | $1.4\times 10^{-2}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $3.8\times 10^{-11}$ | $3.7\times 10^{-11}$ | 1.03 | $1.9\times 10^{-11}$ | 1.96 | $3.5\times 10^{-3}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $1.7\times 10^{-11}$ | $1.8\times 10^{-11}$ | 0.92 | $8.5\times 10^{-12}$ | 1.98 | $1.5\times 10^{-3}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $6.9\times 10^{-12}$ | $8.5\times 10^{-12}$ | 0.82 | $3.4\times 10^{-12}$ | 2.01 | $5.5\times 10^{-4}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $3.2\times 10^{-12}$ | $3.6\times 10^{-12}$ | 0.90 | $1.5\times 10^{-12}$ | 2.06 | $1.5\times 10^{-4}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.5\times 10^{-12}$ | $1.6\times 10^{-12}$ | 0.90 | $6.8\times 10^{-13}$ | 2.14 | $4.6\times 10^{-5}$ |
+
+CELL 29 markdown
+### $f$ along the mass range
+
+The resonance sits where $m_{A'}=\hbar\omega_p(z)$, with $\omega_p$ from `pe.background` exactly
+as `swept_table` computes `m`; it is inverted on a log grid of $z$ (and checked against
+$\omega_p\propto(1+z)^{3/2}$). The mean heating $D(z)=\Delta T_e/T_\gamma$ and the turbulent
+linewidth $|\zeta(z)|$ at the bound come from `pe.compton_table` at $f=f_\infty$ on the redshifts
+`ZS_C`, interpolated in $\log z$ (the interpolation error at the two ends of `M_FIRAS` is
+printed). Two estimates of $f$:
+
+- **without self-detuning**, $f_{\rm best}(z)=f_\infty\,R(D(z))$, with $f_\infty$ =
+  `an.adiabatic_f_infinity()['f']` (`review/REVIEW.md` #3) and $R$ the quasi-static Compton-balance model of notebook 07 (G4),
+  relative to its own unheated value (the model's line profile keeps the normalisation of
+  the scan, $\pi f_{\infty,\rm scan}/$`WINDOW`, as in `an.quasi_static_deposit`; $R$ is a
+  ratio). It ignores the relativistic shift of the Langmuir
+  frequency, $\frac54(T/m_ec^2)D$ at the mean heating, and is kept only where that shift is
+  below `R_VALID` of the linewidth;
+- **self-consistent, with relativistic self-detuning** (notebook 07, G6): $f=f_\infty R(D,\sigma)$
+  from the shifted model, with $\sigma=\frac54(T/m_ec^2)/|\zeta|$ and $T=T_\gamma$. A smaller $f$
+  moves the bound to a larger $\epsilon$, which widens the line and so changes $D$ and $\sigma$.
+  `an.self_detuned_factor` solves this feedback by root finding on $F=\epsilon/\epsilon_{\rm lin}$:
+  with $s=F/F_0$, $F_0=f_\infty^{-1/2}$ and $2a$ the fitted linewidth exponent, $|\zeta|\propto
+  s^{2a}$, $\sigma\propto s^{-2a}$ and $D\propto s^{2-2a}$, because the unshifted heating that
+  calibrates the model grows with the drive energy $s^2$ over the linewidth (**corrected**,
+  `review/REVIEW_2.md` H1: the earlier $D\propto s^{-2a}$ held the deposit fixed and was low by
+  $s^2$). The shift over the linewidth then grows as $s^{2-4a}$.
+
+**Tested range.** The shifted model meets runs up to $D=$ `an.QS_D_TESTED` and shift/linewidth
+`an.QS_SHIFT_TESTED` (G6 and the heated verification runs, below). Where the solution lies beyond,
+`self_detuned_factor` also returns $F_{\rm lower}$, solved with the inputs clipped to that range:
+the model's $f$ falls with the heating and with the shift, so the clipped model over-predicts the
+deposit and $F_{\rm lower}$ is a lower limit that uses the model only where it was tested. Each
+mass is then *tested* ($F$ quoted), *model only* (heating beyond the tested $D$, shift within the
+tested range: $F$ quoted as a model number, with $F_{\rm lower}$) or *not applicable* (shift
+beyond the tested range: only $\epsilon\ge F_{\rm lower}\,\epsilon_{\rm lin}$ is quoted). Below
+`M_NO_MODEL` hydrogen recombination and helium ionisation by the heated electrons are outside the
+model (`review/REVIEW_2.md` M5) and nothing is quoted.
+
+$R$ without the shift is measured by the resolved Compton-balanced fluid sweeps of notebook 07 up
+to the mean heating printed below; the shifted model is checked against the shifted runs of G6,
+also printed. The model without the shift is repeated here from notebook 07; the shifted one is
+`an.quasi_static_deposit`.
+
+CELL 30 code
+# --- Quasi-static model (notebook 07, G4) on the 2D sweep-like detuning profile ---
+a_T = an.zeta_power_law()['exponent']/2              # |zeta| ~ theta^(-a_T)
+profile = an.detune_profile(2)
+us_qs = profile['sweep']['x']
+gs_qs = np.clip(profile['sweep']['P']*2*an.ZETA_REF_2D/profile['E_DP']**2, 0, None)
+g_mean = np.pi*f_inf_scan/pe.WINDOW          # the profile's own normalisation (scan)
+XS_QS = np.linspace(us_qs[0], us_qs[-1], 7001)        # x = Delta/|zeta0|
+THETAS_QS = np.logspace(0, 8, 8001)                   # trial temperatures theta
+THETAS_QS_A = THETAS_QS**a_T
+
+
+def g_of(u):
+    """Clipped line profile g(u), zero outside the scanned detunings."""
+    return np.interp(u, us_qs, gs_qs, left=0.0, right=0.0)
+
+
+def quasi_static_f(D):
+    """Deposited fraction of the quasi-static model at mean heating D >= 0 (followed branch)."""
+    if not (np.isfinite(D) and D >= 0):
+        raise ValueError(f'mean heating D must be finite and >= 0; got {D}')
+    K = D/g_mean
+    thetas = np.empty_like(XS_QS)
+    theta_prev = 1.0
+    for i, x in enumerate(XS_QS):
+        hs = K*THETAS_QS_A*g_of(x*THETAS_QS_A) - (THETAS_QS - 1)
+        if hs[-1] >= 0:
+            raise RuntimeError(f'D = {D}: no balance below theta = {THETAS_QS[-1]:.0e}')
+        j = np.flatnonzero(np.sign(hs[1:]) != np.sign(hs[:-1]))
+        roots = THETAS_QS[j] - hs[j]*(THETAS_QS[j + 1] - THETAS_QS[j])/(hs[j + 1] - hs[j])
+        h_prev = K*theta_prev**a_T*g_of(x*theta_prev**a_T) - (theta_prev - 1)
+        ahead = roots[roots >= theta_prev] if h_prev > 0 else roots[roots <= theta_prev]
+        if ahead.size == 0:                      # root in the grid cell of theta_prev
+            theta = roots[np.argmin(np.abs(np.log(roots/theta_prev)))]
+        else:
+            theta = ahead.min() if h_prev > 0 else ahead.max()
+        thetas[i] = theta_prev = theta
+    return float(np.trapezoid(thetas**a_T*g_of(XS_QS*thetas**a_T), XS_QS)/np.pi)
+
+
+# --- Heating tested by the resolved Compton-balanced sweeps (notebook 07, G4) ---
+zeta_Zh = an.sweep_linewidth('Zh')[0]                 # unheated |zeta0| of the G4 point
+D_runs, theta_runs = [], []
+for label in an.labels_of_check('G4'):
+    run = an.load_run(label)
+    pars = run['pars']
+    if pars.get('relax_rate', 0.0) <= 0:
+        continue
+    resolved = (abs(run['budget_err'][-1]/run['Q_in'][-1]) <= 1e-2
+                and an.peak_pump(run) <= an.PEAK_SPLIT)
+    if resolved:
+        t_window = pe.WINDOW*zeta_Zh/run['wdot']
+        D_runs.append(run['Q_cool'][-1]/(pars['heat_capacity']*pars['relax_rate'])/t_window)
+        theta_runs.append(run['theta'].max())
+D_tested, theta_tested = max(D_runs), max(theta_runs)
+print(f'{len(D_runs)} resolved Compton-balanced sweeps: mean heating D up to {D_tested:.1f} '
+      f'(peak theta up to {theta_tested:.0f})')
+4 resolved Compton-balanced sweeps: mean heating D up to 7.4 (peak theta up to 34)
+
+
+CELL 31 code
+# --- Resonance redshift of a mass: m_A' = hbar omega_p(z), as in swept_table ---
+zs_map = np.logspace(2, 8, 1201)
+ms_map = pe.background(zs_map)[2]*pe.hbar             # [eV]
+if np.any(np.diff(ms_map) <= 0):
+    raise RuntimeError('m_A\'(z) is not increasing on the inversion grid')
+
+
+def z_res_of_m(ms):
+    """Resonance redshift of masses ms [eV] (log-log inversion of hbar omega_p(z))."""
+    ms = np.asarray(ms, dtype=float)
+    if np.any(ms < ms_map[0]) or np.any(ms > ms_map[-1]):
+        raise ValueError(f'masses outside {ms_map[0]:.1e}-{ms_map[-1]:.1e} eV')
+    return 10**np.interp(np.log10(ms), np.log10(ms_map), np.log10(zs_map))
+
+
+m_per_zp1 = pe.background(0.0)[2]*pe.hbar             # m_A' = m_per_zp1 (1+z)^1.5 [eV]
+ms_I3 = np.logspace(np.log10(M_FIRAS[0]), np.log10(M_FIRAS[1]), 241)
+zs_I3 = z_res_of_m(ms_I3)
+dev_map = np.max(np.abs((1 + zs_I3)/(ms_I3/m_per_zp1)**(2/3) - 1))
+print(f'z_res over M_FIRAS: {zs_I3[0]:.0f} to {zs_I3[-1]:.2e}; largest deviation of 1+z from '
+      f'(m/m0)^(2/3): {dev_map:.0e}')
+
+# --- Landau-Zener probability at the McDermott & Witte bound, at the ends of M_FIRAS ---
+m_edge = np.array(M_FIRAS)
+P_edge = [pe.deposit(eps, z)[3] for eps, z in zip(eps_lit('MW', m_edge), z_res_of_m(m_edge))]
+print(f'P_LZ at the McDermott & Witte bound: {P_edge[0]:.1e} at {m_edge[0]:.0e} eV, '
+      f'{P_edge[1]:.2f} at {m_edge[1]:.0e} eV')
+
+# --- Mean heating D(z) and linewidth zeta(z) at the bound: compton_table at f_inf on ZS_C ---
+table_C = pe.compton_table(f=f_inf, zs=ZS_C)
+order = np.argsort(table_C['z'])
+logz_C = np.log10(table_C['z'][order])
+logD_C, logzeta_C = (np.log10(table_C[key][order]) for key in ('dT_over_T', 'zeta_nl'))
+if zs_I3.min() < 10**logz_C[0] or zs_I3.max() > 10**logz_C[-1]:
+    raise ValueError(f'ZS_C covers z = {10**logz_C[0]:.0f}-{10**logz_C[-1]:.2e}, not the '
+                     f'resonances of M_FIRAS ({zs_I3.min():.0f}-{zs_I3.max():.2e})')
+
+
+def D_of_z(zs):
+    """Mean heating Delta T_e/T_gamma at the bound for f = f_inf, log-log interpolation in z."""
+    return 10**np.interp(np.log10(zs), logz_C, logD_C)
+
+
+def zeta_of_z(zs):
+    """Turbulent linewidth |zeta| [omega_p] at the bound for f = f_inf, log-log in z."""
+    return 10**np.interp(np.log10(zs), logz_C, logzeta_C)
+
+
+# --- R(D) without the shift on a log grid of D, relative to the model's own unheated value ---
+Ds_I3 = D_of_z(zs_I3)
+f0_qs = quasi_static_f(0.0)
+Ds_R = np.logspace(np.log10(Ds_I3.min()) - 0.1, np.log10(Ds_I3.max()) + 0.1, 25)
+Rs = np.array([quasi_static_f(D) for D in Ds_R])/f0_qs
+
+
+def f_best_of_z(zs):
+    """f without the relativistic shift, f_inf R(D(z)), R interpolated in log D."""
+    return f_inf*np.interp(np.log10(D_of_z(zs)), np.log10(Ds_R), Rs)
+
+
+fs_best = f_best_of_z(zs_I3)
+m_model = ms_I3[Ds_I3 > D_tested].max()
+print(f'f_inf = {f_inf:.3f}; model f(0) = {f0_qs:.3f}; R = {Rs.min():.3f} to {Rs.max():.3f} '
+      f'for D = {Ds_R[0]:.1e} to {Ds_R[-1]:.1e}')
+print(f'over M_FIRAS: D = {Ds_I3.min():.1e} to {Ds_I3.max():.1e}, f without the shift = '
+      f'{fs_best.min():.3f} to {fs_best.max():.3f}; D > {D_tested:.1f} (model only) for '
+      f'm < {m_model:.1e} eV')
+
+# --- Interpolation error at the two ends of M_FIRAS ---
+z_ends = z_res_of_m(np.array(M_FIRAS))
+direct = pe.compton_table(f=f_inf, zs=z_ends)
+for i, z in enumerate(z_ends):
+    print(f'  z = {z:.3g}: interpolated/direct - 1 = {D_of_z(z)/direct["dT_over_T"][i] - 1:+.0e} '
+          f'(D), {zeta_of_z(z)/direct["zeta_nl"][i] - 1:+.0e} (zeta)')
+z_res over M_FIRAS: 1425 to 1.94e+06; largest deviation of 1+z from (m/m0)^(2/3): 1e-08
+P_LZ at the McDermott & Witte bound: 2.3e-05 at 1e-09 eV, 0.06 at 5e-05 eV
+
+f_inf = 0.559; model f(0) = 0.601; R = 1.000 to 1.527 for D = 7.4e-04 to 1.1e+04
+over M_FIRAS: D = 9.3e-04 to 9.0e+03, f without the shift = 0.559 to 0.848; D > 7.4 (model only) for m < 1.0e-07 eV
+  z = 1.42e+03: interpolated/direct - 1 = +4e-04 (D), +2e-04 (zeta)
+  z = 1.94e+06: interpolated/direct - 1 = +2e-06 (D), +1e-06 (zeta)
+
+
+CELL 32 markdown
+### Relativistic self-detuning along the mass range
+
+The self-consistent estimate at every mass of the grid above `M_NO_MODEL`, with the status of
+each mass (tested, model only, not applicable), the shift over the linewidth without the feedback
+($R_0$, at $f=f_\infty$) and at the bound, and the check of the model grid `QS_GRID_I3` against
+the default grid of `an.QS_GRID` at the table redshifts. Then the validation of the shifted model
+on the runs of notebook 07 (G6): $f/f_{\rm ref}$ of each `Zrel-*` run against the model's
+$f/f(0)$, with $K$ from the mean heating of `G6_HEATED`, as there.
+
+CELL 33 code
+# --- Self-consistent F with relativistic self-detuning, above M_NO_MODEL ---
+theta0_I3 = pe.background(zs_I3)[1]/pe.me_c2              # T_gamma/(m_e c^2) at z_res
+zetas_I3 = zeta_of_z(zs_I3)
+R0_I3 = 1.25*theta0_I3*Ds_I3/zetas_I3                     # shift/linewidth at f = f_inf
+in_model = ms_I3 >= M_NO_MODEL
+
+
+def self_consistent(D, zeta, theta0, grid=QS_GRID_I3):
+    return an.self_detuned_factor(D, zeta, theta0, window=pe.WINDOW, f_inf=f_inf, grid=grid)
+
+
+def status_of(sc):
+    """'tested' (inputs in the tested range), 'model only' (heating beyond the tested D, shift
+    within the tested range) or 'not applicable' (shift beyond the tested range)."""
+    if sc['in_tested_range']:
+        return 'tested'
+    if np.isfinite(sc['F']) and sc['shift_over_width'] <= an.QS_SHIFT_TESTED:
+        return 'model only'
+    return 'not applicable'
+
+
+sc_I3 = [self_consistent(*args) if ok else None
+         for args, ok in zip(zip(Ds_I3, zetas_I3, theta0_I3), in_model)]
+F_sc = np.array([sc['F'] if sc else np.nan for sc in sc_I3])          # model eps/eps_lin
+F_low = np.array([sc['F_lower'] if sc else np.nan for sc in sc_I3])   # tested-range limit
+R_sc = np.array([sc['shift_over_width'] if sc else np.nan for sc in sc_I3])   # at the bound
+status_I3 = np.array([status_of(sc) if sc else 'outside' for sc in sc_I3])
+tested, model_only, not_appl = (status_I3 == name
+                                for name in ('tested', 'model only', 'not applicable'))
+f_sc = F_sc**-2
+valid_noshift = R0_I3 < R_VALID
+print(f'tested range of the model: D <= {an.QS_D_TESTED}, shift/linewidth <= '
+      f'{an.QS_SHIFT_TESTED:.0f}; model evaluations per mass '
+      f'{min(sc["n_eval"] for sc in sc_I3 if sc)}-{max(sc["n_eval"] for sc in sc_I3 if sc)}')
+for name, mask in (('tested', tested), ('model only', model_only),
+                   ('not applicable', not_appl)):
+    if mask.any():
+        print(f'  {name:15s} m = {ms_I3[mask].min():.1e}-{ms_I3[mask].max():.1e} eV '
+              f'(z = {zs_I3[mask].min():.2e}-{zs_I3[mask].max():.2e}): F = '
+              f'{np.nanmin(F_sc[mask]):.2f}-{np.nanmax(F_sc[mask]):.2f}, lower limit '
+              f'{F_low[mask].min():.2f}-{F_low[mask].max():.2f}, shift/linewidth '
+              f'{np.nanmin(R_sc[mask]):.2g}-{np.nanmax(R_sc[mask]):.2g}')
+print(f'  outside the model (m < {M_NO_MODEL:.0e} eV, REVIEW_2 M5): not evaluated')
+print(f'f without the shift kept (R_0 < {R_VALID}) for m >= {ms_I3[valid_noshift].min():.1e} eV '
+      f'(z >= {zs_I3[valid_noshift].min():.2e}); there it differs from the self-consistent f by '
+      f'at most {np.max(np.abs(f_sc/fs_best - 1)[valid_noshift]):.1%}')
+
+# --- At the table redshifts Z_I3, with a check of the model grid against an.QS_GRID ---
+z_tab = np.array(Z_I3)
+m_tab = pe.background(z_tab)[2]*pe.hbar                   # [eV]
+args_tab = [(D_of_z(z), zeta_of_z(z), pe.background(z)[1]/pe.me_c2) for z in z_tab]
+sc_tab = [self_consistent(*args) if m >= M_NO_MODEL else None
+          for args, m in zip(args_tab, m_tab)]
+fine_tab = [self_consistent(*args, grid=an.QS_GRID) if sc else None
+            for args, sc in zip(args_tab, sc_tab)]
+dev_grid = max(max(abs(sc['F']/fine['F'] - 1), abs(sc['F_lower']/fine['F_lower'] - 1))
+               for sc, fine in zip(sc_tab, fine_tab) if sc)
+print(f'grid check: QS_GRID_I3 against an.QS_GRID, largest change of F and F_lower = '
+      f'{dev_grid:.1e} at the {sum(sc is not None for sc in sc_tab)} table redshifts above '
+      f'M_NO_MODEL')
+
+# --- Validation of the shifted model on the G6 runs (notebook 07) ---
+run_C10 = an.load_run(G6_HEATED)
+t_window_C10 = pe.WINDOW*zeta_Zh/run_C10['wdot']
+D_C10 = run_C10['Q_cool'][-1]/(run_C10['pars']['heat_capacity']
+                              *run_C10['pars']['relax_rate'])/t_window_C10
+f_ref_G6 = np.mean([an.deposit_fraction(label) for label in G6_REF])
+f0_G6 = an.quasi_static_deposit(0.0, window=pe.WINDOW)['f']
+val_G6 = {}
+for label in an.labels_of_check('G6'):
+    run = an.load_run(label)
+    sigma = run['pars']['rel_shift']/zeta_Zh
+    model = an.quasi_static_deposit(D_C10, sigma, window=pe.WINDOW)['f']/f0_G6
+    val_G6[label] = {'D': D_C10, 'R': sigma*D_C10, 'run': an.deposit_fraction(run)/f_ref_G6,
+                     'model': model}
+R_G6 = np.array([v['R'] for v in val_G6.values()])
+print('G6: shift/linewidth R = ' + ', '.join(f'{v["R"]:.2g}' for v in val_G6.values())
+      + f' at D = {D_C10:.2f}; f/f_ref, runs '
+      + ', '.join(f'{v["run"]:.3f}' for v in val_G6.values())
+      + '; model ' + ', '.join(f'{v["model"]:.3f}' for v in val_G6.values())
+      + '; model/run ' + ', '.join(f'{v["model"]/v["run"]:.2f}' for v in val_G6.values()))
+tested range of the model: D <= 7.3, shift/linewidth <= 50; model evaluations per mass 7-30
+  tested          m = 2.4e-07-5.0e-05 eV (z = 5.58e+04-1.94e+06): F = 1.33-3.30, lower limit 1.33-3.30, shift/linewidth 0.042-8.7
+  model only      m = 5.5e-08-2.3e-07 eV (z = 2.07e+04-5.41e+04): F = 3.37-6.54, lower limit 3.37-4.99, shift/linewidth 9.1-50
+  not applicable  m = 1.0e-08-5.3e-08 eV (z = 6.80e+03-2.01e+04): F = 6.74-21.00, lower limit 5.05-5.19, shift/linewidth 53-4.6e+02
+  outside the model (m < 1e-08 eV, REVIEW_2 M5): not evaluated
+f without the shift kept (R_0 < 0.5) for m >= 3.3e-06 eV (z >= 3.19e+05); there it differs from the self-consistent f by at most 0.0%
+
+grid check: QS_GRID_I3 against an.QS_GRID, largest change of F and F_lower = 2.5e-02 at the 5 table redshifts above M_NO_MODEL
+
+G6: shift/linewidth R = 1.9, 9.7, 48 at D = 7.18; f/f_ref, runs 0.413, 0.146, 0.054; model 0.408, 0.153, 0.067; model/run 0.99, 1.05, 1.26
+
+
+CELL 34 markdown
+### Test against the heated verification runs
+
+**Added** (`review/REVIEW_2.md` H1, M4; runs of 2026-12-26 in `review/round2/lead/gpu`). Three
+heated 2D sweeps at the settings of `Zrel-*` (`E_DP = 3e-4`, $\dot\omega=10^{-8}$, Compton
+relaxation), each with a relativistic shift, and an unshifted twin (`HEAT_TWIN`) that measures the
+mean heating $D$: at the corrected $z=10^5$ solution (`heat-z1e5`), at the $z=10^5$ point of the
+earlier code (`heat-coded`), and at the shift/linewidth of the corrected $z=3\times10^4$ solution
+with the heating of `Zheat-C10` (`heat-R25`). $D$ of a run with heat capacity $C$ follows from the
+twin, since $DC/f$ (heat over deposit) is the same for every $C$: $D=(DC/f)_{\rm twin}\,f_{\rm
+heated}(C)/C$, with $f_{\rm heated}=f_{\rm twin}R(D,0)/R(D_{\rm twin},0)$ from the model, solved by
+iteration. Where `Zheat-C10` has the same $C$ its measured $D$ is used instead (the
+twin-based value in brackets). The run
+at the corrected point gives the weakening $(f_\infty f/f_{\rm ref})^{-1/2}$ at $z=10^5$
+directly.
+
+CELL 35 code
+# --- Heated verification runs (REVIEW_2 H1, M4): the shifted model at three (D, sigma) ---
+def load_heat(name):
+    """Arrays of one heated verification run (run_gpu_case.py output)."""
+    with np.load(f'{HEAT_DIR}/{name}.npz') as data:
+        return {key: data[key] for key in data.files}
+
+
+heat = {name: load_heat(name) for name in (HEAT_TWIN,) + HEAT_SHIFTED}
+twin = heat[HEAT_TWIN]
+C_twin = float(twin['par_heat_capacity'])
+t_window_heat = pe.WINDOW*zeta_Zh/float(twin['par_wdot'])           # [1/omega_p]
+D_twin = float(twin['Q_cool'][-1])/(C_twin*float(twin['par_relax_rate'])*t_window_heat)
+f_twin = float(twin['Q_in'][-1])/float(twin['par_Q_lin'])
+heat_per_f = D_twin*C_twin/f_twin                     # D C/f, the same for every C
+R_twin = an.quasi_static_deposit(D_twin, 0.0, window=pe.WINDOW)['f']/f0_G6
+print(f'{HEAT_TWIN}: f/f_ref = {f_twin/f_ref_G6:.3f}, measured D = {D_twin:.3f}; model '
+      f'f/f(0) = {R_twin:.3f}')
+
+val_heat = {}
+for name in HEAT_SHIFTED:
+    run = heat[name]
+    C = float(run['par_heat_capacity'])
+    same_C10 = bool(np.isclose(C, run_C10['pars']['heat_capacity']))
+    D = D_twin
+    for _ in range(30):                               # D = heat_per_f f_heated(D)/C
+        R_D = an.quasi_static_deposit(D, 0.0, window=pe.WINDOW)['f']/f0_G6
+        D_new = heat_per_f*f_twin*R_D/R_twin/C
+        if abs(D_new/D - 1) < 1e-4:
+            break
+        D = D_new
+    else:
+        raise RuntimeError(f'{name}: the mean heating did not converge')
+    D_model = D_new
+    D = D_C10 if same_C10 else D_model                # measured by Zheat-C10 where it applies
+    sigma = float(run['par_rel_shift'])/zeta_Zh
+    f_run = float(run['Q_in'][-1])/float(run['par_Q_lin'])/f_ref_G6
+    model = an.quasi_static_deposit(D, sigma, window=pe.WINDOW)['f']/f0_G6
+    val_heat[name] = {'D': D, 'R': sigma*D, 'run': f_run, 'model': model,
+                      'D_model': D_model if same_C10 else np.nan}
+
+rows = [(f'`{name}`', f'{v["D"]:.3f}' + (f' ({v["D_model"]:.2f})' if np.isfinite(v['D_model'])
+                                          else ''),
+         f'{v["R"]:.2f}', f'{v["run"]:.3f}', f'{v["model"]:.3f}', f'{v["model"]/v["run"]:.2f}')
+        for name, v in val_heat.items()]
+display(pl.md_table(['run', '$D$ (from the twin)', 'shift / linewidth', r'$f/f_{\rm ref}$, run',
+                     r'model $f/f(0)$', 'model / run'], rows))
+
+# --- The weakening at z = 1e5: the run at the corrected point against the solve ---
+sc_1e5 = self_consistent(D_of_z(1e5), zeta_of_z(1e5), pe.background(1e5)[1]/pe.me_c2)
+F_run_1e5 = (f_inf*val_heat['heat-z1e5']['run'])**-0.5
+print(f'z = 1e5: the solve needs D = {sc_1e5["D"]:.2f}, shift/linewidth '
+      f'{sc_1e5["shift_over_width"]:.2f}, f/f(0) = {(f_inf*sc_1e5["F"]**2)**-1:.3f}; heat-z1e5 '
+      f'at D = {val_heat["heat-z1e5"]["D"]:.2f}, {val_heat["heat-z1e5"]["R"]:.2f} deposits '
+      f'{val_heat["heat-z1e5"]["run"]:.3f}: weakening {F_run_1e5:.2f} (run) against '
+      f'{sc_1e5["F"]:.2f} (solve)')
+
+# --- Tested range of the model: G6 and the heated runs together ---
+D_val = np.array([v['D'] for v in (*val_G6.values(), *val_heat.values())])
+R_val = np.array([v['R'] for v in (*val_G6.values(), *val_heat.values())])
+ratio_val = np.array([v['model']/v['run'] for v in (*val_G6.values(), *val_heat.values())])
+print(f'shifted model tested at {D_val.size} points: D = {D_val.min():.2f}-{D_val.max():.2f}, '
+      f'shift/linewidth {R_val.min():.2g}-{R_val.max():.0f}; model/run {ratio_val.min():.2f}-'
+      f'{ratio_val.max():.2f}, above 1 at {np.sum(ratio_val > 1)} of {ratio_val.size}')
+if an.QS_D_TESTED > 1.05*D_val.max() or an.QS_SHIFT_TESTED > 1.05*R_val.max():
+    raise ValueError(f'an.QS_D_TESTED = {an.QS_D_TESTED} or an.QS_SHIFT_TESTED = '
+                     f'{an.QS_SHIFT_TESTED} exceeds the tested range by more than 5%')
+heat-twin: f/f_ref = 1.198, measured D = 1.124; model f/f(0) = 1.173
+
+<IPython.core.display.Markdown object>
+| run | $D$ (from the twin) | shift / linewidth | $f/f_{\rm ref}$, run | model $f/f(0)$ | model / run |
+|:---|---:|---:|---:|---:|---:|
+| `heat-z1e5` | 1.124 | 3.13 | 0.348 | 0.374 | 1.08 |
+| `heat-coded` | 0.514 | 1.70 | 0.546 | 0.612 | 1.12 |
+| `heat-R25` | 7.175 (7.63) | 24.61 | 0.084 | 0.095 | 1.13 |
+z = 1e5: the solve needs D = 1.11, shift/linewidth 3.07, f/f(0) = 0.380; heat-z1e5 at D = 1.12, 3.13 deposits 0.348: weakening 2.27 (run) against 2.17 (solve)
+shifted model tested at 6 points: D = 0.51-7.18, shift/linewidth 1.7-48; model/run 0.99-1.26, above 1 at 5 of 6
+
+
+CELL 36 markdown
+### Rescaled bounds
+
+$\epsilon=F\,\epsilon_{\rm lin}$ for both curves at the redshifts `Z_I3`, with $F$ quoted
+according to the status of the mass (a lower limit where the model is not applicable, nothing
+below `M_NO_MODEL`), beside the estimate without the shift (only where it is valid,
+$R_0<$ `R_VALID`) and the factor quoted by HHS (whose own curve is Arias times that factor).
+
+CELL 37 code
+eps_MW_I3, eps_Ar_I3 = eps_lit('MW', ms_I3), eps_lit('Arias', ms_I3)
+
+
+def quoted_factor(sc, status):
+    """(text, factor, is_lower): what is quoted for eps/eps_lin at one table point."""
+    if status == 'tested':
+        return f'**{sc["F"]:.2f}**', sc['F'], False
+    if status == 'model only':
+        return f'**{sc["F"]:.2f}** (model only; $\\ge${sc["F_lower"]:.2f})', sc['F'], False
+    if status == 'not applicable':
+        return f'$\\ge$**{sc["F_lower"]:.2f}**', sc['F_lower'], True
+    return '–', np.nan, False
+
+
+rows, quoted_tab = [], []
+for k, z in enumerate(z_tab):
+    D, zeta, theta0 = args_tab[k]
+    sc, R0 = sc_tab[k], 1.25*theta0*D/zeta
+    status = status_of(sc) if sc else 'outside (M5)'
+    text, factor, is_lower = quoted_factor(sc, status)
+    quoted_tab.append((status, factor, is_lower))
+    row = [pl.tex_cell(m_tab[k]), pl.tex_cell(z, 0), pl.tex_cell(D), f'{R0:.2g}',
+           f'{f_best_of_z(z):.3f}' if R0 < R_VALID else '–']
+    if sc:
+        row += [f'{sc["F"]:.3g}', pl.tex_cell(sc['D']), f'{sc["shift_over_width"]:.3g}']
+    else:
+        row += ['–', '–', '–']
+    row += [status, text]
+    for key in LIT_FILES:
+        lin = eps_lit(key, m_tab[k])[0]
+        row += [pl.tex_cell(lin), ('$\\ge$' if is_lower else '') + pl.tex_cell(lin*factor)
+                if np.isfinite(factor) else '–']
+    row.append(pl.tex_cell(eps_lit('Arias', m_tab[k])[0]*QUOTED['hhs_weakening']))
+    rows.append(row)
+headers = [r"$m_{A'}$ [eV]", r'$z_{\rm res}$', '$D_0$', '$R_0$', '$f$, no shift',
+           '$F$, model', '$D$ at $F$', 'shift / linewidth at $F$', 'status',
+           r'quoted $\epsilon/\epsilon_{\rm lin}$', 'McD & W', r'McD & W $\times F$', 'Arias',
+           r'Arias $\times F$', f'Arias $\\times{QUOTED["hhs_weakening"]}$ (HHS)']
+display(pl.md_table(headers, rows))
+
+F_quote = np.where(tested | model_only, F_sc, np.nan)
+print(f'weakening of the bound on eps, eps/eps_lin: {np.nanmin(F_sc[tested]):.2f}-'
+      f'{np.nanmax(F_sc[tested]):.2f} where the model is tested (m >= '
+      f'{ms_I3[tested].min():.1e} eV), {np.nanmin(F_sc[model_only]):.2f}-'
+      f'{np.nanmax(F_sc[model_only]):.2f} where only the heating is extrapolated (model only, m = '
+      f'{ms_I3[model_only].min():.1e}-{ms_I3[model_only].max():.1e} eV), >= '
+      f'{F_low[not_appl].min():.2f}-{F_low[not_appl].max():.2f} where the model does not apply '
+      f'(m = {M_NO_MODEL:.0e}-{ms_I3[not_appl].max():.1e} eV; the model alone gives '
+      f'{np.nanmin(F_sc[not_appl]):.1f}-{np.nanmax(F_sc[not_appl]):.0f}); HHS quote >= '
+      f'{QUOTED["hhs_weakening"]}, {QUOTED["hhs_weakening"]/np.nanmax(F_quote):.0f}-'
+      f'{QUOTED["hhs_weakening"]/np.nanmin(F_quote):.0f} times the quoted weakening')
+<IPython.core.display.Markdown object>
+| $m_{A'}$ [eV] | $z_{\rm res}$ | $D_0$ | $R_0$ | $f$, no shift | $F$, model | $D$ at $F$ | shift / linewidth at $F$ | status | quoted $\epsilon/\epsilon_{\rm lin}$ | McD & W | McD & W $\times F$ | Arias | Arias $\times F$ | Arias $\times3000$ (HHS) |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $1.9\times 10^{-5}$ | $10^{6}$ | $3.9\times 10^{-3}$ | 0.1 | 0.560 | 1.34 | $3.9\times 10^{-3}$ | 0.103 | tested | **1.34** | $9.9\times 10^{-11}$ | $1.3\times 10^{-10}$ | $5.9\times 10^{-11}$ | $7.9\times 10^{-11}$ | $1.8\times 10^{-7}$ |
+| $3.1\times 10^{-6}$ | $3\times 10^{5}$ | $5.4\times 10^{-2}$ | 0.52 | – | 1.33 | $5.4\times 10^{-2}$ | 0.523 | tested | **1.33** | $3.7\times 10^{-11}$ | $4.9\times 10^{-11}$ | $1.9\times 10^{-11}$ | $2.6\times 10^{-11}$ | $5.8\times 10^{-8}$ |
+| $5.9\times 10^{-7}$ | $10^{5}$ | $5.9\times 10^{-1}$ | 2.3 | – | 2.17 | $1.1\times 10^{0}$ | 3.07 | tested | **2.17** | $1.8\times 10^{-11}$ | $3.9\times 10^{-11}$ | $8.5\times 10^{-12}$ | $1.8\times 10^{-11}$ | $2.5\times 10^{-8}$ |
+| $9.7\times 10^{-8}$ | $3\times 10^{4}$ | $8.3\times 10^{0}$ | 12 | – | 4.75 | $4.3\times 10^{1}$ | 24.9 | model only | **4.75** (model only; $\ge$4.29) | $8.5\times 10^{-12}$ | $4.0\times 10^{-11}$ | $3.4\times 10^{-12}$ | $1.6\times 10^{-11}$ | $1.0\times 10^{-8}$ |
+| $1.9\times 10^{-8}$ | $10^{4}$ | $9.6\times 10^{1}$ | 54 | – | 14.2 | $2.0\times 10^{3}$ | 213 | not applicable | $\ge$**5.19** | $3.6\times 10^{-12}$ | $\ge$$1.8\times 10^{-11}$ | $1.5\times 10^{-12}$ | $\ge$$8.0\times 10^{-12}$ | $4.6\times 10^{-9}$ |
+| $3.1\times 10^{-9}$ | $3\times 10^{3}$ | $1.5\times 10^{3}$ | 2.9e+02 | – | – | – | – | outside (M5) | – | $1.6\times 10^{-12}$ | – | $6.8\times 10^{-13}$ | – | $2.0\times 10^{-9}$ |
+weakening of the bound on eps, eps/eps_lin: 1.33-3.30 where the model is tested (m >= 2.4e-07 eV), 3.37-6.54 where only the heating is extrapolated (model only, m = 5.5e-08-2.3e-07 eV), >= 5.05-5.19 where the model does not apply (m = 1e-08-5.3e-08 eV; the model alone gives 6.7-21); HHS quote >= 3000, 458-2257 times the quoted weakening
+
+
+CELL 38 markdown
+The figure shows (upper panel) the published linear bounds (black: McDermott & Witte solid,
+Arias dotted), McDermott & Witte rescaled by $F$ (red: solid where the model is tested, dashed
+where only its heating is extrapolated, dotted for the lower limit $F_{\rm lower}$ where the model
+does not apply, hatched), Arias times the factor quoted by HHS (grey dash-dotted) and our $f=1$
+pipeline at the I2 redshifts (open circles); (lower panel) $F=\epsilon/\epsilon_{\rm lin}$ in the
+same styles, the shift over the linewidth at the model's $F$ (black dash-dotted), the range of
+shift/linewidth tested by the G6 and heated verification runs (blue band) and the weakening
+implied by the heated run at the corrected $z=10^5$ point (open diamond). Grey: outside the FIRAS
+range (right) or outside the model, below `M_NO_MODEL` (left); there the curves are not
+rescaled. The excluded region lies above each curve.
+
+CELL 39 code
+fs_text = mpl.rcParams['legend.fontsize']
+c_2d = pl.MODEL_COLORS['zak2d']
+M_PLOT = (3e-10, 2e-4)                                 # [eV]
+m_all = {key: (curve['m'] >= M_PLOT[0]) & (curve['m'] <= M_PLOT[1])
+         for key, curve in curves.items()}
+m_na = np.sqrt(ms_I3[not_appl].max()*ms_I3[model_only].min())   # model applies above [eV]
+
+
+def joined(mask):
+    """mask widened by one point on each side, so that adjacent segments meet."""
+    out = mask.copy()
+    out[1:] |= mask[:-1]
+    out[:-1] |= mask[1:]
+    return out
+
+
+segments = ((joined(tested) & (tested | model_only), F_sc, '-'), (model_only, F_sc, '--'),
+            (not_appl, F_low, ':'))                   # tested, model only, lower limit
+
+fig1 = plt.figure(figsize=(3.9, 3.9/1.61803398875*2.0))
+gs1 = GridSpec(20, 1, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:12, 0])          # bounds
+ax2 = fig1.add_subplot(gs1[12:, 0])          # weakening factor and shift/linewidth
+
+# --- Outside the FIRAS range or the model (grey), model not applicable (hatched) ---
+for ax in (ax1, ax2):
+    ax.axvspan(M_PLOT[0], M_NO_MODEL, color='silver', alpha=0.35, lw=0, zorder=0.1)
+    ax.axvspan(M_FIRAS[1], M_PLOT[1], color='silver', alpha=0.35, lw=0, zorder=0.1)
+    ax.axvspan(M_NO_MODEL, m_na, facecolor='none', edgecolor='silver', hatch='////', lw=0,
+               zorder=0.1)
+
+# --- Published linear bounds, HHS-implied curve, rescaled bounds ---
+ax1.plot(curves['MW']['m'][m_all['MW']], curves['MW']['eps'][m_all['MW']], c='k', ls='-',
+         lw=pl.LW_THIN, zorder=0.6)
+ax1.plot(curves['Arias']['m'][m_all['Arias']], curves['Arias']['eps'][m_all['Arias']], c='k',
+         ls=':', lw=pl.LW_THIN, zorder=0.6)
+ax1.plot(ms_I3, eps_Ar_I3*QUOTED['hhs_weakening'], c=pl.C_GUIDE, ls='-.', lw=pl.LW_MAIN,
+         zorder=0.5)
+for mask, Fs, ls in segments:
+    ax1.plot(ms_I3[mask], (eps_MW_I3*Fs)[mask], c=c_2d, ls=ls, lw=pl.LW_MAIN, zorder=0.7)
+ax1.plot(table_ref['m'], table_ref['eps_f1'], c='k', marker='o', mfc='w', ls='none', ms=pl.MS,
+         mew=0.6, zorder=0.8)
+
+ax1.plot(np.nan, np.nan, c='k', ls='-', lw=pl.LW_THIN, label=r'McDermott \& Witte (linear)')
+ax1.plot(np.nan, np.nan, c='k', ls=':', lw=pl.LW_THIN, label=r'Arias et al. (linear)')
+ax1.plot(np.nan, np.nan, c=c_2d, lw=pl.LW_MAIN, label=r'McD \& W $\times F$, tested')
+ax1.plot(np.nan, np.nan, c=c_2d, ls='--', lw=pl.LW_MAIN, label=r'the same, model only')
+ax1.plot(np.nan, np.nan, c=c_2d, ls=':', lw=pl.LW_MAIN, label=r'lower limit')
+ax1.plot(np.nan, np.nan, c=pl.C_GUIDE, ls='-.', lw=pl.LW_MAIN,
+         label=r'Arias $\times\,' + f'{QUOTED["hhs_weakening"]}' + r'$ (HHS, quoted)')
+ax1.plot(np.nan, np.nan, c='k', marker='o', mfc='w', ls='none', ms=pl.MS, mew=0.6,
+         label=r'this pipeline, $f=1$')
+ax1.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+ax1.set_xscale('log')
+ax1.set_yscale('log')
+ax1.set_xlim(*M_PLOT)
+ax1.set_ylim(2e-13, 1e-4)
+ax1.set_xticks([1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4])
+ax1.set_xticklabels([])
+ax1.set_yticks([1e-12, 1e-10, 1e-8, 1e-6, 1e-4])
+pl.log_minor_ticks(ax1, 'x')
+ax1.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax1.yaxis.set_minor_formatter(NullFormatter())
+ax1.set_ylabel(pl.TEX['eps'])
+
+# --- Resonance redshift on the top axis ---
+ax1.tick_params(axis='x', which='both', top=False)
+axz = ax1.secondary_xaxis('top', functions=(lambda m: (m/m_per_zp1)**(2/3) - 1,
+                                            lambda z: m_per_zp1*(1 + z)**1.5))
+axz.set_xticks([1e3, 1e4, 1e5, 1e6])
+pl.log_minor_ticks(axz, 'x')
+axz.set_xlabel(r'$z_{\rm res}$', labelpad=4)
+
+# --- Weakening factor, shift/linewidth at the bound, tested range, heated run ---
+ax2.axhspan(R_val.min(), R_val.max(), color=pl.color_shades('tab:blue', 3)[2], alpha=0.5, lw=0,
+            zorder=0.2)
+ax2.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+for mask, Fs, ls in segments:
+    ax2.plot(ms_I3[mask], Fs[mask], c=c_2d, ls=ls, lw=pl.LW_MAIN, zorder=0.8)
+ax2.plot(ms_I3[in_model], R_sc[in_model], c='k', ls='-.', lw=pl.LW_THIN, zorder=0.7)
+ax2.plot(pe.background(1e5)[2]*pe.hbar, F_run_1e5, c='k', marker='D', mfc='w', ls='none',
+         ms=pl.MS, mew=0.6, zorder=0.9)
+ax2.text(1.2e-6, np.sqrt(R_val.min()*R_val.max()), r'shift/linewidth tested', color='tab:blue',
+         fontsize=0.8*fs_text, va='center')
+ax2.text(np.sqrt(M_NO_MODEL*m_na), 0.06, 'not\napplicable', fontsize=0.8*fs_text,
+         ha='center', va='center', color='dimgray', zorder=1,
+         bbox=dict(facecolor='white', edgecolor='none', pad=0.5))
+ax2.text(np.sqrt(M_PLOT[0]*M_NO_MODEL), 0.06, 'outside\nthe model', fontsize=0.8*fs_text,
+         ha='center', va='center', color='dimgray', zorder=1)
+
+ax2.plot(np.nan, np.nan, c=c_2d, lw=pl.LW_MAIN, label=r'$F=\epsilon/\epsilon_{\rm lin}$')
+ax2.plot(np.nan, np.nan, c='k', ls='-.', lw=pl.LW_THIN, label=r'shift / linewidth at $F$')
+ax2.plot(np.nan, np.nan, c='k', marker='D', mfc='w', ls='none', ms=pl.MS, mew=0.6,
+         label=r'heated run, $z=10^5$')
+ax2.legend(loc='upper right', handletextpad=0.4, handlelength=2.5)
+ax2.set_xscale('log')
+ax2.set_yscale('log')
+ax2.set_xlim(*M_PLOT)
+ax2.set_ylim(2e-2, 2e3)
+ax2.set_xticks([1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4])
+ax2.set_yticks([1e-1, 1, 10, 100, 1000])
+pl.log_minor_ticks(ax2, 'x')
+ax2.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax2.yaxis.set_minor_formatter(NullFormatter())
+ax2.set_xlabel(pl.TEX['m_A'])
+ax2.set_ylabel(r'$F$; shift/linewidth')
+
+pl.savefig('09_firas_bound')
+plt.show()
+plt.close()
+<Figure size 1404x1735.44 with 2 Axes>
+
+CELL 40 code
+i_lo, i_hi = np.nanargmin(np.where(tested, F_sc, np.nan)), np.nanargmax(np.where(tested, F_sc,
+                                                                                 np.nan))
+print(f'Result (computed): our f = 1 pipeline gives {val_ratio["MW"].min():.2f}-'
+      f'{val_ratio["MW"].max():.2f} of the McDermott & Witte epsilon and '
+      f'{val_ratio["Arias"].min():.2f}-{val_ratio["Arias"].max():.2f} of the Arias epsilon at the '
+      f'I2 redshifts. With the measured deposit and the relativistic self-detuning solved '
+      f'self-consistently, the linear FIRAS bound on epsilon weakens by {F_sc[i_lo]:.2f} '
+      f'(m = {ms_I3[i_lo]:.0e} eV) to {F_sc[i_hi]:.2f} (m = {ms_I3[i_hi]:.0e} eV) where the model '
+      f'is tested; the heated run at the corrected z = 1e5 point gives {F_run_1e5:.2f}. Below '
+      f'm = {ms_I3[tested].min():.1e} eV the heating exceeds the tested D = {an.QS_D_TESTED} and '
+      f'F = {np.nanmin(F_sc[model_only]):.1f}-{np.nanmax(F_sc[model_only]):.1f} is a model number '
+      f'(lower limit {F_low[model_only].min():.1f}); below m = {m_na:.1e} eV the shift exceeds '
+      f'{an.QS_SHIFT_TESTED:.0f} linewidths and only F >= {F_low[not_appl].min():.1f}-'
+      f'{F_low[not_appl].max():.1f} follows (the model alone: {np.nanmin(F_sc[not_appl]):.0f}-'
+      f'{np.nanmax(F_sc[not_appl]):.0f}); below {M_NO_MODEL:.0e} eV nothing is quoted. HHS\'s '
+      f'>= {QUOTED["hhs_weakening"]} (quoted) is {QUOTED["hhs_weakening"]/np.nanmax(F_quote):.0f}-'
+      f'{QUOTED["hhs_weakening"]/F_sc[i_lo]:.0f} times the quoted weakening.')
+print('The shifted model over the runs: ' + ', '.join(
+    f'{v["model"]/v["run"]:.2f} (D = {v["D"]:.2g}, R = {v["R"]:.2g})'
+    for v in (*val_G6.values(), *val_heat.values())))
+Result (computed): our f = 1 pipeline gives 0.82-1.03 of the McDermott & Witte epsilon and 1.59-2.14 of the Arias epsilon at the I2 redshifts. With the measured deposit and the relativistic self-detuning solved self-consistently, the linear FIRAS bound on epsilon weakens by 1.33 (m = 3e-06 eV) to 3.30 (m = 2e-07 eV) where the model is tested; the heated run at the corrected z = 1e5 point gives 2.27. Below m = 2.4e-07 eV the heating exceeds the tested D = 7.3 and F = 3.4-6.5 is a model number (lower limit 3.4); below m = 5.4e-08 eV the shift exceeds 50 linewidths and only F >= 5.1-5.2 follows (the model alone: 7-21); below 1e-08 eV nothing is quoted. HHS's >= 3000 (quoted) is 458-2257 times the quoted weakening.
+The shifted model over the runs: 0.99 (D = 7.2, R = 1.9), 1.05 (D = 7.2, R = 9.7), 1.26 (D = 7.2, R = 48), 1.08 (D = 1.1, R = 3.1), 1.12 (D = 0.51, R = 1.7), 1.13 (D = 7.2, R = 25)
+
+
+CELL 41 markdown
+Open items. (1) The bound is a rescaling of the published curves: their distortion treatment
+(Green's functions for McDermott & Witte, a single budget for Arias) and their cosmology are
+inherited, not rerun; the rescaling is exact only while $P_{\rm LZ}\ll 1$ at the bound. (2) The
+self-consistent $F$ rests on the quasi-static model with the shift. Against the runs printed above
+the model mostly deposits more, so $F$ is if anything low; it is tested only up to the
+heating `an.QS_D_TESTED`, which the solutions at the lower masses exceed, and it keeps only the
+$k=0$ relativistic shift (not the relativistic corrections to the dispersion and
+damping at $k\neq0$). Where the shift is small the estimate without it applies, and there the two
+agree. (3) Below `M_NO_MODEL` the plasma is not the fully ionised hydrogen plasma of the model
+(recombination, helium ionisation by the heated electrons; `review/REVIEW_2.md` M5). (4)
+Collisions and the Compton drag enter as in notebook 07 (G1, G5) and the I2 assumptions above
+(plateau of $f$ in $A$, no fading, extrapolation in drive) apply unchanged. Within these, the weakening is the factor printed
+above, quoted only where the model applies, and far below the factor quoted by HHS.
+
+CELL 42 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, sections 3.1, 5.1 and 5.2).
+`NOTE` holds the note's numbers and is used only here. A row "matches" when every component
+agrees within the rounding of the note; "quoted" marks numbers that this notebook does not
+compute. The note has no values for I3; its rows are marked "corrected" where
+`review/REVIEW_2.md` changed them (H1: heating input of the self-detuning solve; H4: Lyman-$\alpha$
+with accumulated heat; H2: the completed 1D sweeps). HHS's factor is quoted.
+
+CELL 43 code
+# The note's values; the I2 lists run over z = 1e6, 1e5, 1e4, 3e3.
+NOTE = {
+    'I1 ratio family': (5.8, 13.3, 19.5, 36.2),       # Z2d-w1e-7 ... w1e-9
+    'I1 ratio other': (13.0, 21.6, 10.8),             # Zw3e-5-A6, Zw3e-5-A11, Zw1e-5-A6
+    'I1 ratio twins': (14, 12),                       # Zp, P1 ("14x Zakharov, 12x PIC")
+    'I1 kappa': 2.0,                                  # "~2 A f"
+    'I1 slope': -0.9,
+    'I1 shift': 1.3,                                  # f^-1/2
+    'I2 z': (1e6, 1e5, 1e4, 3e3),
+    'I2 eps_f1': (7.6e-11, 1.4e-11, 2.6e-12, 1.2e-12),
+    'I2 eps_f': (9.8e-11, 1.8e-11, 3.3e-12, 1.5e-12),
+    'I2 E_DP': (6.4e-7, 3.6e-7, 2.2e-7, 1.8e-7),
+    'I2 A_col': (84, 148, 246, 296),
+    'I2 A_nl': (2.2e4, 2.6e4, 3.0e4, 3.1e4),
+    'I2 eps_1D': (3e-10, 3.5e-7),
+    'I2 budget': 1.8e5,                               # [eps_th]
+}
+
+i_note = [list(table_ref['z']).index(z) for z in NOTE['I2 z']]
+WHY_H0 = ('H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, '
+          'E_DP ~ H^1/2, A_col ~ H^-1/2')
+WHY_H2 = ('REVIEW_2 H2: the 1D-like f(A) came from windows cut short; the completed slow '
+          f'1D sweeps deposit f = {pe.F_1D_DONE[0]}-{pe.F_1D_DONE[1]}')
+rows = [
+    pl.summary_row('I1', r'$Q_{\rm in}/Q_{\rm Li}$, `Z2d-w*` at four rates',
+                   [sweep['Q_in_over_Q_Li'] for sweep in family], NOTE['I1 ratio family'],
+                   '{:.1f}', 0.05),
+    pl.summary_row('I1', r'$Q_{\rm in}/Q_{\rm Li}$: `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6`',
+                   [sweeps[label]['Q_in_over_Q_Li']
+                 for label in ('Zw3e-5-A6', 'Zw3e-5-A11', 'Zw1e-5-A6')],
+                   NOTE['I1 ratio other'], '{:.1f}', 0.05),
+    pl.summary_row('I1', r'$Q_{\rm in}/Q_{\rm Li}$: `Zp`, `P1`',
+                   [sweeps[label]['Q_in_over_Q_Li'] for label in ('Zp', 'P1')],
+                   NOTE['I1 ratio twins'], '{:.1f}', 0.5,
+                   "each sweep's own fixed run here; the note used the power of `Z1a` for both"),
+    pl.summary_row('I1', r'$\kappa$ in $Q_{\rm in}/Q_{\rm Li}=\kappa A f$ (median)', kappa_med,
+                   NOTE['I1 kappa'], '{:.1f}', 0.25,
+                   f'the measured ratios are {kappas.min():.1f}-{kappas.max():.1f} $Af$, not '
+                   f'"~2 $Af$"'),
+    pl.summary_row('I1', r'slope of $Q_{\rm in}$ in $\dot\omega$ (collapse-first rates)',
+                   slope_in_first, NOTE['I1 slope'], '{:.1f}', 0.05),
+    pl.summary_row('I1', r'$f^{-1/2}$ at the slow-sweep limit (adiabatic holds)', f_inf**-0.5,
+                   NOTE['I1 shift'], '{:.1f}', 0.05,
+                   'corrected: REVIEW #3 (f_inf from the holds, not the scan plateau)'),
+    ('I1', r'Lyman-$\alpha$ bound over the linear curve, accumulated heat: ions share; '
+     'electrons only', f'{F_share[:, i_mid].min():.1f}–{F_share[:, i_mid].max():.1f} '
+     f'({F_share.min():.1f}–{F_share.max():.1f}); {F_elec[:, i_mid].min():.1f}–'
+     f'{F_elec[:, i_mid].max():.1f} ({F_elec.min():.1f}–{F_elec.max():.1f})',
+     f'~{NOTE["I1 shift"]} ($f^{{-1/2}}$)',
+     'corrected: REVIEW_2 H4 (the heat shifts the resonance by many linewidths; electrons only '
+     'applies)'),
+    ('I1', r"Li's quoted Lyman-$\alpha$ $\epsilon$ over the bound (electrons only)",
+     f'{li_over_bound.min():.0f}–{li_over_bound.max():.0f}', '~300–1000x',
+     'corrected: REVIEW_2 H4 (was the factor of the shift-free bound, read off Li\'s curves)'),
+    pl.summary_row('I2', r'$\epsilon$ at $f=1$', table_ref['eps_f1'][i_note], NOTE['I2 eps_f1'],
+                   pl.tex_cell, pl.rounding_tol(NOTE['I2 eps_f1'], 2), WHY_H0),
+    pl.summary_row('I2', f'$\\epsilon$ at $f={pe.F_2D}$', table_ref['eps_f'][i_note],
+                   NOTE['I2 eps_f'], pl.tex_cell, pl.rounding_tol(NOTE['I2 eps_f'], 2), WHY_H0),
+    pl.summary_row('I2', r'$E_{\rm DP}$ there', table_ref['E_DP'][i_note], NOTE['I2 E_DP'],
+                   pl.tex_cell, pl.rounding_tol(NOTE['I2 E_DP'], 2), WHY_H0),
+    pl.summary_row('I2', r'$A_{\rm col}$', table_ref['A_col'][i_note], NOTE['I2 A_col'], '{:.0f}',
+                   0.5, WHY_H0),
+    pl.summary_row('I2', r'$A_{\rm nl}$', table_ref['A_nl'][i_note], NOTE['I2 A_nl'], pl.tex_cell,
+                   pl.rounding_tol(NOTE['I2 A_nl'], 2), WHY_H0 + ', A_nl ~ H^-0.15'),
+    pl.summary_row('I2', r'$\epsilon$ with the completed 1D sweeps: smallest, largest',
+                   (eps_1D.min(), eps_1D.max()), NOTE['I2 eps_1D'],
+                   pl.tex_cell, (0.5e-10, 0.05e-7), WHY_H2),
+    pl.summary_row('I2', r'budget [$\epsilon_{\rm th}$]', table_old['budget'][0],
+                   NOTE['I2 budget'], pl.tex_cell, pl.rounding_tol(NOTE['I2 budget'], 2)),
+    ('I3', r'$\epsilon$ at $f=1$ over McDermott & Witte; over Arias (I2 redshifts)',
+     f'{val_ratio["MW"].min():.2f}–{val_ratio["MW"].max():.2f}; '
+     f'{val_ratio["Arias"].min():.2f}–{val_ratio["Arias"].max():.2f}', '–', 'new'),
+    ('I3', r'$f$ without the shift, where shift/linewidth $<$ `R_VALID`',
+     f'{fs_best[valid_noshift].min():.3f}–{fs_best[valid_noshift].max():.3f}', '–', 'new'),
+    ('I3', r'weakening $\epsilon/\epsilon_{\rm lin}$ where the model is tested, '
+     f'$m\\ge${pl.sci(ms_I3[tested].min(), 1)} eV',
+     f'{np.nanmin(F_sc[tested]):.2f}–{np.nanmax(F_sc[tested]):.2f}', '–',
+     'corrected: REVIEW_2 H1 (the heating input scales with the drive energy)'),
+    ('I3', r'weakening where only the heating is extrapolated (model only), '
+     f'$m=${pl.sci(ms_I3[model_only].min(), 1)}–{pl.sci(ms_I3[model_only].max(), 1)} eV',
+     f'{np.nanmin(F_sc[model_only]):.2f}–{np.nanmax(F_sc[model_only]):.2f} '
+     f'($\\ge${F_low[model_only].min():.2f})', '–',
+     'corrected: REVIEW_2 H1, M4 (model number, heating beyond the tested range)'),
+    ('I3', r'weakening where the model does not apply (shift beyond the tested range), '
+     f'$m=${pl.sci(M_NO_MODEL, 1)}–{pl.sci(ms_I3[not_appl].max(), 1)} eV',
+     f'$\\ge${F_low[not_appl].min():.2f}–{F_low[not_appl].max():.2f}', '–',
+     'corrected: REVIEW_2 H1, M5 (lower limit; nothing quoted below '
+     f'{pl.sci(M_NO_MODEL, 1)} eV)'),
+    ('I3', 'heated verification runs, model over run: '
+     + ', '.join(f'`{name}`' for name in val_heat),
+     ', '.join(f'{v["model"]/v["run"]:.2f}' for v in val_heat.values()), '–',
+     'added: REVIEW_2 H1, M4'),
+    ('I3', r'weakening at $z=10^5$: heated run; solve',
+     f'{F_run_1e5:.2f}; {sc_1e5["F"]:.2f}', '–', 'added: REVIEW_2 H1'),
+    ('I3', r'shifted model over the G6 runs at shift/linewidth '
+     + ', '.join(f'{v["R"]:.2g}' for v in val_G6.values()),
+     ', '.join(f'{v["model"]/v["run"]:.2f}' for v in val_G6.values()), '–', 'new'),
+    ('I3', 'weakening claimed by HHS', 'not recomputed', f'≥{QUOTED["hhs_weakening"]}',
+     'quoted (HHS, arXiv:2510.13956)'),
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows, align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| I1 | $Q_{\rm in}/Q_{\rm Li}$, `Z2d-w*` at four rates | 5.8, 13.3, 19.5, 36.2 | 5.8, 13.3, 19.5, 36.2 | matches |
+| I1 | $Q_{\rm in}/Q_{\rm Li}$: `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6` | 13.0, 21.6, 10.8 | 13.0, 21.6, 10.8 | matches |
+| I1 | $Q_{\rm in}/Q_{\rm Li}$: `Zp`, `P1` | 13.4, 14.9 | 14.0, 12.0 | differs: each sweep's own fixed run here; the note used the power of `Z1a` for both |
+| I1 | $\kappa$ in $Q_{\rm in}/Q_{\rm Li}=\kappa A f$ (median) | 3.3 | 2.0 | differs: the measured ratios are 2.9-3.8 $Af$, not "~2 $Af$" |
+| I1 | slope of $Q_{\rm in}$ in $\dot\omega$ (collapse-first rates) | -0.9 | -0.9 | matches |
+| I1 | $f^{-1/2}$ at the slow-sweep limit (adiabatic holds) | 1.3 | 1.3 | matches |
+| I1 | Lyman-$\alpha$ bound over the linear curve, accumulated heat: ions share; electrons only | 8.2–8.3 (5.8–11.6); 19.6–19.9 (13.8–27.3) | ~1.3 ($f^{-1/2}$) | corrected: REVIEW_2 H4 (the heat shifts the resonance by many linewidths; electrons only applies) |
+| I1 | Li's quoted Lyman-$\alpha$ $\epsilon$ over the bound (electrons only) | 32–61 | ~300–1000x | corrected: REVIEW_2 H4 (was the factor of the shift-free bound, read off Li's curves) |
+| I2 | $\epsilon$ at $f=1$ | $9.4\times 10^{-11}$, $1.7\times 10^{-11}$, $3.2\times 10^{-12}$, $1.5\times 10^{-12}$ | $7.6\times 10^{-11}$, $1.4\times 10^{-11}$, $2.6\times 10^{-12}$, $1.2\times 10^{-12}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $\epsilon$ at $f=0.6$ | $1.2\times 10^{-10}$, $2.2\times 10^{-11}$, $4.1\times 10^{-12}$, $1.9\times 10^{-12}$ | $9.8\times 10^{-11}$, $1.8\times 10^{-11}$, $3.3\times 10^{-12}$, $1.5\times 10^{-12}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $E_{\rm DP}$ there | $7.9\times 10^{-7}$, $4.5\times 10^{-7}$, $2.7\times 10^{-7}$, $2.2\times 10^{-7}$ | $6.4\times 10^{-7}$, $3.6\times 10^{-7}$, $2.2\times 10^{-7}$, $1.8\times 10^{-7}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $A_{\rm col}$ | 68, 120, 199, 240 | 84, 148, 246, 296 | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $A_{\rm nl}$ | $2.0\times 10^{4}$, $2.4\times 10^{4}$, $2.8\times 10^{4}$, $2.9\times 10^{4}$ | $2.2\times 10^{4}$, $2.6\times 10^{4}$, $3.0\times 10^{4}$, $3.1\times 10^{4}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2, A_nl ~ H^-0.15 |
+| I2 | $\epsilon$ with the completed 1D sweeps: smallest, largest | $1.5\times 10^{-12}$, $1.2\times 10^{-10}$ | $3.0\times 10^{-10}$, $3.5\times 10^{-7}$ | differs: REVIEW_2 H2: the 1D-like f(A) came from windows cut short; the completed slow 1D sweeps deposit f = 0.65-0.99 |
+| I2 | budget [$\epsilon_{\rm th}$] | $1.8\times 10^{5}$ | $1.8\times 10^{5}$ | matches |
+| I3 | $\epsilon$ at $f=1$ over McDermott & Witte; over Arias (I2 redshifts) | 0.82–1.03; 1.59–2.14 | – | new |
+| I3 | $f$ without the shift, where shift/linewidth $<$ `R_VALID` | 0.559–0.565 | – | new |
+| I3 | weakening $\epsilon/\epsilon_{\rm lin}$ where the model is tested, $m\ge$2e-7 eV | 1.33–3.30 | – | corrected: REVIEW_2 H1 (the heating input scales with the drive energy) |
+| I3 | weakening where only the heating is extrapolated (model only), $m=$6e-8–2e-7 eV | 3.37–6.54 ($\ge$3.37) | – | corrected: REVIEW_2 H1, M4 (model number, heating beyond the tested range) |
+| I3 | weakening where the model does not apply (shift beyond the tested range), $m=$1e-8–5e-8 eV | $\ge$5.05–5.19 | – | corrected: REVIEW_2 H1, M5 (lower limit; nothing quoted below 1e-8 eV) |
+| I3 | heated verification runs, model over run: `heat-z1e5`, `heat-coded`, `heat-R25` | 1.08, 1.12, 1.13 | – | added: REVIEW_2 H1, M4 |
+| I3 | weakening at $z=10^5$: heated run; solve | 2.27; 2.17 | – | added: REVIEW_2 H1 |
+| I3 | shifted model over the G6 runs at shift/linewidth 1.9, 9.7, 48 | 0.99, 1.05, 1.26 | – | new |
+| I3 | weakening claimed by HHS | not recomputed | ≥3000 | quoted (HHS, arXiv:2510.13956) |

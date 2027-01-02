@@ -1,0 +1,16 @@
+{
+  "case_id": "E3_H3_seed1",
+  "reference_case": [
+    "H3-s1",
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    0,
+    {
+      "seed": 1
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 259200
+}

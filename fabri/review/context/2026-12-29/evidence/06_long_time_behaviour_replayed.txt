@@ -1,0 +1,107 @@
+
+CELL 1
+
+CELL 3
+default number of bins of the fit: 8; blocks of an error: 10
+
+CELL 4
+
+CELL 6
+| $\omega_p t$ | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | block error | $\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$] |
+|:---|---:|---:|---:|
+| $3\times 10^{4}$ – $10^{5}$ | 6.41 | 0.61 | 5.16 |
+| $10^{5}$ – $3\times 10^{5}$ | 6.25 | 0.25 | 5.37 |
+| $3\times 10^{5}$ – $10^{6}$ | 6.84 | 0.24 | 4.97 |
+| $10^{6}$ – $3\times 10^{6}$ | 6.98 | 0.09 | 4.86 |
+| $3\times 10^{6}$ – $10^{7}$ | 6.89 | 0.05 | 4.90 |
+energy budget at the end: |budget error|/Q_in = 5.2e-05
+
+CELL 8
+| bins | $a$ | $\sigma_a$ | $P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$ | at $a+2\sigma_a$ |
+|:---|---:|---:|---:|---:|
+| 6 | -0.016 | 0.009 | 1.29 | 0.98 |
+| 8 (default) | -0.018 | 0.010 | 1.33 | 0.96 |
+| 10 | -0.021 | 0.013 | 1.39 | 0.91 |
+| 20 | -0.022 | 0.010 | 1.42 | 1.03 |
+extrapolation from t_end = 1e+07 to T_COSMO = 1e+14 /omega_p: 7 decades
+
+CELL 10
+
+CELL 11
+Result: over 2.5 decades of time the power absorbed by Zlong does not fade: a = -0.018 +- 0.010 with 8 bins (-0.022 to -0.016 with 6-20 bins). Extrapolated to 1e+14/omega_p the power changes by +33% at a and by -4.4% at a + 2 sigma.
+
+CELL 14
+| $\omega_p t$ | $\langle P_{\rm in}\rangle$ [$10^{-6}\,\omega_p W_*$] | block error | $\lvert\zeta\rvert$ [$10^{-4}\,\omega_p$] | $K_i$ [$W_*$] | $K_e$ [$W_*$] | $K_i/K_e$ |
+|:---|---:|---:|---:|---:|---:|---:|
+| $3\times 10^{4}$ – $10^{5}$ | 6.44 | 0.41 | 6.13 | 2.004 | 2.000 | 1.002 |
+| $10^{5}$ – $3\times 10^{5}$ | 6.74 | 0.12 | 6.67 | 2.004 | 2.001 | 1.002 |
+| $3\times 10^{5}$ – $10^{6}$ | 7.05 | 0.04 | 6.66 | 1.980 | 2.002 | 0.989 |
+
+CELL 15
+fading exponent over 3e+04-1e+06: a = -0.069 +- 0.021 (8 bins); P(1e+14)/P(t_end) = 3.57 at a, 1.63 at a + 2 sigma
+absorbed Q_in = 6.94 W_*, removed by the thermostat Q_cool = 7.14 W_*, electron thermal energy K_e(0) = 2.00 W_*
+budget error at the end = 0.166 W_* = 2.4% of Q_in
+K_i(end)/K_i(0) - 1 = -2.3%
+<P_in> over 5e+05-1e+06: PIC/Zakharov = 1.02
+
+CELL 16
+Result: the kinetic run does not fade either: a = -0.069 +- 0.021 over 1.5 decades (a slow rise), at 1.02 of the power of the fluid run over the same late window. K_i stays within 1.2% of its first-window value (-2.3% at the end of the run), and the energy budget closes to 2.4% of the absorbed energy.
+
+CELL 19
+6.71e+07 particles per species at t = 1.000e+06
+| quantity | electrons | ions |
+|:---|---:|---:|
+| $\sigma/\sigma_0$ | 0.994 | 0.989 |
+| excess kurtosis | +196.62 | -0.03 |
+| fraction beyond $4\sigma$ / Maxwellian | 49.97 | 0.92 |
+| $T_{\rm core}/T_0$ | 0.410 | 0.993 |
+| $T/T_0$ | 0.999 | 0.977 |
+| $\max\lvert v\rvert/\sigma_0$ | 45.2 | 5.8 |
+
+CELL 20
+| $\lvert v\rvert/\sigma_{\rm core}>$ | electrons: particles | electrons: energy | ions: particles | ions: energy | Maxwellian: particles | Maxwellian: energy |
+|:---|---:|---:|---:|---:|---:|---:|
+| 3 | 2.12% | 62.2% | $9.9\times 10^{-3}$ | $5.5\times 10^{-2}$ | $1.1\times 10^{-2}$ | $6.1\times 10^{-2}$ |
+| 5 | 0.48% | 58.2% | $2.9\times 10^{-6}$ | $3.9\times 10^{-5}$ | $3.7\times 10^{-6}$ | $5.0\times 10^{-5}$ |
+| 10 | 0.35% | 56.8% | 0 | 0 | $1.9\times 10^{-22}$ | $9.8\times 10^{-21}$ |
+
+CELL 22
+
+CELL 23
+Result: the electrons end far from thermal: 0.35% of them, above 10 sigma_core (|v| up to 45 v_th), carry 57% of the electron energy; excess kurtosis +197, 50 times the Maxwellian fraction beyond 4 sigma, and a core at 0.41 T_0. The ions are thermal (excess kurtosis -0.03, T_i = 0.977 T_0).
+The run absorbed Q_in/K_e(0) = 3.5 times the electron thermal energy.
+Ion temperature over the temperature of the electron core: T_i/T_core,e = 2.38 (K_i/K_e = 0.976).
+
+CELL 26
+| run | model | $E_{\rm DP}$ | fit window, $\omega_p t$ | decades | $a$ | $\sigma_a$ | $P(T_{\rm cosmo})/P(t_{\rm end})$ at $a$ | at $a+2\sigma_a$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zlong` | 2D Zakharov | $10^{-4}$ | $3\times 10^{4}$ – $10^{7}$ | 2.5 | -0.018 | 0.010 | 1.33 | 0.96 |
+| `P1-age` | ES PIC | $10^{-4}$ | $3\times 10^{4}$ – $10^{6}$ | 1.5 | -0.069 | 0.021 | 3.57 | 1.63 |
+| `Z3long` | 3D Zakharov | $10^{-4}$ | $3\times 10^{4}$ – $3\times 10^{5}$ | 1.0 | +0.025 | 0.039 | 0.61 | 0.13 |
+| `Zw3e-6-fixed` | 2D Zakharov | $3\times 10^{-6}$ | $3\times 10^{5}$ – $1.5\times 10^{6}$ | 0.7 | -0.032 | 0.043 | 1.77 | 0.38 |
+
+CELL 27
+Result: no fading in 3D (a = +0.025 +- 0.039) or at weak drive (a = -0.032 +- 0.043), over 1.0 and 0.7 decades. At a + 2 sigma these fits alone would still allow the power to fall to 0.13 and 0.38 of its value by 1e+14/omega_p, against 0.96 for Zlong.
+
+CELL 30
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| F1 | $\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$] | 6.41, 6.25, 6.84, 6.98, 6.89 | 6.41, 6.25, 6.84, 6.98, 6.89 | matches |
+| F1 | $\lvert\zeta\rvert$ per half-decade [$10^{-4}$] | 5.2, 5.4, 5.0, 4.9, 4.9 | 5.2, 5.4, 5.0, 4.9, 4.9 | matches |
+| F1 | $a$, $\sigma_a$ | -0.018, 0.010 | -0.021, 0.013 | differs: the note used 10 bins, 8 here |
+| F1 | budget error / $Q_{\rm in}$ | 5e-05 | 5e-05 | matches |
+| F1 | loss of power at $a+2\sigma_a$, to $T_{\rm cosmo}$ | 4% | 8% | differs: the note used 10 bins, 8 here |
+| F2 | $\langle P_{\rm in}\rangle$ per half-decade [$10^{-6}$] | 6.44, 6.74, 7.05 | 6.44, 6.74, 7.05 | matches |
+| F2 | $\lvert\zeta\rvert$ per half-decade [$10^{-4}$] | 6.1, 6.7, 6.7 | 6.1, 6.7, 6.7 | matches |
+| F2 | $K_i$ per half-decade [$W_*$] | 2.004, 2.004, 1.980 | 2.004, 2.004, 1.980 | matches |
+| F2 | $a$, $\sigma_a$ | -0.069, 0.021 | -0.069, 0.021 | matches |
+| F2 | budget error [$W_*$], and over $Q_{\rm in}$ | 0.17, 2.4% | 0.17, 2.4% | matches |
+| F3 | electrons above $10\,\sigma_{\rm core}$: particles, energy | 0.35%, 57% | 0.35%, 57% | matches |
+| F3 | electron excess kurtosis | +197 | +197 | matches |
+| F3 | electrons beyond $4\sigma$ / Maxwellian | 50 | 50 | matches |
+| F3 | $T_{\rm core}/T_0$ of the electrons | 0.41 | 0.41 | matches |
+| F3 | largest electron speed [$v_{\rm th}$] | 45 | 45 | matches |
+| F3 | ion excess kurtosis | -0.03 | -0.03 | matches |
+| F3 | deposit $Q_{\rm in}/K_e(0)$ | 3.5 | 3.5 | matches |
+| F4 | `Z3long`: $a$, $\sigma_a$ | +0.03, 0.04 | +0.03, 0.04 | matches |
+| F4 | `Zw3e-6-fixed`: $a$, $\sigma_a$ | -0.03, 0.04 | -0.05, 0.05 | differs: the note used 6 bins, 8 here |

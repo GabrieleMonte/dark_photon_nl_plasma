@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "case_id": "D1_unshifted_twin_dt1",
+  "checks": {
+    "reference_table_exact": true,
+    "reference_fields_exact": true,
+    "reference_snapshots_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "4e124021b7b84950de60167fa675043184fc0515300d12bbacb665cec6dc26ca",
+    "bytes": 1336949420
+  },
+  "hot_probe": {
+    "N": 3584,
+    "initial_theta": 400.0,
+    "ion_theta_limit": 1441.0912183730482,
+    "finite": true,
+    "free_device_bytes_after_probe": 74998874112,
+    "total_device_bytes": 85028372480,
+    "pool_reserved_bytes": 9364045824,
+    "highest_retained_ion_mode": {
+      "theta": 400.0,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 1194,
+      "theta_limit": 1441.0912183730482,
+      "one_step_amplification": 0.5382339036704761,
+      "measured_amplitude_ratio": 0.0005910886348728159,
+      "expected_amplitude_ratio": 0.0005910886348728168,
+      "relative_error": 1.6713181871665866e-15
+    }
+  },
+  "runtime": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 12080,
+    "runtime_version": 12090,
+    "device_total_bytes": 85028372480,
+    "host_max_rss_kib": 81448,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "A1_ZA40_seed2",
+  "reference_case": [
+    "ZA40-seeds",
+    2,
+    256,
+    512.0,
+    0.0001,
+    2e-10,
+    10000000.0,
+    20000000.0,
+    2.0,
+    {
+      "seed": 2
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 86400
+}

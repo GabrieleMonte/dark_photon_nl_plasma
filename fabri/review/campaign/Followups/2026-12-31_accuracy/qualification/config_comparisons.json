@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "reference_files_byte_identical": true,
+  "D3_changes": [
+    "dt: 2 -> 1",
+    "output tag: dt1"
+  ],
+  "L1_changes": [
+    "dt: 0.5 -> 0.25; preserve each matched seed"
+  ],
+  "physics_unchanged": true,
+  "metadata_changes": "new case IDs, comparison references, compute caps"
+}

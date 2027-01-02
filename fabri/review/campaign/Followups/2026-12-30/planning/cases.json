@@ -1,0 +1,184 @@
+[
+  {
+    "case_id": "D1_unshifted_twin",
+    "adapter": "D",
+    "reference_case": [
+      "ZheatD1-twin",
+      2,
+      3584,
+      7168.0,
+      0.0003,
+      1e-08,
+      189600.0,
+      568799.9999999999,
+      2.0,
+      {
+        "heat_capacity": 0.0027,
+        "relax_rate": 0.0002
+      }
+    ],
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 129600,
+    "resources": {
+      "gpu_memory_GB": 39,
+      "host_memory_GB": 32,
+      "disk_GB": 80
+    },
+    "purpose": "Measure unshifted heating after D0 passed convergence; shifted counterpart requires this result."
+  },
+  {
+    "case_id": "D3_unshifted_twin",
+    "adapter": "D",
+    "reference_case": [
+      "ZheatD3-twin",
+      2,
+      1536,
+      3072.0,
+      0.0003,
+      1e-08,
+      189600.0,
+      568799.9999999999,
+      2.0,
+      {
+        "heat_capacity": 0.012,
+        "relax_rate": 0.0002
+      }
+    ],
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 43200,
+    "resources": {
+      "gpu_memory_GB": 15,
+      "host_memory_GB": 16,
+      "disk_GB": 40
+    },
+    "purpose": "Measure unshifted heating after D0 passed convergence; shifted counterpart requires this result."
+  },
+  {
+    "kind": "staged",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 21600,
+    "env": {
+      "SL_AEFF": "3.3",
+      "SL_DTHETA": "0.03",
+      "SL_XSW": "-0.3",
+      "SL_N": "256",
+      "SL_L": "512",
+      "SL_DT": "0.5",
+      "SL_SEED": "0"
+    },
+    "case_id": "L1_0_A3.3_dt0.5_seed0",
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Resolve the 8.2 percent timestep shift before the slow ladder."
+  },
+  {
+    "kind": "staged",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 14400,
+    "env": {
+      "SL_AEFF": "3.3",
+      "SL_DTHETA": "0.03",
+      "SL_XSW": "-0.3",
+      "SL_N": "256",
+      "SL_L": "512",
+      "SL_DT": "1",
+      "SL_SEED": "1"
+    },
+    "case_id": "L1_0_A3.3_dt1_seed1",
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Resolve the 8.2 percent timestep shift before the slow ladder."
+  },
+  {
+    "kind": "fixed",
+    "case_id": "L1_5_TiTe0.5_seed0_dt1",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 7200,
+    "reference_case": [
+      "Zh-TiTe0.5-fixed",
+      2,
+      256,
+      512.0,
+      0.0003,
+      0.0,
+      0.0,
+      30000.0,
+      1.0,
+      {
+        "Ti_over_Te": 0.5,
+        "seed": 0
+      }
+    ],
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Refine fixed controls whose dt=2 budgets fail the 0.1 percent target before a profile scan."
+  },
+  {
+    "kind": "fixed",
+    "case_id": "L1_5_TiTe1_seed0_dt1",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 7200,
+    "reference_case": [
+      "L1-matched-TiTe1-fixed",
+      2,
+      256,
+      512.0,
+      0.0003,
+      0.0,
+      0.0,
+      30000.0,
+      1.0,
+      {
+        "Ti_over_Te": 1.0,
+        "seed": 0
+      }
+    ],
+    "local_matched_control": true,
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Refine fixed controls whose dt=2 budgets fail the 0.1 percent target before a profile scan."
+  },
+  {
+    "ndim": 3,
+    "N": 256,
+    "L": 512.0,
+    "E_DP": 0.0001,
+    "zeta_ref": 0.000464,
+    "dt": 1.0,
+    "seed": 1,
+    "noise_Ws": 1e-12,
+    "diag_every": 20,
+    "chunk_steps": 4000,
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 64800,
+    "case_id": "B2_x+1.00_dt1",
+    "family": "B2",
+    "x": 1.0,
+    "hold_time": 300000,
+    "checkpoint_sha256": "c17d25c51cf7a339c1e61230e94f6a594c60eaed29832d258a632361c3a0eb8a",
+    "adapter": "B",
+    "numerical_refinement": true,
+    "resources": {
+      "gpu_memory_GB": 39,
+      "host_memory_GB": 24,
+      "disk_GB": 40
+    },
+    "purpose": "Matched timestep check for the largest failed local budget (0.20 percent) in the completed B holds."
+  }
+]

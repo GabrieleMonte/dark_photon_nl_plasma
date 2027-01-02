@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-31T15:49:50.023587+00:00",
+  "authorization": "User explicitly requested these three recommended checks on December 31, 2026.",
+  "release_cases": {
+    "D3_unshifted_twin_dt1": true,
+    "L1_0_A3.3_dt0.25_seed0": true,
+    "L1_0_A3.3_dt0.25_seed1": true
+  },
+  "review_metrics_sha256": "4b45ce52ecc4f95062d5bf885340a25dd8274819dc2cf3bd3f8cf3d56270eca4",
+  "reference_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "D": {
+    "comparison": "D3_unshifted_twin at dt2",
+    "old_budget_fraction": 0.00452165188919073,
+    "require_final_budget_below": 0.001,
+    "require_f_comparison": true,
+    "release_shifted_cases": false
+  },
+  "L1": {
+    "compare_to_dt": 0.5,
+    "seeds": [
+      0,
+      1
+    ],
+    "compare": [
+      "c_core+c_wing",
+      "Q_in",
+      "stage_end",
+      "turbulence_at_switch",
+      "energy_closure",
+      "late_work"
+    ],
+    "nominal_relative_tolerance": 0.03,
+    "caveat": "Two seeds do not establish ensemble convergence; no automatic slow-ladder release."
+  },
+  "fresh_initial_conditions": true,
+  "external_scientific_checkpoint_required": false
+}

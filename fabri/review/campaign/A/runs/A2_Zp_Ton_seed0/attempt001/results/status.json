@@ -1,0 +1,15 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "A2_Zp_Ton_seed0",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_COMPARISON_REVIEW",
+  "t_final": 400000.0,
+  "rows": 40000,
+  "resumes": 0,
+  "wall_seconds": 1970.2139928415418,
+  "Q_in": 1.0527789730757615,
+  "Q_lin": 1.5707963267948966,
+  "f": 0.6702199101928674,
+  "relative_budget_residual": 5.76982832098396e-05,
+  "late_max_abs_power_over_peak": 0.039388739329968614,
+  "late_Q_range_over_final_Q": 0.0016852136471729622
+}

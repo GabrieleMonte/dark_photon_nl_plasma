@@ -1,0 +1,23 @@
+{
+  "case_id": "qualification",
+  "kind": "staged",
+  "qualification": true,
+  "test_end": "quiet",
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 1800,
+  "env": {
+    "SL_AEFF": "3.3",
+    "SL_DTHETA": "0.03",
+    "SL_XSW": "-0.3",
+    "SL_SEED": "0",
+    "SL_N": "256",
+    "SL_L": "512",
+    "SL_DT": "2",
+    "SL_WDOT_FAST": "1e-5",
+    "SL_T_STALL": "80",
+    "SL_T_SMOOTH": "20",
+    "SL_T_CHUNK": "20",
+    "SL_T_CKPT": "40",
+    "SL_T2_MAX": "120"
+  }
+}

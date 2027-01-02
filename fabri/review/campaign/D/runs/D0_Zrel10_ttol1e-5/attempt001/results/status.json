@@ -1,0 +1,23 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "D0_Zrel10_ttol1e-5",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_CONVERGENCE_REVIEW",
+  "t_final": 568800.0,
+  "rows": 28450,
+  "resumes": 1,
+  "wall_seconds": 2612.8443040810525,
+  "Q_in": 1.1860318981423725,
+  "Q_lin": 14.137166941154065,
+  "f": 0.08389459522400976,
+  "theta_peak": 4.6202086753187235,
+  "theta_final": 1.020149325480133,
+  "Q_loss": 1.1793161673694477,
+  "Q_cool": 1.1788124324043217,
+  "relative_budget_residual": 0.0002679498743756852,
+  "heat_closure_absolute": -1.8281227642802378e-09,
+  "heat_closure_relative_to_final_loss": -1.5501549244067444e-09,
+  "max_heat_closure_over_final_loss": 0.00012709313246787505,
+  "late_max_abs_power_over_peak": 0.07455549023338591,
+  "late_Q_range_over_final_Q": 0.00629089338301959,
+  "restart_operator_policy": "Exact saved coefficients, refresh temperature and integrating-factor cache"
+}

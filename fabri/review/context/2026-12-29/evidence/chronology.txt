@@ -1,0 +1,384 @@
+commit 25e02e36b3ae1d2305178220dd658394ede46d73
+Author:     GabrieleMonte <montefalcone@utexas.edu>
+AuthorDate: Sun Dec 27 19:09:25 2026 -0800
+Commit:     GabrieleMonte <montefalcone@utexas.edu>
+CommitDate: Sun Dec 27 19:09:25 2026 -0800
+
+    Fix H0 (factor 1.52), rerun notebooks 00, 07-09; add the two adversarial reviews
+    
+    prerecomb_estimates.py had H0 = 2.13e-18 h s^-1; the correct value is
+    3.2408e-18 h (100 h km/s/Mpc). Dependent numbers in SUMMARY.md updated.
+    review/ holds REVIEW.md (2026-12-24) and REVIEW_2.md (2026-12-25/26) with
+    their scripts, logs and verification runs (npz via LFS).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ .gitattributes                                     |    1 +
+ SUMMARY.md                                         |   18 +-
+ figures/00_f_vs_A_all_models_v1.pdf                |  Bin 83803 -> 83802 bytes
+ figures/07_collisions_v1.pdf                       |  Bin 96130 -> 96136 bytes
+ figures/07_collisions_v1.png                       |  Bin 92964 -> 92954 bytes
+ figures/07_compton_estimate_v1.pdf                 |  Bin 83946 -> 83943 bytes
+ figures/07_compton_estimate_v1.png                 |  Bin 147413 -> 147600 bytes
+ figures/07_heating_fluid_v1.pdf                    |  Bin 110239 -> 110234 bytes
+ figures/07_heating_fluid_v1.png                    |  Bin 235333 -> 235380 bytes
+ figures/07_heating_test_v1.pdf                     |  Bin 113896 -> 113896 bytes
+ figures/07_relativistic_detuning_v1.pdf            |  Bin 92494 -> 92497 bytes
+ figures/07_velocity_distributions_v1.pdf           |  Bin 106895 -> 106894 bytes
+ figures/08_f_vs_drive_v1.pdf                       |  Bin 127079 -> 127075 bytes
+ figures/08_f_vs_drive_v1.png                       |  Bin 198499 -> 198543 bytes
+ figures/08_regime_line_v1.pdf                      |  Bin 79299 -> 79297 bytes
+ figures/08_regime_line_v1.png                      |  Bin 89682 -> 89794 bytes
+ figures/09_firas_bound_v1.pdf                      |  Bin 89743 -> 89813 bytes
+ figures/09_firas_bound_v1.png                      |  Bin 198012 -> 197721 bytes
+ figures/09_li_deposit_v1.pdf                       |  Bin 107241 -> 107241 bytes
+ figures/09_li_deposit_v1.png                       |  Bin 208478 -> 208237 bytes
+ figures/09_prerecomb_bound_v1.pdf                  |  Bin 85418 -> 85436 bytes
+ figures/09_prerecomb_bound_v1.png                  |  Bin 112834 -> 113086 bytes
+ notebooks/00_overview.ipynb                        |   70 +-
+ notebooks/07_heating_and_compton.ipynb             |  262 +-
+ notebooks/08_weak_drive.ipynb                      |  144 +-
+ notebooks/09_consequences_for_bounds.ipynb         |  258 +-
+ python/prerecomb_estimates.py                      |    2 +-
+ review/REVIEW.md                                   |  549 ++
+ review/REVIEW_2.md                                 |  443 ++
+ review/check_accumulated_shift.py                  |  178 +
+ review/check_cosmology.py                          |  137 +
+ review/check_deposit_classes.py                    |  130 +
+ review/check_detuning_scan.py                      |  113 +
+ review/check_ignition_threshold.py                 |  220 +
+ review/check_slow_sweep_limit.py                   |  147 +
+ review/out/acc_ZhA25_R0_seed0.log                  |   23 +
+ review/out/acc_ZhA25_R0_seed0.npz                  |    3 +
+ review/out/acc_ZhA25_R9_seed0.log                  |   23 +
+ review/out/acc_ZhA25_R9_seed0.npz                  |    3 +
+ review/out/acc_Zh_R1_seed0.log                     |   14 +
+ review/out/acc_Zh_R1_seed0.npz                     |    3 +
+ review/out/acc_Zh_R1_seed1.log                     |   14 +
+ review/out/acc_Zh_R1_seed1.npz                     |    3 +
+ review/out/acc_Zh_R30_seed0.log                    |   14 +
+ review/out/acc_Zh_R30_seed0.npz                    |    3 +
+ review/out/acc_Zh_R30_seed1.log                    |   14 +
+ review/out/acc_Zh_R30_seed1.npz                    |    3 +
+ review/out/acc_Zh_R3_seed0.log                     |   14 +
+ review/out/acc_Zh_R3_seed0.npz                     |    3 +
+ review/out/acc_Zh_R3_seed1.log                     |   14 +
+ review/out/acc_Zh_R3_seed1.npz                     |    3 +
+ review/out/acc_Zh_R9_seed0.log                     |   14 +
+ review/out/acc_Zh_R9_seed0.npz                     |    3 +
+ review/out/acc_Zh_R9_seed1.log                     |   14 +
+ review/out/acc_Zh_R9_seed1.npz                     |    3 +
+ review/out/acc_Zw3e-5_R3_seed0.log                 |   24 +
+ review/out/acc_Zw3e-5_R3_seed0.npz                 |    3 +
+ review/out/acc_Zw3e-5_R9_seed0.log                 |   24 +
+ review/out/acc_Zw3e-5_R9_seed0.npz                 |    3 +
+ review/out/acc_step3_63869525.log                  |    3 +
+ review/out/h0_rerun_fixed.json                     |  295 +
+ review/out/h0_rerun_module.json                    |  295 +
+ review/out/hold_x-0.75.log                         |   10 +
+ review/out/hold_x-0.75.npz                         |    3 +
+ review/out/hold_x-1.0.log                          |   10 +
+ review/out/hold_x-1.00.npz                         |    3 +
+ review/out/long_cold_x-0.5.log                     |    8 +
+ review/out/long_cold_x-0.50.npz                    |    3 +
+ review/out/long_cold_x-1.0.log                     |    8 +
+ review/out/long_cold_x-1.00.npz                    |    3 +
+ review/out/long_hot_x+0.50.npz                     |    3 +
+ review/out/long_hot_x+1.00.npz                     |    3 +
+ review/out/long_hot_x-0.5.log                      |    8 +
+ review/out/long_hot_x-0.50.npz                     |    3 +
+ review/out/long_hot_x0.5.log                       |    8 +
+ review/out/long_hot_x1.0.log                       |    8 +
+ review/out/rhold_x-0.25_L512.log                   |   11 +
+ review/out/rhold_x-0.25_L512_seed0.npz             |    3 +
+ review/out/rhold_x-0.40_L512.log                   |   11 +
+ review/out/rhold_x-0.40_L512_seed0.npz             |    3 +
+ review/out/rhold_x-0.55_L512.log                   |   11 +
+ review/out/rhold_x-0.55_L512_seed0.npz             |    3 +
+ review/out/rhold_x-0.65_L512.log                   |   13 +
+ review/out/rhold_x-0.65_L512_seed0.npz             |    3 +
+ review/out/rhold_x-0.72_L1024.log                  |   14 +
+ review/out/rhold_x-0.72_L1024_seed0.npz            |    3 +
+ review/out/rhold_x-0.72_L512.log                   |   10 +
+ review/out/rhold_x-0.72_L512_seed0.npz             |    3 +
+ review/out/sweep_start-1.50_Ws1e-12_seed0.log      |    4 +
+ review/out/sweep_start-1.50_Ws1e-12_seed0.npz      |    3 +
+ review/out/sweep_start-1.50_Ws1e-12_seed1.log      |    4 +
+ review/out/sweep_start-1.50_Ws1e-12_seed1.npz      |    3 +
+ review/out/sweep_start-1.50_Ws1e-12_seed2.log      |    4 +
+ review/out/sweep_start-1.50_Ws1e-12_seed2.npz      |    3 +
+ review/out/sweep_start-3.713_Ws1e-12_seed0.log     |    5 +
+ review/out/sweep_start-3.713_Ws1e-6_seed0.log      |    5 +
+ review/out/sweep_start-3.713_Ws1e-6_seed1.log      |    5 +
+ review/out/sweep_start-3.713_Ws1e-6_seed2.log      |    5 +
+ review/out/sweep_start-3.71_Ws1e-06_seed0.npz      |    3 +
+ review/out/sweep_start-3.71_Ws1e-06_seed1.npz      |    3 +
+ review/out/sweep_start-3.71_Ws1e-06_seed2.npz      |    3 +
+ review/out/sweep_start-3.71_Ws1e-12_seed0.npz      |    3 +
+ review/out/zakharov_validation_rerun.json          | 7360 ++++++++++++++++++++
+ review/out/zakharov_validation_rerun.log           |   16 +
+ review/rerun_notebooks_h0.py                       |  180 +
+ review/round2/analysis/load.py                     |   40 +
+ review/round2/analysis/s01_inventory.py            |   44 +
+ review/round2/analysis/s02_sweeps.py               |  113 +
+ review/round2/analysis/s03_fixed.py                |  113 +
+ review/round2/analysis/s04_detune.py               |   77 +
+ review/round2/analysis/s05_window.py               |  108 +
+ review/round2/analysis/s06_1d.py                   |   36 +
+ review/round2/analysis/s07_closure.py              |  107 +
+ review/round2/analysis/s08_misc.py                 |  172 +
+ review/round2/analysis/s09_integrity.py            |   31 +
+ review/round2/analysis/s10_rows.py                 |   10 +
+ review/round2/analysis/s11_za40_fine.py            |   29 +
+ review/round2/analysis/s12_calib.py                |   25 +
+ review/round2/analysis/s13_ign.py                  |   22 +
+ review/round2/analysis/show.py                     |   10 +
+ .../round2/audit/out_check_accumulated_shift.txt   |   43 +
+ review/round2/audit/out_check_cosmology.txt        |   52 +
+ review/round2/audit/out_check_deposit_classes.txt  |   66 +
+ review/round2/audit/out_check_detuning_scan.txt    |   52 +
+ .../round2/audit/out_check_ignition_threshold.txt  |   48 +
+ review/round2/audit/out_check_slow_sweep_limit.txt |   22 +
+ review/round2/audit/out_test_T3_T2.txt             |    8 +
+ review/round2/audit/out_test_zakharov_linear.txt   |    2 +
+ review/round2/audit/scripts/a1_scan_dump.py        |   31 +
+ review/round2/audit/scripts/a2_acc_runs.py         |  124 +
+ review/round2/audit/scripts/a3_bound.py            |  152 +
+ review/round2/audit/scripts/a4_wing.py             |   38 +
+ review/round2/audit/scripts/b1_nb_extract.py       |   50 +
+ review/round2/audit/scripts/b2_weakening.py        |   26 +
+ review/round2/audit/scripts/b3_stale.py            |   25 +
+ review/round2/audit/scripts/c1_holds.py            |   32 +
+ review/round2/audit/scripts/c2_dispersion.py       |   33 +
+ review/round2/audit/scripts/d1_classes.py          |   78 +
+ review/round2/audit/scripts/e1_exponent.py         |   42 +
+ review/round2/audit/scripts/e2_transverse.py       |   32 +
+ review/round2/audit/scripts/f1_tables.py           |   50 +
+ review/round2/audit/scripts/g1_test_T3_T2.py       |  106 +
+ review/round2/cosmology/budget_at_repo_bound.py    |   32 +
+ review/round2/cosmology/cosmo_independent.py       |  177 +
+ review/round2/cosmology/d_dependence.py            |   26 +
+ review/round2/cosmology/g6_runs.py                 |   37 +
+ review/round2/cosmology/helium_feedback.py         |   94 +
+ review/round2/cosmology/lit_check.py               |   64 +
+ review/round2/cosmology/lyman_alpha.py             |  113 +
+ review/round2/cosmology/qs_own.py                  |   63 +
+ review/round2/cosmology/repo_tables.py             |   32 +
+ review/round2/cosmology/selfdetune_check.py        |  109 +
+ review/round2/cosmology/selfdetune_corrected.py    |  106 +
+ review/round2/cosmology/selfdetune_corrected2.py   |   47 +
+ review/round2/cosmology/selfdetune_scan.py         |   59 +
+ review/round2/espic/an1.py                         |   55 +
+ review/round2/espic/an2.py                         |   42 +
+ review/round2/espic/coll.py                        |    9 +
+ review/round2/espic/fd.py                          |   11 +
+ review/round2/espic/fd2.py                         |   30 +
+ review/round2/espic/shim/cupy.py                   |  112 +
+ review/round2/espic/shim/espic.py                  |  511 ++
+ review/round2/espic/shim/t0_smoke.py               |   16 +
+ review/round2/espic/snaps.py                       |    6 +
+ review/round2/espic/snaps2.py                      |   33 +
+ review/round2/espic/snaps3.py                      |   23 +
+ review/round2/espic/snaps4.py                      |   16 +
+ review/round2/espic/stats.py                       |   38 +
+ review/round2/espic/t1_ode.py                      |   52 +
+ review/round2/espic/t2_pic_sweep.py                |   31 +
+ review/round2/espic/t3_thermostat.py               |   27 +
+ review/round2/espic/tabs.py                        |   18 +
+ review/round2/espic/valdump.py                     |   27 +
+ review/round2/lead/check_1d_window.py              |   44 +
+ review/round2/lead/check_1d_window_seed0.log       |   16 +
+ review/round2/lead/check_1d_window_seed0.npz       |    3 +
+ review/round2/lead/check_selfdetune.py             |   63 +
+ ...1d_wdot-1e-08_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot1e-07_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...1d_wdot1e-08_dt1_N1024_L2048_seed0_end0.012.npz |    3 +
+ ...t1d_wdot1e-08_dt1_N512_L1024_seed1_end0.012.npz |    3 +
+ ...t1d_wdot1e-08_dt1_N512_L1024_seed2_end0.012.npz |    3 +
+ ...t1d_wdot1e-09_dt2_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot3e-09_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot3e-09_dt2_N512_L1024_seed0_end0.012.npz |    3 +
+ .../round2/lead/ext1d/log_wdot-1e-08_dt1_seed0.txt |   68 +
+ .../round2/lead/ext1d/log_wdot1e-07_dt1_seed0.txt  |   68 +
+ .../ext1d/log_wdot1e-08_dt1_N1024_L2048_seed0.txt  |   68 +
+ .../round2/lead/ext1d/log_wdot1e-08_dt1_seed1.txt  |   68 +
+ .../round2/lead/ext1d/log_wdot1e-08_dt1_seed2.txt  |   68 +
+ .../round2/lead/ext1d/log_wdot1e-09_dt2_seed0.txt  |   68 +
+ .../round2/lead/ext1d/log_wdot3e-09_dt1_seed0.txt  |   69 +
+ .../round2/lead/ext1d/log_wdot3e-09_dt2_seed0.txt  |   69 +
+ review/round2/lead/gpu/cont-Z2d-w1e-8.npz          |    3 +
+ review/round2/lead/gpu/cont-Zrev-2D.npz            |    3 +
+ review/round2/lead/gpu/heat-R25.npz                |    3 +
+ review/round2/lead/gpu/heat-coded.npz              |    3 +
+ review/round2/lead/gpu/heat-twin.npz               |    3 +
+ review/round2/lead/gpu/heat-z1e5.npz               |    3 +
+ review/round2/lead/gpu/r2_cont2d_63947175.log      |   58 +
+ review/round2/lead/gpu/r2_contrev_63947178.log     |   80 +
+ review/round2/lead/gpu/r2_heat_63947187.log        |  213 +
+ review/round2/lead/gpu/r2_rev1e-9_63947185.log     |  157 +
+ review/round2/lead/gpu/r2_rev3e-9_63947182.log     |  107 +
+ review/round2/lead/gpu/rev-w1e-9.npz               |    3 +
+ review/round2/lead/gpu/rev-w3e-9.npz               |    3 +
+ review/round2/lead/gpu_job.sh                      |   50 +
+ review/round2/lead/run_1d_extended.py              |  138 +
+ review/round2/lead/run_gpu_case.py                 |  193 +
+ review/round2/lead/summarise_verification.py       |  171 +
+ review/round2/lead/verification_summary.txt        |   30 +
+ review/round2/theory/closure_check.py              |  134 +
+ review/round2/theory/closure_offres.py             |   40 +
+ review/round2/theory/cosmo_plasma.py               |   80 +
+ review/round2/theory/fold_check.py                 |   33 +
+ review/round2/theory/igm_check.py                  |   41 +
+ review/round2/zakharov/a1_detune_artifact.py       |   78 +
+ review/round2/zakharov/t1_linear_sweep.py          |   51 +
+ review/round2/zakharov/t2_independent_rhs.py       |  135 +
+ review/round2/zakharov/t3_heated.py                |  124 +
+ review/round2/zakharov/t4.log                      |   82 +
+ review/round2/zakharov/t4_turb_dt.py               |   82 +
+ review/round2/zakharov/t5_1d_dt2_s0_end0.008.npz   |    3 +
+ review/round2/zakharov/t5_1d_dt2_s1_end0.01.npz    |    3 +
+ review/round2/zakharov/t5_1d_window.py             |   33 +
+ review/round2/zakharov/t5_s0.log                   |   46 +
+ review/round2/zakharov/t5_s1.log                   |   48 +
+ review/round2/zakharov/t6_ab.log                   |   72 +
+ review/round2/zakharov/t6_ab_s1.log                |   72 +
+ review/round2/zakharov/t6_switch_on.py             |   44 +
+ review/round2/zakharov/t6_ws.log                   |   72 +
+ review/round2/zakharov/t7_restart.py               |   35 +
+ review/run_accumulated_shift.py                    |  128 +
+ review/run_adiabatic_hold.py                       |   70 +
+ review/run_offresonance_long.py                    |   72 +
+ review/run_ramp_hold.py                            |  144 +
+ review/run_sweep_start.py                          |   76 +
+ review/submit_step3.sh                             |   70 +
+ review/test_espic_linear.py                        |   87 +
+ review/test_zakharov_linear.py                     |  122 +
+ 240 files changed, 18967 insertions(+), 377 deletions(-)
+
+commit 0a17f85c25a577cfc3c8fd07bf9ee49b10df0d42
+Author:     GabrieleMonte <montefalcone@utexas.edu>
+AuthorDate: Sun Dec 27 19:09:37 2026 -0800
+Commit:     GabrieleMonte <montefalcone@utexas.edu>
+CommitDate: Sun Dec 27 19:09:37 2026 -0800
+
+    Apply the review corrections (REVIEW_2 H1-H4, M1-M7, L1-L2; REVIEW #3)
+    
+    - H1: self_detuned_factor used the heating at fixed deposit; now
+      D = D0 (F/F0)^2 / scale, with tested-range flags and lower limits.
+      FIRAS weakening: 1.3x (m > 3e-6 eV), 2.2x at z = 1e5 (run: 2.25),
+      ~4.7x model only at 3e4, >= 5x at 1e4, nothing below 1e-8 eV.
+    - H2: 1D sweeps were cut short; completed they deposit 0.65-0.99
+      (data/verification). '1D fails' withdrawn.
+    - H3: HHS's swept run at v_q/v_th = 1 is reproduced; only 0.1 is not.
+    - H4: Lyman-alpha bound ~20x above Li's linear curve (electrons only).
+    - M1-M4, M7, L1: kinetic single-seed caveats, 3D and analytic-model
+      downgrades, sweep direction only for A < ~12, f_inf = 0.56 +- 0.06
+      from adiabatic holds, energy budget range.
+    - Notebooks 00, 03, 05-07, 09, 10, SUMMARY.md, sec_analytic_notes.tex.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ README.md                                          |    4 +
+ SUMMARY.md                                         |  280 ++--
+ data/hhs_comparison/README.md                      |   10 +-
+ data/verification/README.md                        |   32 +
+ data/verification/check_1d_window_seed0.npz        |    3 +
+ data/verification/cont-Z2d-w1e-8.npz               |    3 +
+ data/verification/cont-Zrev-2D.npz                 |    3 +
+ ...1d_wdot-1e-08_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot1e-07_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...1d_wdot1e-08_dt1_N1024_L2048_seed0_end0.012.npz |    3 +
+ ...t1d_wdot1e-08_dt1_N512_L1024_seed1_end0.012.npz |    3 +
+ ...t1d_wdot1e-08_dt1_N512_L1024_seed2_end0.012.npz |    3 +
+ ...t1d_wdot1e-09_dt2_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot3e-09_dt1_N512_L1024_seed0_end0.012.npz |    3 +
+ ...t1d_wdot3e-09_dt2_N512_L1024_seed0_end0.012.npz |    3 +
+ data/verification/hold_x-0.75.npz                  |    3 +
+ data/verification/hold_x-1.00.npz                  |    3 +
+ data/verification/long_hot_x+0.50.npz              |    3 +
+ data/verification/long_hot_x+1.00.npz              |    3 +
+ data/verification/rev-w1e-9.npz                    |    3 +
+ data/verification/rev-w3e-9.npz                    |    3 +
+ data/verification/rhold_x-0.25_L512_seed0.npz      |    3 +
+ data/verification/rhold_x-0.40_L512_seed0.npz      |    3 +
+ data/verification/rhold_x-0.55_L512_seed0.npz      |    3 +
+ data/verification/rhold_x-0.65_L512_seed0.npz      |    3 +
+ data/verification/rhold_x-0.72_L512_seed0.npz      |    3 +
+ figures/00_f_vs_A_all_models_v2.pdf                |  Bin 0 -> 84423 bytes
+ figures/00_f_vs_A_all_models_v2.png                |  Bin 0 -> 98597 bytes
+ figures/03_1d_completed_v1.pdf                     |  Bin 0 -> 330299 bytes
+ figures/03_1d_completed_v1.png                     |  Bin 0 -> 257415 bytes
+ figures/03_analytic_deposit_v2.pdf                 |  Bin 0 -> 142523 bytes
+ figures/03_analytic_deposit_v2.png                 |  Bin 0 -> 177630 bytes
+ figures/03_deposit_history_v1.pdf                  |  Bin 121453 -> 121453 bytes
+ figures/03_detuning_profile_v1.pdf                 |  Bin 121913 -> 121913 bytes
+ figures/03_f_vs_A_v2.pdf                           |  Bin 0 -> 116498 bytes
+ figures/03_f_vs_A_v2.png                           |  Bin 0 -> 126370 bytes
+ figures/03_ratio_to_li_v1.pdf                      |  Bin 93459 -> 93462 bytes
+ figures/05_parameter_variants_v1.pdf               |  Bin 95815 -> 95813 bytes
+ figures/05_pic_vs_zakharov_sweep_v1.pdf            |  Bin 115615 -> 115613 bytes
+ figures/05_seed_scatter_v1.pdf                     |  Bin 97182 -> 97179 bytes
+ figures/05_three_dimensions_v1.pdf                 |  Bin 120335 -> 120336 bytes
+ figures/06_power_vs_time_v1.pdf                    |  Bin 111768 -> 111769 bytes
+ figures/06_velocity_distributions_v1.pdf           |  Bin 138782 -> 138783 bytes
+ figures/07_collisions_v1.pdf                       |  Bin 96136 -> 96135 bytes
+ figures/07_compton_estimate_v1.pdf                 |  Bin 83943 -> 83943 bytes
+ figures/07_heating_fluid_v1.pdf                    |  Bin 110234 -> 110235 bytes
+ figures/07_heating_test_v1.pdf                     |  Bin 113896 -> 113896 bytes
+ figures/07_relativistic_detuning_v1.pdf            |  Bin 92497 -> 92497 bytes
+ figures/07_velocity_distributions_v1.pdf           |  Bin 106894 -> 106896 bytes
+ figures/09_firas_bound_v1.pdf                      |  Bin 89813 -> 104768 bytes
+ figures/09_firas_bound_v1.png                      |  Bin 197721 -> 208499 bytes
+ figures/09_li_deposit_v1.pdf                       |  Bin 107241 -> 107240 bytes
+ figures/09_prerecomb_bound_v1.pdf                  |  Bin 85436 -> 85326 bytes
+ figures/09_prerecomb_bound_v1.png                  |  Bin 113086 -> 125527 bytes
+ figures/10_es_sweeps_v1.pdf                        |  Bin 83492 -> 83490 bytes
+ figures/10_fixed_resonance_v1.pdf                  |  Bin 352022 -> 352024 bytes
+ figures/10_swept_against_hhs_v1.pdf                |  Bin 0 -> 158626 bytes
+ figures/10_swept_against_hhs_v1.png                |  Bin 0 -> 142361 bytes
+ figures/10_swept_case_v1.pdf                       |  Bin 128256 -> 128255 bytes
+ notebooks/00_overview.ipynb                        |  546 ++++++--
+ notebooks/03_swept_deposit.ipynb                   | 1476 ++++++++++++++------
+ notebooks/05_robustness.ipynb                      |  244 +++-
+ notebooks/06_long_time_behaviour.ipynb             |  157 ++-
+ notebooks/07_heating_and_compton.ipynb             |  469 ++++---
+ notebooks/09_consequences_for_bounds.ipynb         | 1015 ++++++++++----
+ notebooks/10_hhs_comparison.ipynb                  |  606 ++++++--
+ python/analysis.py                                 |  389 +++++-
+ python/prerecomb_estimates.py                      |   30 +-
+ sec_analytic_notes.tex                             |   79 +-
+ 69 files changed, 3973 insertions(+), 1430 deletions(-)
+
+commit 791afea404646b6ce4be9aabfbc6479b198e0389
+Author:     GabrieleMonte <montefalcone@utexas.edu>
+AuthorDate: Sun Dec 27 19:27:23 2026 -0800
+Commit:     GabrieleMonte <montefalcone@utexas.edu>
+CommitDate: Sun Dec 27 19:27:23 2026 -0800
+
+    Bounds use the holds f_inf; notebook 08 drive dependence corrected
+    
+    - self_detuned_factor takes f_inf (default: adiabatic holds, 0.559) for
+      the absolute deposit; the profile calibration keeps the scan integral.
+      Notebook 09: FIRAS weakening moves by ~1% (1.34, 2.17, ~4.75, >= 5.2).
+    - Notebook 08: the E^0.044 decline is a change of regime (f follows the
+      pump peak, r = 0.86; drive slope 0.001 +- 0.012); bounds use f_inf.
+      New figure 08_f_vs_drive_v2. (REVIEW #3, #4; REVIEW_2 M7)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ SUMMARY.md                                 |  22 +-
+ figures/00_f_vs_A_all_models_v2.pdf        | Bin 84423 -> 84423 bytes
+ figures/08_f_vs_drive_v2.pdf               | Bin 0 -> 108285 bytes
+ figures/08_f_vs_drive_v2.png               | Bin 0 -> 171560 bytes
+ figures/08_regime_line_v1.pdf              | Bin 79297 -> 79302 bytes
+ figures/08_regime_line_v1.png              | Bin 89794 -> 89721 bytes
+ figures/09_firas_bound_v1.pdf              | Bin 104768 -> 104764 bytes
+ figures/09_firas_bound_v1.png              | Bin 208499 -> 208318 bytes
+ figures/09_li_deposit_v1.pdf               | Bin 107240 -> 107256 bytes
+ figures/09_li_deposit_v1.png               | Bin 208237 -> 207218 bytes
+ figures/09_prerecomb_bound_v1.pdf          | Bin 85326 -> 85326 bytes
+ notebooks/00_overview.ipynb                |  84 +--
+ notebooks/08_weak_drive.ipynb              | 849 ++++++++++++++++++++++-------
+ notebooks/09_consequences_for_bounds.ipynb | 300 +++++-----
+ python/analysis.py                         |  14 +-
+ 15 files changed, 864 insertions(+), 405 deletions(-)

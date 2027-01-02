@@ -1,0 +1,18 @@
+{
+  "observed_utc": "2027-01-02T05:52:54.315282+00:00",
+  "jobs": [
+    {
+      "ClusterId": 12956104,
+      "GabFollowupCase": "L1_2_A30_dt0.25_seed0",
+      "JobStatus": 2,
+      "ProcId": 0
+    },
+    {
+      "ClusterId": 12956106,
+      "GabFollowupCase": "L1_2_A30_dt0.25_seed1",
+      "JobStatus": 1,
+      "ProcId": 0
+    }
+  ],
+  "scope": "Scheduler states only; state 1 idle, 2 running. Running may still be GPU qualification. No scientific result inferred."
+}

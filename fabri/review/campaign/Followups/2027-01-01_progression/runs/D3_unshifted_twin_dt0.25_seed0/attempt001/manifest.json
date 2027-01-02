@@ -1,0 +1,53 @@
+{
+  "campaign": "Gab_Followups_20270101_progression",
+  "created_utc": "2027-01-01T07:35:51.628681+00:00",
+  "case": {
+    "case_id": "D3_unshifted_twin_dt0.25_seed0",
+    "adapter": "D",
+    "reference_case": [
+      "ZheatD3-twin-dt0p25-s0",
+      2,
+      1536,
+      3072.0,
+      0.0003,
+      1e-08,
+      189600.0,
+      568799.9999999999,
+      0.25,
+      {
+        "heat_capacity": 0.012,
+        "relax_rate": 0.0002,
+        "tag": "dt0p25"
+      }
+    ],
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 172800,
+    "resources": {
+      "gpu_memory_GB": 15,
+      "host_memory_GB": 16,
+      "disk_GB": 40
+    },
+    "purpose": "Complete the dt0.5/dt0.25 seed0/1 matrix on H100 after dt0.5 passes the budget but absorption changes 13 percent; distinguish timestep sensitivity from seed/hardware variability.",
+    "ion_stability_margin": 0.8,
+    "comparison_case": "D3_unshifted_twin_dt0.5",
+    "gpu_device_regex": "H100",
+    "whole_gpu": true
+  },
+  "files": {
+    "software/D/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/D/ion_stability.py": "b2da700c5180b800fe085d3d24f486c4296deac7c62ed4aee552ba6ee6b8cd20",
+    "software/D/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "software/D/run_d.py": "bff8e0c3126073f858e638e372231777b79eb1becff55b739b472cfe9f76504a",
+    "software/D/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/D/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/preflight.py": "2e9e8860c842061d32360244de22c8d8ff8f1a80166c875f51d35f980a70c06a",
+    "worker.py": "a9e8339b2baf3c5498ad7fef2edd48d21da49ade30d14ec3200a5ccff5ff4ca1",
+    "config.json": "5318c2f9e51859eb666aec295fcd43e215e13984d7442195223f745d5a39bc51",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256_recorded": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "science_release_sha256": "6413ffb73b45c7d11f82f79ae9cdc2051f4968e02ed3ae0e2cd30119f8f0ae5c",
+  "local_validation_sha256": "f547302ba707632233b8237b316b7f096fe8dc9b4bf391c2666ec5cbd9b45642"
+}

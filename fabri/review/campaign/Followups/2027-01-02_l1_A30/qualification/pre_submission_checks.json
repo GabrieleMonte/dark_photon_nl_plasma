@@ -1,0 +1,34 @@
+{
+  "L1_2_A30_dt0.25_seed0": {
+    "passed": true,
+    "input_sha256": "aeabc7e86a63240ae22a7669d15b3ab41d9b86d16b44662ac99744715265a998",
+    "manifest_sha256": "1603e4cea46fd665ced8711602ffcbd4b4aaa130dd706d43fcfde4ec33440e16",
+    "expanded_settings_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "4096",
+      "RequestDisk": "20971520",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\"",
+      "GabFollowupCampaign": "\"Gab_Followups_20270102_l1_A30\""
+    },
+    "dry_run_passed": true,
+    "fresh_initial_conditions": true
+  },
+  "L1_2_A30_dt0.25_seed1": {
+    "passed": true,
+    "input_sha256": "6ddce971d527e24162eda1009aa417e7bd6406d518db5a6681afab0af8f0813f",
+    "manifest_sha256": "442b1563807209f74864cff1da0e79f47bde368eeb1a49d71ec458de0082fa1c",
+    "expanded_settings_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "4096",
+      "RequestDisk": "20971520",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\"",
+      "GabFollowupCampaign": "\"Gab_Followups_20270102_l1_A30\""
+    },
+    "dry_run_passed": true,
+    "fresh_initial_conditions": true
+  }
+}

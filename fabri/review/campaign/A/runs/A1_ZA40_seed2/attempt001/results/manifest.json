@@ -1,0 +1,43 @@
+{
+  "campaign": "Gab_A_20261229",
+  "kind": "production",
+  "created_utc": "2026-12-29T23:37:51.106138+00:00",
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "case": {
+    "case_id": "A1_ZA40_seed2",
+    "reference_case": [
+      "ZA40-seeds",
+      2,
+      256,
+      512.0,
+      0.0001,
+      2e-10,
+      10000000.0,
+      20000000.0,
+      2.0,
+      {
+        "seed": 2
+      }
+    ],
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 86400
+  },
+  "files": {
+    "software/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/run_a.py": "1bcf30dd69f582f35433071f198186cb820a846ed228dad5a63c67417aee0707",
+    "software/qualify_a.py": "eb027d02458ef0598a0490cb7e06bcd9541788318aa48f14c5c9dc833e109d74",
+    "worker.py": "20d592f31432319de20d8edd4d92397ea3630868ded739abb81ab3edeadb8ee3",
+    "config.json": "139b0a2626dea615f7420cc2612c6a6cb8831fffc42207bcc3a582edd7a4138b",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "resources": {
+    "gpus": 1,
+    "minimum_gpu_memory_GB": 4,
+    "cpus": 2,
+    "memory_GB": 4,
+    "disk_GB": 20
+  }
+}

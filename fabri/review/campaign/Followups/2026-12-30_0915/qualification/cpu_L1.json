@@ -1,0 +1,7 @@
+{
+  "L1_0_A3.3_dt0.5_seed1_reference_result_exact": true,
+  "L1_0_A3.3_dt0.5_seed1_reference_fields_exact": true,
+  "L1_0_A3.3_dt0.5_seed1_finite_ordered_history": true,
+  "L1_0_A3.3_dt0.5_seed1_one_restart_completed": true,
+  "L1_0_A3.3_dt0.5_seed1_wrong_config_rejected": true
+}

@@ -1,0 +1,11 @@
+{
+  "state": "SUBMITTED",
+  "utc": "2026-12-30T00:36:03.696153+00:00",
+  "production_nodes": 3,
+  "qualification_job": "12922953.0",
+  "initialdir": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/workflow",
+  "returncode": 0,
+  "stdout": "12922973.0 - 12922973.0\n",
+  "stderr": "",
+  "scheduler_id": "12922973.0"
+}

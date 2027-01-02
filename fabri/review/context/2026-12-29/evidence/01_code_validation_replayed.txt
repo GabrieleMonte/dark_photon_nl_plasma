@@ -1,0 +1,107 @@
+
+CELL 1
+
+CELL 2
+
+CELL 4
+| test | quantity | setup | measured | tolerance | result |
+|:---|:---|:---|---:|:---|:---|
+| V1 | Stage I: max $\vert W_0/W_0^{\rm law}-1\vert$, $\vert P_{\rm in}/P_{\rm in}^{\rm law}-1\vert$ | 1D, $N=64$, $L=64$, $dt=1.0$ | 5.7e-14, 2.9e-14 | < 1e-10 | pass |
+| V2 | plasmon number: relative drift | 2D, $N=64$, $L=256$, $dt=0.5$ | 4.0e-12 | < 1e-08 | pass |
+| V3 | budget: max $\vert{\rm error}\vert/Q_{\rm in}$ at $dt=1$, $0.5$; order | 2D, $N=128$, $L=256$, $dt=1, 0.5$ | 3.5e-04, 2.7e-05; 3.7 | < 1e-04 at $dt=0.5$; order > 1.5 | pass |
+| V4 (1D) | MI rate at $k=0.0275$: $\gamma_{\rm num}/\gamma_{\rm th}-1$ | 1D, $N=256$, $L=1600$, $dt=0.5$ | -1.1e-04 | < 0.03 | pass |
+| V4 (2D) | MI rate at $k=0.0275$: $\gamma_{\rm num}/\gamma_{\rm th}-1$ | 2D, $N=256$, $L=1600$, $dt=0.5$ | -1.1e-04 | < 0.03 | pass |
+| V5 | perpendicular sideband: amplitude growth over 12 parallel e-folds | 2D, $N=64$, $L=1600$, $dt=0.5$ | 1.0000 | < 2 | pass |
+| MI scan | max $\vert\gamma_{\rm num}/\gamma_{\rm th}-1\vert$ over 7 harmonics, $k=0.016$–$0.039$ | 1D, $N=256$, $L=1600$, $dt=0.5$ | 1.2e-04 | informational | – |
+6/6 tests pass; job 63433090 of 2026-12-18 09:48:08, backend cupy, 12 min
+
+CELL 5
+
+CELL 6
+Result: 6/6 Zakharov tests pass. Stage I follows the t^2 law to 6e-14 and the plasmon number drifts by 4e-12; the budget residual falls from 3.5e-04 to 2.7e-05 of Q_in when dt is halved (order 3.7, above the second order the quadrature guarantees); the MI rate matches the dispersion relation to 1e-04 at the fastest harmonic and to 1e-04 over the scan; the 2D rate with k along the pump equals the 1D one (identical to every stored digit); the perpendicular sideband does not grow (amplitude ratio 1.0000). The fitted slope of panel (c) is 8.3769e-04 omega_p against the stored gamma_num = 8.3769e-04.
+
+CELL 8
+| test | quantity | measured | tolerance | result |
+|:---|:---|---:|:---|:---|
+| V1, $k\lambda_{\rm De}=0.4$ | $\omega$ error; $\gamma$ error ($\omega_{\rm th}=1.285$, $\gamma_{\rm th}=0.0661$) | -0.9%; +1.8% | 2%; 20% | pass |
+| V1, $k\lambda_{\rm De}=0.5$ | $\omega$ error; $\gamma$ error ($\omega_{\rm th}=1.4156$, $\gamma_{\rm th}=0.1533$) | +2.5%; +7.6% | 3%; 20% | pass |
+| V2 | uniform-mode frequency: $\omega/\Omega_{\rm res}-1$ | -6.5e-05 | < 1e-04 | pass |
+| V3 | uniform-mode damping $\gamma$ [$\omega_p$]; over $\vert\zeta\vert$ at $3\times10^{-4}$ | 2.6e-5; 0.020 | < 1.3e-4 | pass |
+| V4 | heating rate [$W_*\omega_p$]; drift over $1.6\times10^5$ [$W_*$], over $2W_*$ | 1.3e-7; 0.020, 1.0% | < 0.2 $W_*$ | pass |
+| V5 | drive work: max $\vert\langle Q_{\rm in}\rangle/\langle{\rm law}\rangle-1\vert$; $\langle W_0\rangle/\langle{\rm law}\rangle$ | 0.32%; 0.988–0.993 | < 1% | pass |
+5/5 tests pass; job 63433091 of 2026-12-18 09:39:40 on nid001912, 1 min; grid dx = 1, ppc = 256, L = 128
+
+CELL 9
+
+CELL 10
+Result: 5/5 ES PIC tests pass at dx = 1, 256 ppc. Landau damping: k = 0.4: omega -0.9%, gamma +1.8%; k = 0.5: omega +2.5%, gamma +7.6%. The uniform mode sits -6.5e-05 from Omega_res, damps at 2.6e-5 omega_p = 0.020 |zeta|(3e-4) = 0.052 |zeta| of the 1e-4 sweeps, and the heating of 1.3e-7 W_* omega_p adds 1.0% of the thermal energy over a production sweep. The drive work follows the damped-oscillator law to 0.32%; W0 sits 0.7% to 1.2% below it, the part thermalized by PIC collisions.
+
+CELL 12
+| setting | run | seed | $dt$ | $dx$ | $L$ | $N$ | $\Delta$ [$10^{-3}\,\omega_p$] | $f$ | budget error$/Q_{\rm in}$ |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| reference | `Zp` | 0 | 1 | 2 | 512 | 256 | -2 to +2 | 0.716 | -6.8e-5 |
+| reference | `Zp-s1` | 1 | 1 | 2 | 512 | 256 | -2 to +2 | 0.687 | -6.3e-5 |
+| reference | `Zp-s2` | 2 | 1 | 2 | 512 | 256 | -2 to +2 | 0.632 | -7.0e-5 |
+| $dt=2$ | `Znum-dt2-s0` | 0 | 2 | 2 | 512 | 256 | -2 to +2 | 0.694 | -8.6e-4 |
+| $dt=2$ | `Znum-dt2-s1` | 1 | 2 | 2 | 512 | 256 | -2 to +2 | 0.722 | -7.7e-4 |
+| $dt=2$ | `Znum-dt2-s2` | 2 | 2 | 2 | 512 | 256 | -2 to +2 | 0.652 | -7.8e-4 |
+| $dx=3$ | `Znum-dx3-s0` | 0 | 1 | 3 | 528 | 176 | -2 to +2 | 0.664 | -4.9e-5 |
+| $dx=3$ | `Znum-dx3-s1` | 1 | 1 | 3 | 528 | 176 | -2 to +2 | 0.673 | -6.9e-5 |
+| $dx=3$ | `Znum-dx3-s2` | 2 | 1 | 3 | 528 | 176 | -2 to +2 | 0.619 | -5.8e-5 |
+| box 1024 | `Z2d-w1e-8` | 0 | 1 | 2 | 1024 | 512 | -4 to +4 | 0.673 | -6.1e-5 |
+
+CELL 13
+| setting | runs | $f$ per seed | mean ± s.e. | shift of the mean [\%] | shift, seed 0 only [\%] |
+|:---|---:|---:|---:|---:|---:|
+| reference | 3 | 0.716, 0.687, 0.632 | 0.678 ± 0.024 | – | – |
+| $dt=2$ | 3 | 0.694, 0.722, 0.652 | 0.689 ± 0.020 | +1.6 ± 4.7 | -3.1 |
+| $dx=3$ | 3 | 0.664, 0.673, 0.619 | 0.652 ± 0.017 | -3.9 ± 4.2 | -7.2 |
+| box 1024 | 1 | 0.673 | 0.673 ± 0.042 (ref. scatter) | -0.8 ± 7.2 | -6.0 |
+reference seed scatter: std/mean = 6.3% (ddof = 1); standard error of a 3-seed mean 3.6%
+
+CELL 14
+Result: against the reference mean f = 0.678 +- 0.024 (standard error; seed scatter 6.3%), the shifts are dt=2: +1.6 +- 4.7% (not resolved; seed 0 alone -3.1%); dx=3: -3.9 +- 4.2% (not resolved; seed 0 alone -7.2%); box 1024: -0.8 +- 7.2% (not resolved; seed 0 alone -6.0%). No setting moves f by more than its uncertainty. A 3-seed comparison resolves shifts of about 5%; single-seed differences below the seed scatter (6%) are noise.
+
+CELL 16
+| filter | Green's function factor | heating [$W_*\omega_p$] | over chosen | Landau $k=0.4$: $\omega$, $\gamma$ err. [\%] | $k=0.5$: $\omega$, $\gamma$ err. [\%] | $\omega/\Omega_{\rm res}-1$ | damping [$\omega_p$] |
+|:---|:---|---:|---:|---:|---:|---:|---:|
+| `binom` | binomial, $\cos^2(k_xdx/2)\cos^2(k_ydx/2)$ | 4.5e-7 | 4.8 | -2.9, +13 | +1.3, +37 | -8.7e-05 | 3.8e-5 |
+| `raw` | none (plain CIC) | 7.1e-6 | 76.2 | -1.9, +6 | +2.0, +18 | -7.5e-05 | 4.9e-5 |
+| `comp_pi3` | $C(\pi/3dx)/S^2$ (chosen) | 9.3e-8 | 1.0 | -0.9, +2 | +2.5, +8 | -7.8e-05 | 2.6e-5 |
+| `comp_pi2` | $C(\pi/2dx)/S^2$ | 8.5e-7 | 9.1 | -1.1, +1 | +2.6, +8 | -6.6e-05 | 3.9e-5 |
+| `comp_2pi3` | $C(2\pi/3dx)/S^2$ (first used) | 4.4e-6 | 46.7 | -1.1, +0 | +2.6, +8 | -6.8e-05 | 5.1e-5 |
+| `cut_pi3` | $C(\pi/3dx)$, no compensation | 9.4e-8 | 1.0 | -1.7, +7 | +1.9, +18 | -8.5e-05 | 2.1e-5 |
+| grid | $dx$ | ppc | particles per $\lambda_{\rm De}^2$ | heating [$W_*\omega_p$] | over $dx=1$ | $\omega/\Omega_{\rm res}-1$ | damping [$\omega_p$] | ns per particle-step |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `dx1_ppc256` | 1 | 256 | 256 | 1.1e-7 | 1.0 | -7.5e-05 | 2.2e-5 | 0.19 |
+| `dx2_ppc256` | 2 | 256 | 64 | 8.5e-7 | 8.0 | -2.5e-04 | 8.6e-5 | 0.50 |
+| `dx2_ppc1024` | 2 | 1024 | 256 | 2.2e-7 | 2.1 | -8.3e-05 | 6.0e-6 | 0.33 |
+heating of the chosen setting in three measurements [W_* omega_p]: 9.3e-8, 1.1e-7, 1.3e-7 (spread 31% of the mean)
+
+CELL 17
+| run | every [steps] | $K_{\rm th}/$target, end | range | largest excess between applications | $K_e$ [$W_*$] | $K_i$ [$W_*$] | $Q_{\rm in}$ [$W_*$] | $Q_{\rm cool}$ [$W_*$] | max $\vert$budget error$\vert/Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cool | 100 | 1.000 | 0.911–1.000 | 0.136 | 1.998 → 2.016 | 2.000 → 2.051 | 2.494 | 2.329 | 0.17% |
+| free | 0 | 2.613 | 1.000–2.613 | 0.000 | 1.998 → 5.240 | 2.000 → 2.065 | 3.329 | 0.000 | 0.19% |
+
+CELL 18
+
+CELL 19
+Result: the chosen filter heats 4.8x less than the binomial one and 47x less than the first filter (k_f = 2 pi/3dx); its Landau damping errors are the smallest among the filters that do not raise the heating (at most 8%). At dx = 2 the heating rises 8.0x with the same particles per cell and 2.1x with the same particles per Debye area. With the thermostat the electron thermal energy returns to its target (1.000 at the end) and the budget with Q_cool closes to 0.17% of Q_in; without it the electrons heat to 2.61x their initial thermal energy.
+
+CELL 21
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| A1 | Zakharov tests passed | 6/6 | 6/6 | matches |
+| A2 | Landau $k\lambda_{\rm De}=0.4$: $\omega$, $\gamma$ errors [\%] | -0.9, +1.8 | -0.9, +2 | matches |
+| A2 | Landau $k\lambda_{\rm De}=0.5$: $\omega$, $\gamma$ errors [\%] | +2.5, +7.6 | +2.5, +8 | matches |
+| A2 | uniform-mode frequency error | -6.5e-05 | -6e-5 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A2 | uniform-mode damping [$\omega_p$] | 2.6e-5 | 2.8e-5 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A2 | heating [$W_*\omega_p$] | 1.3e-7 | 1.1e-7 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance; repeated measurements of this setting spread by 31% |
+| A2 | drive work against the law [\%] | 0.32 | 0.4 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A3 | $dt=2$ vs $dt=1$: shift of $f$ [\%], seed 0; 3-seed mean | -3.1; +1.6 ± 4.7 | -3 (single seed) | matches; the 3-seed shift is within its uncertainty |
+| A3 | $dx=3$ vs $dx=2$: shift of $f$ [\%], seed 0; 3-seed mean | -7.2; -3.9 ± 4.2 | 3 ($\vert\zeta\vert$ at $E_{\rm DP}=10^{-3}$) | not compared: the note's 3% is the change of the fixed-resonance linewidth at $E_{\rm DP}=10^{-3}$, not of $f$; the 3-seed shift of $f$ is within its uncertainty |
+| A3 | box 1024 vs 512: $f$ against `Zp`; against the 3-seed mean | 0.673 vs 0.716; 0.678 ± 0.024 | 0.673 vs 0.716 | matches; with the seed mean the box shift is -0.8 ± 7.2%, not resolved |
+| A4 | heating: binomial over chosen filter | 4.8 | ~4 | matches |
+| A4 | heating: first filter ($k_f=2\pi/3dx$) over chosen | 47 | ~10 | differs: the note's factor came from a different setup (the earlier filter run of a diagnostic job); the conclusion is unchanged |
+| A4 | heating: $dx=2$ over $dx=1$ (same ppc; same particles per $\lambda_{\rm De}^2$) | 8.0; 2.1 | ~30 | differs: the note's factor came from a different setup (another particle loading in a diagnostic job); dx = 1 stays the right choice |

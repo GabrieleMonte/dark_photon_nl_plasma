@@ -1,0 +1,21 @@
+{
+  "kind": "fixed",
+  "case_id": "L1_5_TiTe0.5_seed0",
+  "checkpoint_wall_seconds": 1800,
+  "max_total_wall_seconds": 3600,
+  "reference_case": [
+    "Zh-TiTe0.5-fixed",
+    2,
+    256,
+    512.0,
+    0.0003,
+    0.0,
+    0.0,
+    30000.0,
+    2.0,
+    {
+      "Ti_over_Te": 0.5,
+      "seed": 0
+    }
+  ]
+}

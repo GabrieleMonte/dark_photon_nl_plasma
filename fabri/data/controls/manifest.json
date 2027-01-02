@@ -1,0 +1,138 @@
+[
+  {
+    "family": "A",
+    "name": "ZA40",
+    "file": "data/controls/A/ZA40.npz",
+    "bytes": 10490467,
+    "sha256": "06012366f3f0d0ed3825d307564c905ccdcb3b713df61cbd2a21d5ecaef20ff2",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "A",
+    "name": "Zp-s1",
+    "file": "data/controls/A/Zp-s1.npz",
+    "bytes": 2149428,
+    "sha256": "381f307092606e36bb356bb537e9038cc8f98eb0e2eeebac5431028fc4ce395a",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "A",
+    "name": "Zp-s2",
+    "file": "data/controls/A/Zp-s2.npz",
+    "bytes": 2156837,
+    "sha256": "86f50a49ff9b4fd1d89c84b680354257c959bf5ee472a80e4262318b852f31d8",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "A",
+    "name": "Zp",
+    "file": "data/controls/A/Zp.npz",
+    "bytes": 2162724,
+    "sha256": "e4fd50e4c31c2c036094bbc616a34e11c125cf8420f172ec956568e49ad5fa29",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "L1",
+    "name": "Z3d-2d-fixed_unmatched_box",
+    "file": "data/controls/L1/Z3d-2d-fixed_unmatched_box.npz",
+    "bytes": 91284,
+    "sha256": "82cddabb2aa4e1a40f5f39d8cf25f2e3db0589e97d8933b4b37c001a8eb48928",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "L1",
+    "name": "Zh",
+    "file": "data/controls/L1/Zh.npz",
+    "bytes": 3175709,
+    "sha256": "b7541f0612ebad08de29f78082485cdcb1bf1ea004dbbaa9283158c91a7afc55",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "L1",
+    "name": "acc_Zh_R30_seed0",
+    "file": "data/controls/L1/acc_Zh_R30_seed0.npz",
+    "bytes": 5011360,
+    "sha256": "cdb8b03d3c7df4ba34ca923959d564aa5dad00e61e29b2062cc8523211279eeb",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "L1",
+    "name": "acc_Zh_R30_seed1",
+    "file": "data/controls/L1/acc_Zh_R30_seed1.npz",
+    "bytes": 5011360,
+    "sha256": "436a1bee1cecd11dcb794c7a6f81910e98ec4cdd009f233ae1f5198e038af7c0",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "D",
+    "name": "Zheat-C10-s1",
+    "file": "data/controls/D/Zheat-C10-s1.npz",
+    "bytes": 1931628,
+    "sha256": "f5878991d1788a337a628b68a032ba5c26a662ac24ee30540fdd8971ff41eb03",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "D",
+    "name": "Zheat-C10",
+    "file": "data/controls/D/Zheat-C10.npz",
+    "bytes": 1943503,
+    "sha256": "5527ea17e68c5c23acb62b4e2355c630ee1b8fdd4934299223bbc5a48ba91b4b",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "D",
+    "name": "Zheat-ref-s1",
+    "file": "data/controls/D/Zheat-ref-s1.npz",
+    "bytes": 1645086,
+    "sha256": "1f5f9f724aff0ae4b5d0e44fdba50b77494248c00585a99645e7879c78098a2a",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "D",
+    "name": "Zheat-ref",
+    "file": "data/controls/D/Zheat-ref.npz",
+    "bytes": 1644254,
+    "sha256": "b4c6bce3dcf37a20b9e63e4579cf7bb6cd86b31d0b96cc5e82d6951f948a569a",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "D",
+    "name": "Zrel-10",
+    "file": "data/controls/D/Zrel-10.npz",
+    "bytes": 1980427,
+    "sha256": "d173f5f07c237d182e488e9f4968daf250406217afb5d3ec5f5bedb4811fe40b",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "E",
+    "name": "H3-cool",
+    "file": "data/controls/E/H3-cool.npz",
+    "bytes": 11404817,
+    "sha256": "444cd6e31b2f146ff7cd17762136db673dbccb5fbe007bd20048033797dce027",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "E",
+    "name": "H3",
+    "file": "data/controls/E/H3.npz",
+    "bytes": 11286939,
+    "sha256": "cda321d5c609483aa0fa73d8f3aaec3debb68f5e0e392853c8024d881fb3deeb",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "E",
+    "name": "P1",
+    "file": "data/controls/E/P1.npz",
+    "bytes": 21661274,
+    "sha256": "de68322e3a3b59a5ae0c630e08c7ea974f0686bb4acb8c8d48c029f4bd4da099",
+    "source": "historical upstream control; not a new campaign trajectory"
+  },
+  {
+    "family": "E",
+    "name": "e0_energy",
+    "file": "data/controls/E/e0_energy.npz",
+    "bytes": 3849766,
+    "sha256": "e826a318665f56da146da59ddd6a350d825ce49c14778c6b512246c67493aae1",
+    "source": "historical upstream control; not a new campaign trajectory"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "kind": "staged",
+  "checkpoint_wall_seconds": 1800,
+  "max_total_wall_seconds": 43200,
+  "env": {
+    "SL_AEFF": "3.3",
+    "SL_DTHETA": "0.03",
+    "SL_XSW": "-0.3",
+    "SL_N": "256",
+    "SL_L": "512",
+    "SL_DT": "0.25",
+    "SL_SEED": "1"
+  },
+  "case_id": "L1_0_A3.3_dt0.25_seed1",
+  "adapter": "L1",
+  "resources": {
+    "gpu_memory_GB": 4,
+    "host_memory_GB": 4,
+    "disk_GB": 20
+  },
+  "purpose": "Paired finer-step comparison of c_core+c_wing and Q_in before the slow L1 ladder.",
+  "comparison_case": "L1_0_A3.3_dt0.5_seed1"
+}

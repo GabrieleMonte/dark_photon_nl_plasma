@@ -1,0 +1,23 @@
+{
+  "D3_unshifted_twin_dt0.5_seed1_production_config_admitted": true,
+  "D3_unshifted_twin_dt0.5_seed1_reference_table_exact": true,
+  "D3_unshifted_twin_dt0.5_seed1_reference_fields_exact": true,
+  "D3_unshifted_twin_dt0.5_seed1_reference_snapshots_exact": true,
+  "D3_unshifted_twin_dt0.5_seed1_finite_ordered_history": true,
+  "D3_unshifted_twin_dt0.5_seed1_one_restart_completed": true,
+  "D3_unshifted_twin_dt0.5_seed1_wrong_config_rejected": true,
+  "D3_unshifted_twin_dt0.25_seed0_production_config_admitted": true,
+  "D3_unshifted_twin_dt0.25_seed0_reference_table_exact": true,
+  "D3_unshifted_twin_dt0.25_seed0_reference_fields_exact": true,
+  "D3_unshifted_twin_dt0.25_seed0_reference_snapshots_exact": true,
+  "D3_unshifted_twin_dt0.25_seed0_finite_ordered_history": true,
+  "D3_unshifted_twin_dt0.25_seed0_one_restart_completed": true,
+  "D3_unshifted_twin_dt0.25_seed0_wrong_config_rejected": true,
+  "D3_unshifted_twin_dt0.25_seed1_production_config_admitted": true,
+  "D3_unshifted_twin_dt0.25_seed1_reference_table_exact": true,
+  "D3_unshifted_twin_dt0.25_seed1_reference_fields_exact": true,
+  "D3_unshifted_twin_dt0.25_seed1_reference_snapshots_exact": true,
+  "D3_unshifted_twin_dt0.25_seed1_finite_ordered_history": true,
+  "D3_unshifted_twin_dt0.25_seed1_one_restart_completed": true,
+  "D3_unshifted_twin_dt0.25_seed1_wrong_config_rejected": true
+}

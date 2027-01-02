@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-31T15:45:14.739794+00:00",
+  "command": "condor_q -totals",
+  "total_jobs": 0,
+  "running": 0,
+  "idle": 0,
+  "held": 0,
+  "completed_science_products": 32,
+  "new_submissions_this_review": 0
+}

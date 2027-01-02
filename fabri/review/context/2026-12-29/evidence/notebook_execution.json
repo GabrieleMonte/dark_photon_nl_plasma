@@ -1,0 +1,68 @@
+[
+  {
+    "notebook": "00_overview.ipynb",
+    "executed_cells": 9,
+    "errors": [],
+    "seconds": 82.53342390060425
+  },
+  {
+    "notebook": "01_code_validation.ipynb",
+    "executed_cells": 16,
+    "errors": [],
+    "seconds": 1.8322818279266357
+  },
+  {
+    "notebook": "02_fixed_resonance_baseline.ipynb",
+    "executed_cells": 17,
+    "errors": [],
+    "seconds": 2.275477170944214
+  },
+  {
+    "notebook": "03_swept_deposit.ipynb",
+    "executed_cells": 34,
+    "errors": [],
+    "seconds": 15.0216064453125
+  },
+  {
+    "notebook": "04_regime_condition.ipynb",
+    "executed_cells": 9,
+    "errors": [],
+    "seconds": 22.891750812530518
+  },
+  {
+    "notebook": "05_robustness.ipynb",
+    "executed_cells": 17,
+    "errors": [],
+    "seconds": 13.988992929458618
+  },
+  {
+    "notebook": "06_long_time_behaviour.ipynb",
+    "executed_cells": 17,
+    "errors": [],
+    "seconds": 0.8633134365081787
+  },
+  {
+    "notebook": "07_heating_and_compton.ipynb",
+    "executed_cells": 28,
+    "errors": [],
+    "seconds": 48.495813846588135
+  },
+  {
+    "notebook": "08_weak_drive.ipynb",
+    "executed_cells": 19,
+    "errors": [],
+    "seconds": 11.358500480651855
+  },
+  {
+    "notebook": "09_consequences_for_bounds.ipynb",
+    "executed_cells": 23,
+    "errors": [],
+    "seconds": 345.06865978240967
+  },
+  {
+    "notebook": "10_hhs_comparison.ipynb",
+    "executed_cells": 18,
+    "errors": [],
+    "seconds": 1.863279104232788
+  }
+]

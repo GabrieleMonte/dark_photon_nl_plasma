@@ -1,0 +1,80 @@
+{
+  "common_fref": 0.5724411106331156,
+  "definition": "Notebook 09 G6_REF: mean f of Zheat-ref and Zheat-ref-s1; common to all D0 comparisons.",
+  "controls": {
+    "Zrel-10": {
+      "f": 0.08346485154427101,
+      "Q_in": 1.17995654,
+      "Q_lin": 14.137166941154065,
+      "t_final": 568800.0,
+      "rows": 28450,
+      "relative_budget_residual": 0.00031022766906313345,
+      "dt": 2.0,
+      "N": 768,
+      "L": 1536.0,
+      "seed": 0,
+      "theta_peak": 4.62754274,
+      "Q_cool": 1.17361269,
+      "heat_closure_relative_to_final_loss": -9.196145433444593e-08,
+      "f_over_common_fref": 0.14580513173129633
+    },
+    "Zheat-C10": {
+      "f": 0.7676754787698682,
+      "Q_in": 10.8527564,
+      "Q_lin": 14.137166941154065,
+      "t_final": 568800.0,
+      "rows": 28450,
+      "relative_budget_residual": 0.003761215408833833,
+      "dt": 2.0,
+      "N": 768,
+      "L": 1536.0,
+      "seed": 0,
+      "theta_peak": 34.2254117,
+      "Q_cool": 10.8857399,
+      "heat_closure_relative_to_final_loss": -8.698971675165971e-08,
+      "f_over_common_fref": 1.3410558125722745
+    },
+    "Zheat-C10-s1": {
+      "f": 0.7903635534976479,
+      "Q_in": 11.1735015,
+      "Q_lin": 14.137166941154065,
+      "t_final": 568800.0,
+      "rows": 28450,
+      "relative_budget_residual": 0.005171129050280255,
+      "dt": 2.0,
+      "N": 768,
+      "L": 1536.0,
+      "seed": 1,
+      "theta_peak": 29.7921813,
+      "Q_cool": 11.2253152,
+      "heat_closure_relative_to_final_loss": -6.681283872674365e-10,
+      "f_over_common_fref": 1.3806897143070518
+    },
+    "Zheat-ref": {
+      "f": 0.5751850419427953,
+      "Q_in": 8.13148696,
+      "Q_lin": 14.137166941154065,
+      "t_final": 568800.0,
+      "rows": 28450,
+      "relative_budget_residual": 0.0006485252372586969,
+      "dt": 2.0,
+      "N": 768,
+      "L": 1536.0,
+      "seed": 0,
+      "f_over_common_fref": 1.0047933861819338
+    },
+    "Zheat-ref-s1": {
+      "f": 0.569697179323436,
+      "Q_in": 8.05390413,
+      "Q_lin": 14.137166941154065,
+      "t_final": 568800.0,
+      "rows": 28450,
+      "relative_budget_residual": 0.0006414761607051809,
+      "dt": 2.0,
+      "N": 768,
+      "L": 1536.0,
+      "seed": 1,
+      "f_over_common_fref": 0.9952066138180662
+    }
+  }
+}

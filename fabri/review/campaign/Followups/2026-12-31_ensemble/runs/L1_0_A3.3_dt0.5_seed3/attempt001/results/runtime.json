@@ -1,0 +1,10 @@
+{
+  "gpu": "NVIDIA H200",
+  "cupy": "13.6.0",
+  "numpy": "2.3.5",
+  "driver_version": 13010,
+  "runtime_version": 12090,
+  "device_total_bytes": 150111715328,
+  "host_max_rss_kib": 340032,
+  "pool_reserved_bytes": 44630016
+}

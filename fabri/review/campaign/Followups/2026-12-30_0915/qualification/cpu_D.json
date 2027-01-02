@@ -1,0 +1,8 @@
+{
+  "D1_unshifted_twin_dt1_reference_table_exact": true,
+  "D1_unshifted_twin_dt1_reference_fields_exact": true,
+  "D1_unshifted_twin_dt1_reference_snapshots_exact": true,
+  "D1_unshifted_twin_dt1_finite_ordered_history": true,
+  "D1_unshifted_twin_dt1_one_restart_completed": true,
+  "D1_unshifted_twin_dt1_wrong_config_rejected": true
+}

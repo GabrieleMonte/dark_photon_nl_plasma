@@ -1,0 +1,23 @@
+{
+  "case_id": "qualification",
+  "qualification": true,
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 3600,
+  "reference_case": [
+    "test",
+    2,
+    768,
+    1536.0,
+    0.0003,
+    1e-08,
+    400.0,
+    1199.999999999999,
+    2.0,
+    {
+      "heat_capacity": 0.025,
+      "relax_rate": 0.0002,
+      "rel_shift": 0.0017081,
+      "theta_tol": 0.0001
+    }
+  ]
+}

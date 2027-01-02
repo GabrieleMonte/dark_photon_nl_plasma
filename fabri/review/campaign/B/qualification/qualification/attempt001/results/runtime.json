@@ -1,0 +1,13 @@
+{
+  "cupy": "13.6.0",
+  "numpy": "2.3.5",
+  "python": "3.11.14 (main, Feb 24 2026, 19:47:17) [GCC 12.2.0]",
+  "gpu_name": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+  "total_memory": 42144366592,
+  "driver_version": 12080,
+  "runtime_version": 12090,
+  "hot_20_steps_seconds": 5.699561771005392,
+  "cupy_pool_allocated_bytes": 13824491520,
+  "gpu_memory_free_bytes": 27985379328,
+  "gpu_memory_total_bytes": 42144366592
+}

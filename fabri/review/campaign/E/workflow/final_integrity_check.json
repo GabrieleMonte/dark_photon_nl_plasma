@@ -1,0 +1,29 @@
+{
+  "utc": "2026-12-30T00:37:13.834838+00:00",
+  "passed": true,
+  "checks": {
+    "frozen_gate_matches": true,
+    "qualification_input": true,
+    "qualification_deck": true,
+    "qualification_manifest": true,
+    "qualification_all_payload_hashes": true,
+    "qualification_local_validation_hashes": true,
+    "E1_P1_seed1_input": true,
+    "E1_P1_seed1_deck": true,
+    "E1_P1_seed1_manifest": true,
+    "E1_P1_seed1_all_payload_hashes": true,
+    "E1_P1_seed1_local_validation_hashes": true,
+    "E2_P1_seed2_input": true,
+    "E2_P1_seed2_deck": true,
+    "E2_P1_seed2_manifest": true,
+    "E2_P1_seed2_all_payload_hashes": true,
+    "E2_P1_seed2_local_validation_hashes": true,
+    "E3_H3_seed1_input": true,
+    "E3_H3_seed1_deck": true,
+    "E3_H3_seed1_manifest": true,
+    "E3_H3_seed1_all_payload_hashes": true,
+    "E3_H3_seed1_local_validation_hashes": true,
+    "README.md_links_exist": true,
+    "STATUS.md_links_exist": true
+  }
+}

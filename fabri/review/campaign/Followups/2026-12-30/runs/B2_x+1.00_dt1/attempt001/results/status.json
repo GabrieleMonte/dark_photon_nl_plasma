@@ -1,0 +1,13 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "B2_x+1.00_dt1",
+  "scientific_acceptance": "PENDING_STATIONARITY_AND_UNCERTAINTY_REVIEW",
+  "t_final": 300000.0,
+  "rows": 15000,
+  "resumes": 10,
+  "wall_seconds": 41167.16806751117,
+  "Q_in_local": 2.2048711453178385,
+  "Q_loss_local": 2.2063993327974645,
+  "budget_err_local": -0.0004144817553188851,
+  "budget_relative_to_local_work": 0.00018798457052651772
+}

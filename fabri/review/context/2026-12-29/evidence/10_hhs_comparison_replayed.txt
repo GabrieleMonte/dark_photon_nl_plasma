@@ -1,0 +1,99 @@
+
+CELL 1
+
+CELL 3
+
+CELL 5
+| case | $v_q/v_{\rm th}$ (Entity) | $(A_0/A_{0,\rm HHS})^2$ | quantity | HHS points | Entity / HHS (geometric mean) | Entity / HHS (range) |
+|:---|---:|---:|---:|---:|---:|---:|
+| fast | 0.0316 | 1.00 | field | 1580 | **1.92** | – |
+| fast | 0.0316 | 1.00 | electrons | 67 | **1.25** | 1.18–1.40 |
+| fast | 0.0316 | 1.00 | ions | 35 | **0.88** | 0.78–0.97 |
+| slow | 0.001 | 1.11 | field | 122 | **0.92** | – |
+| slow | 0.001 | 1.11 | electrons | 89 | **1.19** | 1.11–1.31 |
+| slow | 0.001 | 1.11 | ions | 7 | **1.28** | 1.26–1.31 |
+
+CELL 7
+
+CELL 8
+Result: Entity reproduces HHS Fig. 2 (energies halved). Entity/HHS, geometric mean over the nonlinear phase (fast, slow): electrons 1.25, 1.19, ions 0.88, 1.28, field 1.92, 0.92. The energies gained by the particles agree to within 24% (in log), and the slow Entity run has a drive 1.11 times HHS's in energy; the field energy fluctuates in the nonlinear phase, so its ratio is a rough measure. Entity runs HHS's setup.
+
+CELL 10
+| run | box | ppc | $E_{\rm DP}$ | $\dot\omega$ | $f$ | budget error / $Q_{\rm in}$ | $K_e/K_e(0)$ | $K_i/K_i(0)$ | $\max W_0/Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `HHS1D` | quasi-1D | 54000 | 0.1 | $2\times 10^{-5}$ | **0.576** | +1.8e-03 | 453 | 1.93 | 0.007 |
+| `HHS1D-noise` | quasi-1D | 36 | 0.1 | $2\times 10^{-5}$ | **0.528** | +3.0e-03 | 415 | 1.96 | 0.018 |
+| `HHS2D` | 2D | 64 | 0.1 | $2\times 10^{-5}$ | **0.639** | +2.4e-03 | 252 | 1.35 | 0.009 |
+
+CELL 12
+
+CELL 13
+Result: at HHS's drive and ramp the ES PIC deposits f = 0.576 (HHS1D), 0.528 (HHS1D-noise), 0.639 (HHS2D), i.e. 0.53-0.64 of the linear deposit, quasi-1D and 2D alike, and the electrons end 453, 415, 252 times hotter; quasi-1D over 2D: 0.90 (quiet), 0.83 (noisy). No shutoff at the crossing.
+
+CELL 16
+as written: rate 2e-05 omega_p^2, crossing at omega_p t = 10000, drive at 1.00 omega_p at t = 10000
+   literal: rate 4e-05 omega_p^2, crossing at omega_p t = 5000, drive at 1.20 omega_p at t = 10000
+
+CELL 18
+| $v_q/v_{\rm th}$ | ramp | code | run | $T_0$ [$m_ec^2$] | $\dot\omega$ | $f$ | $K_e/K_e(0)$ | shift [$\omega_p$] | max $v_{{\rm rms},x}/c$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | as written | Entity | `lz1p0_s` | $10^{-3}$ | $2\times 10^{-5}$ | **0.0125** | 962 | 0.721 | – |
+| 1 | as written | ES PIC | `HHSv1` | – | $2\times 10^{-5}$ | **1.2396** | 93227 | – | 11.11 |
+| 1 | literal | Entity | `lz1p0n` | $10^{-3}$ | $4\times 10^{-5}$ | **0.0216** | 826 | 0.619 | – |
+| 1 | literal | ES PIC | `HHSv1-n` | – | $4\times 10^{-5}$ | **1.3957** | 32879 | – | 8.09 |
+| 0.1 | literal | Entity | `lzT3` | $10^{-3}$ | $4\times 10^{-5}$ | **0.3380** | 133 | 0.099 | – |
+| 0.1 | literal | Entity | `lzT4` | $10^{-4}$ | $4\times 10^{-5}$ | **0.7091** | 278 | 0.021 | – |
+| 0.1 | literal | ES PIC | `HHS1D-noise-n` | – | $4\times 10^{-5}$ | **0.6176** | 243 | – | 0.49 |
+
+CELL 20
+
+CELL 21
+(i) Non-relativistic limit: Entity at T0 = 1e-04 gives f = 0.709, the ES PIC 0.618 (ratio 1.15): the two codes agree.
+(ii) Relativity in Entity: at HHS's T0 = 1e-03 Entity gives f = 0.338, 0.48 of its value at T0/10 (v_q/v_th = 0.1; one seed each). At v_q/v_th = 1 the ES PIC deposits 99 and 65 times more than Entity (ramp as written, literal), but its electrons reach rms speeds of up to 11.1 c: the non-relativistic answer is unphysical there.
+(iii) Entity heats the electrons 133x at v_q/v_th = 0.1 and 826x at 1 (T0 = 1e-03, literal ramp); HHS's "the kinetic energy of the electrons is not even changed by a factor of 2" refers to the change across the crossing (compared with their own curves below).
+(iv) In Entity the heating moves the Langmuir frequency by 0.099 omega_p (T0 = 1e-03; 1V coefficient 0.75) against 0.021 at T0/10, i.e. 16 and 3.3 sweep widths omega_dot^(1/2) = 6.3e-03: in these Entity runs the shift produced by the heating during the crossing, not the starting temperature, limits the deposit. Its cosmological size is the shift over the turbulent linewidth (notebook 07, G6; notebook 09, I3).
+
+CELL 23
+| $v_q/v_{\rm th}$ | code | $\Delta K_e$ at $\omega_pt=1000$ | $\Delta K_e$ at $\omega_pt=3000$ | $\Delta K_e$ at $\omega_pt=4000$ | $\Delta K_e$ at $\omega_pt=6000$ | $\Delta K_e$ at $\omega_pt=9950$ | change 4000$\to$6000 | end / $(T_0/2)$ | end / $Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | HHS | $5.2\times 10^{-2}$ | $6.4\times 10^{-2}$ | $6.8\times 10^{-2}$ | $7.3\times 10^{-2}$ | $9.2\times 10^{-2}$ | +7.5% | 184 | 0.47% |
+| 1 | Entity | $1.9\times 10^{-2}$ | $3.7\times 10^{-1}$ | $3.8\times 10^{-1}$ | $4.1\times 10^{-1}$ | $4.1\times 10^{-1}$ | +7.9% | 817 | 2.08% |
+| 0.1 | HHS | $1.5\times 10^{-5}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | $1.7\times 10^{-4}$ | -0.5% | 0.343 | 0.09% |
+| 0.1 | Entity | $4.0\times 10^{-5}$ | $1.6\times 10^{-4}$ | $2.8\times 10^{-3}$ | $4.9\times 10^{-2}$ | $6.6\times 10^{-2}$ | +1657.7% | 132 | 33.57% |
+
+CELL 25
+
+CELL 26
+Result (v_q/v_th = 1): reproduced qualitatively. HHS's electrons jump past 0.01 m_e c^2 at omega_p t = 260, reach 0.052 by 1000 and end at 0.092 m_e c^2 = 184 thermal energies; across the crossing (4000-6000) they change by +8%, Entity by +8% (0.378 -> 0.408 m_e c^2). Both shut off at the crossing; Entity heats 4.4x more in total (electron gain 2.1% of Q_lin at omega_p t = 1e4, HHS 0.5%). "the kinetic energy of the electrons is not even changed by a factor of 2" describes the change across the crossing.
+Result (v_q/v_th = 0.1): not reproduced. The codes agree up to omega_p t = 3000 (Entity 1.6e-04, HHS 1.7e-04 m_e c^2); then Entity climbs to 0.066 while HHS stay at 1.7e-04, a factor 385. Neither code's behaviour there is explained.
+
+CELL 28
+HHS, v_q/v_th = 0.1: T_e(end) = 1.34 T0; shift 2.6e-04 omega_p against the sweep width 6.3e-03 omega_p (ratio 0.04)
+| $z$ | $1/\nu_{\rm eq}$ [s] | $t_{\rm dep}$ [s] | $\nu_{\rm eq}t_{\rm dep}$ | $\Delta T_e/T_\gamma$ (G1) | $\nu_{\rm eq}t_{\rm dep}$ at $T_\gamma+\Delta T_e$ |
+|:---|---:|---:|---:|---:|---:|
+| $10^{6}$ | $2.3\times 10^{-1}$ | $1.6\times 10^{3}$ | $7.2\times 10^{3}$ | $4.0\times 10^{-3}$ | $7.1\times 10^{3}$ |
+| $3\times 10^{5}$ | $1.4\times 10^{0}$ | $1.5\times 10^{4}$ | $1.1\times 10^{4}$ | $5.5\times 10^{-2}$ | $9.7\times 10^{3}$ |
+| $10^{5}$ | $7.2\times 10^{0}$ | $1.1\times 10^{5}$ | $1.5\times 10^{4}$ | $6.1\times 10^{-1}$ | $7.4\times 10^{3}$ |
+| $3\times 10^{4}$ | $4.4\times 10^{1}$ | $9.5\times 10^{5}$ | $2.2\times 10^{4}$ | $8.5\times 10^{0}$ | $7.4\times 10^{2}$ |
+| $10^{4}$ | $2.3\times 10^{2}$ | $6.6\times 10^{6}$ | $2.9\times 10^{4}$ | $9.9\times 10^{1}$ | $2.9\times 10^{1}$ |
+| $3\times 10^{3}$ | $1.4\times 10^{3}$ | $5.1\times 10^{7}$ | $3.7\times 10^{4}$ | $1.6\times 10^{3}$ | $5.9\times 10^{-1}$ |
+
+CELL 29
+Result: relativity cannot stop HHS's own v_q/v_th = 0.1 run: their electrons end at 1.34 T0, a shift of 3e-04 omega_p, 25 times below their sweep width. Their mechanism for a lasting shutoff, undamped ion sound at T_e/T_i > 30, needs electrons and ions out of equilibrium; before recombination they exchange energy 7e+03-4e+04 times during the deposit at T_e = T_gamma, and still >= 10 times for z >= 1e+04 with the heating of G1 (0.6 at z = 3e+03, where G1 overstates the heating, notebook 09).
+
+CELL 32
+| check | quantity | recomputed | HHS / note | status |
+|:---|:---|:---|:---|:---|
+| J1 | Entity / HHS Fig. 2 halved, geometric mean (fast; slow): field, electrons, ions | 1.92, 1.25, 0.88; 0.92, 1.19, 1.28 | – | new |
+| J2 | ES PIC $f$ at $v_q/v_{\rm th}=0.1$, ramp as written: `HHS1D`, `HHS1D-noise`, `HHS2D` | 0.576, 0.528, 0.639 | – | new |
+| J2 | electron heating $K_e/K_e(0)$ there | 453, 415, 252 | – | new |
+| J3 | $f$ at $v_q/v_{\rm th}=0.1$, literal ramp: Entity $T_0=10^{-3}$, $10^{-4}$; ES PIC | 0.338, 0.709; 0.618 | – | new |
+| J3 | $f$ at $v_q/v_{\rm th}=1$ (as written; literal): Entity; ES PIC | 0.0125, 0.0216; 1.24, 1.40 | – | new |
+| J3 | ES PIC largest rms electron speed at $v_q/v_{\rm th}=1$ [$c$] | 11.1 | – | new |
+| J3 | electron heating, Entity at HHS's parameters ($v_q/v_{\rm th}=0.1$; 1) | 133; 826 | "not even ... a factor of 2" | corrected (REVIEW_2 H3): HHS's sentence is the change across the crossing, not a contradiction |
+| J3 | $v_q/v_{\rm th}=1$: $\Delta K_e$ change across the crossing, HHS; Entity | +8%; +8% | "not even ... a factor of 2" | corrected (REVIEW_2 H3): swept run at 1 reproduced qualitatively |
+| J3 | $v_q/v_{\rm th}=1$: final $\Delta K_e$ in thermal energies, HHS; Entity; Entity/HHS | 184; 817; 4.4 | – | corrected (REVIEW_2 H3): HHS also heat ~100x; Entity ~4x more |
+| J3 | $v_q/v_{\rm th}=0.1$: $\Delta K_e$ [$m_ec^2$] at $\omega_pt=3000$ and at the end, HHS; Entity | 1.7e-04, 1.7e-04; 1.6e-04, 0.066 | – | corrected (REVIEW_2 H3): agree to 3000, then differ by 385x, unexplained |
+| J3 | Langmuir shift from heating, Entity $T_0=10^{-3}$, $10^{-4}$ [$\omega_p$] | 0.099, 0.021 | – | corrected (REVIEW_2 H3): 1V coefficient 3/4, not 5/4 |
+| J3 | HHS $v_q/v_{\rm th}=0.1$: $T_e/T_0$ at the end; shift / sweep width | 1.34; 0.04 | – | corrected (REVIEW_2 H3): relativity cannot stop their run |
+| J3 | electron-ion exchanges during the deposit, $\nu_{\rm eq}t_{\rm dep}$, $z=10^6$ to $3\times10^3$ ($T_e=T_\gamma$) | 7e+03 to 4e+04 | – | new: HHS's ion-sound shutoff ($T_e/T_i>30$) cannot set in |

@@ -1,0 +1,13 @@
+{
+  "case": "D0_Zrel10_ttol1e-5",
+  "attempt": "attempt001",
+  "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_ttol1e-5/attempt001",
+  "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/D0_Zrel10_ttol1e-5/attempt001",
+  "input_sha256": "24515c0ab82a7b65829328e46dea3458fc9715cb62f4a69cacb97e341f79c63e",
+  "submit_sha256": "a1e062755d3c70795501fc8578f9b6d97dbc9ee1963abf87587c17d8060a7ed5",
+  "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5",
+  "state": "SUBMITTED_VIA_DAG",
+  "scheduler_id": "12922940.0",
+  "observed_utc": "2026-12-30T03:30:32.336862+00:00",
+  "scheduler_qdate": 1798590466
+}

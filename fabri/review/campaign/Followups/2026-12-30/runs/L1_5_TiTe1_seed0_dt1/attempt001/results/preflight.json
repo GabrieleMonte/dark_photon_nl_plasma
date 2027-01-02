@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "case_id": "L1_5_TiTe1_seed0_dt1",
+  "checks": {
+    "reference_table_exact": true,
+    "reference_fields_exact": true,
+    "reference_snapshots_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "a0c4b1ab760ef275dc71e3a775e80256e7992ca33878f7b7f0c41d976558b827",
+    "bytes": 5252032
+  },
+  "hot_probe": null,
+  "runtime": {
+    "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 12080,
+    "runtime_version": 12090,
+    "device_total_bytes": 42144366592,
+    "host_max_rss_kib": 80656,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

@@ -1,0 +1,9 @@
+{
+  "E1_P1_seed1_code_matches_pilot": true,
+  "E1_P1_seed1_matches_registry": true,
+  "E2_P1_seed2_code_matches_pilot": true,
+  "E2_P1_seed2_matches_registry": true,
+  "E3_H3_seed1_code_matches_pilot": true,
+  "E3_H3_seed1_matches_registry": true,
+  "failed_pilot_cannot_release": true
+}

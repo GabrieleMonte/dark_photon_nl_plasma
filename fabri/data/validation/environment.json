@@ -1,0 +1,13 @@
+{
+  "python": "3.11.14 (main, Feb 24 2026, 19:47:17) [GCC 12.2.0]",
+  "packages": {
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8",
+    "pandas": "2.3.3",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0",
+    "nbconvert": "7.18.0",
+    "ipykernel": "7.4.0"
+  },
+  "scope": "CPU-only handoff analysis and notebook execution; GPU runtime versions are retained per production run."
+}

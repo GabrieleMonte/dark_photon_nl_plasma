@@ -1,0 +1,1650 @@
+
+CELL 0 markdown
+# 07. Heating and Compton coupling (class G)
+
+Before recombination the electrons are coupled to the photons by Compton scattering, which
+neither the fluid model nor the PIC contains, and at low redshift the crossing heats them
+strongly while it lasts. Does either change the deposited fraction
+$f=Q_{\rm in}/Q_{\rm lin}$? An analytic estimate first says where each effect matters: the
+Compton drag against the turbulent linewidth, and the rise of the electron temperature against
+redshift. A pair of kinetic sweeps then tests the heated case directly, one with the electrons
+free to heat and one with their temperature held, against a fluid twin at fixed temperature;
+their final velocity distributions show where the absorbed energy went. Two sets of fluid sweeps then extend the heating test far beyond the kinetic pair, with the temperature following the absorbed energy, and add the collisional damping that all these simulations lack. A last set adds the relativistic shift of the Langmuir frequency that the heating itself produces.
+
+| Check | What is run | Runs |
+|---|---|---|
+| G1 | Analytic estimate of the Compton coupling during the crossing, at the coupling that saturates the spectral-distortion budget | `prerecomb_estimates.compton_table` |
+| G2 | ES PIC sweep at $E_{\rm DP}=3\times 10^{-4}$, $\dot\omega=10^{-8}$ with the electrons free to heat and with $T_e$ held; 2D Zakharov twin at fixed temperature with three seeds | `H3`, `H3-cool`, `Zh`, `Zh-s1`, `Zh-s2` |
+| G3 | Final electron and ion velocity distributions of the two kinetic sweeps | `fdist_H3`, `fdist_H3-cool` |
+| G4 | 2D Zakharov sweeps at the `Zh` point whose temperature follows the absorbed energy, Compton-balanced or accumulated, with a reduced heat capacity; a quasi-static model on the 2D line shape | `Zheat-*`, `ZheatL-*`, `Zh`, `Zh-s1`, `Zh-s2`; detuning scan, 2D |
+| G5 | 2D Zakharov sweeps at the `Zh` point with a collisional damping $\nu_{ei}/2$ of every Langmuir mode | `Zcoll-0.01`, `Zcoll-0.1`, `Zcoll-1`, `Zh`, `Zh-s1`, `Zh-s2` |
+| G6 | The Compton-balanced sweep `Zheat-C10` with the relativistic shift $\frac54\Delta T/m_ec^2$ of the Langmuir frequency, at three shift-to-linewidth ratios; the quasi-static model with the shift | `Zrel-2`, `Zrel-10`, `Zrel-50`, `Zheat-C10`, `Zheat-C10-s1`, `Zheat-ref`, `Zheat-ref-s1` |
+
+Units: times in $1/\omega_p$, energies in $W_*=n_0T_e/2$, detuning
+$\Delta=\dot\omega(t-t_{\rm cross})$ in units of the linewidth $|\zeta|$, velocities in the
+initial thermal speed of each species; seconds and eV in G1. In G4 the temperature is $T=\theta T_0$ and all units stay those of $T_0$ ($W_{*0}$, $\lambda_{\rm De0}$).
+
+Output: `07_compton_estimate`, `07_heating_test`, `07_velocity_distributions`, `07_heating_fluid`,
+`07_collisions`, `07_relativistic_detuning` (in `../figures`, as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import display
+from scipy.stats import t as student_t
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+import prerecomb_estimates as pe
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 markdown
+## Parameters and helpers
+
+The runs of the heating test, and the few helpers that `analysis.py` does not provide (the
+velocity-distribution helpers are those of notebook 06).
+
+CELL 3 code
+# ---- configuration --------------------------------------------------
+PIC_FREE, PIC_HELD = 'H3', 'H3-cool'       # ES PIC sweeps: T_e free, T_e held by the thermostat
+ZAK_SEEDS = ('Zh', 'Zh-s1', 'Zh-s2')       # 2D Zakharov twin at fixed temperature, seeds 0-2
+N_THIN = 50                                # plot every N_THIN-th row of the PIC tables
+CL_2SIGMA = 0.97725                        # one-sided quantile of a 2 sigma interval
+KINETIC_TWINS = {'P1': ('Zp', 'Zp-s1', 'Zp-s2'), PIC_FREE: ZAK_SEEDS,
+                 PIC_HELD: ZAK_SEEDS}       # weak-drive ES PIC sweeps and their fluid twins
+
+# G4, G5: heated and collisional fluid sweeps at the Zh point (E_DP = 3e-4, wdot = 1e-8)
+N_THIN_ZAK = 10                            # plot every N_THIN_ZAK-th row of their tables
+BUDGET_MAX = 1e-2                          # resolved: |budget error|/Q_in <= BUDGET_MAX
+BOX_RULE = (512.0, 1e-4, 0.3)              # box needed: L0 (E0/E_eff)^p [lambda_De]
+Z_HEAT_MAX = 1e5                           # G4 model: the G1 redshifts z <= Z_HEAT_MAX
+TURB_MIN = 1e-3                            # G5: no turbulence if max nu_rms < TURB_MIN x Zh
+
+
+# G6: relativistic self-detuning, against the same Compton-balanced run without the shift
+G6_HEATED = ('Zheat-C10', 'Zheat-C10-s1')  # heated without the shift, seeds 0, 1 (G4)
+G6_REF = ('Zheat-ref', 'Zheat-ref-s1')     # unheated reference on the same grid (G4)
+X_MEAN_THETA = (-0.5, 2.0)                 # window of the mean theta [Delta/|zeta0|]
+R_CURVE = (0.1, 300)                       # model curve: shift/linewidth range
+X_CORE = (-0.5, 1.5)                       # measured core of the 2D line [Delta/zeta_ref]
+D_VERIFIED = (0.50, 1.13, 7.3)             # REVIEW_2 verification runs (notebook 09)
+MODEL_OVER_RUN_VERIFIED = (1.14, 1.08, 1.12)   # their model/run (review/round2/lead/gpu)
+
+CELL 4 markdown
+## G1. Compton coupling during the crossing (analytic)
+
+`prerecomb_estimates.compton_table` evaluates, at each resonance redshift $z$ (dark-photon mass
+$m_{A'}=\hbar\omega_p$), the kinetic mixing $\epsilon$ at which a swept deposit $f\,Q_{\rm lin}$
+uses the whole spectral-distortion budget, and compares four quantities there: the time over
+which the deposit arrives, the Compton relaxation time of the electron temperature
+$1/(2\nu_C)$, the Compton drag $\nu_C$ relative to the turbulent linewidth $|\zeta|\omega_p$,
+and the resulting temperature rise $\Delta T_e/T_\gamma$. The first cell prints the parameters
+of the estimate.
+
+CELL 5 code
+print(f'deposited fraction f = {pe.F_2D}; budget Delta rho/rho_gamma = {pe.DRHO_MAX:.0e}')
+print(f'turbulent linewidth |zeta| = {pe.ZETA_1E4:.1e} (E_DP/1e-4)^{pe.ZETA_EXP} omega_p')
+print(f'deposit spread over {pe.WINDOW} |zeta| of sweep; redshifts {pe.Z_LIST}')
+
+table_G1 = pe.compton_table()
+
+rows = []
+keys_G1 = ('m', 'eps', 'E_DP', 'A_nl', 't_dep', 't_relax', 'drag_over_zeta', 'dT_over_T',
+           'nu_ei_t_dep')
+for i in range(len(table_G1['z'])):
+    rows.append((pl.tex_cell(table_G1['z'][i], 0),
+                 *(pl.tex_cell(table_G1[key][i]) for key in keys_G1)))
+
+headers = ['$z$', r"$m_{A'}$ [eV]", r'$\epsilon$', r'$E_{\rm DP}$', '$A$',
+           'deposit time [s]', r'$1/(2\nu_C)$ [s]', r'drag / turbulent width',
+           r'$\Delta T_e/T_\gamma$', r'$\nu_{ei}\times$ deposit time']
+display(pl.md_table(headers, rows))
+deposited fraction f = 0.6; budget Delta rho/rho_gamma = 6e-05
+turbulent linewidth |zeta| = 6.3e-04 (E_DP/1e-4)^0.7 omega_p
+deposit spread over 2.4 |zeta| of sweep; redshifts [1000000.0, 300000.0, 100000.0, 30000.0, 10000.0, 3000.0]
+
+<IPython.core.display.Markdown object>
+| $z$ | $m_{A'}$ [eV] | $\epsilon$ | $E_{\rm DP}$ | $A$ | deposit time [s] | $1/(2\nu_C)$ [s] | drag / turbulent width | $\Delta T_e/T_\gamma$ | $\nu_{ei}\times$ deposit time |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $1.2\times 10^{-10}$ | $7.9\times 10^{-7}$ | $2.0\times 10^{4}$ | $1.6\times 10^{3}$ | $3.7\times 10^{-5}$ | $2.3\times 10^{-2}$ | $4.0\times 10^{-3}$ | $6.6\times 10^{6}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $4.9\times 10^{-11}$ | $5.9\times 10^{-7}$ | $2.2\times 10^{4}$ | $1.5\times 10^{4}$ | $4.5\times 10^{-3}$ | $1.4\times 10^{-3}$ | $5.5\times 10^{-2}$ | $9.7\times 10^{6}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $2.2\times 10^{-11}$ | $4.5\times 10^{-7}$ | $2.4\times 10^{4}$ | $1.1\times 10^{5}$ | $3.7\times 10^{-1}$ | $1.1\times 10^{-4}$ | $6.1\times 10^{-1}$ | $1.4\times 10^{7}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $9.0\times 10^{-12}$ | $3.4\times 10^{-7}$ | $2.6\times 10^{4}$ | $9.5\times 10^{5}$ | $4.5\times 10^{1}$ | $6.4\times 10^{-6}$ | $8.5\times 10^{0}$ | $2.0\times 10^{7}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $4.1\times 10^{-12}$ | $2.7\times 10^{-7}$ | $2.8\times 10^{4}$ | $6.6\times 10^{6}$ | $3.7\times 10^{3}$ | $4.8\times 10^{-7}$ | $9.9\times 10^{1}$ | $2.7\times 10^{7}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.9\times 10^{-12}$ | $2.2\times 10^{-7}$ | $2.9\times 10^{4}$ | $5.1\times 10^{7}$ | $4.5\times 10^{5}$ | $2.7\times 10^{-8}$ | $1.6\times 10^{3}$ | $3.4\times 10^{7}$ |
+
+CELL 6 markdown
+The figure shows the same quantities against redshift (lines: the estimate on a fine grid;
+points: the redshifts of the table), with the resonant mass on the top axis. Upper panel: the
+two time scales. Lower panel: the temperature rise and the drag relative to the turbulent width.
+The vertical line marks $\Delta T_e/T_\gamma=1$.
+
+CELL 7 code
+zs_fine = np.logspace(np.log10(2e3), np.log10(1.5e6), 60)
+curve_G1 = pe.compton_table(zs=zs_fine)
+z_unity = an.z_of_heating(1.0)
+m_per_zp1 = pe.background(0.0)[2]*pe.hbar      # m_A' = m_per_zp1 (1+z)^1.5 [eV]
+
+fig1 = plt.figure(figsize=(4.5, 4.5))
+gs1 = GridSpec(20, 23, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:10, :])    # top: time scales
+ax2 = fig1.add_subplot(gs1[10:, :])    # bottom: ratios
+
+# --- Curves and table points ---
+for ax, key, ls, mfc in [(ax1, 't_dep', '-', 'k'), (ax1, 't_relax', '--', 'w'),
+                         (ax2, 'dT_over_T', '-', 'k'), (ax2, 'drag_over_zeta', '--', 'w')]:
+    ax.plot(zs_fine, curve_G1[key], c='k', ls=ls, lw=pl.LW_MAIN, zorder=0.6)
+    ax.plot(table_G1['z'], table_G1[key], c='k', marker='o', ls='none', ms=pl.MS, mfc=mfc,
+            mew=0.6, zorder=0.8)
+
+# --- Guides ---
+ax2.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+for ax in [ax1, ax2]:
+    ax.axvline(z_unity, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xscale('log')
+    ax.set_yscale('log')
+    ax.set_xlim(2e3, 1.5e6)
+    ax.set_xticks([1e4, 1e5, 1e6])
+    pl.log_minor_ticks(ax, 'x')
+    ax.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+
+fs_text = mpl.rcParams['legend.fontsize']
+ax1.text(1.2e6, 3e4, r'deposit time', fontsize=fs_text, ha='right')
+ax1.text(2.6e3, 3e-3, r'$T_e$ relaxation, $1/(2\nu_C)$', fontsize=fs_text, ha='left')
+ax2.text(3.5e3, 25, r'$\Delta T_e/T_\gamma$', fontsize=fs_text, ha='left')
+ax2.text(1.2e6, 5e-6, r'Compton drag / turbulent width', fontsize=fs_text, ha='right')
+ax2.text(z_unity*1.15, 2e3, r'$T_e$ clamped', color=pl.C_GUIDE, fontsize=fs_text, ha='left')
+ax2.text(z_unity/1.15, 2e3, r'electrons heat', color=pl.C_GUIDE, fontsize=fs_text, ha='right')
+
+ax1.set_ylim(1e-6, 1e9)
+ax1.set_yticks([1e-4, 1e-1, 1e2, 1e5, 1e8])
+ax1.set_ylabel(r'time [s]')
+ax1.set_xticklabels([])
+ax2.set_ylim(3e-9, 3e4)
+ax2.set_yticks([1e-6, 1e-3, 1, 1e3])
+ax2.set_ylabel(r'ratio')
+ax2.set_xlabel(pl.TEX['z'])
+
+# --- Resonant mass on the top axis ---
+ax1.tick_params(axis='x', which='both', top=False)
+axm = ax1.secondary_xaxis('top', functions=(lambda z: m_per_zp1*(1 + z)**1.5,
+                                            lambda m: (m/m_per_zp1)**(2/3) - 1))
+axm.set_xticks([1e-8, 1e-7, 1e-6, 1e-5])
+pl.log_minor_ticks(axm, 'x')
+axm.set_xlabel(pl.TEX['m_A'], labelpad=4)
+
+pl.savefig('07_compton_estimate')
+plt.show()
+plt.close()
+<Figure size 1620x1620 with 2 Axes>
+
+CELL 8 code
+drag_max = table_G1['drag_over_zeta'].max()
+z_drag = table_G1['z'][np.argmax(table_G1['drag_over_zeta'])]
+m_unity = pe.compton_table(zs=[z_unity])['m'][0]
+clamped = table_G1['z'] > z_unity
+steady = (table_G1['t_dep']/table_G1['t_relax']).min()
+
+print(f'Result: the Compton drag is at most {drag_max:.3f} of the turbulent width (at z = '
+      f'{z_drag:.0e}) and falls steeply with time: negligible at every redshift. The electron '
+      f'temperature rise is Delta T_e/T_gamma <= {table_G1["dT_over_T"][clamped].max():.2f} for '
+      f'z >= {table_G1["z"][clamped].min():.0e} (T_e clamped by Compton cooling) and '
+      f'{table_G1["dT_over_T"][~clamped].min():.1f} to {table_G1["dT_over_T"][~clamped].max():.0f} '
+      f'for z <= {table_G1["z"][~clamped].max():.0e} (strong heating); it reaches 1 at z = '
+      f'{z_unity:.1e}, m = {m_unity:.1e} eV.')
+print(f'The deposit time is at least {steady:.0f} relaxation times, and nu_ei x deposit time = '
+      f'{table_G1["nu_ei_t_dep"].min():.0e} to {table_G1["nu_ei_t_dep"].max():.0e}.')
+Result: the Compton drag is at most 0.023 of the turbulent width (at z = 1e+06) and falls steeply with time: negligible at every redshift. The electron temperature rise is Delta T_e/T_gamma <= 0.61 for z >= 1e+05 (T_e clamped by Compton cooling) and 8.5 to 1577 for z <= 3e+04 (strong heating); it reaches 1 at z = 8.0e+04, m = 4.2e-07 eV.
+The deposit time is at least 112 relaxation times, and nu_ei x deposit time = 7e+06 to 3e+07.
+
+
+CELL 9 markdown
+Assumptions. The estimate takes a fully ionised plasma with $T_e=T_\gamma$, sets $\epsilon$ at
+each redshift so that $f\,Q_{\rm lin}$ equals the whole budget, and takes the turbulent
+linewidth from the 2D Zakharov scaling of $|\zeta|$ with $E_{\rm DP}$, extrapolated below
+the weakest simulated drive (notebook 08). It then assumes that the deposit arrives at a
+constant rate while the detuning crosses the stated number of linewidths (as measured in the
+slow sweep `ZA40`), that all of it heats the electrons, and that $T_e$ sits at the steady
+balance between this heating and Compton cooling at the rate $2\nu_C$, with no feedback of the
+temperature rise on $|\zeta|$ or on the deposit.
+
+The estimate settles the high-redshift half: there the plasma stays at the fixed temperature of
+the simulations. It does not say what strong heating does to $f$; that is the test of G2.
+
+CELL 10 markdown
+## G2. Heating test: electrons free to heat against $T_e$ held
+
+`H3` is an ES PIC sweep at $E_{\rm DP}=3\times 10^{-4}$, $\dot\omega=10^{-8}$ that deposits
+several times the electron thermal energy while it crosses. `H3-cool` is the same sweep with the
+electron kinetic energy held by the thermostat (`espic.py` `cool_electrons`: every electron
+velocity is rescaled by one factor that restores the initial total energy). This is not a
+Compton model: once a tail forms it cools the bulk below its starting temperature (core at
+0.85 $T_0$ here, G3; 0.41 $T_0$ in `P1-age`, notebook 06), whereas Compton cooling would hold
+the bulk at $T_\gamma$ and drain the tail.
+`Zh` is the 2D Zakharov twin, which has a fixed temperature by construction, run with three
+seeds. There is no PIC fixed-resonance run at this drive, so all five sweeps use the linewidth
+of the Zakharov fixed run `Z3d-2d-fixed`. The table gives the deposit history
+$Q_{\rm in}/Q_{\rm lin}$ at fixed detunings and the final $f$.
+
+CELL 11 code
+labels_G2 = (*ZAK_SEEDS, PIC_FREE, PIC_HELD)
+sweeps = {label: an.sweep_summary(label) for label in labels_G2}
+kinds = {**{label: 'fixed $T$' for label in ZAK_SEEDS}, PIC_FREE: '$T_e$ free',
+         PIC_HELD: '$T_e$ held'}
+
+zeta_G2, A_G2 = sweeps[PIC_FREE]['zeta'], sweeps[PIC_FREE]['A']
+print(f'|zeta| = {zeta_G2:.3e} omega_p ({sweeps[PIC_FREE]["fixed"]}, late half), A = {A_G2:.1f}; '
+      f'Q_lin = {sweeps[PIC_FREE]["Q_lin"]:.2f} W_*')
+
+rows = []
+for label in labels_G2:
+    sweep = sweeps[label]
+    rows.append((f'`{label}`', pl.MODEL_TEX[pl.model_key(sweep)], kinds[label],
+                 *(f'{q:.3f}' for q in sweep['history']), f'**{sweep["f"]:.3f}**',
+                 f'{sweep["peak_pump"]:.3f}', f'{sweep["budget_rel"]:+.1e}'))
+
+headers = ['run', 'model', 'temperature',
+           *(f'$\\Delta/\\lvert\\zeta\\rvert={x:+g}$' for x in an.HISTORY_X), 'final $f$',
+           r'$\max W_0/Q_{\rm lin}$', r'budget error / $Q_{\rm in}$']
+display(pl.md_table(headers, rows))
+|zeta| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6; Q_lin = 14.14 W_*
+
+<IPython.core.display.Markdown object>
+| run | model | temperature | $\Delta/\lvert\zeta\rvert=-0.5$ | $\Delta/\lvert\zeta\rvert=+0$ | $\Delta/\lvert\zeta\rvert=+0.5$ | $\Delta/\lvert\zeta\rvert=+1$ | $\Delta/\lvert\zeta\rvert=+1.5$ | $\Delta/\lvert\zeta\rvert=+2$ | final $f$ | $\max W_0/Q_{\rm lin}$ | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zh` | 2D Zakharov | fixed $T$ | 0.021 | 0.145 | 0.323 | 0.483 | 0.591 | 0.631 | **0.632** | 0.005 | -5.1e-05 |
+| `Zh-s1` | 2D Zakharov | fixed $T$ | 0.020 | 0.122 | 0.332 | 0.500 | 0.631 | 0.658 | **0.659** | 0.005 | -5.1e-05 |
+| `Zh-s2` | 2D Zakharov | fixed $T$ | 0.027 | 0.120 | 0.258 | 0.418 | 0.510 | 0.526 | **0.526** | 0.004 | -5.1e-05 |
+| `H3` | ES PIC | $T_e$ free | 0.097 | 0.221 | 0.364 | 0.455 | 0.485 | 0.500 | **0.504** | 0.003 | +1.0e-02 |
+| `H3-cool` | ES PIC | $T_e$ held | 0.088 | 0.208 | 0.325 | 0.403 | 0.432 | 0.448 | **0.454** | 0.002 | +1.6e-02 |
+
+CELL 12 markdown
+The energies of the two kinetic runs: electron and ion kinetic energies at the start and at the
+end, the absorbed energy $Q_{\rm in}$ and the energy $Q_{\rm cool}$ removed by the thermostat.
+
+CELL 13 code
+runs_G2 = {label: an.load_run(label) for label in labels_G2}
+
+rows = []
+for label in (PIC_FREE, PIC_HELD):
+    run = runs_G2[label]
+    rows.append((f'`{label}`', kinds[label], f'{run["K_e"][0]:.2f}', f'{run["K_e"][-1]:.2f}',
+                 f'{run["K_e"][-1]/run["K_e"][0]:.2f}', f'{run["K_i"][-1]/run["K_i"][0]:.3f}',
+                 f'{run["Q_in"][-1]:.2f}', f'{run["Q_cool"][-1]:.2f}',
+                 f'{run["Q_in"][-1]/run["K_e"][0]:.1f}'))
+
+headers = ['run', 'temperature', r'$K_e(0)$ [$W_*$]', r'$K_e({\rm end})$ [$W_*$]',
+           r'$K_e({\rm end})/K_e(0)$', r'$K_i({\rm end})/K_i(0)$', r'$Q_{\rm in}$ [$W_*$]',
+           r'$Q_{\rm cool}$ [$W_*$]', r'$Q_{\rm in}/K_e(0)$']
+display(pl.md_table(headers, rows))
+<IPython.core.display.Markdown object>
+| run | temperature | $K_e(0)$ [$W_*$] | $K_e({\rm end})$ [$W_*$] | $K_e({\rm end})/K_e(0)$ | $K_i({\rm end})/K_i(0)$ | $Q_{\rm in}$ [$W_*$] | $Q_{\rm cool}$ [$W_*$] | $Q_{\rm in}/K_e(0)$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `H3` | $T_e$ free | 2.00 | 9.14 | 4.57 | 1.030 | 7.13 | 0.00 | 3.6 |
+| `H3-cool` | $T_e$ held | 2.00 | 2.00 | 1.00 | 0.993 | 6.42 | 6.53 | 3.2 |
+
+CELL 14 markdown
+The figure shows (left) the deposit histories against $\Delta/|\zeta|$: the three seeds of the
+fluid twin in shades of red, the kinetic runs in green, solid with the electrons free and dashed
+with $T_e$ held; (right) the electron and ion kinetic energies of the two kinetic runs relative
+to their initial values. A shutoff by heating would show as the solid green history flattening
+below the dashed one once $K_e$ has risen.
+
+CELL 15 code
+c_pic = pl.MODEL_COLORS['espic']
+cs_seed = pl.color_shades(pl.MODEL_COLORS['zak2d'], len(ZAK_SEEDS), lightest_alpha=0.4)
+ls_of = {PIC_FREE: pl.THERMOSTAT_LS['free'], PIC_HELD: pl.THERMOSTAT_LS['held']}
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:20])      # deposit histories
+ax2 = fig1.add_subplot(gs1[1:10, 25:42])     # electron kinetic energy
+ax3 = fig1.add_subplot(gs1[10:-1, 25:42])    # ion kinetic energy
+
+# --- Deposit histories ---
+for i in range(len(ZAK_SEEDS)):
+    run = runs_G2[ZAK_SEEDS[i]]
+    ax1.plot(an.detuning(run)/zeta_G2, run['Q_in']/sweeps[ZAK_SEEDS[i]]['Q_lin'], c=cs_seed[i],
+             lw=pl.LW_MAIN if i == 0 else pl.LW_THIN, zorder=0.6)
+for label in (PIC_FREE, PIC_HELD):
+    run = runs_G2[label]
+    x = (an.detuning(run)/zeta_G2)[::N_THIN]
+    ax1.plot(x, run['Q_in'][::N_THIN]/sweeps[label]['Q_lin'], c=c_pic, ls=ls_of[label],
+             lw=pl.LW_MAIN, zorder=0.8)
+    ax2.plot(x, (run['K_e']/run['K_e'][0])[::N_THIN], c=c_pic, ls=ls_of[label], lw=pl.LW_MAIN)
+    ax3.plot(x, (run['K_i']/run['K_i'][0])[::N_THIN], c=c_pic, ls=ls_of[label], lw=pl.LW_MAIN)
+
+# --- Legend (proxy artists) ---
+ax1.plot(np.nan, np.nan, c=cs_seed[0], lw=pl.LW_MAIN,
+         label=r'2D Zakharov, fixed $T$ (3 seeds)')
+ax1.plot(np.nan, np.nan, c=c_pic, ls=ls_of[PIC_FREE], lw=pl.LW_MAIN,
+         label=r'ES PIC, $T_e$ free')
+ax1.plot(np.nan, np.nan, c=c_pic, ls=ls_of[PIC_HELD], lw=pl.LW_MAIN,
+         label=r'ES PIC, $T_e$ held')
+ax1.legend(loc='upper left', handletextpad=0.3, handlelength=2.5)
+
+for ax in [ax1, ax2, ax3]:
+    ax.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+    ax.set_xlim(-1.5, 3)
+    ax.set_xticks([-1, 0, 1, 2, 3])
+ax1.set_ylim(0, 0.8)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+ax1.set_xlabel(pl.TEX['x'])
+ax1.set_ylabel(pl.TEX['f'])
+
+ax2.set_ylim(0.5, 5.2)
+ax2.set_yticks([1, 2, 3, 4, 5])
+ax2.set_xticklabels([])
+ax2.set_ylabel(r'$K_e/K_e(0)$')
+ax2.text(-1.35, 4.4, r'electrons', fontsize=mpl.rcParams['legend.fontsize'], ha='left')
+ax3.set_ylim(0.985, 1.039)
+ax3.set_yticks([0.99, 1.0, 1.01, 1.02, 1.03])
+ax3.set_xlabel(pl.TEX['x'])
+ax3.set_ylabel(r'$K_i/K_i(0)$')
+ax3.text(-1.35, 1.03, r'ions', fontsize=mpl.rcParams['legend.fontsize'], ha='left')
+
+pl.savefig('07_heating_test')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 3 Axes>
+
+CELL 16 markdown
+What can the pair resolve? Each kinetic run is a single seed (seed 0, like every ES PIC run).
+The fluid twin measures how much $f$ scatters from seed to seed at this point (`an.seed_stats`,
+sample standard deviation). If the kinetic runs scatter as much, the ratio of two independent
+runs carries $\sqrt 2$ times that scatter. The heated and the held run decorrelate early, so
+pairing them does not cancel it. The scatter is estimated from three values (two degrees of
+freedom), so a $2\sigma$-equivalent (95.45%) interval uses the Student $t$ quantile, not 2.
+
+CELL 17 code
+seeds = an.seed_stats(ZAK_SEEDS)
+f_free, f_held = sweeps[PIC_FREE]['f'], sweeps[PIC_HELD]['f']
+effect = f_free/f_held - 1
+sigma_pair = np.sqrt(2)*seeds['rel_std']
+t_2sigma = student_t.ppf(CL_2SIGMA, seeds['n'] - 1)
+K_e_ratio = runs_G2[PIC_FREE]['K_e'][-1]/runs_G2[PIC_FREE]['K_e'][0]
+pic_rows = [row for row in an.load_manifest().values() if row['model'] == 'espic']
+pic_seeds = sorted({row['seed'] for row in pic_rows})
+
+print(f'fluid twin: f = {", ".join(f"{f:.3f}" for f in seeds["f"])}; mean {seeds["mean"]:.3f}, '
+      f'seed scatter {seeds["std"]:.3f} = {seeds["rel_std"]:.1%} ({seeds["n"]} seeds)')
+print(f'f(T_e free)/f(T_e held) - 1 = {effect:+.1%}; scatter of the ratio of two single runs '
+      f'= {sigma_pair:.1%}; difference = {effect/sigma_pair:.1f} sigma')
+print(f'2 sigma-equivalent interval of the effect of heating on f ({seeds["n"] - 1} dof, '
+      f't = {t_2sigma:.2f}): {effect - t_2sigma*sigma_pair:+.0%} to '
+      f'{effect + t_2sigma*sigma_pair:+.0%} (with a known scatter, 2 sigma: '
+      f'{effect - 2*sigma_pair:+.0%} to {effect + 2*sigma_pair:+.0%})')
+print(f'ES PIC runs in the manifest: {len(pic_rows)}, seeds {pic_seeds}')
+
+# --- Kinetic against fluid twin in every weak-drive kinetic sweep ---
+kin_fluid = {}
+for pic, twins in KINETIC_TWINS.items():
+    twin = an.seed_stats(twins)
+    kin_fluid[pic] = (an.deposit_fraction(pic), twin['mean'], twin['std'])
+print('kinetic f against the fluid-twin mean: ' + '; '.join(
+    f'{pic} {f:.3f} vs {m:.3f} ({(f - m)/s:+.1f} seed std)'
+    for pic, (f, m, s) in kin_fluid.items()))
+fluid twin: f = 0.632, 0.659, 0.526; mean 0.605, seed scatter 0.070 = 11.6% (3 seeds)
+f(T_e free)/f(T_e held) - 1 = +11.1%; scatter of the ratio of two single runs = 16.4%; difference = 0.7 sigma
+2 sigma-equivalent interval of the effect of heating on f (2 dof, t = 4.53): -63% to +85% (with a known scatter, 2 sigma: -22% to +44%)
+ES PIC runs in the manifest: 11, seeds [0]
+
+kinetic f against the fluid-twin mean: P1 0.604 vs 0.678 (-1.8 seed std); H3 0.504 vs 0.605 (-1.4 seed std); H3-cool 0.454 vs 0.605 (-2.2 seed std)
+
+
+CELL 18 code
+lo_2s, hi_2s = effect - t_2sigma*sigma_pair, effect + t_2sigma*sigma_pair
+below = all(f < m for f, m, s in kin_fluid.values())
+T_core_free = float(an.load_fdist(PIC_FREE)['e_T_core_over_T0'])   # bulk, G3
+print(f'Result: no shutoff. With the electrons heated {K_e_ratio:.1f}x during the crossing (the '
+      f'bulk {T_core_free:.1f}x, G3) the sweep deposits f = {f_free:.3f}, against '
+      f'{f_held:.3f} with T_e held: {effect:+.0%}, not resolved ({abs(effect)/sigma_pair:.1f} '
+      f'sigma of the {sigma_pair:.0%} scatter between two single runs). With the scatter taken '
+      f'from {seeds["n"]} fluid seeds the 2 sigma-equivalent interval is {lo_2s:+.0%} to '
+      f'{hi_2s:+.0%}: the pair bounds the effect of this heating only weakly. Kinetic f lies '
+      + ('below' if below else 'not always below') + ' its fluid twin in all '
+      f'{len(kin_fluid)} weak-drive sweeps (' + ', '.join(f'{f:.2f}' for f, m, s in
+                                                          kin_fluid.values())
+      + ' against ' + ', '.join(f'{m:.2f}' for f, m, s in kin_fluid.values()) + ').')
+Result: no shutoff. With the electrons heated 4.6x during the crossing (the bulk 2.0x, G3) the sweep deposits f = 0.504, against 0.454 with T_e held: +11%, not resolved (0.7 sigma of the 16% scatter between two single runs). With the scatter taken from 3 fluid seeds the 2 sigma-equivalent interval is -63% to +85%: the pair bounds the effect of this heating only weakly. Kinetic f lies below its fluid twin in all 3 weak-drive sweeps (0.60, 0.50, 0.45 against 0.68, 0.61, 0.61).
+
+
+CELL 19 markdown
+Caveats. Every ES PIC run is seed 0 (printed above), and its error bar is the scatter of three
+fluid seeds, assumed to hold for the kinetic runs; no kinetic run has been repeated with another
+particle count, grid, box or seed, so the kinetic $f$ has no convergence test. The note first read
+the difference as a gain from heating and corrected this on 2026-12-17; its later reading,
+"0 ± ~15%, a reduction above ~22% excluded at 2σ", used the normal quantile on a scatter from
+three values and does not follow. The kinetic $f$ is below its fluid twin in all three
+weak-drive sweeps (last line above), by 1.4–2.2 fluid seed standard deviations: a kinetic
+deficit is suggested, not established. The pair does not isolate heating: the bulk of `H3`
+heats only 2×, and the thermostat of `H3-cool` is not a Compton model (above). The PIC pump is
+also damped at about $5\times10^{-5}\,\omega_p$ before any turbulence (`review/REVIEW_2.md`, M1),
+0.07 linewidths, untested in the PIC code. What holds: no shutoff at about 2× bulk heating with
+strong tails (and to $\omega_pt=10^6$ in notebook 06). The much larger heating factors of G1 at
+low redshift are tested in the fluid model in G4.
+
+CELL 20 markdown
+## G3. Final velocity distributions of the heated and the held run
+
+Where did the absorbed energy go? The table compares the final electron and ion distributions of
+`H3` and `H3-cool`: the electron temperature $T_e/T_0$ from the full variance, the temperature
+of the core $T_{\rm core}=\sigma_{\rm core}^2$ (robust width, $1.4826\,{\rm median}|v_x|$), the
+fractions of the electrons and of their energy at $|v|>10\,\sigma_{\rm core}$, the share of the
+energy gained that sits in that tail, and the same temperatures for the ions.
+
+CELL 21 code
+fdists = {label: an.load_fdist(label) for label in (PIC_FREE, PIC_HELD)}
+i10 = list(fdists[PIC_FREE]['tail_cuts']).index(10)
+
+stats_G3 = {}
+for label, fdist in fdists.items():
+    T_e, T_i = float(fdist['e_T_over_T0']), float(fdist['i_T_over_T0'])
+    tail_energy = float(fdist['e_tail_energy'][i10])
+    # energy above 10 sigma_core over the energy gained, both in units of K_e(0)
+    gain_in_tail = tail_energy*T_e/(T_e - 1) if T_e > 1.01 else np.nan
+    stats_G3[label] = {
+        'T_e': T_e, 'T_core': float(fdist['e_T_core_over_T0']),
+        'kurtosis': float(fdist['e_kurtosis']), 'v_max': float(fdist['e_v_max']),
+        'tail_number': float(fdist['e_tail_number'][i10]), 'tail_energy': tail_energy,
+        'gain_in_tail': gain_in_tail, 'T_i': T_i, 'T_i_core': float(fdist['i_T_core_over_T0']),
+        'i_kurtosis': float(fdist['i_kurtosis']), 'T_e_over_T_i': T_e/T_i,
+        'K_e_table': runs_G2[label]['K_e'][-1]/runs_G2[label]['K_e'][0]}
+
+quantities = (
+    (r'electrons: $T_e/T_0$', 'T_e', '{:.2f}'),
+    (r'electrons: $K_e({\rm end})/K_e(0)$ of the table', 'K_e_table', '{:.2f}'),
+    (r'electrons: $T_{\rm core}/T_0$', 'T_core', '{:.2f}'),
+    (r'electrons: excess kurtosis', 'kurtosis', '{:+.0f}'),
+    (r'electrons: $\max\lvert v\rvert/v_{\rm th}$', 'v_max', '{:.0f}'),
+    (r'electrons above $10\,\sigma_{\rm core}$: particles', 'tail_number', '{:.2%}'),
+    (r'electrons above $10\,\sigma_{\rm core}$: energy', 'tail_energy', '{:.1%}'),
+    (r'share of the energy gain above $10\,\sigma_{\rm core}$', 'gain_in_tail', '{:.0%}'),
+    (r'ions: $T_i/T_0$', 'T_i', '{:.3f}'),
+    (r'ions: excess kurtosis', 'i_kurtosis', '{:+.2f}'),
+    (r'$T_e/T_i$', 'T_e_over_T_i', '{:.2f}'),
+)
+rows = []
+for name, key, fmt in quantities:
+    cells = [fmt.format(stats_G3[label][key]) if np.isfinite(stats_G3[label][key]) else '–'
+             for label in (PIC_FREE, PIC_HELD)]
+    rows.append((name, *cells))
+display(pl.md_table(['quantity', f'`{PIC_FREE}` ($T_e$ free)', f'`{PIC_HELD}` ($T_e$ held)'],
+                    rows))
+<IPython.core.display.Markdown object>
+| quantity | `H3` ($T_e$ free) | `H3-cool` ($T_e$ held) |
+|:---|---:|---:|
+| electrons: $T_e/T_0$ | 4.57 | 1.00 |
+| electrons: $K_e({\rm end})/K_e(0)$ of the table | 4.57 | 1.00 |
+| electrons: $T_{\rm core}/T_0$ | 1.99 | 0.85 |
+| electrons: excess kurtosis | +121 | +24 |
+| electrons: $\max\lvert v\rvert/v_{\rm th}$ | 75 | 38 |
+| electrons above $10\,\sigma_{\rm core}$: particles | 0.48% | 0.11% |
+| electrons above $10\,\sigma_{\rm core}$: energy | 54.7% | 10.9% |
+| share of the energy gain above $10\,\sigma_{\rm core}$ | 70% | – |
+| ions: $T_i/T_0$ | 1.030 | 0.993 |
+| ions: excess kurtosis | +0.01 | -0.02 |
+| $T_e/T_i$ | 4.44 | 1.01 |
+
+CELL 22 markdown
+The figure shows (left) the electron distribution of the velocity component along the drive,
+(middle) the electron kinetic energy per unit $\ln|v|$ in units of the initial electron energy
+$K_e(0)$, so that the area under each curve is $T_e/T_0$, and (right) the ion distribution.
+Solid: electrons free to heat; dashed: $T_e$ held; dash-dotted: the Maxwellian at the initial
+temperature.
+
+CELL 23 code
+xs_e = np.linspace(-80, 80, 3201)
+xs_i = np.linspace(-6.5, 6.5, 521)
+speeds = np.logspace(-1, 2, 300)
+fs_text = mpl.rcParams['legend.fontsize']
+runs_tex = {PIC_FREE: r'ES PIC, $T_e$ free', PIC_HELD: r'ES PIC, $T_e$ held'}
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 70, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])     # electrons, f(v_x)
+ax2 = fig1.add_subplot(gs1[1:-1, 26:45])    # electrons, energy per ln|v|
+ax3 = fig1.add_subplot(gs1[1:-1, 51:70])    # ions, f(v_x)
+
+# --- Electrons and ions: velocity component along the drive ---
+for ax, s, xs, rebin in [(ax1, 'e', xs_e, 8), (ax3, 'i', xs_i, 16)]:
+    for label, fdist in fdists.items():
+        x, density = an.velocity_density(fdist, s, 'vx', rebin)
+        ax.plot(x, density, c=c_pic, ls=ls_of[label], lw=pl.LW_MAIN, zorder=0.8,
+                label=runs_tex[label])
+    ax.plot(xs, an.maxwellian(xs), c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.7,
+            label=r'Maxwellian, $T_0$')
+    ax.set_yscale('log')
+    ax.set_ylim(3e-8, 3)
+    ax.set_yticks([1e-7, 1e-5, 1e-3, 1e-1])
+    ax.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylabel(pl.TEX['f_v'], labelpad=2)
+
+# --- Electrons: energy per ln|v| ---
+for label, fdist in fdists.items():
+    x, energy = an.energy_per_log_speed(fdist, 'e')
+    ax2.plot(x, energy, c=c_pic, ls=ls_of[label], lw=pl.LW_MAIN, zorder=0.8)
+ax2.plot(speeds, an.maxwellian_energy_per_log_speed(speeds), c='k', ls=pl.LS_REF, lw=pl.LW_MAIN,
+         zorder=0.7)
+
+ax1.set_xlim(-80, 80)
+ax1.set_xticks([-60, -30, 0, 30, 60])
+ax1.set_xlabel(r'$v_x/v_{{\rm th},\,e}$')
+ax1.text(-74, 0.5, r'electrons', fontsize=fs_text, ha='left')
+
+ax2.set_xscale('log')
+ax2.set_xlim(0.15, 100)
+ax2.set_xticks([1, 10, 100])
+pl.log_minor_ticks(ax2, 'x')
+ax2.set_ylim(0, 4.6)
+ax2.set_yticks([0, 1, 2, 3, 4])
+ax2.set_xlabel(pl.TEX['speed'])
+ax2.set_ylabel(r'energy per $\ln|v|$ [$K_e(0)$]', labelpad=2)
+ax2.text(0.18, 4.25, r'electrons', fontsize=fs_text, ha='left')
+
+ax3.set_xlim(-6.5, 6.5)
+ax3.set_xticks([-6, -3, 0, 3, 6])
+ax3.set_xlabel(r'$v_x/v_{{\rm th},\,i}$')
+ax3.text(-6.0, 0.5, r'ions', fontsize=fs_text, ha='left')
+ax3.legend(loc='lower center', handletextpad=0.3, handlelength=2.2)
+
+pl.savefig('07_velocity_distributions')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 3 Axes>
+
+CELL 24 code
+free, held = stats_G3[PIC_FREE], stats_G3[PIC_HELD]
+
+print(f'Result: in the heated run the electrons end at T_e = {free["T_e"]:.2f} T_0. '
+      f'{free["tail_energy"]:.0%} of their energy is above 10 sigma_core '
+      f'({free["gain_in_tail"]:.0%} of the energy gained), and the core heats to '
+      f'{free["T_core"]:.2f} T_0. The ions heat by {free["T_i"] - 1:+.1%}, so T_e/T_i = '
+      f'{free["T_e_over_T_i"]:.2f}. With T_e held the tail holds {held["tail_energy"]:.0%} of '
+      f'the electron energy, the core cools to {held["T_core"]:.2f} T_0 and the ions end at '
+      f'{held["T_i"]:.3f} T_0.')
+Result: in the heated run the electrons end at T_e = 4.57 T_0. 55% of their energy is above 10 sigma_core (70% of the energy gained), and the core heats to 1.99 T_0. The ions heat by +3.0%, so T_e/T_i = 4.44. With T_e held the tail holds 11% of the electron energy, the core cools to 0.85 T_0 and the ions end at 0.993 T_0.
+
+
+CELL 25 markdown
+The heated run ends at $T_e/T_i=4.4$ with the bulk heated 2×, far from the $T_e/T_i>30$ at which
+HHS's ion sound is undamped (notebook 10, J3): it does not test their mechanism for a lasting
+shutoff. It deposits as much as the held run within the scatter (G2), with strong tails: most
+of the energy gained is in a few fast electrons, not in the bulk. Caveats: the runs are
+collisionless and 2D2V; before recombination $\nu_{ei}$ times the deposit time is very large (G1),
+so tails and $T_e\neq T_i$ should be erased there. G5 tests the collisional damping of the waves;
+the erasure of tails and of $T_e\neq T_i$ by collisions is not simulated.
+
+CELL 26 markdown
+## G4. Heating in the fluid model
+
+G2 heated the electrons by a few times in a kinetic sweep; before recombination the plasma must heat by up to the much larger factors of G1, and this is where HHS's shutoff, by heat building up in the plasma, could still act. `HeatedZakharov` (`python/zakharov.py`) lets the 2D fluid model heat. The temperature is $T=\theta T_0$; every temperature-dependent coefficient (Langmuir dispersion, Landau damping, ion-acoustic speed) is evaluated at $k\lambda_{\rm De}=k\theta^{1/2}$, with lengths, fields and the drive still in the units of $T_0$; and
+$$C\,\frac{d\theta}{dt}=P_{\rm loss}-C\,\nu_r(\theta-1),$$
+with $P_{\rm loss}$ all Langmuir damping, $C$ the heat capacity and $\nu_r$ a relaxation of $T$ towards $T_0$. $Q_{\rm cool}$ is the energy removed by the relaxation, so that $C(\theta_{\rm end}-1)+Q_{\rm cool}=Q_{\rm loss}$ up to the Euler error.
+
+All runs sit at the `Zh` point ($E_{\rm DP}=3\times10^{-4}$, $\dot\omega=10^{-8}$, the window of G2) and use the unheated linewidth $|\zeta_0|$ of `Zh`. Two kinds of heating:
+
+- **Compton-balanced** ($\nu_r>0$): $T$ relaxes towards $T_0$ faster than the deposit arrives, so it follows the local absorbed power, as before recombination, where the Compton relaxation is much faster than the deposit (G1);
+- **accumulated** ($\nu_r=0$): the heat stays in the plasma, as in the heated PIC run `H3`.
+
+The heat capacity is reduced below the hydrogen value $C=6\,W_{*0}$ so that the plasma heats strongly within a sweep we can simulate: for the same absorbed energy it heats more, and faster, than nature, which makes this a harsher test. The turbulence scale grows with $T$, so the hottest runs use a larger box (label `ZheatL`). Each grid has its own unheated reference, and the medium grid has a second seed of the reference and of both Compton runs; $f$ is compared with the reference of the same grid (the mean of its seeds where two exist).
+
+The table gives the grid, the seed, the heating, $C$, $\nu_r$, the peak and final $\theta$, $f$ and its change against the reference, the regime indicator $\max W_0/Q_{\rm lin}$ (collapse first when it is at most `an.PEAK_SPLIT`), the budget error and the heat-balance closure $[C(\theta_{\rm end}-1)+Q_{\rm cool}]/Q_{\rm loss}-1$. A run counts as resolved when its budget closes to `BUDGET_MAX` and it is collapse-first.
+
+CELL 27 code
+labels_G4 = an.labels_of_check('G4')
+runs_G4 = {label: an.load_run(label) for label in labels_G4}
+zeta0, A0 = an.sweep_linewidth(ZAK_SEEDS[0])     # unheated |zeta0| of the Zh point [omega_p]
+manifest = an.load_manifest()
+
+
+def heating_kind(run):
+    """'Compton' (T relaxes to T0, nu_r > 0), 'accumulated' (finite C, no relaxation) or
+    'none' (unheated reference)."""
+    pars = run['pars']
+    if pars.get('relax_rate', 0.0) > 0:
+        return 'Compton'
+    if np.isfinite(pars.get('heat_capacity', np.inf)):
+        return 'accumulated'
+    return 'none'
+
+
+def heated_stats(run):
+    """Heating, deposit, regime and budget diagnostics of one G4 run (theta = T/T0,
+    energies in W_*0)."""
+    C, nu_r = run['pars'].get('heat_capacity', np.inf), run['pars'].get('relax_rate', 0.0)
+    thetas = run['theta'] if 'theta' in run else np.ones_like(run['t'])
+    Q_cool = run['Q_cool'][-1] if 'Q_cool' in run else 0.0
+    closure = ((C*(thetas[-1] - 1) + Q_cool)/run['Q_loss'][-1] - 1 if np.isfinite(C)
+               else np.nan)
+    return {'kind': heating_kind(run), 'C': C, 'nu_r': nu_r, 'theta_peak': thetas.max(),
+            'theta_end': thetas[-1], 'Q_cool': Q_cool, 'f': an.deposit_fraction(run),
+            'peak_pump': an.peak_pump(run),
+            'budget_rel': run['budget_err'][-1]/run['Q_in'][-1], 'closure': closure}
+
+
+stats_G4 = {label: heated_stats(run) for label, run in runs_G4.items()}
+
+# --- Same-grid references: mean f of the unheated runs on each box ---
+f_ref_of_L = {}
+for L in sorted({run['L'] for run in runs_G4.values()}):
+    refs = [label for label, run in runs_G4.items()
+            if run['L'] == L and stats_G4[label]['kind'] == 'none']
+    f_ref_of_L[L] = (np.mean([stats_G4[label]['f'] for label in refs]), refs)
+for label, s in stats_G4.items():
+    s['f_rel'] = s['f']/f_ref_of_L[runs_G4[label]['L']][0]
+    s['resolved'] = abs(s['budget_rel']) <= BUDGET_MAX and s['peak_pump'] <= an.PEAK_SPLIT
+
+print(f'|zeta0| = {zeta0:.3e} omega_p ({an.FIXED_OF[ZAK_SEEDS[0]][0]}, late half), A = {A0:.1f}')
+for L, (f_ref, refs) in f_ref_of_L.items():
+    print(f'L = {L:.0f}: reference f = {f_ref:.4f} (mean of {", ".join(refs)})')
+jobs_G4 = {manifest[label]['job_name']: manifest[label]['job_wall_h'] for label in labels_G4}
+print('jobs (wall time, one A100 each): '
+      + ', '.join(f'{name} {wall:.1f} h' for name, wall in jobs_G4.items()))
+
+kind_tex = {'Compton': 'Compton', 'accumulated': 'accumulated', 'none': 'none'}
+rows = []
+for label, s in stats_G4.items():
+    run = runs_G4[label]
+    rows.append((f'`{label}`', f'{run["N"]}, {run["L"]:.0f}', f'{run["seed"]}',
+                 kind_tex[s['kind']], f'{s["C"]:.2g}' if np.isfinite(s['C']) else r'$\infty$',
+                 pl.tex_cell(s['nu_r'], 0) if s['nu_r'] > 0 else '0',
+                 f'{s["theta_peak"]:.2f}', f'{s["theta_end"]:.3f}', f'**{s["f"]:.3f}**',
+                 f'{s["f_rel"] - 1:+.1%}', f'{s["peak_pump"]:.3f}',
+                 f'{s["budget_rel"]:+.1e}',
+                 f'{s["closure"]:+.0e}' if np.isfinite(s['closure']) else '–',
+                 'yes' if s['resolved'] else '**no**'))
+headers = ['run', '$N$, $L$', 'seed', 'heating', r'$C$ [$W_{*0}$]', r'$\nu_r$ [$\omega_p$]',
+           r'peak $\theta$', r'final $\theta$', '$f$', r'$f/f_{\rm ref}-1$',
+           r'$\max W_0/Q_{\rm lin}$', r'budget error / $Q_{\rm in}$', 'heat closure',
+           'resolved']
+display(pl.md_table(headers, rows))
+|zeta0| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6
+L = 1536: reference f = 0.5724 (mean of Zheat-ref, Zheat-ref-s1)
+L = 3072: reference f = 0.5779 (mean of ZheatL-ref)
+jobs (wall time, one A100 each): zak_heat 1.4 h, zak_heat_s1 1.0 h, zak_heatL 4.6 h
+
+<IPython.core.display.Markdown object>
+| run | $N$, $L$ | seed | heating | $C$ [$W_{*0}$] | $\nu_r$ [$\omega_p$] | peak $\theta$ | final $\theta$ | $f$ | $f/f_{\rm ref}-1$ | $\max W_0/Q_{\rm lin}$ | budget error / $Q_{\rm in}$ | heat closure | resolved |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref` | 768, 1536 | 0 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.575** | +0.5% | 0.004 | -6.5e-04 | – | yes |
+| `Zheat-C3` | 768, 1536 | 0 | Compton | 0.083 | $2\times 10^{-4}$ | 5.94 | 1.004 | **0.731** | +27.6% | 0.012 | -3.8e-05 | +1e-09 | yes |
+| `Zheat-C10` | 768, 1536 | 0 | Compton | 0.025 | $2\times 10^{-4}$ | 34.23 | 1.024 | **0.768** | +34.1% | 0.069 | +3.8e-03 | -9e-08 | yes |
+| `Zheat-acc5` | 768, 1536 | 0 | accumulated | 2.4 | 0 | 4.08 | 4.084 | **0.525** | -8.3% | 0.006 | -5.7e-04 | +1e-09 | yes |
+| `Zheat-ref-s1` | 768, 1536 | 1 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.570** | -0.5% | 0.004 | -6.4e-04 | – | yes |
+| `Zheat-C3-s1` | 768, 1536 | 1 | Compton | 0.083 | $2\times 10^{-4}$ | 6.18 | 1.001 | **0.778** | +35.9% | 0.011 | -1.9e-05 | -6e-09 | yes |
+| `Zheat-C10-s1` | 768, 1536 | 1 | Compton | 0.025 | $2\times 10^{-4}$ | 29.79 | 1.003 | **0.790** | +38.1% | 0.046 | +5.2e-03 | -7e-10 | yes |
+| `ZheatL-ref` | 1536, 3072 | 0 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.578** | +0.0% | 0.004 | -6.4e-04 | – | yes |
+| `ZheatL-C30` | 1536, 3072 | 0 | Compton | 0.0083 | $2\times 10^{-4}$ | 217.29 | 1.041 | **1.359** | +135.2% | 0.279 | +1.5e-02 | -3e-09 | **no** |
+| `ZheatL-acc30` | 1536, 3072 | 0 | accumulated | 0.29 | 0 | 34.53 | 34.527 | **0.701** | +21.3% | 0.034 | -3.0e-04 | +8e-10 | yes |
+
+CELL 28 markdown
+Seeds. On the medium grid the reference and both Compton runs have two seeds. The differences within each pair measure the seed scatter of one run on this grid (pooled over the pairs, one degree of freedom each). The heating effect is the ratio of the two-seed mean to the reference mean, and its error follows from that scatter. As a second, conservative scale, the three-seed scatter of `Zh` on the smaller box (G2) is used in place of the pooled one.
+
+CELL 29 code
+pairs_G4 = [(label, f'{label}-s1') for label in labels_G4 if f'{label}-s1' in runs_G4]
+pair_stats = {}
+for pair in pairs_G4:
+    fs = np.array([stats_G4[label]['f'] for label in pair])
+    pair_stats[pair[0]] = {'labels': pair, 'fs': fs, 'mean': fs.mean(), 'diff': fs[1] - fs[0],
+                           'kind': stats_G4[pair[0]]['kind'],
+                           'theta_peak': np.mean([stats_G4[label]['theta_peak']
+                                                  for label in pair])}
+ref_pairs = [p for p in pair_stats.values() if p['kind'] == 'none']
+if len(ref_pairs) != 1:
+    raise ValueError(f'expected one unheated seed pair on the medium grid; got {len(ref_pairs)}')
+f_ref_pair = ref_pairs[0]['mean']
+
+# Pooled seed scatter of one run: each pair gives d^2/2 with one degree of freedom
+s_seed = np.sqrt(np.mean([p['diff']**2/2 for p in pair_stats.values()]))
+s_seed_rel = s_seed/f_ref_pair
+for p in pair_stats.values():
+    p['effect'] = p['mean']/f_ref_pair - 1
+    # ratio of two two-seed means, each with variance s^2/2
+    p['sigma'] = (1 + p['effect'])*np.sqrt(0.5*(s_seed/p['mean'])**2 + 0.5*s_seed_rel**2)
+    p['sigma_Zh'] = (1 + p['effect'])*seeds['rel_std']
+
+rows = []
+for p in pair_stats.values():
+    rows.append((', '.join(f'`{label}`' for label in p['labels']), p['kind'],
+                 f'{p["theta_peak"]:.1f}', *(f'{f:.3f}' for f in p['fs']), f'{p["diff"]:+.3f}',
+                 f'**{p["mean"]:.3f}**', f'{p["effect"]:+.1%}',
+                 f'{p["effect"]/p["sigma"]:+.1f}' if p['kind'] != 'none' else '–',
+                 f'{p["effect"]/p["sigma_Zh"]:+.1f}' if p['kind'] != 'none' else '–'))
+headers = ['runs (seeds 0, 1)', 'heating', r'mean peak $\theta$', '$f$, seed 0', '$f$, seed 1',
+           'difference', 'mean', 'mean / reference mean $-1$', r'in $\sigma$ (pooled)',
+           r'in $\sigma$ (`Zh` scatter)']
+display(pl.md_table(headers, rows))
+print(f'pooled seed scatter of one run on the medium grid: {s_seed:.4f} = {s_seed_rel:.1%} of the '
+      f'reference ({len(pair_stats)} pairs); Zh three-seed scatter (smaller box): '
+      f'{seeds["rel_std"]:.1%}')
+<IPython.core.display.Markdown object>
+| runs (seeds 0, 1) | heating | mean peak $\theta$ | $f$, seed 0 | $f$, seed 1 | difference | mean | mean / reference mean $-1$ | in $\sigma$ (pooled) | in $\sigma$ (`Zh` scatter) |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref`, `Zheat-ref-s1` | none | 1.0 | 0.575 | 0.570 | -0.005 | **0.572** | +0.0% | – | – |
+| `Zheat-C3`, `Zheat-C3-s1` | Compton | 6.1 | 0.731 | 0.778 | +0.047 | **0.754** | +31.8% | +7.2 | +2.1 |
+| `Zheat-C10`, `Zheat-C10-s1` | Compton | 32.0 | 0.768 | 0.790 | +0.023 | **0.779** | +36.1% | +8.0 | +2.3 |
+pooled seed scatter of one run on the medium grid: 0.0216 = 3.8% of the reference (3 pairs); Zh three-seed scatter (smaller box): 11.6%
+
+
+CELL 30 markdown
+Box adequacy. Heating stretches the Debye length by $\theta^{1/2}$ and weakens the drive against the thermal speed, $E_{\rm eff}=E_{\rm DP}/\theta^{1/2}$, so the turbulence needs a larger box in units of $\lambda_{\rm De0}$. The rule used in this project to size the boxes is $L\approx512\,(10^{-4}/E_{\rm eff})^{0.3}\,\lambda_{\rm De}$ in heated Debye lengths (`BOX_RULE`), i.e. $L/\lambda_{\rm De0}\propto\theta^{0.65}$ at fixed drive. It is approximate: a scaling for the size of the collapse region, not a convergence test. The table evaluates it at the peak $\theta$ of each run, which a Compton-balanced run reaches only near the crossing. Runs whose box falls short are flagged; a run is excluded from the conclusions only if it also fails the criteria above (budget, regime).
+
+CELL 31 code
+L0_box, E0_box, p_box = BOX_RULE
+for label, s in stats_G4.items():
+    run = runs_G4[label]
+    s['E_eff'] = run['E_DP']/np.sqrt(s['theta_peak'])
+    s['L_heated'] = run['L']/np.sqrt(s['theta_peak'])          # [heated lambda_De]
+    s['L_need'] = L0_box*(E0_box/s['E_eff'])**p_box             # [heated lambda_De]
+    s['box_ratio'] = s['L_heated']/s['L_need']
+    s['flags'] = []
+    if s['box_ratio'] < 1:
+        s['flags'].append(f'box {s["box_ratio"]:.2f} of the rule at the peak')
+    if abs(s['budget_rel']) > BUDGET_MAX:
+        s['flags'].append(f'budget closes to {abs(s["budget_rel"]):.1%} only')
+    if s['peak_pump'] > an.PEAK_SPLIT:
+        s['flags'].append(f'pump stores {s["peak_pump"]:.2f} of Q_lin (collapse after the '
+                          f'crossing)')
+
+rows = []
+for label, s in stats_G4.items():
+    rows.append((f'`{label}`', f'{s["theta_peak"]:.2f}', pl.tex_cell(s['E_eff'], 2),
+                 f'{s["L_heated"]:.0f}', f'{s["L_need"]:.0f}', f'{s["box_ratio"]:.2f}',
+                 '; '.join(s['flags']) or '–', 'yes' if s['resolved'] else '**no**'))
+headers = [r'run', r'peak $\theta$', r'$E_{\rm eff}$', r'$L/\theta^{1/2}$ [$\lambda_{\rm De}$]',
+           r'needed [$\lambda_{\rm De}$]', 'ratio', 'flags', 'used in conclusions']
+display(pl.md_table(headers, rows, align='lrrrrrll'))
+
+excluded_G4 = [label for label, s in stats_G4.items() if not s['resolved']]
+short_box_G4 = [label for label, s in stats_G4.items() if s['resolved'] and s['box_ratio'] < 1]
+print(f'excluded (outside the resolved conditions): {", ".join(excluded_G4) or "none"}')
+print(f'kept but with a box below the rule at their peak: {", ".join(short_box_G4) or "none"}')
+<IPython.core.display.Markdown object>
+| run | peak $\theta$ | $E_{\rm eff}$ | $L/\theta^{1/2}$ [$\lambda_{\rm De}$] | needed [$\lambda_{\rm De}$] | ratio | flags | used in conclusions |
+|:---|---:|---:|---:|---:|---:|:---|:---|
+| `Zheat-ref` | 1.00 | $3.00\times 10^{-4}$ | 1536 | 368 | 4.17 | – | yes |
+| `Zheat-C3` | 5.94 | $1.23\times 10^{-4}$ | 630 | 481 | 1.31 | – | yes |
+| `Zheat-C10` | 34.23 | $5.13\times 10^{-5}$ | 263 | 626 | 0.42 | box 0.42 of the rule at the peak | yes |
+| `Zheat-acc5` | 4.08 | $1.48\times 10^{-4}$ | 760 | 455 | 1.67 | – | yes |
+| `Zheat-ref-s1` | 1.00 | $3.00\times 10^{-4}$ | 1536 | 368 | 4.17 | – | yes |
+| `Zheat-C3-s1` | 6.18 | $1.21\times 10^{-4}$ | 618 | 484 | 1.28 | – | yes |
+| `Zheat-C10-s1` | 29.79 | $5.50\times 10^{-5}$ | 281 | 613 | 0.46 | box 0.46 of the rule at the peak | yes |
+| `ZheatL-ref` | 1.00 | $3.00\times 10^{-4}$ | 3072 | 368 | 8.34 | – | yes |
+| `ZheatL-C30` | 217.29 | $2.04\times 10^{-5}$ | 208 | 825 | 0.25 | box 0.25 of the rule at the peak; budget closes to 1.5% only; pump stores 0.28 of Q_lin (collapse after the crossing) | **no** |
+| `ZheatL-acc30` | 34.53 | $5.11\times 10^{-5}$ | 523 | 626 | 0.83 | box 0.83 of the rule at the peak | yes |
+excluded (outside the resolved conditions): ZheatL-C30
+kept but with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30
+
+
+CELL 32 markdown
+### Quasi-static estimate (a model, not a measurement)
+
+How should $f$ move when $T$ follows the local power, at the heating of G1? A model on the measured line shape. The 2D detuning scan (notebook 03) gives the steady absorbed power $P$ at fixed detuning; as a profile $g(u)=2\zeta_{\rm ref}P/E^2$ of $u=\Delta/\zeta_{\rm ref}$ ($E=10^{-4}$ and $\zeta_{\rm ref}$ = `an.ZETA_REF_2D` of the scan), $\int g\,du=\pi f_\infty$. Heating weakens the effective drive to $E/\theta^{1/2}$, so with $|\zeta|\propto E^{2a}$ (the fitted linewidth exponent, notebook 02) the line narrows as $|\zeta|\propto\theta^{-a}$, and at $x=\Delta/|\zeta_0|$ the local power is $\propto\theta^a g(x\theta^a)$. Compton balance at each $x$ and the deposit are
+$$\theta-1=K\,\theta^a g(x\theta^a),\qquad K=D/\bar g,\qquad \bar g=\pi f_\infty/w,\qquad f(D)=\frac1\pi\int\theta^a g(x\theta^a)\,dx,$$
+with $D$ the mean heating $\Delta T_e/T_\gamma$ of G1 and $w$ = `pe.WINDOW` the number of linewidths over which G1 spreads the deposit. Negative scan points (noise about zero) are set to zero, so $f(0)$ is the integral of the clipped profile, slightly above $f_\infty$. At large $D$ the balance has several solutions at some $x$: the model follows the one the temperature reaches continuously as the detuning grows ($\theta$ rises to the next solution above while the heating exceeds the cooling, and falls to the next one below otherwise), and the range between the lowest and the highest solution at every $x$ is its uncertainty. It ignores the time the turbulence needs to adjust and any change of the line shape with $\theta$ beyond the scaling.
+
+The first table evaluates the model at the G1 redshifts where the plasma heats; the second puts the Compton-balanced runs on the model's own variable, their mean heating over the same window ($\int(\theta-1)\,dt=Q_{\rm cool}/(C\nu_r)$ over $w|\zeta_0|/\dot\omega$), and compares the predicted change of $f$ with the measured one.
+
+CELL 33 code
+# --- Quasi-static model on the 2D sweep-like detuning profile ---
+a_T = an.zeta_power_law()['exponent']/2              # |zeta| ~ theta^(-a_T)
+profile = an.detune_profile(2)
+us_qs = profile['sweep']['x']                         # Delta/zeta_ref of the scan
+gs_qs = np.clip(profile['sweep']['P']*2*an.ZETA_REF_2D/profile['E_DP']**2, 0, None)
+f_inf_2d = an.f_infinity(2)[0]
+g_mean = np.pi*f_inf_2d/pe.WINDOW
+XS_QS = np.linspace(us_qs[0], us_qs[-1], 7001)        # x = Delta/|zeta0|
+THETAS_QS = np.logspace(0, 8, 8001)                   # trial temperatures theta
+THETAS_QS_A = THETAS_QS**a_T
+
+
+def g_of(u):
+    """Clipped line profile g(u), zero outside the scanned detunings."""
+    return np.interp(u, us_qs, gs_qs, left=0.0, right=0.0)
+
+
+def quasi_static(D, pick='follow'):
+    """Deposited fraction of the quasi-static Compton-balance model at mean heating D.
+
+    Parameters
+    ----------
+    D : float
+        Mean heating Delta T/T over the deposit window (G1), >= 0.
+    pick : str
+        Solution of the balance at each x: 'follow' (reached continuously along the sweep),
+        'lowest' or 'highest'.
+
+    Returns
+    -------
+    dict with 'f' (deposited fraction), 'theta_peak' and 'thetas' (theta at XS_QS).
+    """
+    if pick not in ('follow', 'lowest', 'highest'):
+        raise ValueError(f'unknown pick {pick!r}; choose \'follow\', \'lowest\' or \'highest\'')
+    if not (np.isfinite(D) and D >= 0):
+        raise ValueError(f'mean heating D must be finite and >= 0; got {D}')
+    K = D/g_mean
+    thetas = np.empty_like(XS_QS)
+    theta_prev = 1.0
+    for i, x in enumerate(XS_QS):
+        hs = K*THETAS_QS_A*g_of(x*THETAS_QS_A) - (THETAS_QS - 1)
+        if hs[-1] >= 0:
+            raise RuntimeError(f'D = {D}: no balance below theta = {THETAS_QS[-1]:.0e}')
+        j = np.flatnonzero(np.sign(hs[1:]) != np.sign(hs[:-1]))
+        roots = THETAS_QS[j] - hs[j]*(THETAS_QS[j + 1] - THETAS_QS[j])/(hs[j + 1] - hs[j])
+        if pick == 'lowest':
+            theta = roots.min()
+        elif pick == 'highest':
+            theta = roots.max()
+        else:
+            h_prev = K*theta_prev**a_T*g_of(x*theta_prev**a_T) - (theta_prev - 1)
+            ahead = roots[roots >= theta_prev] if h_prev > 0 else roots[roots <= theta_prev]
+            if ahead.size == 0:                  # root in the grid cell of theta_prev
+                theta = roots[np.argmin(np.abs(np.log(roots/theta_prev)))]
+            else:
+                theta = ahead.min() if h_prev > 0 else ahead.max()
+        thetas[i] = theta_prev = theta
+    deposit = np.trapezoid(thetas**a_T*g_of(XS_QS*thetas**a_T), XS_QS)/np.pi
+    return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'thetas': thetas}
+
+
+f0_qs = quasi_static(0.0)['f']
+heats = table_G1['z'] <= Z_HEAT_MAX
+Ds_G1 = table_G1['dT_over_T'][heats]
+model_G1 = {pick: [quasi_static(D, pick) for D in Ds_G1]
+            for pick in ('follow', 'lowest', 'highest')}
+print(f'a = {a_T:.4f}; f_inf = {f_inf_2d:.3f} (scan), f(0) = {f0_qs:.3f} (clipped profile)')
+
+rows = []
+for i in range(Ds_G1.size):
+    f_follow = model_G1['follow'][i]['f']
+    rows.append((pl.tex_cell(table_G1['z'][heats][i], 0), pl.tex_cell(Ds_G1[i]),
+                 pl.tex_cell(model_G1['follow'][i]['theta_peak']), f'**{f_follow:.3f}**',
+                 f'{model_G1["lowest"][i]["f"]:.3f}–{model_G1["highest"][i]["f"]:.3f}',
+                 f'{f_follow/f0_qs - 1:+.0%}'))
+headers = ['$z$', r'mean heating $D$', r'model peak $\theta$', '$f$ (followed)',
+           '$f$ (lowest–highest solution)', '$f/f(0)-1$']
+display(pl.md_table(headers, rows))
+
+# --- The Compton-balanced runs on the model's variable ---
+t_window = pe.WINDOW*zeta0/runs_G4[labels_G4[0]]['wdot']      # deposit time [1/omega_p]
+rows = []
+for label, s in stats_G4.items():
+    if s['kind'] != 'Compton':
+        continue
+    s['D_mean'] = s['Q_cool']/(s['C']*s['nu_r'])/t_window
+    s['model'] = quasi_static(s['D_mean'])
+    rows.append((f'`{label}`', f'{s["D_mean"]:.2f}', f'{s["theta_peak"]:.1f}',
+                 f'{s["model"]["theta_peak"]:.1f}', f'{s["model"]["f"]/f0_qs - 1:+.0%}',
+                 f'{s["f_rel"] - 1:+.0%}', 'yes' if s['resolved'] else '**no**'))
+headers = ['run', r'mean heating $D$', r'peak $\theta$, run', r'peak $\theta$, model',
+           '$f/f(0)-1$, model', r'$f/f_{\rm ref}-1$, run', 'resolved']
+display(pl.md_table(headers, rows))
+a = 0.3546; f_inf = 0.567 (scan), f(0) = 0.601 (clipped profile)
+
+<IPython.core.display.Markdown object>
+| $z$ | mean heating $D$ | model peak $\theta$ | $f$ (followed) | $f$ (lowest–highest solution) | $f/f(0)-1$ |
+|:---|---:|---:|---:|---:|---:|
+| $10^{5}$ | $6.1\times 10^{-1}$ | $2.6\times 10^{0}$ | **0.666** | 0.666–0.666 | +11% |
+| $3\times 10^{4}$ | $8.5\times 10^{0}$ | $7.5\times 10^{1}$ | **0.848** | 0.848–0.848 | +41% |
+| $10^{4}$ | $9.9\times 10^{1}$ | $3.3\times 10^{3}$ | **0.906** | 0.905–0.917 | +51% |
+| $3\times 10^{3}$ | $1.6\times 10^{3}$ | $2.3\times 10^{5}$ | **0.905** | 0.897–0.939 | +51% |
+<IPython.core.display.Markdown object>
+| run | mean heating $D$ | peak $\theta$, run | peak $\theta$, model | $f/f(0)-1$, model | $f/f_{\rm ref}-1$, run | resolved |
+|:---|---:|---:|---:|---:|---:|---:|
+| `Zheat-C3` | 2.05 | 5.9 | 9.6 | +25% | +28% | yes |
+| `Zheat-C10` | 7.18 | 34.2 | 58.0 | +40% | +34% | yes |
+| `Zheat-C3-s1` | 2.18 | 6.2 | 10.5 | +26% | +36% | yes |
+| `Zheat-C10-s1` | 7.40 | 29.8 | 60.7 | +40% | +38% | yes |
+| `ZheatL-C30` | 38.70 | 217.3 | 767.4 | +50% | +135% | **no** |
+
+CELL 34 markdown
+The figure shows (left) the deposit histories against $\Delta/|\zeta_0|$: the unheated references in black (dash-dotted), the heated runs coloured by their peak $\theta$, dashed when Compton-balanced and solid when the heat accumulates; the excluded run is faint. (Right) $f$ relative to the reference of the same grid against the peak $\theta$: circles Compton-balanced, triangles accumulated, filled seed 0 and open seed 1; black, the reference seeds at $\theta=1$; the grey band, $\pm1$ pooled seed scatter of one run. The green diamond is the kinetic pair of G2 (`H3` over `H3-cool`) at its electron heating, with the scatter of two single runs. The black dashed curve is the quasi-static model drawn against $1+D$, its **mean** heating, not the peak: the model's own peak $\theta$ is much larger (tables above). Its bars at the G1 redshifts span the lowest to the highest solution.
+
+CELL 35 code
+Ds_curve = np.logspace(-1, np.log10(3e3), 15)
+fs_curve = np.array([quasi_static(D)['f'] for D in Ds_curve])
+fs_G1 = np.array([[model_G1[pick][i]['f'] for i in range(Ds_G1.size)]
+                  for pick in ('follow', 'lowest', 'highest')])
+
+cmap_T = mcolors.ListedColormap(plt.get_cmap('inferno_r')(np.linspace(0.15, 0.85, 256)))
+norm_T = mcolors.LogNorm(1, 300)
+ls_kind = {'Compton': pl.THERMOSTAT_LS['held'], 'accumulated': pl.THERMOSTAT_LS['free']}
+marker_kind = {'Compton': 'o', 'accumulated': '^', 'none': 'o'}
+fs_text = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 45, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])      # deposit histories
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])     # f/f_ref against peak theta
+axz = fig1.add_subplot(gs1[1:-1, 44])        # colour bar: peak theta
+
+# --- Deposit histories ---
+for label, run in runs_G4.items():
+    s = stats_G4[label]
+    x = (an.detuning(run)/zeta0)[::N_THIN_ZAK]
+    y = (run['Q_in']/an.Q_lin(run['E_DP'], run['wdot']))[::N_THIN_ZAK]
+    if s['kind'] == 'none':
+        ax1.plot(x, y, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.9)
+    else:
+        ax1.plot(x, y, c=cmap_T(norm_T(s['theta_peak'])), ls=ls_kind[s['kind']],
+                 lw=pl.LW_MAIN if s['resolved'] else pl.LW_THIN,
+                 alpha=1 if s['resolved'] else 0.45, zorder=0.7 if s['resolved'] else 0.5)
+for label in excluded_G4:
+    ax1.text(2.9, stats_G4[label]['f'] - 0.09, rf'\texttt{{{label}}}: unresolved',
+             color='0.45', fontsize=fs_text, ha='right')
+
+ax1.plot(np.nan, np.nan, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, label=r'unheated reference')
+ax1.plot(np.nan, np.nan, c='0.4', ls=ls_kind['Compton'], lw=pl.LW_MAIN,
+         label=r'Compton-balanced')
+ax1.plot(np.nan, np.nan, c='0.4', ls=ls_kind['accumulated'], lw=pl.LW_MAIN,
+         label=r'accumulated')
+ax1.legend(loc='lower right', handletextpad=0.3, handlelength=2.5)
+ax1.axvline(0, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax1.set_xlim(-1.5, 3)
+ax1.set_xticks([-1, 0, 1, 2, 3])
+ax1.set_ylim(0, 1.5)
+ax1.set_yticks([0, 0.25, 0.5, 0.75, 1, 1.25, 1.5])
+ax1.set_xlabel(r'$\Delta/|\zeta_0|$')
+ax1.set_ylabel(pl.TEX['f'])
+
+# --- f/f_ref against peak theta ---
+ax2.axhspan(1 - s_seed_rel, 1 + s_seed_rel, color=pl.color_shades('tab:gray', 3)[2],
+            alpha=0.5, lw=0, zorder=0.2)
+ax2.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+for label, s in stats_G4.items():
+    c = 'k' if s['kind'] == 'none' else cmap_T(norm_T(s['theta_peak']))
+    ax2.plot(s['theta_peak'], s['f_rel'], marker=marker_kind[s['kind']], ls='none',
+             ms=pl.MS + 1, c=c, mfc=c if runs_G4[label]['seed'] == 0 else 'w', mew=0.8,
+             alpha=1 if s['resolved'] else 0.45, zorder=0.9)
+for label in excluded_G4:
+    ax2.text(stats_G4[label]['theta_peak'], stats_G4[label]['f_rel'] - 0.13, r'unresolved',
+             color='0.45', fontsize=fs_text, ha='center')
+ax2.errorbar(K_e_ratio, 1 + effect, yerr=sigma_pair, c=pl.MODEL_COLORS['espic'], marker='D',
+             ms=pl.MS, ls='none', elinewidth=0.6, zorder=0.85)
+ax2.plot(1 + Ds_curve, fs_curve/f0_qs, c='k', ls='--', lw=pl.LW_THIN, zorder=0.6)
+ax2.errorbar(1 + Ds_G1, fs_G1[0]/f0_qs, yerr=[(fs_G1[0] - fs_G1[1])/f0_qs,
+                                             (fs_G1[2] - fs_G1[0])/f0_qs],
+             c='k', ls='none', elinewidth=0.6, capsize=1.5, zorder=0.6)
+ax2.text(2.5e3, 1.74, r'model: against $1+D$,', fontsize=fs_text, ha='right')
+ax2.text(2.5e3, 1.65, r'mean (not peak) heating', fontsize=fs_text, ha='right')
+
+ax2.plot(np.nan, np.nan, marker='o', ls='none', ms=pl.MS + 1, c='0.4', mew=0.8,
+         label=r'Compton-balanced')
+ax2.plot(np.nan, np.nan, marker='^', ls='none', ms=pl.MS + 1, c='0.4', mew=0.8,
+         label=r'accumulated')
+ax2.plot(np.nan, np.nan, marker='o', ls='none', ms=pl.MS + 1, c='0.4', mfc='w', mew=0.8,
+         label=r'seed 1')
+ax2.plot(np.nan, np.nan, marker='o', ls='none', ms=pl.MS + 1, c='k', mew=0.8,
+         label=r'unheated reference')
+ax2.plot(np.nan, np.nan, marker='D', ls='none', ms=pl.MS, c=pl.MODEL_COLORS['espic'],
+         label=r'ES PIC, G2')
+ax2.plot(np.nan, np.nan, c='k', ls='--', lw=pl.LW_THIN, label=r'quasi-static model')
+ax2.legend(loc='upper left', handletextpad=0.3)
+ax2.set_xscale('log')
+ax2.set_xlim(0.8, 4e3)
+ax2.set_xticks([1, 10, 100, 1000])
+pl.log_minor_ticks(ax2, 'x')
+ax2.set_ylim(0.6, 2.6)
+ax2.set_yticks([0.6, 1, 1.4, 1.8, 2.2, 2.6])
+ax2.set_xlabel(r'peak $\theta=T/T_0$')
+ax2.set_ylabel(r'$f/f_{\rm ref}$')
+
+cbar = fig1.colorbar(plt.cm.ScalarMappable(norm=norm_T, cmap=cmap_T), cax=axz)
+cbar.set_ticks([1, 10, 100])
+cbar.set_ticklabels(['1', '10', '100'])
+cbar.ax.yaxis.set_minor_formatter(NullFormatter())
+cbar.set_label(r'peak $\theta$', labelpad=2)
+
+pl.savefig('07_heating_fluid')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 3 Axes>
+
+CELL 36 code
+compton_G4 = [p for p in pair_stats.values() if p['kind'] == 'Compton']
+accum_G4 = [(label, s) for label, s in stats_G4.items()
+            if s['kind'] == 'accumulated' and s['resolved']]
+f_model = [m['f']/f0_qs - 1 for m in model_G1['follow']]
+
+print('Result: heating does not shut the absorption off in the fluid model. With T following the '
+      'local power (Compton-balanced), f rises by '
+      + ' and '.join(f'{p["effect"]:+.0%} +- {p["sigma"]:.0%} at peak theta ~ {p["theta_peak"]:.0f}'
+                     for p in compton_G4)
+      + ' (two-seed means; '
+      + ' and '.join(f'{p["effect"]/p["sigma_Zh"]:.1f}' for p in compton_G4)
+      + f' sigma even on the larger Zh scatter of {seeds["rel_std"]:.0%}). With the heat '
+      'accumulating, f changes by '
+      + ' and '.join(f'{s["f_rel"] - 1:+.0%} at theta = {s["theta_peak"]:.1f}'
+                     for _, s in accum_G4)
+      + ' (single seeds). Kept, with a box below the rule at their peak: '
+      + (', '.join(short_box_G4) or 'none') + '. Excluded: '
+      + '; '.join(f'{label} ({", ".join(stats_G4[label]["flags"])})' for label in excluded_G4)
+      + '. The quasi-static model at the mean heating of G1 (z <= '
+      f'{table_G1["z"][heats].max():.0e}) gives f/f(0) - 1 = '
+      + ', '.join(f'{x:+.0%}' for x in f_model) + ' for D = '
+      + ', '.join(f'{D:.2g}' for D in Ds_G1) + ', and at the mean heating of the kept '
+      'Compton-balanced runs '
+      + ', '.join(f'{s["model"]["f"]/f0_qs - 1:+.0%}' for s in stats_G4.values()
+                  if s['kind'] == 'Compton' and s['resolved'])
+      + ' against the measured '
+      + ', '.join(f'{s["f_rel"] - 1:+.0%}' for s in stats_G4.values()
+                  if s['kind'] == 'Compton' and s['resolved']) + '.')
+
+# --- Caveat from G6: the same Compton-balanced run with the relativistic shift ---
+runs_G6 = {label: an.load_run(label) for label in an.labels_of_check('G6')}
+D_C10 = stats_G4[G6_HEATED[0]]['D_mean']          # mean heating without the shift
+R_G6 = {label: run['pars']['rel_shift']*D_C10/zeta0 for label, run in runs_G6.items()}
+print('Caveat (G6): the rise holds only while the relativistic shift of the Langmuir frequency '
+      'that the heating produces, (5/4) dT/m_e c^2, stays small against the linewidth. With '
+      'the shift at R = ' + ', '.join(f'{R:.2g}' for R in R_G6.values()) + ' times |zeta0| '
+      f'at the mean heating of {G6_HEATED[0]}, the same sweep gives f/f_ref = '
+      + ', '.join(f'{an.deposit_fraction(run)/f_ref_pair:.2f}' for run in runs_G6.values())
+      + ' instead.')
+Result: heating does not shut the absorption off in the fluid model. With T following the local power (Compton-balanced), f rises by +32% +- 4% at peak theta ~ 6 and +36% +- 5% at peak theta ~ 32 (two-seed means; 2.1 and 2.3 sigma even on the larger Zh scatter of 12%). With the heat accumulating, f changes by -8% at theta = 4.1 and +21% at theta = 34.5 (single seeds). Kept, with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30. Excluded: ZheatL-C30 (box 0.25 of the rule at the peak, budget closes to 1.5% only, pump stores 0.28 of Q_lin (collapse after the crossing)). The quasi-static model at the mean heating of G1 (z <= 1e+05) gives f/f(0) - 1 = +11%, +41%, +51%, +51% for D = 0.61, 8.5, 99, 1.6e+03, and at the mean heating of the kept Compton-balanced runs +25%, +40%, +26%, +40% against the measured +28%, +34%, +36%, +38%.
+Caveat (G6): the rise holds only while the relativistic shift of the Langmuir frequency that the heating produces, (5/4) dT/m_e c^2, stays small against the linewidth. With the shift at R = 1.9, 9.7, 48 times |zeta0| at the mean heating of Zheat-C10, the same sweep gives f/f_ref = 0.41, 0.15, 0.05 instead.
+
+
+CELL 37 markdown
+In the fluid model without the relativistic shift, heating moves $f$ up, towards the linear value, not down, and the quasi-static model, in which the line narrows as the plasma heats, gives the same direction and a similar size. This holds only while the relativistic shift of the Langmuir frequency that the heating produces is small compared with the linewidth: G6 shows that otherwise heating lowers $f$ (numbers in the caveat line above). Further caveats. These are 2D fluid runs with a heat capacity reduced so that they heat fast; as before recombination, the relaxation of $T$ is slower than the turbulence and faster than the deposit. The accumulated runs are single seeds. The box rule is approximate, and the hottest kept runs are short of it at their peak; the excluded run shows what happens further out, where the pump stores the deposit and the budget fails. The quasi-static model assumes the line adjusts instantly and keeps its shape: it is a guide to the trend, not a measurement, and at the largest heating its value depends on which balance solution the plasma takes.
+
+CELL 38 markdown
+## G5. Collisions
+
+Every simulation here, and HHS's and Li's, is collisionless. Before recombination Coulomb collisions are strong over the long crossing ($\nu_{ei}$ times the deposit time in G1). Their direct effect on the waves is a damping $\nu_{ei}/2$ of every Langmuir mode, uniform mode included, which `HeatedZakharov` adds at fixed temperature (`nu_ei0`, no heating). What sets its importance is the ratio to the turbulent width, $\nu_{ei}/(2|\zeta|)$; before recombination `prerecomb_estimates.swept_table` gives it as `A_col/A_nl`. The runs `Zcoll-*` put it from near the pre-recombination value up to one, at the `Zh` point, with `Zh` and its seeds as the collisionless reference.
+
+When the damping wins, the turbulence does not form and the plasma responds linearly with a Lorentzian line of half width $\gamma=\nu_{ei}/2$. A slow sweep then deposits, within the simulated window from $-x_{\rm lo}$ to $x_{\rm hi}$ (in $|\zeta_0|$, from the run's $t_{\rm cross}$ and $T_{\rm end}$),
+$$f_{\rm lin}=\frac{1}{\pi}\left[\arctan\frac{x_{\rm hi}}{\gamma/|\zeta_0|}+\arctan\frac{x_{\rm lo}}{\gamma/|\zeta_0|}\right],$$
+which tends to one for a narrow line and falls as the line outgrows the window.
+
+CELL 39 code
+labels_G5 = an.labels_of_check('G5')
+runs_G5 = {label: an.load_run(label) for label in labels_G5}
+swept_G1 = pe.swept_table()
+r_pre = swept_G1['A_col']/swept_G1['A_nl']        # nu_ei/(2|zeta|) before recombination
+nu_rms_ref = max(runs_G2[label]['nu_rms'].max() for label in ZAK_SEEDS)
+
+
+def window_ends(run):
+    """Ends of the simulated window, x_lo = wdot t_cross/|zeta0| and
+    x_hi = wdot (T_end - t_cross)/|zeta0| (Delta0 = 0)."""
+    return run['wdot']*run['t_cross']/zeta0, run['wdot']*(run['T_end'] - run['t_cross'])/zeta0
+
+
+def f_linear_window(r, x_lo, x_hi):
+    """Linear deposit within the window for a Lorentzian line of half width
+    gamma = r |zeta0|: (atan(x_hi/r) + atan(x_lo/r))/pi."""
+    r = np.asarray(r, dtype=float)
+    return (np.arctan(x_hi/r) + np.arctan(x_lo/r))/np.pi
+
+
+stats_G5 = {}
+for label in (*ZAK_SEEDS, *labels_G5):
+    run = runs_G2[label] if label in runs_G2 else runs_G5[label]
+    r = run['pars'].get('nu_ei0', 0.0)/(2*zeta0)
+    x_lo, x_hi = window_ends(run)
+    f = an.deposit_fraction(run)
+    stats_G5[label] = {'r': r, 'f': f, 'dev': (f - seeds['mean'])/seeds['std'],
+                       'nu_rms': run['nu_rms'].max(),
+                       'turbulent': run['nu_rms'].max() >= TURB_MIN*nu_rms_ref,
+                       'f_lin': f_linear_window(r, x_lo, x_hi) if r > 0 else 1.0,
+                       'window': (x_lo, x_hi),
+                       'budget_rel': run['budget_err'][-1]/run['Q_in'][-1]}
+
+print(f'collisionless reference (Zh seeds): f = {seeds["mean"]:.3f} +- {seeds["std"]:.3f} '
+      f'({seeds["n"]} seeds)')
+print('before recombination: nu_ei/(2|zeta|) = '
+      + ', '.join(f'{r:.4f}' for r in r_pre) + ' at z = '
+      + ', '.join(f'{z:.0e}' for z in swept_G1['z']))
+print(f'window: x_lo = {stats_G5[labels_G5[0]]["window"][0]:.2f}, '
+      f'x_hi = {stats_G5[labels_G5[0]]["window"][1]:.2f} |zeta0|')
+
+rows = []
+for label, s in stats_G5.items():
+    rows.append((f'`{label}`', f'{s["r"]:.3g}', f'**{s["f"]:.3f}**', f'{s["dev"]:+.1f}',
+                 pl.tex_cell(s['nu_rms'], 1), 'yes' if s['turbulent'] else '**no**',
+                 f'{s["f_lin"]:.4f}' if s['r'] > 0 else '–', f'{s["budget_rel"]:+.1e}'))
+headers = ['run', r'$\nu_{ei}/(2\vert\zeta_0\vert)$', '$f$', r'$(f-\langle f\rangle)/\sigma_{\rm seed}$',
+           r'max $\nu_{\rm rms}$', 'turbulence', r'$f_{\rm lin}$ (window)',
+           r'budget error / $Q_{\rm in}$']
+display(pl.md_table(headers, rows))
+collisionless reference (Zh seeds): f = 0.605 +- 0.070 (3 seeds)
+before recombination: nu_ei/(2|zeta|) = 0.0034, 0.0041, 0.0050, 0.0061, 0.0071, 0.0081 at z = 1e+06, 3e+05, 1e+05, 3e+04, 1e+04, 3e+03
+window: x_lo = 1.50, x_hi = 3.00 |zeta0|
+
+<IPython.core.display.Markdown object>
+| run | $\nu_{ei}/(2\vert\zeta_0\vert)$ | $f$ | $(f-\langle f\rangle)/\sigma_{\rm seed}$ | max $\nu_{\rm rms}$ | turbulence | $f_{\rm lin}$ (window) | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Zh` | 0 | **0.632** | +0.4 | $1.9\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zh-s1` | 0 | **0.659** | +0.8 | $1.9\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zh-s2` | 0 | **0.526** | -1.1 | $1.7\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zcoll-0.01` | 0.01 | **0.542** | -0.9 | $2.2\times 10^{-2}$ | yes | 0.9968 | -4.8e-05 |
+| `Zcoll-0.1` | 0.1 | **0.597** | -0.1 | $2.8\times 10^{-2}$ | yes | 0.9682 | -1.9e-05 |
+| `Zcoll-1` | 1 | **0.711** | +1.5 | $1.0\times 10^{-10}$ | **no** | 0.7104 | +3.7e-10 |
+
+CELL 40 markdown
+The figure shows $f$ against the collisional damping relative to the turbulent width (open marker: no turbulence), the collisionless reference (`Zh` seed mean $\pm$ scatter, red band), the linear deposit within the window as a function of the damping (dash-dotted), and the pre-recombination range of $\nu_{ei}/(2|\zeta|)$ (blue band).
+
+CELL 41 code
+rs_curve = np.logspace(np.log10(2e-3), np.log10(3), 200)
+x_lo_G5, x_hi_G5 = stats_G5[labels_G5[0]]['window']
+c_ref = pl.MODEL_COLORS['zak2d']
+fs_text = mpl.rcParams['legend.fontsize']
+
+fig1, ax1 = plt.subplots(figsize=(4.5, 4.5/1.61803398875*1.1))
+
+# --- Bands: pre-recombination range, collisionless reference ---
+ax1.axvspan(r_pre.min(), r_pre.max(), color=pl.color_shades('tab:blue', 3)[2], alpha=0.5, lw=0,
+            zorder=0.2)
+ax1.axhspan(seeds['mean'] - seeds['std'], seeds['mean'] + seeds['std'],
+            color=pl.color_shades(c_ref, 3)[2], alpha=0.45, lw=0, zorder=0.25)
+ax1.axhline(seeds['mean'], c=c_ref, lw=pl.LW_THIN, zorder=0.3)
+
+# --- Linear deposit in the window, and the runs ---
+ax1.plot(rs_curve, f_linear_window(rs_curve, x_lo_G5, x_hi_G5), c='k', ls=pl.LS_REF,
+         lw=pl.LW_MAIN, zorder=0.6)
+for label in labels_G5:
+    s = stats_G5[label]
+    ax1.plot(s['r'], s['f'], **pl.model_style('zak2d', points=True), mec='k' if s['turbulent']
+             else c_ref, mfc=c_ref if s['turbulent'] else 'w', mew=0.6, zorder=0.9)
+    if not s['turbulent']:
+        ax1.text(s['r']/1.3, s['f'] + 0.035, r'no turbulence', fontsize=fs_text, ha='right')
+
+ax1.text(r_pre.max()*1.15, 0.36, r'before' + '\n' + r'recombination', color='tab:blue',
+         fontsize=fs_text, ha='left')
+ax1.plot(np.nan, np.nan, **pl.model_style('zak2d', points=True), mec='k', mew=0.6,
+         label=r'2D Zakharov, damping $\nu_{ei}/2$')
+ax1.fill_between([np.nan], [np.nan], [np.nan], color=pl.color_shades(c_ref, 3)[2], alpha=0.45,
+                 lw=0, label=r'collisionless, \texttt{Zh} seeds')
+ax1.plot(np.nan, np.nan, c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, label=r'linear, in the window')
+ax1.legend(loc='lower right', handletextpad=0.3, handlelength=2.2)
+
+ax1.set_xscale('log')
+ax1.set_xlim(2e-3, 3)
+ax1.set_xticks([1e-2, 1e-1, 1])
+pl.log_minor_ticks(ax1, 'x')
+ax1.set_ylim(0.3, 1.05)
+ax1.set_yticks([0.4, 0.6, 0.8, 1.0])
+ax1.set_xlabel(r'$\nu_{ei}/(2|\zeta_0|)$')
+ax1.set_ylabel(pl.TEX['f'])
+
+pl.savefig('07_collisions')
+plt.show()
+plt.close()
+<Figure size 1620x1101.34 with 1 Axes>
+
+CELL 42 code
+weak = min(labels_G5, key=lambda label: stats_G5[label]['r'])
+strong = max(labels_G5, key=lambda label: stats_G5[label]['r'])
+sw, ss = stats_G5[weak], stats_G5[strong]
+
+print(f'Result: at nu_ei/(2|zeta0|) = {sw["r"]:.2g}, next to the pre-recombination '
+      f'{r_pre.min():.3f}-{r_pre.max():.3f}, f = {sw["f"]:.3f} against the collisionless '
+      f'{seeds["mean"]:.3f} +- {seeds["std"]:.3f} ({sw["dev"]:+.1f} sigma): the effect of '
+      f'collisions at the real value is within the seed scatter. Stronger damping only pushes f '
+      f'towards the linear value: at {ss["r"]:.2g} the turbulence is '
+      f'{"present" if ss["turbulent"] else "absent"} (max nu_rms = {ss["nu_rms"]:.0e}, against '
+      f'{nu_rms_ref:.0e} for Zh) and f = {ss["f"]:.4f}, against {ss["f_lin"]:.4f} for a linear '
+      f'line of half width nu_ei/2 in the same window ({ss["f"]/ss["f_lin"] - 1:+.1e} relative).')
+Result: at nu_ei/(2|zeta0|) = 0.01, next to the pre-recombination 0.003-0.008, f = 0.542 against the collisionless 0.605 +- 0.070 (-0.9 sigma): the effect of collisions at the real value is within the seed scatter. Stronger damping only pushes f towards the linear value: at 1 the turbulence is absent (max nu_rms = 1e-10, against 2e-02 for Zh) and f = 0.7106, against 0.7104 for a linear line of half width nu_ei/2 in the same window (+2.8e-04 relative).
+
+
+CELL 43 markdown
+Caveats. The runs model collisions only as the damping of the waves, at fixed temperature, and the weakest damping is a single seed. Collisions also erase the fast-electron tails and the $T_e\neq T_i$ of the heated kinetic run (G3), and they add a collisional absorption of their own; none of these is simulated.
+
+CELL 44 markdown
+## G6. Relativistic self-detuning
+
+A plasma at temperature $T$ has its Langmuir ($k=0$) frequency lowered by $\frac54(T/m_ec^2)\,\omega_p$. The temperature at which the crossing begins only relabels the redshift of the resonance; what detunes the drive is the *change* of the temperature during the crossing, $\frac54\Delta T/m_ec^2$, compared with the turbulent linewidth $|\zeta|$. Heating lowers $\omega_{p,\rm eff}$, in the same direction as the cosmological sweep, so a plasma that heats passes through its own line faster and limits its own deposit.
+
+`HeatedZakharov` lowers the Langmuir frequency by `rel_shift`$\,(\theta-1)$ [$\omega_p$], with `rel_shift` $=\frac54T_0/m_ec^2$ (the part at $T_0$ is absorbed in the resonance). The runs `Zrel-*` repeat `Zheat-C10` (Compton-balanced, G4) with only `rel_shift` changed. They are labelled by $R=$ `rel_shift`$\,D/|\zeta_0|$, the shift at the mean heating $D$ of `Zheat-C10` (G4, seed 0) over the unheated linewidth. The first line below gives the same ratio before recombination, from the G1 estimate at the G1 redshifts (without the feedback of the shift on the heating, which I3 of notebook 09 adds).
+
+The table gives the shift, $R$, the peak $\theta$ and its mean over `X_MEAN_THETA` around the crossing, $f$ against the unheated two-seed mean of G4, and the budget error, for the unheated reference, the heated run without the shift (two seeds) and the three shifted runs.
+
+CELL 45 code
+f_ref_G6 = np.mean([stats_G4[label]['f'] for label in G6_REF])
+f_heat_G6 = np.mean([stats_G4[label]['f'] for label in G6_HEATED])
+
+
+def theta_stats(run):
+    """Peak theta and mean theta over X_MEAN_THETA [Delta/|zeta0|] (1 if unheated)."""
+    thetas = run['theta'] if 'theta' in run else np.ones_like(run['t'])
+    xs = an.detuning(run)/zeta0
+    inside = (xs >= X_MEAN_THETA[0]) & (xs <= X_MEAN_THETA[1])
+    return thetas.max(), thetas[inside].mean()
+
+
+stats_G6 = {}
+for label in (*G6_REF, *G6_HEATED, *runs_G6):
+    run = runs_G6[label] if label in runs_G6 else runs_G4[label]
+    rel_shift = run['pars'].get('rel_shift', 0.0)
+    theta_peak, theta_mean = theta_stats(run)
+    f = an.deposit_fraction(run)
+    stats_G6[label] = {'kind': 'shifted' if label in runs_G6 else stats_G4[label]['kind'],
+                       'rel_shift': rel_shift, 'R': rel_shift*D_C10/zeta0,
+                       'theta_peak': theta_peak, 'theta_mean': theta_mean, 'f': f,
+                       'f_rel': f/f_ref_G6, 'budget_rel': run['budget_err'][-1]/run['Q_in'][-1]}
+
+# --- Shift/linewidth at the mean heating before recombination (G1 estimate) ---
+theta0_G1 = pe.background(table_G1['z'])[1]/pe.me_c2          # T/(m_e c^2) at the resonance
+R_G1 = 1.25*theta0_G1*table_G1['dT_over_T']/table_G1['zeta_nl']
+print('before recombination (G1), R = ' + ', '.join(
+    f'{R:.2g} at z = {pl.sci(z, 1, strip=True)}' for z, R in zip(table_G1['z'], R_G1)))
+print(f'D = {D_C10:.2f} ({G6_HEATED[0]}); f_ref = {f_ref_G6:.4f} (mean of {", ".join(G6_REF)}); '
+      f'heated without the shift f = {f_heat_G6:.4f} (mean of {", ".join(G6_HEATED)})')
+
+kind_G6 = {'none': 'none', 'Compton': 'Compton', 'shifted': 'Compton + shift'}
+rows = []
+for label, s in stats_G6.items():
+    rows.append((f'`{label}`', kind_G6[s['kind']],
+                 pl.tex_cell(s['rel_shift']) if s['rel_shift'] > 0 else '0', f'{s["R"]:.2g}',
+                 f'{s["theta_peak"]:.2f}', f'{s["theta_mean"]:.2f}', f'**{s["f"]:.3f}**',
+                 f'{s["f_rel"]:.3f}', f'{s["budget_rel"]:+.1e}'))
+headers = ['run', 'heating', r'`rel_shift` [$\omega_p$]', '$R$', r'peak $\theta$',
+           r'mean $\theta$', '$f$', r'$f/f_{\rm ref}$', r'budget error / $Q_{\rm in}$']
+display(pl.md_table(headers, rows))
+before recombination (G1), R = 0.11 at z = 1e6, 0.55 at z = 3e5, 2.4 at z = 1e5, 13 at z = 3e4, 57 at z = 1e4, 3.1e+02 at z = 3e3
+D = 7.18 (Zheat-C10); f_ref = 0.5724 (mean of Zheat-ref, Zheat-ref-s1); heated without the shift f = 0.7790 (mean of Zheat-C10, Zheat-C10-s1)
+
+<IPython.core.display.Markdown object>
+| run | heating | `rel_shift` [$\omega_p$] | $R$ | peak $\theta$ | mean $\theta$ | $f$ | $f/f_{\rm ref}$ | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref` | none | 0 | 0 | 1.00 | 1.00 | **0.575** | 1.005 | -6.5e-04 |
+| `Zheat-ref-s1` | none | 0 | 0 | 1.00 | 1.00 | **0.570** | 0.995 | -6.4e-04 |
+| `Zheat-C10` | Compton | 0 | 0 | 34.23 | 7.79 | **0.768** | 1.341 | +3.8e-03 |
+| `Zheat-C10-s1` | Compton | 0 | 0 | 29.79 | 7.97 | **0.790** | 1.381 | +5.2e-03 |
+| `Zrel-2` | Compton + shift | $3.4\times 10^{-4}$ | 1.9 | 8.70 | 2.93 | **0.236** | 0.413 | +9.0e-04 |
+| `Zrel-10` | Compton + shift | $1.7\times 10^{-3}$ | 9.7 | 4.63 | 1.60 | **0.083** | 0.146 | +3.1e-04 |
+| `Zrel-50` | Compton + shift | $8.5\times 10^{-3}$ | 48 | 3.23 | 1.18 | **0.031** | 0.054 | +2.4e-04 |
+
+CELL 46 markdown
+### Quasi-static model with the shift
+
+The model of G4 with the shift: at $x=\Delta/|\zeta_0|$ the drive sees the effective detuning $x_{\rm eff}=x+\sigma(\theta-1)$, with $\sigma$ = `rel_shift`$/|\zeta_0|$, and
+$$\theta-1=K\,\theta^a g(x_{\rm eff}\theta^a),\qquad f=\frac1\pi\int\theta^a g(x_{\rm eff}\theta^a)\,dx,$$
+with $K=D/\bar g$ calibrated as in G4 on the mean heating $D$ of `Zheat-C10` without the shift (each shifted run uses its own $\sigma$ and this $K$; the heated runs without the shift use their own $D$, as in G4). The root is followed continuously in $x$: at each $x$, the root nearest the previous $\theta$ in $\log\theta$ (`an.quasi_static_deposit`; without the shift it reproduces the G4 model, printed). Model and runs are each compared with their own unheated value: $f/f(0)$ for the model, $f/f_{\rm ref}$ for the runs.
+
+CELL 47 code
+f0_G6 = an.quasi_static_deposit(0.0, window=pe.WINDOW)['f']
+for label, s in stats_G6.items():
+    if s['kind'] == 'none':
+        continue
+    D_model = stats_G4[label]['D_mean'] if label in G6_HEATED else D_C10
+    model = an.quasi_static_deposit(D_model, s['rel_shift']/zeta0, window=pe.WINDOW)
+    s['model_rel'], s['model_theta_peak'] = model['f']/f0_G6, model['theta_peak']
+s0 = stats_G6[G6_HEATED[0]]
+print(f'model without the shift at D = {D_C10:.2f}: f/f(0) = {s0["model_rel"]:.3f} '
+      f'(G4 model: {stats_G4[G6_HEATED[0]]["model"]["f"]/f0_qs:.3f}); f(0) = {f0_G6:.4f}')
+
+rows = []
+for label, s in stats_G6.items():
+    if s['kind'] == 'none':
+        continue
+    rows.append((f'`{label}`', f'{s["R"]:.2g}', f'{s["f_rel"]:.3f}', f'**{s["model_rel"]:.3f}**',
+                 f'{s["model_rel"]/s["f_rel"]:.2f}', f'{s["theta_peak"]:.1f}',
+                 f'{s["model_theta_peak"]:.1f}'))
+headers = ['run', '$R$', r'$f/f_{\rm ref}$, run', '$f/f(0)$, model', 'model / run',
+           r'peak $\theta$, run', r'peak $\theta$, model']
+display(pl.md_table(headers, rows))
+
+# --- Model curve against R at the calibration of Zheat-C10 ---
+Rs_curve_G6 = np.logspace(np.log10(R_CURVE[0]), np.log10(R_CURVE[1]), 25)
+fs_curve_G6 = np.array([an.quasi_static_deposit(D_C10, R/D_C10, window=pe.WINDOW)['f']
+                        for R in Rs_curve_G6])/f0_G6
+model without the shift at D = 7.18: f/f(0) = 1.395 (G4 model: 1.395); f(0) = 0.6008
+
+<IPython.core.display.Markdown object>
+| run | $R$ | $f/f_{\rm ref}$, run | $f/f(0)$, model | model / run | peak $\theta$, run | peak $\theta$, model |
+|:---|---:|---:|---:|---:|---:|---:|
+| `Zheat-C10` | 0 | 1.341 | **1.395** | 1.04 | 34.2 | 58.0 |
+| `Zheat-C10-s1` | 0 | 1.381 | **1.398** | 1.01 | 29.8 | 60.7 |
+| `Zrel-2` | 1.9 | 0.413 | **0.408** | 0.99 | 8.7 | 7.1 |
+| `Zrel-10` | 9.7 | 0.146 | **0.153** | 1.05 | 4.6 | 2.5 |
+| `Zrel-50` | 48 | 0.054 | **0.067** | 1.26 | 3.2 | 1.4 |
+
+CELL 48 markdown
+**Sensitivity to the wing of the line.** The model uses the clipped 2D line profile of the
+detuning scan, whose points outside the core $-0.5\le\Delta/|\zeta_{\rm ref}|\le1.5$ (`X_CORE`) are
+each consistent with zero (below $1.3\sigma$). The table repeats the model with those points set
+to zero, and, stricter, with every point below $2\sigma$ set to zero (only the three points of
+$0\le\Delta/|\zeta_{\rm ref}|\le1$ kept); the calibration $K$ is unchanged. The profile is swapped
+in `an._QS_CACHE` for these evaluations and restored afterwards.
+
+CELL 49 code
+profile_G6 = an.detune_profile(2)['sweep']
+us_qs, gs_qs, a_qs, f_inf_qs = an._qs_profile()
+if not np.allclose(us_qs, profile_G6['x']):
+    raise ValueError('quasi-static profile and detuning scan have different grids')
+signif_qs = np.abs(profile_G6['P']) >= 2*profile_G6['P_err']
+wing_variants = {'clipped (used)': gs_qs,
+                 'wings zeroed': np.where((us_qs >= X_CORE[0]) & (us_qs <= X_CORE[1]), gs_qs, 0.0),
+                 r'below $2\sigma$ zeroed': np.where(signif_qs, gs_qs, 0.0)}
+print('|P|/P_err of the outer points: ' + ', '.join(
+    f'{x:+g}: {abs(P)/e:.1f}' for x, P, e in zip(us_qs, profile_G6['P'], profile_G6['P_err'])
+    if not X_CORE[0] <= x <= X_CORE[1]))
+
+wing_G6 = {}
+cached = an._QS_CACHE['_qs']
+try:
+    for name, gs_variant in wing_variants.items():
+        an._QS_CACHE['_qs'] = (us_qs, gs_variant, a_qs, f_inf_qs)
+        f0_variant = an.quasi_static_deposit(0.0, window=pe.WINDOW)['f']
+        wing_G6[name] = [an.quasi_static_deposit(D_C10, stats_G6[label]['rel_shift']/zeta0,
+                                                 window=pe.WINDOW)['f']/f0_variant
+                         /stats_G6[label]['f_rel'] for label in runs_G6]
+finally:
+    an._QS_CACHE['_qs'] = cached
+
+rows = [(name, *(f'{r:.2f}' for r in ratios)) for name, ratios in wing_G6.items()]
+display(pl.md_table(['profile', *(f'model / run, `{label}`' for label in runs_G6)], rows))
+|P|/P_err of the outer points: -6: 0.2, -4: 1.3, -3: 0.1, -2: 0.1, -1.5: 0.5, -1: 0.1, +2: 0.2, +3: 0.5, +4: 0.3, +6: 0.4, +8: 0.5
+
+<IPython.core.display.Markdown object>
+| profile | model / run, `Zrel-2` | model / run, `Zrel-10` | model / run, `Zrel-50` |
+|:---|---:|---:|---:|
+| clipped (used) | 0.99 | 1.05 | 1.26 |
+| wings zeroed | 0.93 | 0.81 | 0.61 |
+| below $2\sigma$ zeroed | 0.63 | 0.52 | 0.28 |
+
+CELL 50 markdown
+The figure shows (left) the deposit histories against $\Delta/|\zeta_0|$: the unheated references in black (dash-dotted), the heated run without the shift in red (two seeds), the shifted runs in blue, darker for larger $R$; (right) $f/f_{\rm ref}$ of the shifted runs against $R$, with the quasi-static model (black dashed, $f/f(0)$), the heated runs without the shift (red band: the two seeds) and the unheated value (grey line).
+
+CELL 51 code
+labels_shift = sorted(runs_G6, key=lambda label: stats_G6[label]['R'])
+cs_shift = dict(zip(labels_shift, pl.color_shades('tab:blue', len(labels_shift),
+                                                  lightest_alpha=0.4)[::-1]))
+c_heat = pl.MODEL_COLORS['zak2d']
+fs_text = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.6))
+gs1 = GridSpec(20, 43, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 0:19])      # deposit histories
+ax2 = fig1.add_subplot(gs1[1:-1, 24:43])     # f/f_ref against R
+
+# --- Deposit histories ---
+for label in stats_G6:
+    run = runs_G6[label] if label in runs_G6 else runs_G4[label]
+    x = (an.detuning(run)/zeta0)[::N_THIN_ZAK]
+    y = (run['Q_in']/an.Q_lin(run['E_DP'], run['wdot']))[::N_THIN_ZAK]
+    if label in G6_REF:
+        ax1.plot(x, y, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.6)
+    elif label in G6_HEATED:
+        ax1.plot(x, y, c=c_heat, lw=pl.LW_MAIN if label == G6_HEATED[0] else pl.LW_THIN,
+                 zorder=0.7)
+    else:
+        ax1.plot(x, y, c=cs_shift[label], lw=pl.LW_MAIN, zorder=0.8,
+                 label=r'$R=' + f'{stats_G6[label]["R"]:.2g}' + '$')
+ax1.plot(np.nan, np.nan, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, label=r'unheated')
+ax1.plot(np.nan, np.nan, c=c_heat, lw=pl.LW_MAIN, label=r'heated, no shift')
+ax1.legend(loc='upper left', handletextpad=0.3, handlelength=2.5)
+ax1.axvline(0, ymax=0.55, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax1.set_xlim(-1.5, 3)
+ax1.set_xticks([-1, 0, 1, 2, 3])
+ax1.set_ylim(0, 1)
+ax1.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1])
+ax1.set_xlabel(r'$\Delta/|\zeta_0|$')
+ax1.set_ylabel(pl.TEX['f'])
+
+# --- f/f_ref against the shift over the linewidth ---
+f_heat_rel = [stats_G6[label]['f_rel'] for label in G6_HEATED]
+ax2.axhspan(min(f_heat_rel), max(f_heat_rel), color=c_heat, alpha=0.3, lw=0, zorder=0.2)
+ax2.axhline(1, c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax2.plot(Rs_curve_G6, fs_curve_G6, c='k', ls='--', lw=pl.LW_THIN, zorder=0.6,
+         label=r'quasi-static model')
+for label in labels_shift:
+    s = stats_G6[label]
+    ax2.plot(s['R'], s['f_rel'], marker='o', ls='none', ms=pl.MS + 1, c=cs_shift[label],
+             mew=0.8, zorder=0.9)
+ax2.plot(np.nan, np.nan, marker='o', ls='none', ms=pl.MS + 1, c=cs_shift[labels_shift[-1]],
+         mew=0.8, label=r'runs, with the shift')
+ax2.fill_between([np.nan], [np.nan], [np.nan], color=c_heat, alpha=0.3, lw=0,
+                 label=r'runs, heated, no shift')
+ax2.text(250, 0.93, r'unheated', color=pl.C_GUIDE, fontsize=fs_text, ha='right', va='top')
+ax2.legend(loc='lower left', handletextpad=0.3, handlelength=2.5)
+ax2.set_xscale('log')
+ax2.set_yscale('log')
+ax2.set_xlim(*R_CURVE)
+ax2.set_xticks([0.1, 1, 10, 100])
+ax2.set_xticklabels(['0.1', '1', '10', '100'])
+pl.log_minor_ticks(ax2, 'x')
+ax2.set_ylim(0.02, 3)
+ax2.set_yticks([0.03, 0.1, 0.3, 1, 3])
+ax2.set_yticklabels(['0.03', '0.1', '0.3', '1', '3'])
+ax2.yaxis.set_minor_locator(LogLocator(base=10.0, subs=np.arange(0.1, 1.0, 0.1), numticks=2000))
+ax2.yaxis.set_minor_formatter(NullFormatter())
+ax2.set_xlabel(r'shift / linewidth $R$')
+ax2.set_ylabel(r'$f/f_{\rm ref}$')
+
+pl.savefig('07_relativistic_detuning')
+plt.show()
+plt.close()
+<Figure size 2844x1054.61 with 2 Axes>
+
+CELL 52 code
+s_noshift = [stats_G6[label] for label in G6_HEATED]
+s_shift = [stats_G6[label] for label in labels_shift]
+z_R1 = table_G1['z'][R_G1 >= 1].max() if np.any(R_G1 >= 1) else np.nan
+
+print('Result: relativistic self-detuning reverses the effect of heating. With the shift at R = '
+      + ', '.join(f'{s["R"]:.2g}' for s in s_shift) + ' times the linewidth, the '
+      f'Compton-balanced sweep deposits f = ' + ', '.join(f'{s["f"]:.3f}' for s in s_shift)
+      + ', i.e. f/f_ref = ' + ', '.join(f'{s["f_rel"]:.2f}' for s in s_shift)
+      + f', against {f_heat_G6/f_ref_G6:.2f} heated without the shift (two-seed means); the '
+      f'peak theta falls from {s_noshift[0]["theta_peak"]:.1f} to '
+      + ', '.join(f'{s["theta_peak"]:.1f}' for s in s_shift) + ' and the mean theta from '
+      f'{s_noshift[0]["theta_mean"]:.2f} to ' + ', '.join(f'{s["theta_mean"]:.2f}' for s in s_shift)
+      + '. The quasi-static model with the shift gives f/f(0) = '
+      + ', '.join(f'{s["model_rel"]:.2f}' for s in s_shift) + ' (model/run = '
+      + ', '.join(f'{s["model_rel"]/s["f_rel"]:.2f}' for s in s_shift) + '), but with the '
+      'wing points, each consistent with zero, set to zero model/run = '
+      + ', '.join(f'{r:.2f}' for r in wing_G6['wings zeroed']) + ': the close agreement rests on '
+      f'them. The shifted model meets runs at D = {D_C10:.2f} here and at D = '
+      + ', '.join(f'{D:g}' for D in D_VERIFIED) + ' in the verification runs (model/run '
+      + ', '.join(f'{r:.2f}' for r in MODEL_OVER_RUN_VERIFIED) + '; notebook 09): six points, '
+      f'D = {min(D_VERIFIED):g}-{max(D_VERIFIED):g}, model/run '
+      f'{min(min(MODEL_OVER_RUN_VERIFIED), min(s["model_rel"]/s["f_rel"] for s in s_shift)):.2f}-'
+      f'{max(max(MODEL_OVER_RUN_VERIFIED), max(s["model_rel"]/s["f_rel"] for s in s_shift)):.2f}. '
+      f'Before recombination (G1) the shift exceeds the linewidth for z <= {z_R1:.0e}.')
+Result: relativistic self-detuning reverses the effect of heating. With the shift at R = 1.9, 9.7, 48 times the linewidth, the Compton-balanced sweep deposits f = 0.236, 0.083, 0.031, i.e. f/f_ref = 0.41, 0.15, 0.05, against 1.36 heated without the shift (two-seed means); the peak theta falls from 34.2 to 8.7, 4.6, 3.2 and the mean theta from 7.79 to 2.93, 1.60, 1.18. The quasi-static model with the shift gives f/f(0) = 0.41, 0.15, 0.07 (model/run = 0.99, 1.05, 1.26), but with the wing points, each consistent with zero, set to zero model/run = 0.93, 0.81, 0.61: the close agreement rests on them. The shifted model meets runs at D = 7.18 here and at D = 0.5, 1.13, 7.3 in the verification runs (model/run 1.14, 1.08, 1.12; notebook 09): six points, D = 0.5-7.3, model/run 0.99-1.26. Before recombination (G1) the shift exceeds the linewidth for z <= 1e+05.
+
+
+CELL 53 markdown
+Caveats. The shift enters only the uniform frequency ($k=0$); the relativistic corrections to the
+dispersion at $k\neq0$, to the Landau damping and to the ponderomotive coupling are left out, and
+the runs are single seeds at the reduced heat capacity of G4. The quasi-static model again assumes
+that the line adjusts instantly and keeps its shape. Its range of validity is the range it was
+tested on: mean heating $D=0.5$–$7.3$ and shift/linewidth 1.7–48 (six runs, with those of
+`review/round2/lead/gpu`, notebook 09), where it is 0.99–1.26 of the runs, above them at five of
+the six. With the wing points consistent with zero dropped it is 0.61–0.93 of the three G6 runs
+(table above), so its agreement "within a few percent" depends on those points. Notebook 09 (I3)
+uses it before recombination, where the solutions for $z\le3\times10^4$ lie at $D$ above 7.3,
+outside that range (`review/REVIEW_2.md`, M4).
+
+CELL 54 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, section 6 item 3; for G4 and G5 its entry of
+2026-12-21 on the same runs). G6 is new: the note has no values for it (status "new"). `NOTE` holds
+the note's numbers and is used only here. A row "matches" when every component agrees within the
+rounding of the note (one unit of the last digit for the deposit histories, which depend on the
+table row taken).
+
+CELL 55 code
+# The note's values; the G1 lists run over z = 1e6, 3e5, 1e5, 3e4, 1e4, 3e3.
+NOTE = {
+    'G1 m': (1.9e-5, 3.1e-6, 5.9e-7, 9.7e-8, 1.9e-8, 3.1e-9),      # [eV]
+    'G1 t_dep': (2e3, 2e4, 1.4e5, 1.2e6, 9e6, 7e7),                 # [s]
+    'G1 t_relax': (4e-5, 5e-3, 0.4, 45, 4e3, 5e5),                  # [s]
+    'G1 drag': (0.03, 0.002, 1e-4, 7e-6, 6e-7, 3e-8),
+    'G1 dT': (0.003, 0.04, 0.5, 7, 75, 1200),
+    'G2 history': {'Zh': (0.021, 0.145, 0.323, 0.483, 0.591, 0.631, 0.632),
+                   'H3': (0.097, 0.221, 0.364, 0.455, 0.485, 0.500, 0.504),
+                   'H3-cool': (0.088, 0.208, 0.325, 0.403, 0.432, 0.447, 0.454)},
+    'G2 seeds': (0.632, 0.659, 0.526),
+    'G2 scatter': 0.12,
+    'G2 effect': (0.0, 0.15),            # "heating changes f by 0 +- ~15%"
+    'G2 PIC/Zakharov': 0.75,             # T_e held over the 3-seed mean
+    'G3 K_e': (2.0, 9.14),
+    'G3 heating': 4.6,
+    'G3 tail energy': 0.55,
+    'G3 core': 2.0,
+    'G3 ions': 0.03,
+    'G3 Te/Ti': 4.5,
+    'G4 f ref': (0.575, 0.570, 0.578),             # Zheat-ref, Zheat-ref-s1, ZheatL-ref
+    'G4 f Compton': (0.731, 0.778, 0.768, 0.790),  # Zheat-C3, -C3-s1, -C10, -C10-s1
+    'G4 accumulated': (4.1, 0.525, 34.5, 0.701),   # theta, f: Zheat-acc5, ZheatL-acc30
+    'G4 C30': (217, 1.36, 0.015, 0.28),            # peak theta, f, budget, max W0/Q_lin
+    'G4 model': (0.65, 0.83, 0.91, 0.90),          # quasi-static f at the G1 heating
+    'G5 f': (0.542, 0.597, 0.711),                 # Zcoll-0.01, -0.1, -1
+}
+SIG_G1 = {'G1 m': (2,)*6, 'G1 t_dep': (1, 1, 2, 2, 1, 1), 'G1 t_relax': (1, 1, 1, 2, 1, 1),
+          'G1 drag': (1,)*6, 'G1 dT': (1, 1, 1, 1, 2, 2)}     # significant figures of the note
+WHY_H0 = 'the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2)'
+WHY_G1 = {'G1 t_dep': WHY_H0, 'G1 drag': WHY_H0, 'G1 dT': WHY_H0}
+
+rows = []
+for name, key, note_key in ((r"$m_{A'}$ [eV]", 'm', 'G1 m'),
+                            ('deposit time [s]', 't_dep', 'G1 t_dep'),
+                            (r'$1/(2\nu_C)$ [s]', 't_relax', 'G1 t_relax'),
+                            ('drag / turbulent width', 'drag_over_zeta', 'G1 drag'),
+                            (r'$\Delta T_e/T_\gamma$', 'dT_over_T', 'G1 dT')):
+    sigs = SIG_G1[note_key]
+    fmts = [lambda v, digits=max(sig - 1, 1): pl.tex_cell(v, digits) for sig in sigs]
+    rows.append(pl.summary_row('G1', name, table_G1[key], NOTE[note_key], fmts,
+                               pl.rounding_tol(NOTE[note_key], sigs), WHY_G1.get(note_key, '')))
+for label in ('Zh', PIC_FREE, PIC_HELD):
+    history = (*sweeps[label]['history'], sweeps[label]['f'])
+    rows.append(pl.summary_row('G2', f'`{label}`: history at $\\Delta/\\lvert\\zeta\\rvert$ = '
+                               f'{", ".join(f"{x:g}" for x in an.HISTORY_X)}, final',
+                               history, NOTE['G2 history'][label], '{:.3f}', 0.001))
+rows += [
+    pl.summary_row('G2', 'fluid twin, $f$ of the three seeds', seeds['f'], NOTE['G2 seeds'],
+                   '{:.3f}', 0.0005),
+    pl.summary_row('G2', 'seed scatter of the fluid twin', seeds['rel_std'], NOTE['G2 scatter'],
+                   '{:.0%}', 0.005),
+    ('G2', r'effect of heating on $f$; $2\sigma$-equivalent interval',
+     f'{effect:+.0%} ± {sigma_pair:.0%}; {lo_2s:+.0%} to {hi_2s:+.0%}',
+     f'{NOTE["G2 effect"][0]:.0%} ± ~{NOTE["G2 effect"][1]:.0%}; reduction > 22% excluded',
+     'corrected (REVIEW_2 M1): scatter from three fluid seeds (2 dof), single PIC seed; '
+     'the bound does not follow'),
+    ('G2', r'kinetic $f$ against the fluid-twin mean (`P1`, `H3`, `H3-cool`)',
+     ', '.join(f'{f:.2f} vs {m:.2f}' for f, m, s in kin_fluid.values()), '0.5–0.75 kinetic',
+     'corrected (REVIEW_2 M1): kinetic below its twin in all three; range '
+     f'{min(f for f, m, s in kin_fluid.values()):.2f}–'
+     f'{max(f for f, m, s in kin_fluid.values()):.2f}'),
+    pl.summary_row('G2', 'kinetic ($T_e$ held) over fluid mean', f_held/seeds['mean'],
+                   NOTE['G2 PIC/Zakharov'], '{:.2f}', 0.005),
+    pl.summary_row('G3', r'`H3`: $K_e$ at the start and at the end [$W_*$]',
+                   (runs_G2[PIC_FREE]['K_e'][0], runs_G2[PIC_FREE]['K_e'][-1]), NOTE['G3 K_e'],
+                   '{:.2f}', (0.05, 0.005)),
+    pl.summary_row('G3', '`H3`: heating of the electrons', free['T_e'], NOTE['G3 heating'],
+                   '{:.1f}', 0.05),
+    pl.summary_row('G3', r'`H3`: electron energy above $10\,\sigma_{\rm core}$',
+                   free['tail_energy'], NOTE['G3 tail energy'], '{:.0%}', 0.005),
+    pl.summary_row('G3', r'`H3`: $T_{\rm core}/T_0$', free['T_core'], NOTE['G3 core'], '{:.1f}',
+                   0.05),
+    pl.summary_row('G3', '`H3`: ion heating', free['T_i'] - 1, NOTE['G3 ions'], '{:.0%}', 0.005),
+    pl.summary_row('G3', '`H3`: $T_e/T_i$', free['T_e_over_T_i'], NOTE['G3 Te/Ti'], '{:.1f}',
+                   0.1),
+]
+G4_REF = ('Zheat-ref', 'Zheat-ref-s1', 'ZheatL-ref')
+G4_COMPTON = ('Zheat-C3', 'Zheat-C3-s1', 'Zheat-C10', 'Zheat-C10-s1')
+G4_ACC = ('Zheat-acc5', 'ZheatL-acc30')
+s_C30 = stats_G4['ZheatL-C30']
+model_lo, model_hi = fs_G1[1][-1], fs_G1[2][-1]
+inside = model_lo - 0.005 <= NOTE['G4 model'][-1] <= model_hi + 0.005
+rows += [
+    pl.summary_row('G4', '$f$ of the unheated references (`Zheat-ref`, `-s1`, `ZheatL-ref`)',
+                   [stats_G4[label]['f'] for label in G4_REF], NOTE['G4 f ref'], '{:.3f}',
+                   0.0005),
+    pl.summary_row('G4', 'Compton-balanced $f$ (`Zheat-C3`, `-s1`, `Zheat-C10`, `-s1`)',
+                   [stats_G4[label]['f'] for label in G4_COMPTON], NOTE['G4 f Compton'],
+                   '{:.3f}', 0.0005),
+    pl.summary_row('G4', r'accumulated: $\theta$, $f$ (`Zheat-acc5`; `ZheatL-acc30`)',
+                   [x for label in G4_ACC for x in (stats_G4[label]['theta_peak'],
+                                                    stats_G4[label]['f'])],
+                   NOTE['G4 accumulated'], ['{:.1f}', '{:.3f}']*2, [0.05, 0.0005]*2),
+    pl.summary_row('G4', r'`ZheatL-C30`: peak $\theta$, $f$, budget error, '
+                   r'$\max W_0/Q_{\rm lin}$',
+                   [s_C30['theta_peak'], s_C30['f'], abs(s_C30['budget_rel']),
+                    s_C30['peak_pump']], NOTE['G4 C30'], ['{:.0f}', '{:.2f}', '{:.1%}', '{:.2f}'],
+                   [0.5, 0.005, 0.0005, 0.005]),
+    pl.summary_row('G4', 'quasi-static model: $f$ at $D$ = '
+                   + ', '.join(f'{D:.2g}' for D in Ds_G1), fs_G1[0], NOTE['G4 model'], '{:.2f}',
+                   0.005, f'the balance has several solutions at the largest heating; the '
+                   f'note\'s value is {"inside" if inside else "outside"} the range of '
+                   f'solutions here, {model_lo:.2f}–{model_hi:.2f}'),
+    pl.summary_row('G5', r'$f$ at $\nu_{ei}/(2\vert\zeta_0\vert)$ = '
+                   + ', '.join(f'{stats_G5[label]["r"]:.2g}' for label in labels_G5),
+                   [stats_G5[label]['f'] for label in labels_G5], NOTE['G5 f'], '{:.3f}',
+                   0.0005),
+    pl.summary_row('G5', f'`{strong}`: linear deposit in the window', ss['f_lin'],
+                   NOTE['G5 f'][-1], '{:.4f}', 0.0005, f'the note quotes the run\'s $f$ '
+                   f'({ss["f"]:.4f}) as the linear value; the two differ by '
+                   f'{ss["f"]/ss["f_lin"] - 1:+.0e}'),
+]
+rows += [
+    ('G6', r'$f$ of ' + ', '.join(f'`{label}`' for label in labels_shift),
+     ', '.join(f'{s["f"]:.3f}' for s in s_shift), '–', 'new'),
+    ('G6', r'$R$; $f/f_{\rm ref}$, runs; $f/f(0)$, quasi-static model',
+     ', '.join(f'{s["R"]:.2g}' for s in s_shift) + '; '
+     + ', '.join(f'{s["f_rel"]:.2f}' for s in s_shift) + '; '
+     + ', '.join(f'{s["model_rel"]:.2f}' for s in s_shift), '–', 'new'),
+    ('G6', 'model / run, clipped profile; wing points zeroed',
+     ', '.join(f'{r:.2f}' for r in wing_G6['clipped (used)']) + '; '
+     + ', '.join(f'{r:.2f}' for r in wing_G6['wings zeroed']), 'within a few percent',
+     'corrected (REVIEW_2 M4): agreement rests on wing points consistent with zero; tested at '
+     f'D = {min(D_VERIFIED):g}–{max(D_VERIFIED):g} only'),
+    ('G6', r'peak $\theta$: heated without the shift (seed 0); with the shift',
+     f'{s_noshift[0]["theta_peak"]:.1f}; ' + ', '.join(f'{s["theta_peak"]:.1f}' for s in s_shift),
+     '–', 'new'),
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows, align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| G1 | $m_{A'}$ [eV] | $1.9\times 10^{-5}$, $3.1\times 10^{-6}$, $5.9\times 10^{-7}$, $9.7\times 10^{-8}$, $1.9\times 10^{-8}$, $3.1\times 10^{-9}$ | $1.9\times 10^{-5}$, $3.1\times 10^{-6}$, $5.9\times 10^{-7}$, $9.7\times 10^{-8}$, $1.9\times 10^{-8}$, $3.1\times 10^{-9}$ | matches |
+| G1 | deposit time [s] | $1.6\times 10^{3}$, $1.5\times 10^{4}$, $1.1\times 10^{5}$, $9.5\times 10^{5}$, $6.6\times 10^{6}$, $5.1\times 10^{7}$ | $2.0\times 10^{3}$, $2.0\times 10^{4}$, $1.4\times 10^{5}$, $1.2\times 10^{6}$, $9.0\times 10^{6}$, $7.0\times 10^{7}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G1 | $1/(2\nu_C)$ [s] | $3.7\times 10^{-5}$, $4.5\times 10^{-3}$, $3.7\times 10^{-1}$, $4.5\times 10^{1}$, $3.7\times 10^{3}$, $4.5\times 10^{5}$ | $4.0\times 10^{-5}$, $5.0\times 10^{-3}$, $4.0\times 10^{-1}$, $4.5\times 10^{1}$, $4.0\times 10^{3}$, $5.0\times 10^{5}$ | matches |
+| G1 | drag / turbulent width | $2.3\times 10^{-2}$, $1.4\times 10^{-3}$, $1.1\times 10^{-4}$, $6.4\times 10^{-6}$, $4.8\times 10^{-7}$, $2.7\times 10^{-8}$ | $3.0\times 10^{-2}$, $2.0\times 10^{-3}$, $1.0\times 10^{-4}$, $7.0\times 10^{-6}$, $6.0\times 10^{-7}$, $3.0\times 10^{-8}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G1 | $\Delta T_e/T_\gamma$ | $4.0\times 10^{-3}$, $5.5\times 10^{-2}$, $6.1\times 10^{-1}$, $8.5\times 10^{0}$, $9.9\times 10^{1}$, $1.6\times 10^{3}$ | $3.0\times 10^{-3}$, $4.0\times 10^{-2}$, $5.0\times 10^{-1}$, $7.0\times 10^{0}$, $7.5\times 10^{1}$, $1.2\times 10^{3}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G2 | `Zh`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.021, 0.145, 0.323, 0.483, 0.591, 0.631, 0.632 | 0.021, 0.145, 0.323, 0.483, 0.591, 0.631, 0.632 | matches |
+| G2 | `H3`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.097, 0.221, 0.364, 0.455, 0.485, 0.500, 0.504 | 0.097, 0.221, 0.364, 0.455, 0.485, 0.500, 0.504 | matches |
+| G2 | `H3-cool`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.088, 0.208, 0.325, 0.403, 0.432, 0.448, 0.454 | 0.088, 0.208, 0.325, 0.403, 0.432, 0.447, 0.454 | matches |
+| G2 | fluid twin, $f$ of the three seeds | 0.632, 0.659, 0.526 | 0.632, 0.659, 0.526 | matches |
+| G2 | seed scatter of the fluid twin | 12% | 12% | matches |
+| G2 | effect of heating on $f$; $2\sigma$-equivalent interval | +11% ± 16%; -63% to +85% | 0% ± ~15%; reduction > 22% excluded | corrected (REVIEW_2 M1): scatter from three fluid seeds (2 dof), single PIC seed; the bound does not follow |
+| G2 | kinetic $f$ against the fluid-twin mean (`P1`, `H3`, `H3-cool`) | 0.60 vs 0.68, 0.50 vs 0.61, 0.45 vs 0.61 | 0.5–0.75 kinetic | corrected (REVIEW_2 M1): kinetic below its twin in all three; range 0.45–0.60 |
+| G2 | kinetic ($T_e$ held) over fluid mean | 0.75 | 0.75 | matches |
+| G3 | `H3`: $K_e$ at the start and at the end [$W_*$] | 2.00, 9.14 | 2.00, 9.14 | matches |
+| G3 | `H3`: heating of the electrons | 4.6 | 4.6 | matches |
+| G3 | `H3`: electron energy above $10\,\sigma_{\rm core}$ | 55% | 55% | matches |
+| G3 | `H3`: $T_{\rm core}/T_0$ | 2.0 | 2.0 | matches |
+| G3 | `H3`: ion heating | 3% | 3% | matches |
+| G3 | `H3`: $T_e/T_i$ | 4.4 | 4.5 | matches |
+| G4 | $f$ of the unheated references (`Zheat-ref`, `-s1`, `ZheatL-ref`) | 0.575, 0.570, 0.578 | 0.575, 0.570, 0.578 | matches |
+| G4 | Compton-balanced $f$ (`Zheat-C3`, `-s1`, `Zheat-C10`, `-s1`) | 0.731, 0.778, 0.768, 0.790 | 0.731, 0.778, 0.768, 0.790 | matches |
+| G4 | accumulated: $\theta$, $f$ (`Zheat-acc5`; `ZheatL-acc30`) | 4.1, 0.525, 34.5, 0.701 | 4.1, 0.525, 34.5, 0.701 | matches |
+| G4 | `ZheatL-C30`: peak $\theta$, $f$, budget error, $\max W_0/Q_{\rm lin}$ | 217, 1.36, 1.5%, 0.28 | 217, 1.36, 1.5%, 0.28 | matches |
+| G4 | quasi-static model: $f$ at $D$ = 0.61, 8.5, 99, 1.6e+03 | 0.67, 0.85, 0.91, 0.91 | 0.65, 0.83, 0.91, 0.90 | differs: the balance has several solutions at the largest heating; the note's value is inside the range of solutions here, 0.90–0.94 |
+| G5 | $f$ at $\nu_{ei}/(2\vert\zeta_0\vert)$ = 0.01, 0.1, 1 | 0.542, 0.597, 0.711 | 0.542, 0.597, 0.711 | matches |
+| G5 | `Zcoll-1`: linear deposit in the window | 0.7104 | 0.7110 | differs: the note quotes the run's $f$ (0.7106) as the linear value; the two differ by +3e-04 |
+| G6 | $f$ of `Zrel-2`, `Zrel-10`, `Zrel-50` | 0.236, 0.083, 0.031 | – | new |
+| G6 | $R$; $f/f_{\rm ref}$, runs; $f/f(0)$, quasi-static model | 1.9, 9.7, 48; 0.41, 0.15, 0.05; 0.41, 0.15, 0.07 | – | new |
+| G6 | model / run, clipped profile; wing points zeroed | 0.99, 1.05, 1.26; 0.93, 0.81, 0.61 | within a few percent | corrected (REVIEW_2 M4): agreement rests on wing points consistent with zero; tested at D = 0.5–7.3 only |
+| G6 | peak $\theta$: heated without the shift (seed 0); with the shift | 34.2; 8.7, 4.6, 3.2 | – | new |

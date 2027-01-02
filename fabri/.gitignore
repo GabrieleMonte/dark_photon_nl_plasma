@@ -1,0 +1,8 @@
+.work/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Heavy restart/particle archives stay on project storage.
+*.tar
+*.tar.gz
+*.sif

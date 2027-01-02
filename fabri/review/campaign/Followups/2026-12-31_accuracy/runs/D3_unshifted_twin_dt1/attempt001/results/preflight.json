@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "case_id": "D3_unshifted_twin_dt1",
+  "checks": {
+    "reference_table_exact": true,
+    "reference_fields_exact": true,
+    "reference_snapshots_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "d16ce04ea402236e823084bd4f5680aa4ff0e9f811929a68d24a793558d0bd7a",
+    "bytes": 321928604
+  },
+  "hot_probe": {
+    "N": 1536,
+    "initial_theta": 400.0,
+    "ion_theta_limit": 1439.4833063996223,
+    "finite": true,
+    "free_device_bytes_after_probe": 147772538880,
+    "total_device_bytes": 150111715328,
+    "pool_reserved_bytes": 1644429312,
+    "highest_retained_ion_mode": {
+      "theta": 400.0,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 512,
+      "theta_limit": 1439.4833063996223,
+      "one_step_amplification": 0.5381422338628067,
+      "measured_amplitude_ratio": 0.0005898817041432631,
+      "expected_amplitude_ratio": 0.000589881704143264,
+      "relative_error": 2.2428763385311317e-15
+    }
+  },
+  "runtime": {
+    "gpu": "NVIDIA H200",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 13010,
+    "runtime_version": 12090,
+    "device_total_bytes": 150111715328,
+    "host_max_rss_kib": 79352,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

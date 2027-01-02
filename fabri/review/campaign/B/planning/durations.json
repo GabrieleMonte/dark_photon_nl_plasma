@@ -1,0 +1,70 @@
+{
+  "basis": "Gab measured 5.8 steps/s on A100; excludes transfers, setup and checkpoints. This is an estimate, not a local measurement.",
+  "cases": [
+    {
+      "case_id": "B1_x-1.12",
+      "t_ramp": 78153.73913043478,
+      "requested_t_end": 228153.73913043478,
+      "rounded_t_end": 228154.0,
+      "steps": 114077,
+      "reference_5p8_steps_per_second_hours": 5.46345785440613
+    },
+    {
+      "case_id": "B1_x-1.07",
+      "t_ramp": 80473.73913043478,
+      "requested_t_end": 230473.73913043478,
+      "rounded_t_end": 230474.0,
+      "steps": 115237,
+      "reference_5p8_steps_per_second_hours": 5.519013409961686
+    },
+    {
+      "case_id": "B1_x-0.92",
+      "t_ramp": 87433.73913043478,
+      "requested_t_end": 387433.7391304348,
+      "rounded_t_end": 387434.0,
+      "steps": 193717,
+      "reference_5p8_steps_per_second_hours": 9.277634099616858
+    },
+    {
+      "case_id": "B1_x-0.82",
+      "t_ramp": 92073.73913043478,
+      "requested_t_end": 342073.7391304348,
+      "rounded_t_end": 342074.0,
+      "steps": 171037,
+      "reference_5p8_steps_per_second_hours": 8.191427203065134
+    },
+    {
+      "case_id": "B1_x-0.60",
+      "t_ramp": 102281.73913043478,
+      "requested_t_end": 302281.7391304348,
+      "rounded_t_end": 302282.0,
+      "steps": 151141,
+      "reference_5p8_steps_per_second_hours": 7.238553639846743
+    },
+    {
+      "case_id": "B1_x-0.40",
+      "t_ramp": 111561.73913043478,
+      "requested_t_end": 311561.7391304348,
+      "rounded_t_end": 311562.0,
+      "steps": 155781,
+      "reference_5p8_steps_per_second_hours": 7.4607758620689655
+    },
+    {
+      "case_id": "B2_x+0.50",
+      "t_ramp": 0,
+      "requested_t_end": 300000,
+      "rounded_t_end": 300000.0,
+      "steps": 150000,
+      "reference_5p8_steps_per_second_hours": 7.183908045977012
+    },
+    {
+      "case_id": "B2_x+1.00",
+      "t_ramp": 0,
+      "requested_t_end": 300000,
+      "rounded_t_end": 300000.0,
+      "steps": 150000,
+      "reference_5p8_steps_per_second_hours": 7.183908045977012
+    }
+  ],
+  "total_gpu_hours": 57.51867816091954
+}

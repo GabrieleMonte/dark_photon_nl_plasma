@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "case_id": "L1_0_A3.3_dt0.5_seed0",
+  "checks": {
+    "reference_result_exact": true,
+    "reference_fields_exact": true,
+    "finite_ordered_history": true,
+    "one_restart_completed": true
+  },
+  "transport": {
+    "sha256": "5bdaa9b406d7f5b977c476ff3ee739981b4d60c331b21fe58e13f21a483939a2",
+    "bytes": 6830755
+  },
+  "hot_probe": null,
+  "runtime": {
+    "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+    "cupy": "13.6.0",
+    "numpy": "2.3.5",
+    "driver_version": 12080,
+    "runtime_version": 12090,
+    "device_total_bytes": 42144366592,
+    "host_max_rss_kib": 79624,
+    "pool_reserved_bytes": 0
+  },
+  "limitation": "Functional reference/restart/resource checks; production convergence and scientific acceptance remain separate."
+}

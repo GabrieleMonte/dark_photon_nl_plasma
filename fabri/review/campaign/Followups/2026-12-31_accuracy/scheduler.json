@@ -1,0 +1,26 @@
+{
+  "observed_utc": "2026-12-31T23:53:44.321822+00:00",
+  "jobs": [
+    {
+      "case": "D3_unshifted_twin_dt1",
+      "job": "12939024.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "L1_0_A3.3_dt0.25_seed0",
+      "job": "12939025.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    },
+    {
+      "case": "L1_0_A3.3_dt0.25_seed1",
+      "job": "12939026.0",
+      "state": "COMPLETED",
+      "phase": "production",
+      "hold_reason": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "L1_1_A10_dt0.25_seed0_production_config_admitted": true,
+  "L1_1_A10_dt0.25_seed0_reference_result_exact": true,
+  "L1_1_A10_dt0.25_seed0_reference_fields_exact": true,
+  "L1_1_A10_dt0.25_seed0_finite_ordered_history": true,
+  "L1_1_A10_dt0.25_seed0_one_restart_completed": true,
+  "L1_1_A10_dt0.25_seed0_wrong_config_rejected": true,
+  "L1_1_A10_dt0.25_seed1_production_config_admitted": true,
+  "L1_1_A10_dt0.25_seed1_reference_result_exact": true,
+  "L1_1_A10_dt0.25_seed1_reference_fields_exact": true,
+  "L1_1_A10_dt0.25_seed1_finite_ordered_history": true,
+  "L1_1_A10_dt0.25_seed1_one_restart_completed": true,
+  "L1_1_A10_dt0.25_seed1_wrong_config_rejected": true
+}

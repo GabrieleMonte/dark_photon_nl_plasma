@@ -1,0 +1,30 @@
+{
+  "case_id": "D1_unshifted_twin_dt1",
+  "adapter": "D",
+  "reference_case": [
+    "ZheatD1-twin-dt1",
+    2,
+    3584,
+    7168.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    1.0,
+    {
+      "heat_capacity": 0.0027,
+      "relax_rate": 0.0002,
+      "tag": "dt1"
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 172800,
+  "resources": {
+    "gpu_memory_GB": 39,
+    "host_memory_GB": 32,
+    "disk_GB": 80
+  },
+  "purpose": "Fresh dt1 recovery of D1 after observed temperatures crossed the dt2 ion RK4 stability boundary; reject the inaccurate old prefix.",
+  "ion_stability_margin": 0.8,
+  "recovery_of_job": "12923288.0"
+}

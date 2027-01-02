@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "utc": "2027-01-02T05:14:01.054995+00:00",
+  "check_counts": {
+    "cpu_L1": 12,
+    "stage_restarts": 11,
+    "physical_parameters": 16
+  },
+  "checks_total": 39,
+  "cases_sha256": "4aad0056a7e99100b7c6972e3359e293c7b8de8ac596ddfb21732fe3ed0a88fc",
+  "sha256": {
+    "software/check_stage_restarts.py": "fd9626b0ec2bbb3acd3229c0cacb56be719ae39b6813632d31777a2965cc418f",
+    "software/preflight.py": "2e9e8860c842061d32360244de22c8d8ff8f1a80166c875f51d35f980a70c06a",
+    "software/check_physical_parameters.py": "0f0f72cb48ac4df87b9295f3c1fa82e0d93d9719903567961d8a971f2af20326",
+    "software/cpu_checks.py": "22b03a9e76b39c24710687081298d2992de50ac57201a29dd5f40f6e8db5d60d",
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "2f73f5edc504edcad74851c6f5016ad2965c9980e6f51baa314ad58776ac785b",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "operations/worker.py": "a9e8339b2baf3c5498ad7fef2edd48d21da49ade30d14ec3200a5ccff5ff4ca1",
+    "operations/run.sh": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+  },
+  "scope": "Bounded CPU/configuration/reference/restart checks; actual-grid GPU and real native transfer still gate production."
+}

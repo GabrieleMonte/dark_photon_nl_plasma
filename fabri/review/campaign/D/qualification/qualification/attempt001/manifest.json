@@ -1,0 +1,48 @@
+{
+  "campaign": "Gab_D_20261229",
+  "kind": "qualification",
+  "created_utc": "2026-12-30T00:17:52.582918+00:00",
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "case": {
+    "case_id": "qualification",
+    "qualification": true,
+    "checkpoint_wall_seconds": 3600,
+    "max_total_wall_seconds": 3600,
+    "reference_case": [
+      "test",
+      2,
+      768,
+      1536.0,
+      0.0003,
+      1e-08,
+      400.0,
+      1199.999999999999,
+      2.0,
+      {
+        "heat_capacity": 0.025,
+        "relax_rate": 0.0002,
+        "rel_shift": 0.0017081,
+        "theta_tol": 0.0001
+      }
+    ]
+  },
+  "files": {
+    "software/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/run_d.py": "e5db87440d30c24e864d7f7b8df0d63b3a51678a6abc875be0cb88c5899b87b2",
+    "software/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "worker.py": "e740cacdf16d9006c8d481d9317b809ba32d9b1c918496cbec63bbfcf042bcdc",
+    "config.json": "b5adca55ed8abad26429f25c42832ef50daaeb685bb1d5c2b7bf205fd2c6ecee",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "resources": {
+    "gpus": 1,
+    "minimum_gpu_memory_GB": 8,
+    "cpus": 2,
+    "memory_GB": 6,
+    "disk_GB": 20
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "A2_Zp_Ton_seed1",
+  "reference_case": [
+    "Zp-Ton",
+    2,
+    256,
+    512.0,
+    0.0001,
+    1e-08,
+    200000.0,
+    400000.0,
+    1.0,
+    {
+      "T_on": 50000.0,
+      "seed": 1
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 14400
+}

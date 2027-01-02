@@ -1,0 +1,22 @@
+{
+  "case_id": "D0_Zrel10_dt1",
+  "reference_case": [
+    "Zrel-conv",
+    2,
+    768,
+    1536.0,
+    0.0003,
+    1e-08,
+    189600.0,
+    568799.9999999999,
+    1.0,
+    {
+      "heat_capacity": 0.025,
+      "relax_rate": 0.0002,
+      "rel_shift": 0.0017081,
+      "tag": "dt1"
+    }
+  ],
+  "checkpoint_wall_seconds": 1800,
+  "max_total_wall_seconds": 28800
+}

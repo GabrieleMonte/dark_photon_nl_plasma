@@ -1,0 +1,628 @@
+diff --git a/python/analysis.py b/python/analysis.py
+index 1d7c1d0..f1b935f 100644
+--- a/python/analysis.py
++++ b/python/analysis.py
+@@ -1086,16 +1086,36 @@ def quasi_static_deposit(D: float, sigma: float = 0.0, *, window: float,
+     return {'f': float(deposit), 'theta_peak': float(thetas.max()), 'xs': xs, 'thetas': thetas}
+ 
+ 
++QS_D_TESTED = 7.3               # largest mean heating D at which the shifted model meets a run
++QS_SHIFT_TESTED = 50.0          # largest shift/linewidth sigma D tested (Zrel-*: 48)
++QS_F_MAX = 300.0                # largest eps/eps_lin searched by self_detuned_factor
++QS_F_STEP = 1.5                 # ratio of successive trial F in the bracket search
++
++
+ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float,
+-                        tol: float = 1e-3, damping: float = 0.5, max_iter: int = 200,
+-                        grid: tuple = QS_GRID) -> dict:
++                        f_inf: float | None = None, tol: float = 1e-3,
++                        F_max: float = QS_F_MAX, grid: tuple = QS_GRID,
++                        D_tested: float = QS_D_TESTED,
++                        shift_tested: float = QS_SHIFT_TESTED) -> dict:
+     """Self-consistent weakening eps/eps_lin of a bound with relativistic self-detuning.
+ 
+-    The budget fixes the deposit, so with F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at
+-    f = f_inf), s = F/F0 scales the drive: |zeta| = zeta0 s^(2a), the mean heating
+-    D = D0 s^(-2a) (the same energy spread over a wider line) and the shift per unit heating
+-    sigma = sigma0 s^(-2a), sigma0 = (5/4) theta0/zeta0. Then F = (f_inf R)^-1/2 with
+-    R = f(D, sigma)/f(0, 0) of quasi_static_deposit, solved by damped fixed-point iteration.
++    With F = eps/eps_lin and F0 = f_inf^-1/2 (the bound at f = f_inf), s = F/F0 scales the
++    drive: E_DP ~ s, |zeta| = zeta0 s^(2a), the shift per unit heating sigma = sigma0 s^(-2a)
++    with sigma0 = (5/4) theta0/zeta0, and the mean heating without shift
++    D = D0 s^(2 - 2a). quasi_static_deposit defines D through K = D/g_mean ~ E^2/|zeta|, so
++    D carries the drive energy s^2 as well as the wider line s^(-2a) (REVIEW_2 H1; the
++    earlier D0 s^(-2a) held the deposit fixed and was low by s^2). The bound solves
++    f_inf R(D, sigma) F^2 = 1 with R = f(D, sigma)/f(0, 0), by brentq on log10 F after a
++    geometric bracket search from F0/2.
++
++    The model is tested against runs up to D = D_tested and shift/linewidth sigma D =
++    shift_tested (notebook 07 G6 and REVIEW_2's heat-* runs). Where the solution lies outside,
++    a lower limit F_lower is solved with the inputs clipped to that range,
++    D -> min(D, D_tested) and sigma D -> min(sigma D, shift_tested): since the model's f falls
++    with the heating at fixed shift and with the shift at fixed heating (REVIEW_2 M4), the
++    clipped model over-predicts the deposit, so its F lies below the model's, while it uses
++    the model only where it was tested. The model lies 8-14% above the heated runs, which
++    makes both F and F_lower low rather than high.
+ 
+     Parameters
+     ----------
+@@ -1106,39 +1126,99 @@ def self_detuned_factor(D0: float, zeta0: float, theta0: float, *, window: float
+         T/(m_e c^2) of the plasma at the resonance.
+     window : float
+         Detunings over which the deposit is spread [|zeta|] (prerecomb_estimates.WINDOW).
+-    tol, damping, max_iter : float, float, int
+-        Relative change of F at convergence, the damping of each step, the step limit.
++    f_inf : float or None
++        Absolute slow-sweep deposit of the unheated bound, used for F0 = f_inf^-1/2 and the
++        root f_inf R F^2 = 1. None takes the adiabatic holds value adiabatic_f_infinity()['f']
++        (first review, #3). The line profile inside quasi_static_deposit keeps its own scan
++        normalisation; R is a ratio and does not depend on it.
++    tol : float
++        Tolerance on log10 F.
++    F_max : float
++        Largest F searched; no solution below it gives F = nan.
+     grid : tuple
+         Model grid (quasi_static_deposit).
++    D_tested, shift_tested : float
++        Tested range of the model: mean heating and shift/linewidth.
+ 
+     Returns
+     -------
+-    dict with 'F' (eps/eps_lin), 'f' = F^-2, 'D', 'sigma', 'shift_over_width' = sigma D (the
+-    shift at the mean heating over the linewidth, both at the bound), 'n_iter'.
++    dict with
++        'F' (eps/eps_lin of the model, nan if not found below F_max or if the model has no
++        balance on the grid), 'f' = F^-2;
++        'D', 'sigma', 'shift_over_width' = sigma D at F (nan with F);
++        'in_tested_range': D <= D_tested and sigma D <= shift_tested at F;
++        'F_lower': F if in the tested range, else the clipped-input lower limit;
++        'n_eval': model evaluations; 'message'.
+     """
+-    for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0)):
++    for name, value in (('D0', D0), ('zeta0', zeta0), ('theta0', theta0), ('F_max', F_max),
++                        ('D_tested', D_tested), ('shift_tested', shift_tested)):
+         if not (np.isfinite(value) and value > 0):
+             raise ValueError(f'{name} must be finite and > 0; got {value}')
+-    _, _, a, f_inf = _qs_profile()
++    from scipy.optimize import brentq
++
++    if f_inf is None:
++        f_inf = adiabatic_f_infinity()['f']
++    if not (np.isfinite(f_inf) and 0 < f_inf <= 1):
++        raise ValueError(f'f_inf must be finite and in (0, 1]; got {f_inf}')
++    a = _qs_profile()[2]
+     f_unheated = quasi_static_deposit(0.0, window=window, grid=grid)['f']
+     sigma0 = 1.25*theta0/zeta0
+     F0 = f_inf**-0.5
++    n_eval = [0]
++
++    def inputs(F, clip):
++        """(D, sigma) at trial F; clipped to the tested range if clip."""
++        s = F/F0
++        D, sigma = D0*s**(2 - 2*a), sigma0*s**(-2*a)
++        if clip:
++            shift = min(sigma*D, shift_tested)
++            D = min(D, D_tested)
++            sigma = shift/D
++        return D, sigma
++
++    def excess(log_F, clip):
++        """log10 of deposit over budget at F = 10^log_F; nan where the model has no balance."""
++        n_eval[0] += 1
++        D, sigma = inputs(10**log_F, clip)
++        try:
++            R = quasi_static_deposit(D, sigma, window=window, grid=grid)['f']/f_unheated
++        except RuntimeError:
++            return np.nan
++        return np.log10(f_inf*R) + 2*log_F
++
++    def solve(clip):
++        """log10 F at which the deposit meets the budget, or nan and a message."""
++        lo = np.log10(F0/2)
++        h_lo = excess(lo, clip)
++        if not h_lo < 0:
++            return np.nan, f'deposit at F = {F0/2:.3g} is not below the budget'
++        while lo < np.log10(F_max):
++            hi = min(lo + np.log10(QS_F_STEP), np.log10(F_max))
++            h_hi = excess(hi, clip)
++            if np.isnan(h_hi):
++                return np.nan, f'no model balance at F = {10**hi:.3g} (raise grid[2])'
++            if h_hi >= 0:
++                return brentq(excess, lo, hi, args=(clip,), xtol=tol), 'converged'
++            lo = hi
++        return np.nan, f'deposit below the budget up to F_max = {F_max:g}'
++
++    log_F, message = solve(clip=False)
++    if np.isfinite(log_F):
++        F = 10**log_F
++        D, sigma = inputs(F, clip=False)
++        in_range = bool(D <= D_tested and sigma*D <= shift_tested)
++    else:
++        F, D, sigma, in_range = np.nan, np.nan, np.nan, False
+ 
+-    F = F0
+-    for n_iter in range(1, max_iter + 1):
+-        scale = (F/F0)**(2*a)
+-        D, sigma = D0/scale, sigma0/scale
+-        R = quasi_static_deposit(D, sigma, window=window, grid=grid)['f']/f_unheated
+-        F_new = (f_inf*R)**-0.5
+-        converged = abs(F_new/F - 1) < tol
+-        F = F_new if converged else F + damping*(F_new - F)
+-        if converged:
+-            break
++    if in_range:
++        F_lower = F
+     else:
+-        raise RuntimeError(f'no convergence in {max_iter} steps (D0 = {D0}, theta0 = {theta0})')
+-    scale = (F/F0)**(2*a)
+-    return {'F': float(F), 'f': float(F**-2), 'D': float(D0/scale), 'sigma': float(sigma0/scale),
+-            'shift_over_width': float(D0*sigma0/scale**2), 'n_iter': n_iter}
++        log_F_lower, message_lower = solve(clip=True)
++        F_lower = 10**log_F_lower
++        message += f'; outside the tested range, lower limit {message_lower}'
++    return {'F': float(F), 'f': float(F**-2), 'D': float(D), 'sigma': float(sigma),
++            'shift_over_width': float(sigma*D), 'in_tested_range': in_range,
++            'F_lower': float(F_lower), 'n_eval': n_eval[0], 'message': message}
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -1194,3 +1274,270 @@ def load_entity(name: str) -> dict:
+         out['t_cross'] = (1 - setup['omega0'])/out['wdot']
+         out['Q_lin'] = np.pi*out['v']**2/(2*out['wdot'])*T0/2
+     return out
++
++
++# ---------------------------------------------------------------------------
++#  Verification runs of the reviews (data/verification/, notebook 03)
++# ---------------------------------------------------------------------------
++# Copied from review/round2/lead (REVIEW_2.md, 2026-12-26) and review/out (REVIEW.md, #3); see
++# data/verification/README.md. All at E_DP = 1e-4, with the repository's solver unmodified.
++VERIFICATION_DIR = DATA_DIR / 'verification'
++_EXT1D_FIXED = dict(ndim=1, E_DP=1e-4, X_start=4e-3)    # window start |Delta| [omega_p]
++# 1D sweeps continued to |Delta| = 1.2e-2 after the crossing: label -> (file, production label
++# with the same settings or None, variant). Production end: |Delta| = 4e-3 after the crossing.
++EXT1D_RUNS = {
++    'ext-Z2d-1D-w1e-7': ('ext1d_wdot1e-07_dt1_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w1e-7',
++                         'stored settings'),
++    'ext-Z2d-1D-w1e-8': ('check_1d_window_seed0.npz', 'Z2d-1D-w1e-8',
++                         'stored settings (seed 0)'),
++    'ext-Z2d-1D-w1e-8-s1': ('ext1d_wdot1e-08_dt1_N512_L1024_seed1_end0.012.npz', None, 'seed 1'),
++    'ext-Z2d-1D-w1e-8-s2': ('ext1d_wdot1e-08_dt1_N512_L1024_seed2_end0.012.npz', None, 'seed 2'),
++    'ext-Z2d-1D-w1e-8-L2048': ('ext1d_wdot1e-08_dt1_N1024_L2048_seed0_end0.012.npz', None,
++                               'box and grid doubled'),
++    'ext-Z2d-1D-w3e-9': ('ext1d_wdot3e-09_dt2_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w3e-9',
++                         'stored settings (dt = 2)'),
++    'ext-Z2d-1D-w3e-9-dt1': ('ext1d_wdot3e-09_dt1_N512_L1024_seed0_end0.012.npz', None, 'dt = 1'),
++    'ext-Z2d-1D-w1e-9': ('ext1d_wdot1e-09_dt2_N512_L1024_seed0_end0.012.npz', 'Z2d-1D-w1e-9',
++                         'stored settings (dt = 2)'),
++    'ext-Zrev-1D': ('ext1d_wdot-1e-08_dt1_N512_L1024_seed0_end0.012.npz', 'Zrev-1D',
++                    'stored settings'),
++}
++# check_1d_window.py stored no parameters; these are its settings
++_CHECK_1D_PARS = dict(wdot=1e-8, dt=1.0, seed=0, N=512, L=1024.0, t_cross=4e5)
++# 2D GPU runs: label -> production label it continues (spliced in front), or None (new sweep)
++GPU_RUNS = {'cont-Z2d-w1e-8': 'Z2d-w1e-8', 'cont-Zrev-2D': 'Zrev-2D', 'rev-w3e-9': None,
++            'rev-w1e-9': None}
++_SERIES = ('t', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err', 'nu_rms')
++
++WS_IGNITED = 1e-3             # a sweep has ignited where Ws first exceeds this [W_*]
++NU_QUIET = 1e-3               # a scan point stayed linear if its max nu_rms is below this
++SCAN_T_RUN = 3e4              # run length of each detuning-scan point [1/omega_p]
++HOLD_WS_SATURATED = 1e-3      # a hold has ignited once Ws exceeds this [W_*]
++HOLD_T_SETTLE = 6e4           # burst after ignition, left out of a hold's mean [1/omega_p]
++HOLD_WS_ON = 1e-7             # a hold whose final Ws exceeds this absorbs [W_*]
++X_TH_BOX = -0.685             # linear ignition threshold of the L = 512 box [zeta_ref]
++                              # (review/check_ignition_threshold.py)
++
++
++def load_verification(label: str) -> dict:
++    """Time series of one verification sweep, in the layout of load_run.
++
++    Parameters
++    ----------
++    label : str
++        A key of EXT1D_RUNS (1D, continued to |Delta| = 1.2e-2) or of GPU_RUNS (2D). The
++        'cont-*' runs restart from the archived checkpoint at the production end; their
++        production table is put in front, so the series starts at the beginning of the sweep.
++
++    Returns
++    -------
++    run : dict
++        Columns 't', 'W0', 'Ws', 'P_in', 'P_loss', 'Q_in', 'Q_loss', 'budget_err', 'nu_rms'
++        (units as in load_run), 'Delta' = wdot (t - t_cross) [omega_p], and 'label', 'ndim',
++        'E_DP', 'wdot' [omega_p^2] (< 0 for a reversed sweep), 't_cross', 'N', 'L', 'dt',
++        'seed', 'Q_lin' (with |wdot|), 'production' (manifest label with the same settings,
++        or None), 'variant'; for 'cont-*' also 't_join' (first time of the continuation).
++    """
++    if label in EXT1D_RUNS:
++        name, production, variant = EXT1D_RUNS[label]
++        path = VERIFICATION_DIR / name
++        if not path.exists():
++            raise FileNotFoundError(f'{path} does not exist; see data/verification/README.md')
++        with np.load(path) as data:
++            run = {key: np.array(data[key], dtype=float) for key in _SERIES}
++            pars = (dict(_CHECK_1D_PARS) if 'wdot' not in data.files else
++                    {key: float(data[key]) for key in ('wdot', 'dt', 'seed', 'N', 'L',
++                                                       't_cross')})
++        run.update(ndim=1, E_DP=_EXT1D_FIXED['E_DP'], wdot=pars['wdot'], dt=pars['dt'],
++                   seed=int(pars['seed']), N=int(pars['N']), L=pars['L'],
++                   t_cross=pars['t_cross'])
++        if not np.isclose(run['t_cross']*abs(run['wdot']), _EXT1D_FIXED['X_start']):
++            raise ValueError(f'{label}: window start {run["t_cross"]*abs(run["wdot"])} differs '
++                             f'from {_EXT1D_FIXED["X_start"]} omega_p')
++    elif label in GPU_RUNS:
++        production, variant = GPU_RUNS[label], 'continued' if GPU_RUNS[label] else 'new sweep'
++        path = VERIFICATION_DIR / f'{label}.npz'
++        if not path.exists():
++            raise FileNotFoundError(f'{path} does not exist; see data/verification/README.md')
++        with np.load(path) as data:
++            run = {key: np.array(data[key], dtype=float) for key in _SERIES}
++            pars = {key[4:]: float(data[key]) for key in data.files
++                    if key.startswith('par_') and key != 'par_start'}
++        run.update(ndim=int(pars['ndim']), E_DP=pars['E_DP'], wdot=pars['wdot'], dt=pars['dt'],
++                   seed=int(pars['seed']), N=int(pars['N']), L=pars['L'],
++                   t_cross=pars['t_cross'])
++        if production is not None:
++            run = _splice_production(run, load_run(production), label)
++    else:
++        raise KeyError(f'unknown verification run {label!r}; choose one of '
++                       f'{sorted(EXT1D_RUNS) + sorted(GPU_RUNS)}')
++
++    run.update(label=label, production=production, variant=variant,
++               Q_lin=float(Q_lin(run['E_DP'], abs(run['wdot']))))
++    run['Delta'] = run['wdot']*(run['t'] - run['t_cross'])
++    if not np.all(np.isfinite(run['Q_in'])):
++        raise ValueError(f'{label}: non-finite Q_in')
++    return run
++
++
++def _splice_production(cont, prod, label):
++    """Production table rows before the continuation, then the continuation; checks that
++    both describe the same sweep and that Q_in joins (relative jump < 1e-3)."""
++    for key in ('ndim', 'E_DP', 'wdot', 't_cross', 'N', 'L'):
++        if not np.isclose(float(prod[key]), float(cont[key])):
++            raise ValueError(f'{label}: {key} = {cont[key]} differs from the production run '
++                             f'{prod["label"]!r} ({prod[key]})')
++    t_join = cont['t'][0]
++    before = prod['t'] < t_join
++    jump = abs(cont['Q_in'][0] - prod['Q_in'][before][-1])/abs(prod['Q_in'][before][-1])
++    if jump > 1e-3:
++        raise ValueError(f'{label}: Q_in jumps by {jump:.1e} (relative) at the join, t = '
++                         f'{t_join}')
++    out = {key: np.concatenate([prod[key][before], cont[key]]) for key in _SERIES}
++    out.update({key: cont[key] for key in cont if key not in _SERIES})
++    out['t_join'] = float(t_join)
++    return out
++
++
++def ignition_detuning(run, ws_on: float = WS_IGNITED) -> float:
++    """Detuning Delta [omega_p] at which a sweep's sideband energy Ws first exceeds ws_on
++    [W_*]; np.nan if it never does. run: a load_run or load_verification dict, or a label of
++    the manifest."""
++    run = run if isinstance(run, dict) else load_run(run)
++    Delta = run['Delta'] if 'Delta' in run else detuning(run)
++    lit = np.flatnonzero(run['Ws'] > ws_on)
++    return float(Delta[lit[0]]) if lit.size else np.nan
++
++
++def scan_quiet_points(ndim: int, nu_quiet: float = NU_QUIET) -> dict:
++    """Scan points whose plasma stayed linear, and the linear beat they then record.
++
++    A quiet, undamped plasma switched on at t = 0 at detuning Delta absorbs
++    P(t) = E_DP^2 sin(Delta t)/(2 Delta), whose late-half mean over [T/2, T], T = SCAN_T_RUN, is
++    E_DP^2 [cos(Delta T/2) - cos(Delta T)]/(Delta^2 T) [omega_p W_*] (first review, #3).
++
++    Returns
++    -------
++    dict {(branch, x): {'nu_max', 'quiet' (nu_max < nu_quiet), 'P' (stored late-half mean),
++    'beat' (np.nan at x = 0)}}, x = Delta/zeta_ref.
++    """
++    if ndim not in DETUNE_FILES:
++        raise ValueError(f'detuning scans exist for ndim = 2 and 3; got {ndim}')
++    with np.load(DETUNE_DIR / DETUNE_FILES[ndim], allow_pickle=True) as data:
++        results = dict(data['results'].item())
++        zeta_ref = float(data['zeta_ref']) if 'zeta_ref' in data.files else ZETA_REF_2D
++
++    out = {}
++    for (branch, x), stats in results.items():
++        Delta, T = x*zeta_ref, SCAN_T_RUN
++        beat = (DETUNE_E_DP**2*(np.cos(Delta*T/2) - np.cos(Delta*T))/(Delta**2*T) if x != 0
++                else np.nan)
++        out[(branch, float(x))] = {'nu_max': float(stats['nu_max']),
++                                   'quiet': float(stats['nu_max']) < nu_quiet,
++                                   'P': float(stats['P']), 'beat': float(beat)}
++    return out
++
++
++def _hold_late_power(t, P, Ws, t_start):
++    """Late-half mean and block error of P_in [omega_p W_*] after t_start; a hold that ignites
++    is averaged only from HOLD_T_SETTLE after Ws first exceeds HOLD_WS_SATURATED."""
++    t_late = t_start + 0.5*(t[-1] - t_start)
++    lit = np.flatnonzero((t > t_start) & (Ws > HOLD_WS_SATURATED))
++    if lit.size:
++        t_late = max(t_late, t[lit[0]] + HOLD_T_SETTLE)
++    late = t > t_late
++    if late.sum() < 10*N_BLOCKS:
++        raise RuntimeError(f'only {late.sum()} samples after the state settled')
++    blocks = np.array([b.mean() for b in np.array_split(P[late], N_BLOCKS)])
++    return float(P[late].mean()), float(blocks.std(ddof=1)/np.sqrt(N_BLOCKS))
++
++
++def load_holds() -> dict:
++    """Ramp-and-hold runs (2D, E_DP = 1e-4, N = 256, L = 512): the detuning is ramped slowly to
++    x = Delta/zeta_ref < 0 and held, so the pump arrives adiabatically (first review, #3).
++
++    Returns
++    -------
++    dict {x: {'P', 'P_err' (late mean and block error [omega_p W_*]), 'Ws_end' [W_*],
++    'ignited' (Ws_end > HOLD_WS_ON), 'file'}}, sorted in x.
++    """
++    paths = (sorted(VERIFICATION_DIR.glob('rhold_x*_L512_seed0.npz'))
++             + sorted(VERIFICATION_DIR.glob('hold_x*.npz')))
++    if not paths:
++        raise FileNotFoundError(f'no hold runs in {VERIFICATION_DIR}')
++    holds = {}
++    for path in paths:
++        with np.load(path) as data:
++            x, t_ramp = float(data['x_hold']), float(data['t_ramp'])
++            if not np.isclose(float(data['E_DP']), DETUNE_E_DP):
++                raise ValueError(f'{path.name}: E_DP = {float(data["E_DP"])}')
++            t, P, Ws = data['t'], data['P_in'], data['Ws']
++        P_mean, P_err = _hold_late_power(t, P, Ws, t_ramp)
++        holds[x] = {'P': P_mean, 'P_err': P_err, 'Ws_end': float(Ws[-1]),
++                    'ignited': float(Ws[-1]) > HOLD_WS_ON, 'file': path.name}
++    return dict(sorted(holds.items()))
++
++
++def load_long_hot() -> dict:
++    """Hot-start runs at fixed detuning, ten times the scan length (3e5/omega_p; 2D, E_DP =
++    1e-4, scan grid): {x: {'P', 'P_err'}} over the late half [omega_p W_*]."""
++    out = {}
++    for path in sorted(VERIFICATION_DIR.glob('long_hot_x*.npz')):
++        with np.load(path) as data:
++            if str(data['branch']) != 'hot':
++                raise ValueError(f'{path.name}: branch {str(data["branch"])!r}')
++            x, t, P, Ws = float(data['x']), data['t'], data['P_in'], data['Ws']
++        P_mean, P_err = _hold_late_power(t, P, Ws, 0.0)
++        out[x] = {'P': P_mean, 'P_err': P_err}
++    if not out:
++        raise FileNotFoundError(f'no long hot runs in {VERIFICATION_DIR}')
++    return out
++
++
++def adiabatic_f_infinity(x_th: float = X_TH_BOX) -> dict:
++    """Slow-sweep limit rebuilt from the states a slow forward sweep meets (first review, #3).
++
++    Profile in x = Delta/zeta_ref: quiet (P = 0) below the ignition threshold x_th; the ignited
++    holds between x_th and the resonance (at x_th the power of the nearest ignited hold); above
++    it the hot branch of the 2D scan, with the long runs at +0.5 and +1 and the late half of
++    Zlong at 0. f_inf = trapz(P, Delta)/(pi E_DP^2/2), block errors propagated.
++
++    Returns
++    -------
++    dict with 'f', 'f_err', 'x', 'P', 'P_err' (the profile), 'f_above', 'f_above_err' (the
++    part from x >= 0).
++    """
++    scan = detune_profile(2)
++    hot, zeta_ref = scan['hot'], scan['zeta_ref']
++    points = {float(x): (float(P), float(err))
++              for x, P, err in zip(hot['x'], hot['P'], hot['P_err']) if x >= 0}
++    for x, d in load_long_hot().items():
++        if x not in points:
++            raise ValueError(f'long run at x = {x} has no scan point to replace')
++        points[x] = (d['P'], d['P_err'])
++    zlong = load_run('Zlong')
++    points[0.0] = late_power(zlong)[:2]
++    above = dict(points)
++
++    ignited = {x: d for x, d in load_holds().items() if d['ignited'] and x > x_th}
++    if not ignited:
++        raise RuntimeError(f'no ignited hold above the threshold x = {x_th}')
++    x_first = min(ignited)
++    points[x_th] = (ignited[x_first]['P'], ignited[x_first]['P_err'])
++    points.update({x: (d['P'], d['P_err']) for x, d in ignited.items()})
++
++    def trapezoid(pts):
++        xs = np.array(sorted(pts))
++        Ps = np.array([pts[x][0] for x in xs])
++        errs = np.array([pts[x][1] for x in xs])
++        weights = np.zeros_like(xs)
++        weights[:-1] += np.diff(xs)/2
++        weights[1:] += np.diff(xs)/2
++        weights *= zeta_ref
++        return (xs, Ps, errs, float(np.sum(weights*Ps)/scan['norm']),
++                float(np.sqrt(np.sum((weights*errs)**2))/scan['norm']))
++
++    xs, Ps, errs, f, f_err = trapezoid(points)
++    f_above, f_above_err = trapezoid(above)[3:]
++    return {'f': f, 'f_err': f_err, 'x': xs, 'P': Ps, 'P_err': errs, 'f_above': f_above,
++            'f_above_err': f_above_err}
+diff --git a/python/prerecomb_estimates.py b/python/prerecomb_estimates.py
+index 17dffe0..66c7a30 100644
+--- a/python/prerecomb_estimates.py
++++ b/python/prerecomb_estimates.py
+@@ -11,7 +11,8 @@ Workflow:
+   4. Budget: Delta rho <= DRHO_MAX rho_gamma (FIRAS mu, y), in eps_th.
+   5. Adiabaticity A = |zeta|/sqrt(wdot) for (i) collisional line, |zeta| = nu_ei/(2 omega_p), and
+      (ii) the 2D-Zakharov turbulent line, |zeta| = 6.3e-4 (E_DP/1e-4)^0.70.
+-  6. eps at which f Q_lin meets the budget, for f = 1, 0.6 (2D following), 1D-like f(A).
++  6. eps at which f Q_lin meets the budget, for f = 1, 0.6 (2D following) and the range
++     F_1D_DONE of the completed slow 1D sweeps.
+   7. Compton coupling at the budget-saturating eps: drag nu_C = 4 sigma_T rho_gamma/(3 m_e c)
+      against the turbulent width, and the electron heating Delta T_e/T_gamma when the deposit
+      is spread over WINDOW |zeta| of sweep and T_e relaxes to T_gamma at 2 nu_C.
+@@ -28,7 +29,7 @@ import numpy as np
+ h = 0.674
+ Om_c_h2 = 0.120
+ Om_m, Om_rad = 0.315, 9.2e-5
+-H0 = 2.13e-18*h                # [1/s]
++H0 = 3.2408e-18*h              # [1/s], 100 h km/s/Mpc
+ nb0 = 2.503e-7                 # [cm^-3]
+ rho_c0_h2 = 1.0537e4           # critical density / h^2 [eV cm^-3]
+ rho_gam0 = 0.2606              # [eV cm^-3]
+@@ -38,8 +39,12 @@ LNL = 20.0                     # Coulomb log (as cosmo_rates.py)
+ DRHO_MAX = 6e-5                # FIRAS: mu < 9e-5 (drho/rho = mu/1.4), y < 1.5e-5 (4y)
+ ZETA_1E4, ZETA_EXP = 6.3e-4, 0.70   # 2D Zakharov |zeta| at E_DP = 1e-4, and exponent
+ F_2D = 0.6                     # swept deposit / Q_lin, 2D following (A >~ 5)
+-F_1D_REF, A_1D_REF = 0.10, 18.4     # 1D: Q_in/Q_lin at A = 18.4 (E_DP = 1e-4)
+-S_1D = (0.43, 0.60)            # 1D Q_in ~ wdot^-s (all points, slow points)
++# 1D: Q_in/Q_lin of the slow 1D fluid sweeps (E_DP = 1e-4, wdot = 1e-8 to 1e-9, four seeds,
++# doubled box, halved step) continued to Delta = +1.2e-2 (review/round2/lead/
++# verification_summary.txt). It replaces F_1D_REF = 0.10 at A = 18.4 and Q_in ~ wdot^-s with
++# s = 0.43-0.60, read off windows that ended before the deposit was complete (REVIEW_2 H2):
++# completed, f shows no decline with A, so it is held constant like the 2D f.
++F_1D_DONE = (0.65, 0.99)
+ EPS_OLD = 1e-8                 # kinetic mixing used in the old verdict (cosmo_rates.py)
+ Z_LIST = [1e6, 3e5, 1e5, 3e4, 1e4, 3e3]
+ 
+@@ -72,11 +77,6 @@ def deposit(eps, z):
+     return E_DP, wdot, Q_lin, P_LZ, DRHO_MAX*rho_gam/eps_th, rho_DM/eps_th
+ 
+ 
+-def f_1D(A, s):
+-    """1D swept fraction of Q_lin extrapolated in A at fixed drive: f ~ A^(-2(1-s))."""
+-    return F_1D_REF*(A_1D_REF/A)**(2*(1 - s))
+-
+-
+ def _check_redshifts(zs):
+     """Redshifts as a 1D float array; they must be finite and positive."""
+     zs = np.atleast_1d(np.asarray(zs, dtype=float))
+@@ -139,8 +139,8 @@ def swept_table(f=F_2D, zs=Z_LIST):
+         'zeta_col', 'A_col': collisional line nu_ei/(2 omega_p) and its adiabaticity;
+         'zeta_nl', 'A_nl': 2D-Zakharov turbulent line at E_DP and its adiabaticity;
+         'W0_nl': steady uniform mode E_DP^2/(4 zeta_nl^2) [W_*];
+-        'f_1D', 'eps_1D': shape (n, 2), the 1D-like fraction f(A_nl) and the eps that meets
+-        the budget with it, for the two exponents S_1D.
++        'f_1D', 'eps_1D': shape (n, 2), the two ends of F_1D_DONE (the completed 1D
++        sweeps) and the eps that meets the budget with each.
+     """
+     _check_positive('f', f)
+     rows, f_1Ds, eps_1Ds = [], [], []
+@@ -154,14 +154,8 @@ def swept_table(f=F_2D, zs=Z_LIST):
+         zeta_nl = ZETA_1E4*(E_DP/1e-4)**ZETA_EXP
+         A_col, A_nl = zeta_col/np.sqrt(wdot), zeta_nl/np.sqrt(wdot)
+         W0_nl = E_DP**2/(4*zeta_nl**2)                          # steady uniform mode [W_*]
+-        f1 = [f_1D(A_nl, s) for s in S_1D]
+-        # 1D: f depends on eps through A ~ E^0.7 ~ eps^0.7, so solve f(eps) eps^2 Q1 = budget
+-        eps_1D = []
+-        for s in S_1D:
+-            p = 2 - 0.7*2*(1 - s)                              # deposit ~ eps^p
+-            e_ref = eps_f
+-            f_ref = f_1D(A_nl, s)
+-            eps_1D.append(e_ref*(budget/(f_ref*e_ref**2*Q1))**(1/p))
++        f1 = list(F_1D_DONE)
++        eps_1D = [np.sqrt(budget/(f_1*Q1)) for f_1 in F_1D_DONE]
+ 
+         rows.append((z, omega_p*hbar, eps_1, eps_f, E_DP, np.sqrt(wdot), zeta_col, A_col,
+                      zeta_nl, A_nl, W0_nl))
+diff --git a/sec_analytic_notes.tex b/sec_analytic_notes.tex
+index 5c646d9..6e5b27c 100644
+--- a/sec_analytic_notes.tex
++++ b/sec_analytic_notes.tex
+@@ -1,6 +1,7 @@
+ % Notes on the analytic prediction of Sec. II A, to follow it in notes.tex via
+ %   \input{sec_analytic_notes}
+-% Numbers are from notebooks/03_swept_deposit.ipynb (checks C7-C9).
++% Numbers are from notebooks/03_swept_deposit.ipynb (checks C2, C4, C7-C9), corrected after
++% review/REVIEW.md and review/REVIEW_2.md with the runs in data/verification/.
+ 
+ \section{Notes on the analytic prediction}
+ \label{sec:analytic_notes}
+@@ -34,12 +35,15 @@ closure, $q = 2/D$, gives $p = 4/(4+D)$ and recovers Eq.~\eqref{eq:f_D}, while a
+ quantity measurable at fixed resonance: a line that narrows at weaker drive loses part of its wings,
+ since off resonance the plasma responds as if driven more weakly.
+ 
+-We measure $p = 0.709 \pm 0.007$ in 2D over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$ and $p =
+-0.69$--$0.72$ in 3D from two drives, so that Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$ in
+-both, rather than $2/3$ and $5/7$. Our 3D turbulence therefore does not follow Li's 3D collapse
+-scaling, which explains why the measured slow-sweep limits coincide, $f_\infty = 0.567 \pm 0.124$
+-(2D) and $0.569 \pm 0.079$ (3D). The remaining offset from $0.645$ is set by the history of the
+-sweep, as discussed below.
++In 2D we measure $p = 0.709 \pm 0.007$ over $E_{\rm DP} = 3\times10^{-6}$--$10^{-4}$, so that
++Eq.~\eqref{eq:f_general} predicts $f \simeq 0.645$, above the slow-sweep limit $f_\infty = 0.559 \pm
++0.055$ that we rebuild from runs in which the drive arrives adiabatically (the earlier $0.567 \pm
++0.124$ rested on quiet scan points that only record the linear beat of a plasma switched on at fixed
++detuning). In 3D we find $p = 0.69$--$0.72$, but from two drives only, and the same pair of drives
++in 2D gives $p = 0.63$ or $0.86$ depending on the box, so the 3D exponent does not exclude Li's
++$4/7$. In addition, the only 3D sweep ignites at the crossing with $21\%$ of $Q_{\rm lin}$ in the
++pump and is therefore transitional rather than slow, leaving both the 3D exponent and the 3D
++slow-sweep limit open.
+ 
+ \subsection{Damping versus frequency shift}
+ 
+@@ -50,8 +54,16 @@ $\delta\omega$ neglected in Eq.~\eqref{eq:mean_field}. We find $\gamma/|\zeta| =
+ compared with $0.68$--$0.86$ in 2D and $0.90$--$0.94$ in 3D, while the nonuniform energy exceeds the
+ uniform one by a factor of $15$ in 1D and $3$--$5$ in 2D and 3D. In 1D the modulational instability
+ produces Langmuir solitons that store energy without dissipating it, so the closure of
+-Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response is almost
+-purely a frequency shift, leading to the much smaller measured deposit, $f = 0.10$--$0.25$.
++Eq.~\eqref{eq:li_closure}, which assumes a collapse sink, does not apply and the response at fixed
++resonance is almost purely a frequency shift.
++
++This does not make the 1D deposit smaller. The stored 1D sweeps, $f = 0.10$--$0.25$, end at
++$\Delta = +4\times10^{-3}\,\omega_p$ while still absorbing, and once continued to
++$1.2\times10^{-2}\,\omega_p$ the slow ones deposit $f = 0.65$--$0.99$, with as much scatter between
++seeds as between sweep rates, whereas the 2D deposit is complete at the same point ($0.673 \to
++0.672$). Most of the 1D deposit arrives late, $7$--$15$ linewidths past the crossing, through an
++absorption band that the 2D runs do not have, while the solitons still hold $W_s \simeq
++0.13\,W_*$, a few hundred times the 2D value.
+ 
+ \subsection{Frequency shift and sweep history}
+ 
+@@ -66,27 +78,36 @@ $\Delta_{\rm on}$, so that
+     \qquad x_{\rm on} = \frac{\Delta_{\rm on}-\Delta_c}{|\zeta|}\,,
+ \label{eq:f_ignition}
+ \end{equation}
+-where $\Delta_c$ is the center of the turbulent line and $x$ is measured from it. Our detuning scans
+-give $\Delta_c \simeq +0.54\,|\zeta|$ and ignition at $\Delta_{\rm on} \simeq -0.55\,|\zeta|$
+-($+0.60\,|\zeta|$) for a plasma approaching from below (above). For the forward sweep, the
+-cosmological direction, Eq.~\eqref{eq:f_ignition} gives $x_{\rm on} \simeq -1.1$ and $f \simeq
+-0.59$, compared with the measured $0.57$. For a reversed sweep, ignition falls close to the line
+-center and the deposit roughly halves, $f \simeq 0.34$, consistent with the reversed 2D sweep at $A
+-\simeq 5$, $f = 0.337$, and the reversed 1D sweep, which drops from $0.25$ to $0.14$. Reasonable
+-alternative definitions of $\Delta_c$ and $\Delta_{\rm on}$ move these predictions within
+-$0.57$--$0.62$ and $0.34$--$0.43$, respectively.
++where $\Delta_c \simeq +0.54\,|\zeta|$ is the center of the turbulent line of the 2D detuning scan
++and $x$ is measured from it. A sweep from above that ignites at $\Delta'_{\rm on}$ deposits the same
++integral from $-x'_{\rm on}$, with $x'_{\rm on} = (\Delta'_{\rm on}-\Delta_c)/|\zeta|$.
++
++This picture explains the direction dependence we measure at $A \lesssim 12$, but only
++qualitatively. A reversed 2D sweep at $|\dot\omega| = 10^{-8}\,\omega_p^2$ ignites near the line
++center, at $+0.36\,|\zeta|$, and deposits $f = 0.337$, against $0.63$--$0.72$ forward. Slower
++reversed sweeps ignite earlier, at $+0.77\,|\zeta|$ and $+1.17\,|\zeta|$, and deposit $0.440$ and
++$0.556$, so that at $A \simeq 20$ the two directions agree ($0.556$ against $0.578$) within the box
++and seed systematic of about $0.05$, and the reversed deposit approaches the common limit rather
++than the slow reversed limit $1-p/2 = 0.645$ of Eq.~\eqref{eq:f_ignition}. Entered at each run's own
++ignition point, Eq.~\eqref{eq:f_ignition} falls $0.05$--$0.07$ below the reversed sweeps and gives
++$0.50$ for the forward sweeps at $A \simeq 5$, which ignite at the crossing and deposit $0.68$,
++while off resonance the closure overestimates the damping on the scan by factors of $2$--$4.5$. The
++close agreement we quoted earlier for both directions used ignition points interpolated between beat
++values of the scan and was therefore a coincidence of inputs. The cosmological sweeps have $A \simeq
++2$--$3\times10^4$, so we expect the direction of the sweep not to affect the deposit at the bounds.
+ 
+-The same mechanism links the two failures we have encountered: a shift that exceeds the damping
+-folds the response curve and lets the plasma slide off its line, either through solitons in 1D
+-($|\delta\omega|/\gamma \simeq 14$) or through the relativistic decrease of the plasma frequency as
+-the plasma heats, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e c^2)\,\omega_p$.
++A shift larger than the damping is not sufficient to reduce the deposit either: the 1D plasma, with
++$|\delta\omega|/\gamma \simeq 14$ on resonance, deposits at least as much as 2D once its sweeps are
++complete, while the relativistic self-detuning, $\delta\omega_{\rm rel} = -(5/4)\,(\Delta T/m_e
++c^2)\,\omega_p$, whose shift grows with the heating along the sweep, does reduce it.
+ 
+ \subsection{Open questions}
+ 
+-Equation~\eqref{eq:f_ignition} reproduces both sweep directions, but two of its inputs are measured
+-rather than derived. The shift $\Delta_c$ should follow from the reactive part of the closure,
+-$\delta\omega$ in Eq.~\eqref{eq:gamma_domega}, and the ignition point from the modulational growth
+-rate weighed against damping, the time left in the sweep and the noise level, which would also
+-explain why the noisier PIC plasma absorbs 10--25\% less than the fluid. In addition, the adiabatic
+-limit taken here should be extended to finite $A = |\zeta|/\dot\omega^{1/2}$, where the measured $f$
+-approaches $f_\infty$ from above, and the 3D exponent rests on two drives only.
++Three questions remain open. First, the 2D slow-sweep limit, $f_\infty = 0.56$, lies below the
++closure value $1-p/2 = 0.645$, which suggests that the damping depends on more than the pump
++amplitude off resonance, as the scan indicates, and that the plasma ignites only at the linear
++threshold $|\Delta| = (E_{\rm DP}/8)^{2/3}$ below the resonance; a derivation of both would turn
++Eq.~\eqref{eq:f_ignition} into a prediction. Second, the late 1D absorption band, $7$--$15$
++linewidths past the crossing, has no explanation yet, and it remains to be seen whether kinetic 1D
++plasmas, whose strong-drive sweeps deposit $0.53$--$0.58$, share it. Finally, the 3D exponent and
++the 3D slow-sweep limit require more drives and a slow 3D sweep.

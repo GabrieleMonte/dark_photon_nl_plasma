@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "checks": {
+    "theta100_dt2_RK4_match": true,
+    "theta100_dt2_stability": true,
+    "theta100_dt1_RK4_match": true,
+    "theta100_dt1_stability": true,
+    "theta100_dt0.5_RK4_match": true,
+    "theta100_dt0.5_stability": true,
+    "theta100_dt0.25_RK4_match": true,
+    "theta100_dt0.25_stability": true,
+    "theta400_dt2_RK4_match": true,
+    "theta400_dt2_stability": true,
+    "theta400_dt1_RK4_match": true,
+    "theta400_dt1_stability": true,
+    "theta400_dt0.5_RK4_match": true,
+    "theta400_dt0.5_stability": true,
+    "theta400_dt0.25_RK4_match": true,
+    "theta400_dt0.25_stability": true,
+    "guard_allows_below_margin": true,
+    "guard_rejects_above_margin": true,
+    "guard_checks_cached_operator": true
+  },
+  "production_grid": {
+    "N": 1536,
+    "L": 3072.0,
+    "max_positive_retained_index": 512
+  },
+  "matched_test_grid": {
+    "N": 32,
+    "L": 60.0
+  },
+  "production_dt": 0.5,
+  "production_theta_limit": 5757.933225598489,
+  "guard_temperature": 4606.346580478791,
+  "mode_tests": [
+    {
+      "theta": 100.0,
+      "dt": 2.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 359.87082659990557,
+      "one_step_amplification": 0.5381422338628067,
+      "measured_amplitude_ratio": 0.0005898817041432631,
+      "expected_amplitude_ratio": 0.000589881704143264,
+      "relative_error": 2.2428763385311317e-15
+    },
+    {
+      "theta": 100.0,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 1439.4833063996223,
+      "one_step_amplification": 0.7088467983177429,
+      "measured_amplitude_ratio": 0.016092687771019278,
+      "expected_amplitude_ratio": 0.016092687771019302,
+      "relative_error": 2.7306793412730335e-15
+    },
+    {
+      "theta": 100.0,
+      "dt": 0.5,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 5757.933225598489,
+      "one_step_amplification": 0.8413285690466528,
+      "measured_amplitude_ratio": 0.1257730632266717,
+      "expected_amplitude_ratio": 0.12577306322667187,
+      "relative_error": 1.4820552768394695e-15
+    },
+    {
+      "theta": 100.0,
+      "dt": 0.25,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 23031.732902393956,
+      "one_step_amplification": 0.917225205216205,
+      "measured_amplitude_ratio": 0.35457798433528376,
+      "expected_amplitude_ratio": 0.354577984335284,
+      "relative_error": 9.494050242266158e-16
+    },
+    {
+      "theta": 400.0,
+      "dt": 2.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 359.87082659990557,
+      "one_step_amplification": 1.1930966421063232,
+      "measured_amplitude_ratio": 8.319696448527953,
+      "expected_amplitude_ratio": 8.319696448527912,
+      "relative_error": 1.1834624877944095e-14
+    },
+    {
+      "theta": 400.0,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 1439.4833063996223,
+      "one_step_amplification": 0.5381422338628067,
+      "measured_amplitude_ratio": 0.0005898817041432631,
+      "expected_amplitude_ratio": 0.000589881704143264,
+      "relative_error": 2.2428763385311317e-15
+    },
+    {
+      "theta": 400.0,
+      "dt": 0.5,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 5757.933225598489,
+      "one_step_amplification": 0.7088467983177429,
+      "measured_amplitude_ratio": 0.016092687771019278,
+      "expected_amplitude_ratio": 0.016092687771019302,
+      "relative_error": 2.7306793412730335e-15
+    },
+    {
+      "theta": 400.0,
+      "dt": 0.25,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 23031.732902393956,
+      "one_step_amplification": 0.8413285690466528,
+      "measured_amplitude_ratio": 0.1257730632266717,
+      "expected_amplitude_ratio": 0.12577306322667187,
+      "relative_error": 1.4820552768394695e-15
+    }
+  ],
+  "scope": "Frozen-temperature linear ion stability only; nonlinear accuracy and final budget remain separate."
+}

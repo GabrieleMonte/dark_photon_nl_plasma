@@ -1,0 +1,10 @@
+{
+  "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+  "cupy": "13.6.0",
+  "numpy": "2.3.5",
+  "driver_version": 12080,
+  "runtime_version": 12090,
+  "device_total_bytes": 42144366592,
+  "host_max_rss_kib": 372648,
+  "pool_reserved_bytes": 41418752
+}

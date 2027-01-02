@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "utc": "2026-12-31T23:57:40.355367+00:00",
+  "check_counts": {
+    "cpu_D": 7,
+    "cpu_L1": 24,
+    "ion_stability": 15,
+    "stage_restarts": 11
+  },
+  "checks_total": 57,
+  "cases_sha256": "4e3a48698225191aed181acf4a3014bb0233b5579cbc92fdaa8e39e503b1fad1",
+  "sha256": {
+    "software/check_stage_restarts.py": "215eb3c47980b73c9edc5e8497892848c4365215080890821d0c65e8f90440df",
+    "software/preflight.py": "305b92d4941972f641ab5a80d1f058f3a00b364385676d9e57aa920878da59b8",
+    "software/check_ion_stability.py": "6822bbdaca5789108e53d1152cf2f8974ba707ed84d3d738587188c20b9400df",
+    "software/cpu_checks.py": "22b03a9e76b39c24710687081298d2992de50ac57201a29dd5f40f6e8db5d60d",
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "0ccb3a4d968e4854a82d07077256ffc2e54a53d7703b242e20e048089201b7b9",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/D/thermal_restart.py": "88520f244b158b94891e831d0048bff4fd16708a7ab95bbf4ea2d7489950371f",
+    "software/D/ion_stability.py": "b2da700c5180b800fe085d3d24f486c4296deac7c62ed4aee552ba6ee6b8cd20",
+    "software/D/qualify_d.py": "4e5529120f8fa9d826665e3f5c2c8bb160b2ba38d43f8f162a29678037d42b73",
+    "software/D/run_d.py": "9ebcb073d5e8f7eb0b447967b931cc19db08d5ab6f1486c101f44e820ec0f41c",
+    "software/D/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/D/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "operations/worker.py": "6aeffb1964d1500c7681385766617177dd20b02d2ff60fadd1111b3f37c0252c",
+    "operations/run.sh": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+  },
+  "scope": "Bounded CPU/reference/restart checks; individual full-grid GPU and actual scheduler checkpoint gates remain mandatory."
+}

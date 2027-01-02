@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "checks": {
+    "D3_unshifted_twin_dt0.5": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_0_A3.3_dt0.25_seed2": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_0_A3.3_dt0.25_seed3": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_0_A3.3_dt0.5_seed2": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    },
+    "L1_0_A3.3_dt0.5_seed3": {
+      "gpu_gate_passed": true,
+      "metadata_matches_config": true,
+      "status_recomputed": true,
+      "completed_endpoint_or_stage": true
+    }
+  },
+  "runtime": {
+    "D3_unshifted_twin_dt0.5": {
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 12080,
+      "runtime_version": 12090,
+      "device_total_bytes": 85028372480,
+      "host_max_rss_kib": 1216884,
+      "pool_reserved_bytes": 1698720768
+    },
+    "L1_0_A3.3_dt0.25_seed2": {
+      "gpu": "NVIDIA H200",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 13010,
+      "runtime_version": 12090,
+      "device_total_bytes": 150111715328,
+      "host_max_rss_kib": 356284,
+      "pool_reserved_bytes": 45613056
+    },
+    "L1_0_A3.3_dt0.25_seed3": {
+      "gpu": "NVIDIA H200",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 13010,
+      "runtime_version": 12090,
+      "device_total_bytes": 150111715328,
+      "host_max_rss_kib": 365276,
+      "pool_reserved_bytes": 41418752
+    },
+    "L1_0_A3.3_dt0.5_seed2": {
+      "gpu": "NVIDIA H200",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 13010,
+      "runtime_version": 12090,
+      "device_total_bytes": 150111715328,
+      "host_max_rss_kib": 282240,
+      "pool_reserved_bytes": 13107200
+    },
+    "L1_0_A3.3_dt0.5_seed3": {
+      "gpu": "NVIDIA H200",
+      "cupy": "13.6.0",
+      "numpy": "2.3.5",
+      "driver_version": 13010,
+      "runtime_version": 12090,
+      "device_total_bytes": 150111715328,
+      "host_max_rss_kib": 340032,
+      "pool_reserved_bytes": 44630016
+    }
+  }
+}

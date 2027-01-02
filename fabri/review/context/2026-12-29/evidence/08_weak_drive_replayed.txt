@@ -1,0 +1,139 @@
+
+CELL 1
+
+CELL 3
+slow-sweep limit f_inf = 0.559 +- 0.055 (adiabatic holds)
+drives of the pre-recombination bounds (f = f_inf, z = 3e+03 to 1e+06): E_DP = 2.3e-07 to 8.2e-07 (at the reference f = 0.6: 2.2e-07 to 7.9e-07)
+
+CELL 4
+
+CELL 6
+| $E_{\rm DP}$ | fixed run | box [$\lambda_{\rm De}$] | $\omega_p t_{\rm end}$ | $\langle W_0\rangle$ [$W_*$] | $(W_0/nT_e)/(m_e/m_i)$ |
+|:---|---:|---:|---:|---:|---:|
+| $10^{-4}$ | `Zlong` | 512 | $1.0\times 10^{7}$ | $1.0\times 10^{-2}$ | 9.42 |
+| $3\times 10^{-5}$ | `Zw3e-5-fixed` | 1536 | $3.0\times 10^{5}$ | $3.2\times 10^{-3}$ | 2.97 |
+| $10^{-5}$ | `Zw1e-5-fixed` | 2048 | $6.0\times 10^{5}$ | $1.6\times 10^{-3}$ | 1.46 |
+| $3\times 10^{-6}$ | `Zw3e-6-fixed` | 3072 | $1.5\times 10^{6}$ | $8.3\times 10^{-4}$ | 0.76 |
+| $10^{-4}$ | `Z1a` | 1024 | $1.0\times 10^{5}$ | $6.2\times 10^{-3}$ | 5.72 |
+
+CELL 8
+(i) direct fit: ratio ~ E_DP^0.71 +- 0.07; ratio = 1 at E_DP = 5.2e-06
+(ii) linewidth law |zeta| ~ E_DP^0.709: ratio ~ E_DP^0.58, anchored at E_DP = 3e-06; ratio = 1 at E_DP = 4.8e-06
+| $E_{\rm DP}$ | what | (i) direct fit | (ii) linewidth law |
+|:---|:---|---:|---:|
+| $1.0\times 10^{-6}$ | queued run | 0.31 | 0.40 |
+| $8.2\times 10^{-7}$ | bounds, strongest | 0.27 | 0.36 |
+| $3.0\times 10^{-7}$ | Li's bound (quoted) | 0.13 | 0.20 |
+| $2.3\times 10^{-7}$ | bounds, weakest | 0.11 | 0.17 |
+
+CELL 10
+
+CELL 11
+Result: the pump ratio falls from 9.4 at E_DP = 1e-04 to 0.76 at 3e-06 and crosses one at E_DP = 5.2e-06 (fit) to 4.8e-06 (linewidth law). The tested drives above 3e-6 are supersonic; the weakest sits at the line. At the drives of the bounds (2.3e-07 to 8.2e-07) the ratio extrapolates to 0.11-0.27 (fit) or 0.17-0.36 (linewidth law): subsonic either way.
+
+CELL 14
+|zeta|(3e-6) measured = 5.212e-05; predicted from ('Z1a', 'Zw3e-5-fixed', 'Zw1e-5-fixed') (|zeta| ~ E_DP^0.704) = 5.312e-05; measured/predicted = 0.981
+with the fourth drive: |zeta| ~ E_DP^0.709 +- 0.007
+| $E_{\rm DP}$ | sweep | $\lvert\zeta\rvert$ [$\omega_p$] | $A$ | $\Delta/\lvert\zeta\rvert=-0.5$ | $\Delta/\lvert\zeta\rvert=+0$ | $\Delta/\lvert\zeta\rvert=+0.5$ | $\Delta/\lvert\zeta\rvert=+1$ | $\Delta/\lvert\zeta\rvert=+1.5$ | $\Delta/\lvert\zeta\rvert=+2$ | final $f$ | $\max W_0/Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10^{-4}$ | `Zp` | 4.937e-04 | 4.94 | 0.029 | 0.205 | 0.319 | 0.461 | 0.593 | 0.689 | **0.716** | 0.179 |
+| $3\times 10^{-5}$ | `Zw3e-5-A6` | 2.639e-04 | 5.63 | 0.022 | 0.201 | 0.352 | 0.523 | 0.649 | 0.698 | **0.706** | 0.189 |
+| $10^{-5}$ | `Zw1e-5-A6` | 1.252e-04 | 5.60 | 0.017 | 0.148 | 0.304 | 0.464 | 0.584 | 0.628 | **0.644** | 0.131 |
+| $3\times 10^{-6}$ | `Zw3e-6-A6` | 5.212e-05 | 5.90 | 0.018 | 0.130 | 0.283 | 0.436 | 0.540 | 0.565 | **0.578** | 0.025 |
+| $10^{-6}$ | `Zw1e-6-A6` | 2.405e-05 | 6.01 | 0.027 | 0.149 | 0.301 | 0.447 | 0.508 | 0.536 | **0.563** | 0.019 |
+
+CELL 16
+| $E_{\rm DP}$ | fixed run | $\langle W_0\rangle$ [$W_*$] | $\langle W_s\rangle$ [$W_*$] | $\langle W_s\rangle/\langle W_0\rangle$ |
+|:---|---:|---:|---:|---:|
+| $10^{-4}$ | `Zlong` | $1.0\times 10^{-2}$ | $2.8\times 10^{-2}$ | 2.72 |
+| $3\times 10^{-5}$ | `Zw3e-5-fixed` | $3.2\times 10^{-3}$ | $1.3\times 10^{-2}$ | 3.89 |
+| $10^{-5}$ | `Zw1e-5-fixed` | $1.6\times 10^{-3}$ | $5.7\times 10^{-3}$ | 3.61 |
+| $3\times 10^{-6}$ | `Zw3e-6-fixed` | $8.3\times 10^{-4}$ | $2.8\times 10^{-3}$ | 3.36 |
+
+CELL 17
+Result: at E_DP = 3e-6 the linewidth is 5.21e-05, 0.98 of the power-law prediction. The sweep at A = 5.9 deposits f = 0.578, with a history of the same shape as at stronger drive. The pump stores at most 0.025 Q_lin (<= 0.25: collapse starts first), against 0.13-0.19 at the stronger drives. Ws/W0 = 2.7, 3.9, 3.6, 3.4 at 1e-04, 3e-05, 1e-05, 3e-06.
+
+CELL 20
+linewidth from the power law at E_DP = 1e-06: |zeta| = 2.405e-05; pump ratio there: 0.31 (fit), 0.40 (linewidth law)
+| sweep | $\lvert\zeta\rvert$ [$\omega_p$] | $A$ | $\Delta/\lvert\zeta\rvert=-0.5$ | $\Delta/\lvert\zeta\rvert=+0$ | $\Delta/\lvert\zeta\rvert=+0.5$ | $\Delta/\lvert\zeta\rvert=+1$ | $\Delta/\lvert\zeta\rvert=+1.5$ | $\Delta/\lvert\zeta\rvert=+2$ | final $f$ | $\max W_0/Q_{\rm lin}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zw1e-6-A6` | 2.405e-05 | 6.01 | 0.027 | 0.149 | 0.301 | 0.447 | 0.508 | 0.536 | **0.563** | 0.019 |
+Result: below the line, at E_DP = 1e-06 and A = 6.0, the sweep deposits f = 0.563; max W0/Q_lin = 0.019 (collapse-first).
+
+CELL 22
+seed scatter of a single sweep (Zp, Zp-s1, Zp-s2): 6.3%
+| $E_{\rm DP}$ | sweeps | $A$ | $f$ | mean $f$ | error scale | step [$\sigma$] | $\max W_0/Q_{\rm lin}$ | window start [$|\zeta|$] |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|
+| $10^{-4}$ | `Zp`, `Zp-s1`, `Zp-s2` | 4.94 | 0.716, 0.687, 0.632 | 0.678 | 0.024 | – | 0.177 | -4.1 |
+| $3\times 10^{-5}$ | `Zw3e-5-A6`, `Zw3e-5-A6-s1` | 5.63 | 0.706, 0.698 | 0.702 | 0.031 | +0.6 | 0.185 | -6.8 |
+| $10^{-5}$ | `Zw1e-5-A6` | 5.60 | 0.644 | 0.644 | 0.040 | -1.1 | 0.131 | -6.9 |
+| $3\times 10^{-6}$ | `Zw3e-6-A6` | 5.90 | 0.578 | 0.578 | 0.036 | -1.1 | 0.025 | -1.5 |
+| $10^{-6}$ | `Zw1e-6-A6` | 6.01 | 0.563 | 0.563 | 0.035 | -0.3 | 0.019 | -1.5 |
+
+CELL 24
+earlier reading (withdrawn): f ~ E_DP^p with p = +0.044 +- 0.014 (weighted), +0.049 +- 0.012 (unweighted); extrapolated f(3e-07) = 0.54 (weighted), 0.53 (unweighted)
+along the series the pump peak falls with f: max W0/Q_lin = 0.177, 0.185, 0.131, 0.025, 0.019 at E_DP = 1e-04, 3e-05, 1e-05, 3e-06, 1e-06
+
+CELL 26
+26 sweeps at E_DP <= 1e-4 (19 stored, 7 start tests); correlation of f with the pump peak r = 0.86, with log10 E_DP r = 0.31
+| fit of $f$ in | constant | $\partial f/\partial(\max W_0/Q_{\rm lin})$ | $\partial f/\partial\log_{10}E_{\rm DP}$ | residual scatter |
+|:---|---:|---:|---:|---:|
+| $\log_{10}E_{\rm DP}$ | 0.775 ± 0.085 | – | +0.032 ± 0.020 | 0.052 |
+| pump peak | 0.563 ± 0.011 | 0.658 ± 0.079 | – | 0.028 |
+| pump peak and $\log_{10}E_{\rm DP}$ | 0.566 ± 0.054 | 0.656 ± 0.087 | +0.001 ± 0.012 | 0.028 |
+| $\max W_0/Q_{\rm lin}$ | sweeps | $E_{\rm DP}$ | $f$ (mean ± scatter) |
+|:---|---:|:---|---:|
+| 0.15–1.00 | 13 (1 tests) | $10^{-4}$, $3\times 10^{-5}$ | 0.679 ± 0.031 |
+| 0.10–0.15 | 4 (3 tests) | $10^{-4}$, $10^{-5}$ | 0.639 ± 0.018 |
+| 0.03–0.10 | 3 (3 tests) | $10^{-4}$ | 0.619 ± 0.056 |
+| 0.00–0.03 | 6 (0 tests) | $10^{-4}$, $3\times 10^{-5}$, $3\times 10^{-6}$, $10^{-6}$ | 0.569 ± 0.016 |
+
+CELL 28
+| $E_{\rm DP}$ | slow sweeps | $n$ | $f$ | mean ± scatter | window start [$|\zeta|$] |
+|:---|:---|---:|---:|---:|---:|
+| $3\times 10^{-4}$ | `Zh`, `Zh-s1`, `Zh-s2`, `Zheat-ref`, `Zheat-ref-s1`, `ZheatL-ref` | 6 | 0.632, 0.659, 0.526, 0.575, 0.570, 0.578 | 0.590 ± 0.048 | -1.5 |
+| $10^{-4}$ | `Z2d-w3e-9`, `Z2d-w1e-9`, `ZA40` | 3 | 0.540, 0.578, 0.573 | 0.564 ± 0.020 | -6.3 to -4.1 |
+| $3\times 10^{-5}$ | `Zw3e-5-A11` | 1 | 0.584 | 0.584 | -6.8 |
+| $10^{-5}$ | none | 0 | – | – | – |
+| $3\times 10^{-6}$ | `Zw3e-6-A6` | 1 | 0.578 | 0.578 | -1.5 |
+| $10^{-6}$ | `Zw1e-6-A6` | 1 | 0.563 | 0.563 | -1.5 |
+slow class at E_DP <= 1e-4: f = 0.569 +- 0.016 (n = 6, E_DP = 1e-06 to 1e-04); no slow sweep at 1e-05
+  power law f ~ E_DP^p, single-sweep scatter 6.3% (Zp seeds): p = -0.002 +- 0.014; the earlier p = 0.044 lies 3.3 sigma away
+  power law f ~ E_DP^p, single-sweep scatter 11.6% (Zh seeds): p = -0.002 +- 0.026; the earlier p = 0.044 lies 1.8 sigma away
+
+CELL 30
+2D/3D sweeps with A >= 20: only at E_DP = 1e-04; at E_DP <= 1e-5 only A = 5.6-6.0 (3 sweeps); 3D only at E_DP = 1e-04
+the bounds sit at E_DP = 2.3e-07-8.2e-07 with A_nl = 2.1e+04-3.0e+04: 1.2-4.3 times below the weakest run (1e-06), and 593 times beyond the largest simulated A (35); no run at both
+window start: -1.5 linewidths at 3e-6 and 1e-6, -6.9 to -4.1 in the other stored sweeps; seed noise Ws0 = 1e-12 W_* in every production run (run_zakharov.py)
+  start test, control (as Zp): f = 0.694; pump peak 0.179; window start -4.1 linewidths
+  start test, window started late: f = 0.628, 0.662, 0.621; pump peak 0.129 to 0.136; window start -1.6 linewidths
+  start test, seed noise raised: f = 0.682, 0.600, 0.575; pump peak 0.068 to 0.072; window start -4.1 linewidths
+
+CELL 32
+
+CELL 33
+Result: along the A ~ 6 series f = 0.678, 0.702, 0.644, 0.578, 0.563 at E_DP = 1e-04, 3e-05, 1e-05, 3e-06, 1e-06, while the pump peak falls from 0.18 to 0.019 Q_lin: the fall is a change of class. f follows the pump peak (r = 0.86 over 26 sweeps), and with the pump peak in the fit the slope with drive is df/dlog10 E_DP = +0.001 +- 0.012 (p = +0.001 +- 0.008).
+The slow class deposits f = 0.590 (n = 6), 0.564 (n = 3), 0.584 (n = 1), 0.578 (n = 1), 0.563 (n = 1) at E_DP = 3e-04, 1e-04, 3e-05, 3e-06, 1e-06, none at 1e-05; the earlier p = 0.044 is disfavoured at 1.8-3.3 sigma, not excluded.
+At the bounds (E_DP = 2.3e-07-8.2e-07, 1.2-4.3 times below the weakest run) use f = f_inf = 0.559 +- 0.055 (adiabatic holds), not the extrapolated 0.54: a bound weakens by f_inf^-1/2 = 1.34 (1.28-1.41) against linear response.
+
+CELL 36
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| H1 | pump ratio at $10^{-4}$, $3\times 10^{-5}$, $10^{-5}$, $3\times 10^{-6}$ | 9.4, 3.0, 1.5, 0.76 | 9.4, 3.0, 1.5, 0.76 | matches |
+| H1 | extrapolated ratio at $10^{-6}$, $3\times 10^{-7}$ (linewidth law) | 0.40, 0.20 | 0.38, 0.19 | differs: anchored at the measured point at 3e-6; the note extrapolated from 1e-5 |
+| H1 | $E_{\rm DP}$ at ratio one (direct fit) | $5\times 10^{-6}$ | $5\times 10^{-6}$ | matches |
+| H2 | $\lvert\zeta\rvert(3\times 10^{-6})$: measured, predicted | $5.21\times 10^{-5}$, $5.3\times 10^{-5}$ | $5.21\times 10^{-5}$, $5.3\times 10^{-5}$ | matches |
+| H2 | exponent of $\lvert\zeta\rvert(E_{\rm DP})$, four drives | 0.71 | 0.71 | matches |
+| H2 | `Zw3e-6-A6`: $A$, $f$, $\max W_0/Q_{\rm lin}$ | 5.9, 0.578, 0.025 | 5.9, 0.578, 0.025 | matches |
+| H2 | `Zw3e-6-A6`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2 | 0.018, 0.130, 0.283, 0.436, 0.540, 0.565 | 0.019, 0.130, 0.287, 0.441, 0.544, 0.567 | differs: the note scaled the detuning with the design linewidth 5.3e-5 |
+| H2 | $W_s/W_0$ at $3\times 10^{-5}$, $10^{-5}$, $3\times 10^{-6}$ | 3.9, 3.6, 3.4 | 3.9, 3.6, 3.4 | matches |
+| H4 | $f$ at $A\approx 6$ (seed 0 at $3\times 10^{-5}$) | 0.678, 0.706, 0.644, 0.578 | 0.678, 0.706, 0.644, 0.578 | matches |
+| H4 | seed scatter at the `Zp` point | 6% | 6% | matches |
+| H4 | exponent $p$ of $f\propto E_{\rm DP}^p$ along $A\approx 6$ (unweighted, weighted) | 0.049, 0.044 | 0.045 | corrected: REVIEW #4, REVIEW_2 M7 (a change of class, not a trend; withdrawn) |
+| H4 | correlation of $f$ with $\max W_0/Q_{\rm lin}$; $\partial f/\partial\log_{10}E_{\rm DP}$ with the pump peak in the fit | 0.86; +0.001 ± 0.012 | – | corrected: REVIEW #4, REVIEW_2 M7 |
+| H4 | slow class: $f$ at $3\times 10^{-4}$, $10^{-4}$, $3\times 10^{-5}$, $3\times 10^{-6}$, $10^{-6}$ (none at $10^{-5}$) | 0.590 (6), 0.564 (3), 0.584 (1), 0.578 (1), 0.563 (1) | – | corrected: REVIEW #4, REVIEW_2 M7 |
+| H4 | earlier exponent against the slow class | 1.8–3.3$\sigma$ | – | corrected: REVIEW #4, REVIEW_2 M7 (disfavoured, not excluded) |
+| H4 | $f$ at the bounds | 0.56 ± 0.05 (holds) | 0.52 (extrapolated) | corrected: REVIEW #4, REVIEW_2 M7 (not extrapolated in drive) |
+| H4 | weakening of a bound by the deposit, $f^{-1/2}$ | 1.34 | – | corrected: REVIEW #4, REVIEW_2 M7 |
+| H4 | drives of the bounds over the weakest run | 1.2–4.3 | – | corrected: REVIEW #4, REVIEW_2 M7 |
+H3: the note has no value for the queued run; see the section above.

@@ -1,0 +1,13 @@
+{
+  "A1_ZA40_seed1_code_matches_pilot": true,
+  "A1_ZA40_seed1_matches_registry": true,
+  "A1_ZA40_seed2_code_matches_pilot": true,
+  "A1_ZA40_seed2_matches_registry": true,
+  "A2_Zp_Ton_seed0_code_matches_pilot": true,
+  "A2_Zp_Ton_seed0_matches_registry": true,
+  "A2_Zp_Ton_seed1_code_matches_pilot": true,
+  "A2_Zp_Ton_seed1_matches_registry": true,
+  "A2_Zp_Ton_seed2_code_matches_pilot": true,
+  "A2_Zp_Ton_seed2_matches_registry": true,
+  "failed_pilot_cannot_release": true
+}

@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checks": {
+    "e_x": true,
+    "e_y": true,
+    "e_vx": true,
+    "e_vy": true,
+    "e_dens": true,
+    "e_u": true,
+    "i_x": true,
+    "i_y": true,
+    "i_vx": true,
+    "i_vy": true,
+    "i_dens": true,
+    "i_u": true,
+    "t": true,
+    "step_count": true,
+    "E0": true,
+    "Q_in": true,
+    "Q_ref": true,
+    "Q_cool": true,
+    "Q_cool_ref": true,
+    "K_th_target": true,
+    "E_tot0": true,
+    "N": true,
+    "Ny": true,
+    "energy_acc": true,
+    "poisson_filter": true
+  },
+  "step_count": 3600000,
+  "resumes": 9
+}

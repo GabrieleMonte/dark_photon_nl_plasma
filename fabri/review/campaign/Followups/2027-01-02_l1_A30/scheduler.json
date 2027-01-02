@@ -1,0 +1,19 @@
+{
+  "observed_utc": "2027-01-02T05:15:23.336578+00:00",
+  "jobs": [
+    {
+      "case": "L1_2_A30_dt0.25_seed0",
+      "job": "12956104.0",
+      "state": "IDLE",
+      "phase": "GPU/native-restart preflight",
+      "hold_reason": null
+    },
+    {
+      "case": "L1_2_A30_dt0.25_seed1",
+      "job": "12956106.0",
+      "state": "IDLE",
+      "phase": "GPU/native-restart preflight",
+      "hold_reason": null
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-30T12:28:14.788191+00:00",
+  "job": "12923288.0",
+  "replacement": "12930249.0",
+  "state": "REMOVED",
+  "returncode": 0,
+  "stdout": "Job 12923288.0 marked for removal\n",
+  "stderr": "",
+  "reason": "Numerically failed dt2 run retired after fresh dt1 replacement was confirmed in the queue; all returned evidence retained."
+}

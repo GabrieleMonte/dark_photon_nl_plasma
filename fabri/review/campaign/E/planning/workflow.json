@@ -1,0 +1,43 @@
+{
+  "qualification": {
+    "case": "qualification",
+    "attempt": "attempt001",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/qualification/qualification/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/qualification/attempt001",
+    "input_sha256": "e18f85202a99f7b14a4f274ed18a8a109f2a5421a6b1d4f87141df3726d90fc5",
+    "submit_sha256": "cc5da11042cf6f96e5e32b6e6fe980f968c1f214a76900d107ecb1d4555fc0fa",
+    "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5",
+    "scheduler_id": "12922953.0"
+  },
+  "production": [
+    {
+      "case": "E1_P1_seed1",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E1_P1_seed1/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/E1_P1_seed1/attempt001",
+      "input_sha256": "ce5652f96aa6a2bd3ff85c7d02302f06bf2a54748ef809d09887ab5bdad1d72b",
+      "submit_sha256": "6cbd388fc2f163f3af2d14c1b74a623256efc4f7f5e9cf147c6413c8953d0c54",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    },
+    {
+      "case": "E2_P1_seed2",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E2_P1_seed2/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/E2_P1_seed2/attempt001",
+      "input_sha256": "23503942db61cf3cd3f00e2f39a7bbe52e247f442ca6d6b580dc069fbebc7ace",
+      "submit_sha256": "fa37884684ca0a42ac2f18e7124a00b0d23a1cb0c584b7c0b6c3046cfb62bd76",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    },
+    {
+      "case": "E3_H3_seed1",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E3_H3_seed1/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/E3_H3_seed1/attempt001",
+      "input_sha256": "6468e0f4af2dc06871c02efba748d6338d095527bb2cabdd880a19f9728d748c",
+      "submit_sha256": "fa67d29e8a3105709b75e7eeb1a7bbf5436ddde1493702df29ce8bf2afc3bc4b",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    }
+  ],
+  "gate_sha256": "0b6580b89db42aaf74cc37e9a0150c0d079a525f830f613c17a118e8cb7bbab8",
+  "active_dag": "batch.dag"
+}

@@ -1,0 +1,13 @@
+{
+  "state": "SUBMITTED",
+  "case": "qualification",
+  "attempt": "attempt001",
+  "utc": "2026-12-29T23:36:41.628968+00:00",
+  "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/qualification/qualification/attempt001",
+  "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/qualification/attempt001",
+  "input_sha256": "203f7d89ae2b4ecf338d90d9bdddfd83ed336543bc78f82b78355c8c9626682c",
+  "returncode": 0,
+  "stdout": "12922877.0 - 12922877.0\n",
+  "stderr": "",
+  "scheduler_id": "12922877.0"
+}

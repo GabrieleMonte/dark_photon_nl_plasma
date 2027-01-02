@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "observed_utc": "2027-01-02T06:15:27.383571+00:00",
+  "file_count": 1205,
+  "npz_files": 67,
+  "npz_bytes": 829388183,
+  "broken_local_markdown_links": [],
+  "credential_pattern_findings": [],
+  "python_syntax_failures": [],
+  "executed_notebook_code_cells": 7,
+  "outside_fabri_check": {
+    "original_tracked_files_verified": 517,
+    "changed": []
+  },
+  "scope": "File selection, credential-pattern scan, syntax, notebook execution state, links and byte hashes. Scientific arithmetic is checked separately by reproduce.py; this is not a security proof or physical-convergence certificate."
+}

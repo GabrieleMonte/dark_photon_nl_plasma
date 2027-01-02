@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "reference_sources_identical": true,
+  "D3_changes": [
+    "dt1 -> dt0.5",
+    "distinct dt0p5 output tag"
+  ],
+  "L1_changes": [
+    "matched new seeds 2 and 3 at dt0.5 and dt0.25"
+  ],
+  "physics_and_stage_rules_unchanged": true
+}

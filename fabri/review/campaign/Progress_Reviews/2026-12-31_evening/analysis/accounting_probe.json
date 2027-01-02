@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "test_grid": {
+    "N": 16,
+    "L": 133.56521739130434,
+    "theta_initial": 85.0,
+    "mode_D3_index": 23,
+    "T": 20.0,
+    "initial_wave_energy": 0.01
+  },
+  "runs": {
+    "False": [
+      {
+        "dt": 2.0,
+        "theta_final": 85.0,
+        "W_final": 1.8720795805364342e-11,
+        "Q_loss": 0.013158739552719173,
+        "budget_over_initial_energy": 0.31587395714399674,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 0.3158739571439966
+      },
+      {
+        "dt": 1.0,
+        "theta_final": 85.0,
+        "W_final": 1.8720795805364174e-11,
+        "Q_loss": 0.010827544476418373,
+        "budget_over_initial_energy": 0.0827544495139167,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 0.08275444951391703
+      },
+      {
+        "dt": 0.5,
+        "theta_final": 85.0,
+        "W_final": 1.872079580536403e-11,
+        "Q_loss": 0.010209463038734263,
+        "budget_over_initial_energy": 0.020946305745505635,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 0.020946305745506526
+      },
+      {
+        "dt": 0.25,
+        "theta_final": 85.0,
+        "W_final": 1.8720795805363728e-11,
+        "Q_loss": 0.010052530422574427,
+        "budget_over_initial_energy": 0.005253044129522114,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 0.005253044129523338
+      },
+      {
+        "dt": 0.0625,
+        "theta_final": 85.0,
+        "W_final": 1.872079580536581e-11,
+        "Q_loss": 0.010003286369225045,
+        "budget_over_initial_energy": 0.0003286387945838562,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 0.00032863879457938663
+      },
+      {
+        "dt": 0.015625,
+        "theta_final": 85.0,
+        "W_final": 1.8720795805371205e-11,
+        "Q_loss": 0.010000205393183059,
+        "budget_over_initial_energy": 2.054119038526897e-05,
+        "Gamma_initial": 0.5024053987206065,
+        "exact_W_final": 1.8720795805364342e-11,
+        "analytic_budget_fraction": 2.0541190366832936e-05
+      }
+    ],
+    "True": [
+      {
+        "dt": 2.0,
+        "theta_final": 86.59692250131567,
+        "W_final": 1.0768933571850446e-11,
+        "Q_loss": 0.013221901358723457,
+        "budget_over_initial_energy": 0.3221901369492389,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 0.010048107963286904,
+        "heat_closure_telescoping_prediction": 0.01004810796328694
+      },
+      {
+        "dt": 1.0,
+        "theta_final": 85.98410032393237,
+        "W_final": 1.2868756853606509e-11,
+        "Q_loss": 0.010867958143367586,
+        "budget_over_initial_energy": 0.086795815623634,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 0.005024053980628381,
+        "heat_closure_telescoping_prediction": 0.005024053980628633
+      },
+      {
+        "dt": 0.5,
+        "theta_final": 85.72247092610418,
+        "W_final": 1.3941671914141063e-11,
+        "Q_loss": 0.010229437654397886,
+        "budget_over_initial_energy": 0.02294376683395563,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 0.0025120269900568808,
+        "heat_closure_telescoping_prediction": 0.002512026990056268
+      },
+      {
+        "dt": 0.25,
+        "theta_final": 85.60428122264265,
+        "W_final": 1.4477049100344513e-11,
+        "Q_loss": 0.010062067700650055,
+        "budget_over_initial_energy": 0.006206771512710235,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 0.0012560134949629893,
+        "heat_closure_telescoping_prediction": 0.0012560134949636849
+      },
+      {
+        "dt": 0.0625,
+        "theta_final": 85.52137307735146,
+        "W_final": 1.4871162268723847e-11,
+        "Q_loss": 0.010005544269484964,
+        "budget_over_initial_energy": 0.0005544284356123405,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 0.00031400337372958567,
+        "heat_closure_telescoping_prediction": 0.00031400337372912147
+      },
+      {
+        "dt": 0.015625,
+        "theta_final": 85.50142251930941,
+        "W_final": 1.497137241383007e-11,
+        "Q_loss": 0.010000758484274857,
+        "budget_over_initial_energy": 7.584992462277007e-05,
+        "Gamma_initial": 0.5024053987206065,
+        "heat_closure": 7.850084343135472e-05,
+        "heat_closure_telescoping_prediction": 7.850084343151685e-05
+      }
+    ]
+  },
+  "scope": "Manufactured zero-drive single-mode test, not a measurement of the cause/fraction of production error. No solver code or production ledger changed.",
+  "identity": "C*(theta-theta_initial)+Q_cool-Q_loss = dt/2*(P_loss_initial-P_loss_final) for this constant-dt Euler-heat/trapezoid-loss bookkeeping."
+}

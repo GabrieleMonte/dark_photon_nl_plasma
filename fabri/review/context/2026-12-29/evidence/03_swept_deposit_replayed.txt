@@ -1,0 +1,319 @@
+
+CELL 1
+
+CELL 2
+
+CELL 4
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | 1e-4 | 1e-7 | `Z1a` | 6.33e-4 | 2.0 | 0.925 | 1.324 | 0.090 | 0.231 | 0.686 | 1.302 | 0.866 | 1.120 |
+| `Z2d-w1e-8` | 1e-4 | 1e-8 | `Z1a` | 6.33e-4 | 6.3 | 0.673 | 0.178 | 0.018 | 0.200 | 0.356 | 0.522 | 0.638 | 0.671 |
+| `Z2d-w3e-9` | 1e-4 | 3e-9 | `Z1a` | 6.33e-4 | 11.6 | 0.540 | 0.009 | 0.005 | 0.077 | 0.220 | 0.393 | 0.515 | 0.540 |
+| `Z2d-w1e-9` | 1e-4 | 1e-9 | `Z1a` | 6.33e-4 | 20.0 | 0.578 | 0.002 | 0.002 | 0.108 | 0.269 | 0.452 | 0.562 | 0.576 |
+
+CELL 5
+
+CELL 6
+Result: the three slower 2D sweeps (A = 6.3 to 20.0) deposit f = 0.540 to 0.673 of Q_lin while the pump never holds more than 0.18 Q_lin; the fastest (A = 2.0) stores 1.32 Q_lin in the pump and ends at f = 0.925.
+
+CELL 8
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-1D-w1e-7` | 1e-4 | 1e-7 | `Z1a-1D` | 5.81e-4 | 1.8 | 1.252 | 1.324 | 0.095 | 0.231 | 0.633 | 1.242 | 1.054 | 0.891 |
+| `Z2d-1D-w1e-8` | 1e-4 | 1e-8 | `Z1a-1D` | 5.81e-4 | 5.8 | 0.251 | 0.127 | 0.019 | 0.147 | 0.151 | 0.160 | 0.167 | 0.174 |
+| `Z2d-1D-w3e-9` | 1e-4 | 3e-9 | `Z1a-1D` | 5.81e-4 | 10.6 | 0.125 | 0.009 | 0.005 | 0.014 | 0.016 | 0.018 | 0.024 | 0.028 |
+| `Z2d-1D-w1e-9` | 1e-4 | 1e-9 | `Z1a-1D` | 5.81e-4 | 18.4 | 0.100 | 0.003 | 0.002 | 0.004 | 0.006 | 0.010 | 0.014 | 0.017 |
+| exponent $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$ | 2D | 1D |
+|:---|---:|---:|
+| 1e-7 to 1e-8 | 0.86 | 0.30 |
+| 1e-8 to 3e-9 | 0.82 | 0.42 |
+| 3e-9 to 1e-9 | 1.06 | 0.79 |
+| fit, $\dot\omega<$ 1e-7 | 0.93 ± 0.07 | 0.60 ± 0.11 |
+
+CELL 9
+Result (to the production end only): for A = 5.8 to 18.4 the 1D sweeps have deposited f = 0.251, 0.125, 0.100 when the window ends, 2.7 to 5.8 times less than 2D, with Q_in ~ wdot^-(0.60 +- 0.11) against wdot^-(0.93 +- 0.07) in 2D. But the last tenth of the window supplies 15%, 35%, 45% of these 1D deposits, against at most 0.1% in 2D: the 1D sweeps are still absorbing, at a rising rate, and the values are truncated (completed below). The fastest 1D sweep (A = 1.8) has f = 1.25, with 1.32 Q_lin stored in the pump on the way.
+
+CELL 11
+| run | $D$ | variant | $\dot\omega$ | $A$ | $f$ at $4\times10^{-3}$ | stored $f$ (max $\vert$diff$\vert$) | $f$ at $9\times10^{-3}$ | $f$ at $1.2\times10^{-2}$ | $Q_{\rm loss}/Q_{\rm lin}$, end | $W_s$ at $4\times10^{-3}$ [$W_*$] |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ext-Z2d-1D-w1e-7` | 1D | stored settings | 1e-7 | 1.8 | 1.2518 | 1.2518 (3e-9) | 1.498 | 1.501 | 0.862 | 1.12e-1 |
+| `ext-Z2d-1D-w1e-8` | 1D | stored settings (seed 0) | 1e-8 | 5.8 | 0.2509 | 0.2509 (3e-10) | 0.648 | 0.651 | 0.610 | 1.32e-1 |
+| `ext-Z2d-1D-w1e-8-s1` | 1D | seed 1 | 1e-8 | 5.8 | 0.2880 | – | 0.800 | 0.802 | 0.759 | 1.29e-1 |
+| `ext-Z2d-1D-w1e-8-s2` | 1D | seed 2 | 1e-8 | 5.8 | 0.2799 | – | 0.951 | 0.953 | 0.914 | 1.21e-1 |
+| `ext-Z2d-1D-w1e-8-L2048` | 1D | box and grid doubled | 1e-8 | 5.8 | 0.2544 | – | 0.743 | 0.744 | 0.705 | 1.30e-1 |
+| `ext-Z2d-1D-w3e-9` | 1D | stored settings (dt = 2) | 3e-9 | 10.6 | 0.1253 | 0.1253 (1e-6) | 0.986 | 0.988 | 0.980 | 1.33e-1 |
+| `ext-Z2d-1D-w3e-9-dt1` | 1D | dt = 1 | 3e-9 | 10.6 | 0.1247 | – | 0.777 | 0.780 | 0.770 | 1.28e-1 |
+| `ext-Z2d-1D-w1e-9` | 1D | stored settings (dt = 2) | 1e-9 | 18.4 | 0.1000 | 0.1000 (3e-10) | 0.764 | 0.775 | 0.772 | 1.18e-1 |
+| `ext-Zrev-1D` | 1D | stored settings | -1e-8 | 5.8 | 0.1360 | 0.1360 (3e-10) | 0.609 | 0.942 | 0.913 | 6.10e-2 |
+| `cont-Z2d-w1e-8` | 2D | continued | 1e-8 | 6.3 | 0.6730 | – | 0.672 | 0.672 | 0.671 | 1.79e-4 |
+stored-settings runs reproduce their production tables to 1.5e-06 in f over the whole production window
+
+CELL 12
+
+CELL 13
+Result: completed, the 7 slow forward 1D sweeps (|wdot| <= 1e-8: three rates at the stored settings and four variants) deposit f = 0.65 to 0.99 (0.651, 0.988, 0.775, 0.802, 0.953, 0.744, 0.780), with as much scatter between seeds as between rates, and the reversed 1D sweep deposits 0.942. The stored 1D values (0.10-0.25) are truncated; the stored-settings runs reproduce them to 1e-06 up to the production end. Between 4e-3 and 9e-3 a further 0.40-0.86 Q_lin is absorbed, and at most 0.011 after that; 10-90% of this late deposit arrives between 7.6 and 14.8 |zeta_1D| past the crossing. At the production end the 1D plasma holds W_s = 1.3e-1, 1.3e-1, 1.2e-1 W_*, 224-738 times more than the 2D sweeps at the same rates. The continued 2D sweep stays at f = 0.673 -> 0.672: its deposit is complete at the production end. What holds of C2: the part absorbed by the production end falls with the sweep rate, and the 1D deposit arrives late, through a band the 2D runs do not have. Once complete, the 1D deposit is not smaller than the 2D one: at the stored settings it is 1.62, 0.97, 1.83, 1.34 times the 2D deposit at the same rate (fastest first).
+
+CELL 15
+| run | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | fixed run | $\vert\zeta\vert$ [$\omega_p$] | $A$ | $f=Q_{\rm in}/Q_{\rm lin}$ | max $W_0/Q_{\rm lin}$ | $Q_{\rm in}/Q_{\rm lin}$ at $\Delta/\vert\zeta\vert=$ -0.5 | 0 | 0.5 | 1 | 1.5 | 2 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-8` | 1e-4 | 1e-8 | `Z1a` | 6.33e-4 | 6.3 | 0.673 | 0.178 | 0.018 | 0.200 | 0.356 | 0.522 | 0.638 | 0.671 |
+| `Zw3e-5-A6` | 3e-5 | 2.2e-9 | `Zw3e-5-fixed` | 2.64e-4 | 5.6 | 0.706 | 0.189 | 0.022 | 0.201 | 0.352 | 0.523 | 0.649 | 0.698 |
+| `Zw1e-5-A6` | 1e-5 | 5e-10 | `Zw1e-5-fixed` | 1.25e-4 | 5.6 | 0.644 | 0.131 | 0.017 | 0.148 | 0.304 | 0.464 | 0.584 | 0.628 |
+| `Z2d-w3e-9` | 1e-4 | 3e-9 | `Z1a` | 6.33e-4 | 11.6 | 0.540 | 0.009 | 0.005 | 0.077 | 0.220 | 0.393 | 0.515 | 0.540 |
+| `Zw3e-5-A11` | 3e-5 | 5.5e-10 | `Zw3e-5-fixed` | 2.64e-4 | 11.3 | 0.584 | 0.006 | 0.005 | 0.102 | 0.260 | 0.435 | 0.549 | 0.578 |
+
+CELL 16
+Result: at A = 5.6 to 6.3 the 3 drives E_DP = 1e-4, 3e-5, 1e-5 give f = 0.673, 0.706, 0.644 (spread 9% of the mean); at A = 11.3 to 11.6 the 2 drives E_DP = 1e-4, 3e-5 give f = 0.540, 0.584 (spread 8% of the mean). Within a group the deposit does not depend on the drive beyond this spread, which is single-seed; f falls from the first group to the second.
+
+CELL 18
+| $\Delta/\zeta_{\rm ref}$ | $\Delta$ [$10^{-4}\,\omega_p$] | $P_{\rm hot}$ [$10^{-6}\,\omega_p W_*$] | $P_{\rm cold}$ | $P_{\rm lin}$ | sweep-like takes |
+|:---|---:|---:|---:|---:|---:|
+| -6 | -41.40 | -0.17 ± 0.10 | 0.01 ± 0.07 | 0.20 | cold |
+| -4 | -27.60 | 0.09 ± 0.21 | -0.06 ± 0.04 | 0.43 | cold |
+| -3 | -20.70 | 0.12 ± 0.22 | 0.01 ± 0.15 | 0.72 | cold |
+| -2 | -13.80 | -0.24 ± 0.42 | 0.10 ± 0.77 | 1.45 | cold |
+| -1.5 | -10.35 | 0.31 ± 1.64 | -0.60 ± 1.13 | 2.23 | cold |
+| -1 | -6.90 | 0.77 ± 0.55 | -0.23 ± 2.14 | 3.62 | cold |
+| -0.5 | -3.45 | 3.51 ± 1.11 | 2.92 ± 3.77 | 5.80 | cold |
+| 0 | 0.00 | 5.66 ± 1.28 | 5.24 ± 1.53 | 7.25 | hot |
+| +0.5 | 3.45 | 10.14 ± 1.53 | 3.34 ± 3.57 | 5.80 | hot |
+| +1 | 6.90 | 6.95 ± 0.82 | -0.23 ± 2.14 | 3.62 | hot |
+| +1.5 | 10.35 | 0.61 ± 0.71 | -0.60 ± 1.13 | 2.23 | hot |
+| +2 | 13.80 | -0.15 ± 0.95 | 0.10 ± 0.77 | 1.45 | hot |
+| +3 | 20.70 | 0.17 ± 0.33 | 0.01 ± 0.15 | 0.72 | hot |
+| +4 | 27.60 | -0.07 ± 0.24 | -0.06 ± 0.04 | 0.43 | hot |
+| +6 | 41.40 | 0.13 ± 0.35 | 0.01 ± 0.07 | 0.20 | hot |
+| +8 | 55.20 | -0.06 ± 0.13 | 0.01 ± 0.03 | 0.11 | hot |
+zeta_ref = 6.90e-4 omega_p; linear peak E_DP^2/(2 zeta_ref) = 7.25e-6 omega_p W_*
+
+CELL 19
+| profile | $f_\infty$ |
+|:---|---:|
+| sweep-like (cold for $\Delta<0$, hot for $\Delta\ge0$) | 0.567 ± 0.124 |
+| – of which from the cold points | 0.047 |
+| all hot | 0.617 ± 0.086 |
+| all cold | 0.219 ± 0.146 |
+| linear line on the same detunings (1 with its tails) | 0.917 |
+
+CELL 20
+
+CELL 21
+Result: f_inf = 0.57 +- 0.12 for the sweep-like profile and 0.62 +- 0.09 for the all-hot one. The turbulent line is asymmetric: it peaks at Delta = +0.5 zeta_ref, at 1.40 times the linear peak, and for Delta >= 2 zeta_ref the hot power is within 0.5 block errors of zero. The cold points contribute 0.05 of the sweep-like integral.
+
+CELL 23
+| cold, $\Delta/\zeta_{\rm ref}$ | max $\nu_{\rm rms}$ | $P$ stored [$10^{-6}\,\omega_p W_*$] | linear beat [$10^{-6}$] |
+|:---|---:|---:|---:|
+| -6 | 8.6e-11 | +0.012 | +0.012 |
+| -4 | 1.3e-10 | -0.056 | -0.056 |
+| -3 | 1.8e-10 | +0.014 | +0.015 |
+| -2 | 2.8e-10 | +0.101 | +0.100 |
+| -1.5 | 3.8e-10 | -0.596 | -0.597 |
+| -1 | 5.4e-10 | -0.227 | -0.228 |
+| -0.5 | 1.4e-05 | +2.925 | +2.935 |
+| +1 | 3.3e-09 | -0.227 | -0.228 |
+| +1.5 | 5.7e-10 | -0.596 | -0.597 |
+| +2 | 4.5e-10 | +0.101 | +0.100 |
+| +3 | 3.5e-10 | +0.014 | +0.015 |
+| +4 | 2.6e-10 | -0.056 | -0.056 |
+| +6 | 1.7e-10 | +0.012 | +0.012 |
+| +8 | 1.3e-10 | +0.012 | +0.012 |
+| hold, $\Delta/\zeta_{\rm ref}$ | file | $P$ [$10^{-6}\,\omega_p W_*$] | $W_s$ at the end [$W_*$] | state |
+|:---|---:|---:|---:|---:|
+| -1.00 | hold_x-1.00.npz | 0.01 ± 0.06 | 1.68e-13 | quiet |
+| -0.75 | hold_x-0.75.npz | -0.04 ± 0.09 | 1.42e-13 | quiet |
+| -0.72 | rhold_x-0.72_L512_seed0.npz | -0.01 ± 0.03 | 1.37e-13 | quiet |
+| -0.65 | rhold_x-0.65_L512_seed0.npz | 0.38 ± 0.14 | 3.93e-3 | ignited |
+| -0.55 | rhold_x-0.55_L512_seed0.npz | 0.41 ± 0.01 | 9.03e-3 | ignited |
+| -0.40 | rhold_x-0.40_L512_seed0.npz | 4.15 ± 0.38 | 1.17e-2 | ignited |
+| -0.25 | rhold_x-0.25_L512_seed0.npz | 5.20 ± 0.43 | 2.32e-2 | ignited |
+| profile | $f_\infty$, 2D | $f_\infty$, 3D |
+|:---|---:|---:|
+| sweep-like, as stored | 0.567 ± 0.124 | 0.569 ± 0.079 |
+| sweep-like, quiet points set to zero | 0.520 ± 0.070 | 0.530 ± 0.045 |
+| holds, ignition at the box threshold (-0.685) | 0.559 ± 0.055 | not run |
+| holds, ignition at the infinite-plasma threshold (-0.781) | 0.561 ± 0.055 | not run |
+
+CELL 24
+Result (corrected): the quiet cold points equal the linear beat to 1.2%, so they are not steady states. The slow-sweep limit rebuilt from the adiabatic holds is f_inf = 0.559 +- 0.055 (0.561 with the infinite-plasma threshold), of which 0.445 +- 0.055 comes from above the resonance, where the error comes from. The stored 0.567 +- 0.124 is close by compensation: the beat adds +0.047 and the missing scan points between -0.5 and 0, where the absorption turns on, subtract. With the quiet points set to zero the sweep-like value is 0.520 +- 0.070 in 2D and 0.530 +- 0.045 in 3D, so the near-equality of the stored 2D and 3D limits (0.567, 0.569) is partly accidental. Second review (M6): a state and box systematic of about +0.05/-0.07 comes on top, in 2D at one drive.
+
+CELL 26
+| linewidth of `ZA40` from | $\vert\zeta\vert$ [$\omega_p$] | $A$ |
+|:---|---:|---:|
+| `Zlong`, late half (primary) | 4.94e-4 | 34.9 |
+| `Zlong`, 1.5e4–3e4 | 5.44e-4 | 38.5 |
+| `Z1a`, 1.5e4–3e4 | 6.93e-4 | 49.0 |
+ZA40: wdot = 2e-10, f = 0.573, max W0/Q_lin = 7.0e-4
+| $\Delta$ [$10^{-4}\,\omega_p$] | $\Delta/\vert\zeta\vert$ | `ZA40` $Q_{\rm in}/Q_{\rm lin}$ | scan, running integral |
+|:---|---:|---:|---:|
+| -4 | -0.81 | 0.000 | 0.010 |
+| 0 | 0.00 | 0.127 | 0.109 |
+| 4 | 0.81 | 0.335 | 0.313 |
+| 8 | 1.62 | 0.538 | 0.497 |
+| 12 | 2.43 | 0.572 | 0.556 |
+| 20 | 4.05 | 0.573 | 0.559 |
+| end |  | 0.573 | 0.567 ± 0.124 |
+
+CELL 27
+
+CELL 28
+Result: ZA40 (A = 34.9 with the primary linewidth; 38.5 and 49.0 with the alternatives) deposits f = 0.573, against f_inf = 0.559 +- 0.055 from the adiabatic holds (C4; the stored scan gives 0.567 +- 0.124); its history follows the running integral of the stored scan to within 0.041, and its pump never holds more than 0.07% of Q_lin. Nothing is deposited before Delta = -4e-4 and 99.9% of the total has arrived by +12e-4 = +2.4 |zeta|. In the figure the completed 1D deposits at the stored settings (C2) are 1.62, 0.97, 1.83, 1.34 times the 2D ones at the same rate (fastest first).
+
+CELL 30
+| run | $E_{\rm DP}$ | $A$ | $f$ | fixed run | $P_{\rm ss}$ [$\omega_p W_*$] | $Q_{\rm in}/Q_{\rm Li}$ | $2Af$ | $3Af$ | $\kappa=(Q_{\rm in}/Q_{\rm Li})/(Af)$ |
+|:---|---:|---:|---:|:---|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | 1e-4 | 2.0 | 0.925 | `Z1a` | 6.48e-6 | 5.8 | 3.7 | 5.6 | 3.13 |
+| `Z2d-w1e-8` | 1e-4 | 6.3 | 0.673 | `Z1a` | 6.48e-6 | 13.3 | 8.5 | 12.8 | 3.13 |
+| `Z2d-w3e-9` | 1e-4 | 11.6 | 0.540 | `Z1a` | 6.48e-6 | 19.5 | 12.5 | 18.7 | 3.13 |
+| `Z2d-w1e-9` | 1e-4 | 20.0 | 0.578 | `Z1a` | 6.48e-6 | 36.2 | 23.1 | 34.7 | 3.13 |
+| `ZA40` | 1e-4 | 34.9 | 0.573 | `Zlong` | 6.84e-6 | 75.9 | 40.0 | 60.0 | 3.80 |
+| `Zw3e-5-A6` | 3e-5 | 5.6 | 0.706 | `Zw3e-5-fixed` | 1.33e-6 | 13.0 | 7.9 | 11.9 | 3.28 |
+| `Zw3e-5-A11` | 3e-5 | 11.3 | 0.584 | `Zw3e-5-fixed` | 1.33e-6 | 21.6 | 13.1 | 19.7 | 3.28 |
+| `Zw1e-5-A6` | 1e-5 | 5.6 | 0.644 | `Zw1e-5-fixed` | 3.43e-7 | 10.8 | 7.2 | 10.8 | 2.99 |
+linear line: kappa = 2 pi/sqrt(6) = 2.57
+
+CELL 31
+
+CELL 32
+Result: the measured deposit exceeds Li's estimate by 5.8 to 76 for A = 2.0 to 34.9, growing in proportion to A f. The coefficient kappa = (Q_in/Q_Li)/(A f) is 2.99 to 3.28 for the 7 sweeps of the note's table (1.49 to 1.64 times 2Af) and 3.80 for ZA40, whose fixed run Zlong has the narrower line: Q_in/Q_Li is close to 3 A f, not 2 A f.
+
+CELL 34
+| $q$ | $p=2q/(1+2q)$ | $(1+q)/(1+2q)$ | numerical, $K=10^{-6}$ | numerical, $K=1$ | numerical, $K=10^{6}$ |
+|:---|---:|---:|---:|---:|---:|
+| 0.25 | 0.333 | 0.833333 | 0.833333 | 0.833333 | 0.833333 |
+| 0.5 | 0.500 | 0.750000 | 0.750000 | 0.750000 | 0.750000 |
+| 0.667 | 0.571 | 0.714286 | 0.714286 | 0.714286 | 0.714286 |
+| 1 | 0.667 | 0.666667 | 0.666667 | 0.666667 | 0.666667 |
+| 2 | 0.800 | 0.600000 | 0.600000 | 0.600000 | 0.600000 |
+| 5 | 0.909 | 0.545455 | 0.545455 | 0.545455 | 0.545455 |
+largest relative difference between the numerical and the closed-form f: 2.7e-14
+
+CELL 36
+| fixed run | $D$ | $E_{\rm DP}$ | $\vert\zeta\vert$, late half | $\vert\zeta\vert$ from $0.3\,t_{\rm end}$ |
+|:---|---:|---:|---:|---:|
+| `Z1a` | 2D | 1e-4 | 6.33e-4 | 6.42e-4 |
+| `Zw3e-5-fixed` | 2D | 3e-5 | 2.64e-4 | 2.57e-4 |
+| `Zw1e-5-fixed` | 2D | 1e-5 | 1.25e-4 | 1.23e-4 |
+| `Zw3e-6-fixed` | 2D | 3e-6 | 5.21e-5 | 5.15e-5 |
+| `Z3long` | 3D | 1e-4 | 4.64e-4 | 4.60e-4 |
+| `Z3e3-fixed` | 3D | 3e-4 | 9.86e-4 | 1.01e-3 |
+| $D$ | drives | $p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$, late half | $p$, from $0.3\,t_{\rm end}$ |
+|:---|---:|---:|---:|
+| 2D | 4 | 0.709 ± 0.007 | 0.715 ± 0.011 |
+| 3D | 2 | 0.686 | 0.717 |
+| pair at $E_{\rm DP} = 10^{-4}$, $3\times10^{-4}$ | $p$ | $1-p/2$ |
+|:---|---:|---:|
+| `Z1a` (box 1024), `Z3d-2d-fixed` (box 768) | 0.629 | 0.685 |
+| `Zlong` (box 512), `Z3d-2d-fixed` (box 768) | 0.856 | 0.572 |
+| 3D: `Z3long`, `Z3e3-fixed` | 0.686 | 0.657 |
+| $D$ | $p$ measured | $f=1-p/2$ | Li: $p=4/(D+4)$ | Li: $f=(D+2)/(D+4)$ | $f_\infty$: 2D holds, 3D beat removed | $f_\infty$, sweep-like as stored | slowest sweep: $f$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| 1D | – | – | 0.800 | 0.600 | – | – | 0.775 (`ext-Z2d-1D-w1e-9`, $A=18.4$) |
+| 2D | 0.709 | 0.645 | 0.667 | 0.667 | 0.559 ± 0.055 | 0.567 ± 0.124 | 0.573 (`ZA40`, $A=34.9$) |
+| 3D | 0.686 (0.717) | 0.657 (0.641) | 0.571 | 0.714 | 0.530 ± 0.045 | 0.569 ± 0.079 | 0.614 (`Z3p`, $A=4.6$) |
+3D in brackets: linewidths from 0.3 t_end. Z3p ignites at Delta = -0.02 zeta_ref (W_s > 1e-3 W_*) with max W0/Q_lin = 0.21.
+
+CELL 38
+| fixed run | $D$ | $E_{\rm DP}$ | $\vert\zeta\vert$ [$\omega_p$] | $\gamma=P_{\rm in}/2W_0$ [$\omega_p$] | $\gamma/\vert\zeta\vert$ | $\vert\delta\omega\vert/\vert\zeta\vert$ | $W_s/W_0$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Z1a-1D` | 1D | 1e-4 | 5.81e-4 | 4.25e-5 | 0.073 | 0.997 | 14.73 |
+| `Z1a` | 2D | 1e-4 | 6.33e-4 | 5.19e-4 | 0.820 | 0.572 | 4.66 |
+| `Zlong` | 2D | 1e-4 | 4.94e-4 | 3.33e-4 | 0.675 | 0.737 | 2.72 |
+| `Zw3e-5-fixed` | 2D | 3e-5 | 2.64e-4 | 2.07e-4 | 0.783 | 0.623 | 3.89 |
+| `Zw1e-5-fixed` | 2D | 1e-5 | 1.25e-4 | 1.07e-4 | 0.858 | 0.514 | 3.61 |
+| `Zw3e-6-fixed` | 2D | 3e-6 | 5.21e-5 | 4.24e-5 | 0.814 | 0.581 | 3.36 |
+| `Z3long` | 3D | 1e-4 | 4.64e-4 | 4.17e-4 | 0.899 | 0.438 | 2.61 |
+| `Z3e3-fixed` | 3D | 3e-4 | 9.86e-4 | 9.26e-4 | 0.939 | 0.343 | 2.67 |
+
+CELL 39
+Result: the closure line deposits f = 1 - p/2 for any gamma ~ W0^q (checked to 3e-14). In 2D p = 0.709 +- 0.007 from four drives, so f = 1 - p/2 = 0.645, above the slow-sweep limit 0.559 +- 0.055. In 3D p = 0.686 (0.717 from 0.3 t_end) rests on two drives, and the same pair in 2D gives p = 0.63 or 0.86 depending on the box at 1e-4: the 3D exponent is not determined well enough to exclude Li's 4/7 = 0.571, and "the 3D line scales like the 2D one" is not established. Nor is the 3D limit: the stored 0.569 becomes 0.530 +- 0.045 without its quiet points, no hold was run, and the only 3D sweep, Z3p (f = 0.614), ignites at the crossing with 0.21 Q_lin in the pump: it is transitional, not a slow sweep. On resonance the damping makes up gamma/|zeta| = 0.68-0.94 of the line in 2D and 3D (W_s/W_0 = 2.6-4.7), but only 0.073 in 1D, where the shift dominates and W_s/W_0 = 14.7: at fixed resonance the closure describes the collapsing plasmas, not the 1D solitons. This does not carry over to the swept deposit, which in 1D is not smaller (C2).
+
+CELL 41
+| $D$ | $\vert\dot\omega\vert$ | direction | run | box [$\lambda_{\rm De}$] | $A$ | ignition $\Delta/\zeta_{\rm ref}$ | $f$ |
+|:---|:---|:---|:---|---:|---:|---:|---:|
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8` | 1024 | 5.8 | -0.11 | 0.651 |
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8-s1` | 1024 | 5.8 | -0.08 | 0.802 |
+| 1D | 1e-8 | forward | `ext-Z2d-1D-w1e-8-s2` | 1024 | 5.8 | -0.10 | 0.953 |
+| 1D | 1e-8 | reversed | `ext-Zrev-1D` | 1024 | 5.8 | +0.46 | 0.942 |
+| 2D | 1e-8 | forward | `Zp` | 512 | 4.9 | -0.04 | 0.716 |
+| 2D | 1e-8 | forward | `Zp-s1` | 512 | 4.9 | -0.04 | 0.687 |
+| 2D | 1e-8 | forward | `Zp-s2` | 512 | 4.9 | -0.05 | 0.632 |
+| 2D | 1e-8 | forward | `cont-Z2d-w1e-8` | 1024 | 6.3 | -0.06 | 0.672 |
+| 2D | 1e-8 | reversed | `cont-Zrev-2D` | 512 | 4.9 | +0.36 | 0.336 |
+| 2D | 3e-9 | forward | `Z2d-w3e-9` | 1024 | 11.6 | -0.33 | 0.540 |
+| 2D | 3e-9 | reversed | `rev-w3e-9` | 512 | 9.0 | +0.77 | 0.440 |
+| 2D | 1e-9 | forward | `Z2d-w1e-9` | 1024 | 20.0 | -0.47 | 0.578 |
+| 2D | 1e-9 | reversed | `rev-w1e-9` | 512 | 15.6 | +1.17 | 0.555 |
+| 2D | 2e-10 | forward | `ZA40` | 512 | 34.9 | -0.56 | 0.573 |
+
+CELL 43
+| earlier inputs | $\Delta_c/\zeta_{\rm ref}$ | $\Delta_{\rm on}/\zeta_{\rm ref}$ | $\Delta'_{\rm on}/\zeta_{\rm ref}$ | $w/\zeta_{\rm ref}$ | $f$, forward | $f$, reversed |
+|:---|---:|---:|---:|---:|---:|---:|
+| primary | +0.542 | -0.548 | +0.601 | 1.000 | 0.591 | 0.342 |
+| centre: highest point | +0.500 | -0.548 | +0.601 | 1.000 | 0.585 | 0.355 |
+| centre: first moment | +0.372 | -0.548 | +0.601 | 1.000 | 0.566 | 0.395 |
+| ignition at 1/4 of the cold peak | +0.542 | -0.756 | +0.785 | 1.000 | 0.611 | 0.399 |
+| ignition at 1/10 of the cold peak | +0.542 | -0.881 | +0.895 | 1.000 | 0.619 | 0.432 |
+| width $E_{\rm DP}^2/(2P_{\rm peak})$ | +0.542 | -0.548 | +0.601 | 0.715 | 0.624 | 0.349 |
+q = 1.219 from p = 0.709; f(-inf) = 0.645, f(0) = 0.323
+| run | direction | $\vert\dot\omega\vert$ | box | ignition $\Delta/\zeta_{\rm ref}$ | $x_{\rm on}$ or $-x'_{\rm on}$ | model $f$ | measured $f$ | model − measured |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Zp` | forward | 1e-8 | 512 | -0.04 | -0.58 | 0.495 | 0.716 | -0.220 |
+| `Zp-s1` | forward | 1e-8 | 512 | -0.04 | -0.58 | 0.494 | 0.687 | -0.192 |
+| `Zp-s2` | forward | 1e-8 | 512 | -0.05 | -0.59 | 0.498 | 0.632 | -0.134 |
+| `cont-Z2d-w1e-8` | forward | 1e-8 | 1024 | -0.06 | -0.60 | 0.500 | 0.672 | -0.172 |
+| `cont-Zrev-2D` | reversed | 1e-8 | 512 | +0.36 | +0.18 | 0.266 | 0.336 | -0.070 |
+| `Z2d-w3e-9` | forward | 3e-9 | 1024 | -0.33 | -0.87 | 0.557 | 0.540 | +0.017 |
+| `rev-w3e-9` | reversed | 3e-9 | 512 | +0.77 | -0.23 | 0.395 | 0.440 | -0.045 |
+| `Z2d-w1e-9` | forward | 1e-9 | 1024 | -0.47 | -1.01 | 0.580 | 0.578 | +0.002 |
+| `rev-w1e-9` | reversed | 1e-9 | 512 | +1.17 | -0.63 | 0.506 | 0.555 | -0.050 |
+| `ZA40` | forward | 2e-10 | 512 | -0.56 | -1.10 | 0.592 | 0.573 | +0.019 |
+| hot, $\Delta/\zeta_{\rm ref}$ | measured $\gamma/\zeta_{\rm ref}$ | closure $\gamma/\zeta_{\rm ref}$ |
+|:---|---:|---:|
+| -0.5 | 0.23 | 1.03 |
+| +0.5 | 0.47 | 1.52 |
+| +1 | 0.48 | 0.95 |
+
+CELL 44
+
+CELL 45
+Result (corrected): at |wdot| = 1e-8, 3e-9, 1e-9 the reversed 2D sweeps deposit f = 0.336, 0.440, 0.555, against 0.63-0.72, 0.54, 0.58 forward. A slower reversed sweep ignites earlier (+0.36, +0.77, +1.17 zeta_ref above the resonance) and deposits more; at |wdot| = 1e-9 (A = 16-20 with the linewidth of either box) it deposits what the forward sweep does, within the box and seed systematic of about 0.05 (the forward runs at 3e-9 and 1e-9 are on the 1024 box). The direction matters only for |wdot| >= 3e-9 (A <~ 12), far from the cosmological A ~ 2-3e4, and the slow reversed value is the common ~0.56 (f_inf = 0.559 +- 0.055), not the model's own slow reversed limit 1 - p/2 = 0.645. In 1D the completed sweeps at 1e-8 give 0.942 reversed against 0.651-0.953 forward (three seeds): no direction effect beyond the seed scatter. The ignition model agreed with both 2D directions at 1e-8 only with the ignition points read from the beat branch (0.591, 0.342); at the runs' own ignition points it gives 0.266, 0.395, 0.506 for the reversed sweeps (0.045-0.070 below the runs) and 0.50 for the forward Zp sweeps, which ignite at -0.04 zeta_ref and deposit 0.68. It is close only for the slow forward sweeps (+0.002 to +0.019). Off resonance the closure does not hold on the scan either: measured damping 0.23, 0.47, 0.48 against 1.03, 1.52, 0.95 zeta_ref at Delta = -0.5, +0.5, +1 zeta_ref. The model therefore explains the direction dependence at A <~ 12 only qualitatively: a reversed sweep enters the line late, near its centre, and the later it enters the less it deposits.
+
+CELL 47
+| case | checks | shift against damping | deposit |
+|:---|:---|:---|:---|
+| 2D, 3D: collapse, ignition point | C7, C8 | $\vert\delta\omega\vert/\gamma$ = 0.36–1.09 | 2D at $10^{-8}$: $f$ forward 0.63–0.72, reversed 0.336; at $10^{-9}$: 0.578, 0.555 |
+| 1D: solitons | C2, C7, C8 | $\vert\delta\omega\vert/\gamma$ = 13.6, $W_s/W_0$ = 14.7 | completed at $10^{-8}$: $f$ forward 0.65–0.95, reversed 0.942; slow forward 0.65–0.99 |
+| relativistic self-detuning | 07, G6 | shift at peak $\theta$ / $\vert\zeta_0\vert$ = 2.1, 4.9, 15.0 | $f$ = 0.236, 0.083, 0.031 (forward; `Zrel-2`, `Zrel-10`, `Zrel-50`) |
+Result: a single-valued shift leaves f unchanged, and where the shift is at most comparable to the damping (2D, 3D: |delta omega|/gamma = 0.36-1.09) the direction enters through the ignition point, at A <~ 12 only (C8). A large shift does not by itself set the deposit. The 1D plasma, with |delta omega|/gamma = 13.6 on resonance, deposits 0.65-0.99 once its sweeps are complete, no less than 2D. The relativistic self-detuning, whose shift grows with the heating to 2.1-15.0 |zeta0|, deposits f = 0.031-0.236 (notebook 07). The two are not the same failure, and the 1D shift does not explain a smaller deposit, since there is none.
+
+CELL 49
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| C1 | $f$ of `Z2d-w*` (fastest first) | 0.925, 0.673, 0.540, 0.578 | 0.925, 0.673, 0.540, 0.578 | matches |
+| C1 | $A$ of `Z2d-w*` | 2.0, 6.3, 11.6, 20.0 | 2.0, 6.3, 11.6, 20.0 | matches |
+| C2 | $f$ of `Z2d-1D-w*` (fastest first) | 1.252, 0.251, 0.125, 0.100 | 1.25, 0.25, 0.125, 0.10 | corrected: reproduced to the production end, where the slower three are still absorbing; completed 0.65–0.99 (REVIEW_2 H2) |
+| C2 | $A$ of the three slower 1D sweeps | 5.8, 10.6, 18.4 | 5.8, 10.6, 18.4 | matches |
+| C2 | 2D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps | 0.93 ± 0.07 | 0.9 | matches |
+| C2 | 1D: $p$ of $Q_{\rm in}\propto\dot\omega^{-p}$, three slower sweeps | 0.60 ± 0.11 | 0.43 | corrected: an exponent of truncated deposits, a window artefact (REVIEW_2 H2) |
+| C3 | $f$ of `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6` | 0.706, 0.584, 0.644 | 0.706, 0.584, 0.644 | matches |
+| C3 | $A$ of the same | 5.6, 11.3, 5.6 | 5.6, 11.3, 5.6 | matches |
+| C4 | $f_\infty$, sweep-like | 0.567 ± 0.124 | 0.57 ± 0.12 | corrected: the quiet cold points are a linear beat; the adiabatic holds give 0.559 ± 0.055 (REVIEW #3, REVIEW_2 M6) |
+| C4 | $f_\infty$, all hot | 0.617 ± 0.086 | 0.62 ± 0.09 | matches |
+| C4 | $P_{\rm hot}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-1$ to $+1.5$ | 0.8, 3.5, 5.7, 10.1, 6.9, 0.6 | 0.8, 3.5, 5.7, 10.1, 6.9, 0.6 | matches |
+| C4 | $P_{\rm cold}$ [$10^{-6}$] at $\Delta/\zeta_{\rm ref}=-0.5,\,0,\,+0.5$ | 2.9, 5.2, 3.3 | 2.9, 5.2, 3.3 | corrected: the point at −0.5 is the linear beat of a quiet plasma (REVIEW #3) |
+| C4 | linear peak $E_{\rm DP}^2/(2\zeta_{\rm ref})$ | 7.25e-6 | 7.3e-6 | differs: last digit only; with zeta_ref = 6.90e-4 the peak is 7.25e-6 |
+| C5 | $f$ of `ZA40` | 0.573 | 0.573 | matches |
+| C5 | `ZA40` history at $\Delta=-4,0,4,8,12,20\times10^{-4}$ | 0.000, 0.127, 0.335, 0.538, 0.572, 0.573 | 0.000, 0.127, 0.335, 0.538, 0.572, 0.573 | matches |
+| C5 | $A$ of `ZA40` | 34.9 (primary); 38.5, 49.0 (alternatives) | ~40 | differs: linewidth convention; the range of conventions contains the note's value |
+| C5 | max $W_0/Q_{\rm lin}$ of `ZA40` [%] | 0.07 | 0.07 | matches |
+| C6 | $Q_{\rm in}/Q_{\rm Li}$ of the seven sweeps of the note | 5.8, 13.3, 19.5, 36.2, 13.0, 21.6, 10.8 | 5.8, 13.3, 19.5, 36.2, 13.0, 21.6, 10.8 | matches |
+| C6 | $(Q_{\rm in}/Q_{\rm Li})/(Af)$, same sweeps | 2.99–3.28 | ~2 | differs: the ratios are reproduced, but they are 1.49–1.64 times 2Af: close to 3Af |
+| C2 | completed 1D $f$: slow forward (stored settings and variants); reversed | 0.651–0.988; 0.942 | – | new: verification runs (REVIEW_2 H2) |
+| C4 | $f_\infty$ from adiabatic holds (box; infinite-plasma threshold) | 0.559 ± 0.055; 0.561 | – | new (REVIEW #3) |
+| C7 | $p$ of $\vert\zeta\vert\propto E_{\rm DP}^p$: 2D; 3D (late half; from $0.3\,t_{\rm end}$); the 3D pair in 2D | 0.709 ± 0.007; 0.686, 0.717; 0.63, 0.86 | – | corrected: the 3D exponent rests on two box-dependent drives, Li's 4/7 is not excluded (REVIEW #7, REVIEW_2 M2) |
+| C7 | $f=1-p/2$: 2D, 3D (Li's closure: $2/3$, $5/7$) | 0.645, 0.657 | – | corrected: the 3D value is not established; the 3D sweep Z3p is transitional (REVIEW_2 M2) |
+| C7 | $\gamma/\vert\zeta\vert$ on resonance: 1D; 2D; 3D | 0.073; 0.82, 0.68, 0.78, 0.86, 0.81; 0.90, 0.94 | – | new |
+| C8 | $f$ forward, reversed at $\vert\dot\omega\vert=10^{-8}$: 1D completed (3 seeds); 2D (`Zp`, 3 seeds) | 0.802 ± 0.151, 0.942; 0.678, 0.336 | – | corrected: the 1D values were truncated, 0.251 and 0.136 (REVIEW_2 H2) |
+| C8 | 2D reversed $f$ at $\vert\dot\omega\vert = 10^{-8}, 3\times10^{-9}, 10^{-9}$ | 0.336, 0.440, 0.555 | – | corrected: the direction dependence is gone by A ≈ 20 (REVIEW_2 M3) |
+| C8 | ignition model at the runs' own ignition points: reversed sweeps; `Zp` | 0.266, 0.395, 0.506; 0.496 | – | corrected: the earlier 0.591, 0.342 used ignition points read from beat values (REVIEW_2 M3) |
+| C9 | $\vert\delta\omega\vert/\gamma$: 1D; 2D and 3D. G6 shift at peak $\theta$ [$\vert\zeta_0\vert$] | 13.6; 0.36–1.09. 2.1, 4.9, 15.0 | – | new; the 1D shift no longer explains a smaller deposit (REVIEW_2 H2) |

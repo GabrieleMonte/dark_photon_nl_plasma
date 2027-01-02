@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "utc": "2026-12-30T00:26:11.371363+00:00",
+  "qualification_job": "12922877.0",
+  "qualification_archive": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/A/qualification/qualification/attempt001/results_12922877_0.tar",
+  "qualification_input_sha256": "203f7d89ae2b4ecf338d90d9bdddfd83ed336543bc78f82b78355c8c9626682c",
+  "adapter_sha256": "1bcf30dd69f582f35433071f198186cb820a846ed228dad5a63c67417aee0707",
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "runtime": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "numpy": "2.3.5",
+    "cupy": "13.6.0",
+    "python": "3.11.14 (main, Feb 24 2026, 19:47:17) [GCC 12.2.0]",
+    "driver_version": 12080,
+    "runtime_version": 12090
+  },
+  "checks": {
+    "passed": true,
+    "native_restart_reference_exact": true,
+    "checks": {
+      "gpu_A1_reference_table_exact": true,
+      "gpu_A1_reference_fields_exact": true,
+      "gpu_A1_reference_snapshots_exact": true,
+      "gpu_A1_restart_fields_exact": true,
+      "gpu_A1_restart_history_snapshots_exact": true,
+      "gpu_A1_wrong_config_rejected": true,
+      "gpu_A1_envelope_values": true,
+      "gpu_A2_reference_table_exact": true,
+      "gpu_A2_reference_fields_exact": true,
+      "gpu_A2_reference_snapshots_exact": true,
+      "gpu_A2_restart_fields_exact": true,
+      "gpu_A2_restart_history_snapshots_exact": true,
+      "gpu_A2_wrong_config_rejected": true,
+      "gpu_A2_envelope_values": true
+    },
+    "seconds": 17.00212117889896
+  },
+  "production_inputs": {
+    "A1_ZA40_seed1": "c5f1558d7ec2495953bb2153309022682ad5bb948a8eb464d4f0204c77edd84a",
+    "A1_ZA40_seed2": "e7dfd680309a8cd04f1590d67141653129027a3d8cc6d70ad3251d10b456f81b",
+    "A2_Zp_Ton_seed0": "6ca669f111bc94659304f5b362eb2dfb910b0e761b36a193637f7863ebb3754f",
+    "A2_Zp_Ton_seed1": "63ae35f3373539c99be80fb5a7bb55476bb1a911d6c8fd4e72f10073e7d1533f",
+    "A2_Zp_Ton_seed2": "e2eafc75e5a9fa5a78efb371e1fc07e0d0630b6dc5d5a60a5f7b2d259fc3fb5f"
+  },
+  "limitation": "Runtime/reference/restart qualification only; production scientific acceptance remains pending."
+}

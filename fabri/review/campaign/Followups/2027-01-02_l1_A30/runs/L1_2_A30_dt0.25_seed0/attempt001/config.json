@@ -1,0 +1,25 @@
+{
+  "kind": "staged",
+  "checkpoint_wall_seconds": 1800,
+  "max_total_wall_seconds": 172800,
+  "env": {
+    "SL_AEFF": "30",
+    "SL_DTHETA": "0.03",
+    "SL_XSW": "-0.3",
+    "SL_N": "256",
+    "SL_L": "512",
+    "SL_DT": "0.25",
+    "SL_SEED": "0"
+  },
+  "case_id": "L1_2_A30_dt0.25_seed0",
+  "adapter": "L1",
+  "resources": {
+    "gpu_memory_GB": 4,
+    "host_memory_GB": 4,
+    "disk_GB": 20
+  },
+  "purpose": "Exploratory second A_eff ladder point; compare core and wing with A10 and test for continued design-dependent rate change. Numerical precision and endpoint-design independence remain unproven.",
+  "comparison_case": "L1_1_A10_dt0.25_seed0",
+  "gpu_device_regex": "A100",
+  "whole_gpu": false
+}

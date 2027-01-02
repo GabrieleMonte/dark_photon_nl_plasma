@@ -1,0 +1,9 @@
+{
+  "D0_Zrel10_baseline_code_matches_pilot": true,
+  "D0_Zrel10_baseline_matches_registry": true,
+  "D0_Zrel10_dt1_code_matches_pilot": true,
+  "D0_Zrel10_dt1_matches_registry": true,
+  "D0_Zrel10_ttol1e-5_code_matches_pilot": true,
+  "D0_Zrel10_ttol1e-5_matches_registry": true,
+  "failed_pilot_cannot_release": true
+}

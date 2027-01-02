@@ -1,0 +1,18 @@
+{
+  "ndim": 3,
+  "N": 256,
+  "L": 512.0,
+  "E_DP": 0.0001,
+  "zeta_ref": 0.000464,
+  "dt": 2.0,
+  "seed": 1,
+  "noise_Ws": 1e-12,
+  "diag_every": 10,
+  "chunk_steps": 2000,
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 64800,
+  "case_id": "B1_x-1.07",
+  "family": "B1",
+  "x": -1.07,
+  "hold_time": 150000
+}

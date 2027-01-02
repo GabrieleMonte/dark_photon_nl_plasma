@@ -1,0 +1,30 @@
+{
+  "decision": "Release only the original exploratory L1 A30 seed0/1 pair; halt D production pending diagnostic redesign.",
+  "release_cases": {
+    "L1_2_A30_dt0.25_seed0": true,
+    "L1_2_A30_dt0.25_seed1": true
+  },
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "review": "../../Progress_Reviews/2027-01-02/REVIEW.md",
+  "metrics_sha256": "9963a968b9bd959222bf97240e9bec3bd5fd8954814553c2034e0eeaa61e88e1",
+  "comparisons_sha256": "53d750c2fdb0d3dd35e106e479d1ba54213df39b0608ccd1332ec5c9a3de3eee",
+  "basis": [
+    "All 45 completed trajectories pass returned-product audit; latest five GPU/reference gates and endpoints pass.",
+    "A10 c mean 1.87633 vs A3.3 mean 2.17163; difference largely in wing, core endpoint imposes about 1.8.",
+    "Follow original A10/A30 design to measure continued stage/wing behavior; do not certify 3-percent calibration or physical asymptote.",
+    "D3 H100 two-seed mean changes +18.925 percent with timestep; spatial snapshots show lowest-mode warning, no new D production."
+  ],
+  "planning_cost_A100_equivalent_science_hours": 64,
+  "deferred": [
+    "A100 L1",
+    "strong-heating L1",
+    "new D timestep halving",
+    "shifted D3",
+    "D1/D2 extensions",
+    "B power-convergence extensions",
+    "E4",
+    "C",
+    "L2"
+  ],
+  "stopping_rule": "No automatic downstream release. Retain both seeds and review stage end, core/wing, numerical and design limitations before any further jobs."
+}

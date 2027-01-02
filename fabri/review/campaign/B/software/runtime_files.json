@@ -1,0 +1,14 @@
+{
+  "vendor_bundle.tar.gz": {
+    "sha256": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7",
+    "bytes": 116887782
+  },
+  "wheels/cupy_cuda12x-13.6.0-cp311-cp311-manylinux2014_x86_64.whl": {
+    "sha256": "77ba6745a130d880c962e687e4e146ebbb9014f290b0a80dbc4e4634eb5c3b48",
+    "bytes": 113039337
+  },
+  "wheels/fastrlock-0.8.3-cp311-cp311-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_28_x86_64.whl": {
+    "sha256": "04bb5eef8f460d13b8c0084ea5a9d3aab2c0573991c880c0a34a56bb14951d30",
+    "bytes": 54553
+  }
+}

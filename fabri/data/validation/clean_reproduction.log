@@ -1,0 +1,100 @@
+PASS: 45 histories, historical controls, configuration provenance and headline arithmetic.
+PASS: all four optional snapshot files reproduce the published spatial flags.
+{
+  "completed_count": 45,
+  "family_counts": {
+    "A": 5,
+    "B": 9,
+    "L1": 18,
+    "D": 10,
+    "E": 3
+  },
+  "A_slow_seeds": {
+    "values": [
+      0.5726394852446395,
+      0.5806216356807928,
+      0.5737854243586412
+    ],
+    "n": 3,
+    "mean": 0.5756821817613579,
+    "sample_sd": 0.00431589479481556
+  },
+  "E_seeds": {
+    "P1": {
+      "values": [
+        0.6036896737242109,
+        0.6180082234857903,
+        0.5723247745497276
+      ],
+      "n": 3,
+      "mean": 0.598007557253243,
+      "sample_sd": 0.02336577009999233
+    },
+    "H3": {
+      "values": [
+        0.5044960790438099,
+        0.4740615436344549
+      ],
+      "n": 2,
+      "mean": 0.4892788113391324,
+      "sample_sd": 0.021520466370217005
+    }
+  },
+  "D3": {
+    "dt0.5": {
+      "values": [
+        0.7502454714866015,
+        0.672270702723003
+      ],
+      "n": 2,
+      "mean": 0.7112580871048022,
+      "sample_sd": 0.05513648775419344
+    },
+    "dt0.25": {
+      "values": [
+        0.9017241180371174,
+        0.7900080186883546
+      ],
+      "n": 2,
+      "mean": 0.8458660683627359,
+      "sample_sd": 0.07899521141722023
+    },
+    "mean_change": 0.18925335781538832
+  },
+  "B": {
+    "B2_x+1.00": {
+      "mean_power": 6.849428699567514e-06,
+      "half_window_difference_fraction": 0.006135378570611093,
+      "local_budget_fraction": 0.0019971885648887135
+    },
+    "B2_x+1.00_dt1": {
+      "mean_power": 7.292406901483333e-06,
+      "half_window_difference_fraction": 0.04513068536615352,
+      "local_budget_fraction": 0.00018798457052651772
+    },
+    "mean_power_change": 0.06467374453343688
+  },
+  "scope": "Successful execution, arithmetic and source consistency; no certification of full convergence or cosmological constraints.",
+  "snapshot_reproduction": {
+    "D3_unshifted_twin_dt0.5": {
+      "hot_density_fundamental_max": 0.575773298740387,
+      "hot_density_modes_le2_max": 0.7574764490127563,
+      "hot_snapshot_count": 21
+    },
+    "D3_unshifted_twin_dt0.5_seed1": {
+      "hot_density_fundamental_max": 0.47189077734947205,
+      "hot_density_modes_le2_max": 0.780795693397522,
+      "hot_snapshot_count": 16
+    },
+    "D3_unshifted_twin_dt0.25_seed0": {
+      "hot_density_fundamental_max": 0.7389194965362549,
+      "hot_density_modes_le2_max": 0.8635261654853821,
+      "hot_snapshot_count": 13
+    },
+    "D3_unshifted_twin_dt0.25_seed1": {
+      "hot_density_fundamental_max": 0.4324018657207489,
+      "hot_density_modes_le2_max": 0.7539803385734558,
+      "hot_snapshot_count": 20
+    }
+  }
+}

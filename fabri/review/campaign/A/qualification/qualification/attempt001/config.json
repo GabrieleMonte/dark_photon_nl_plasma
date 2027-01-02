@@ -1,0 +1,21 @@
+{
+  "case_id": "qualification",
+  "reference_case": [
+    "Zp-Ton",
+    2,
+    256,
+    512.0,
+    0.0001,
+    1e-08,
+    300.0,
+    600.0,
+    1.0,
+    {
+      "seed": 1,
+      "T_on": 400.0
+    }
+  ],
+  "checkpoint_wall_seconds": 3600,
+  "max_total_wall_seconds": 1800,
+  "qualification": true
+}

@@ -1,0 +1,16 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "L1_5_TiTe1_seed0",
+  "scientific_acceptance": "PENDING_ENERGY_STATIONARITY_AND_MATCHED_COMPARISON_REVIEW",
+  "t_final": 30000.0,
+  "rows": 1500,
+  "resumes": 0,
+  "wall_seconds": 77.12186930887401,
+  "Q_in": 1.8233757299949178,
+  "Ti_over_Te": 1.0,
+  "relative_budget_residual": 0.002966200530549489,
+  "late_max_abs_power_over_peak": 0.16201994402270462,
+  "late_Q_range_over_final_Q": 0.050639783647287724,
+  "late_mean_P_in": 2.5588220632549292e-05,
+  "late_mean_W0": 0.01538933231587078
+}

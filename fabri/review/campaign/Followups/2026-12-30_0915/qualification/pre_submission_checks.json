@@ -1,0 +1,38 @@
+{
+  "D1_unshifted_twin_dt1": {
+    "passed": true,
+    "input_sha256": "ec30f10aa8e7cb09561b3e0af357860fe8ee9bd3cebd8037ccb44db6f34857f0",
+    "manifest_sha256": "cad61c556157a97785cba58de88d7219e72f7d19a4818369e2fdc9d1465e8236",
+    "archive_members": 10,
+    "condor_dry_run": true,
+    "reference_sources_unchanged": true,
+    "native_restart_gate": true,
+    "cpu_checks": 6,
+    "expanded_resources_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "32768",
+      "RequestDisk": "83886080",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\""
+    }
+  },
+  "L1_0_A3.3_dt0.5_seed1": {
+    "passed": true,
+    "input_sha256": "016af1919973caca886971257030394cd160ab66620409066e96c958fd1d269c",
+    "manifest_sha256": "1f4e3c47396c8eee2ed6907ecf5eb09412cb88d16cca400f358192b95e2d5320",
+    "archive_members": 10,
+    "condor_dry_run": true,
+    "reference_sources_unchanged": true,
+    "native_restart_gate": true,
+    "cpu_checks": 5,
+    "expanded_resources_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "4096",
+      "RequestDisk": "20971520",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\""
+    }
+  }
+}

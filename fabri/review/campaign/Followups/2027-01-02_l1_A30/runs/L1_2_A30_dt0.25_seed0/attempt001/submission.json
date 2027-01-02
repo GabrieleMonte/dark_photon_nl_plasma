@@ -1,0 +1,12 @@
+{
+  "state": "SUBMITTED",
+  "case": "L1_2_A30_dt0.25_seed0",
+  "utc": "2027-01-02T05:15:00.976899+00:00",
+  "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-02_l1_A30/runs/L1_2_A30_dt0.25_seed0/attempt001",
+  "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-02_l1_A30/L1_2_A30_dt0.25_seed0/attempt001",
+  "input_sha256": "aeabc7e86a63240ae22a7669d15b3ab41d9b86d16b44662ac99744715265a998",
+  "returncode": 0,
+  "stdout": "12956104.0 - 12956104.0\n",
+  "stderr": "",
+  "scheduler_id": "12956104.0"
+}

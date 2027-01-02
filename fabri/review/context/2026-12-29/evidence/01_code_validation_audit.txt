@@ -1,0 +1,785 @@
+
+CELL 0 markdown
+# 01. Code validation and numerical settings (class A)
+
+Every result of this study comes from two solvers: the driven Zakharov model (`zakharov.py`, a fluid model in 1D, 2D and 3D) and the 2D2V electrostatic particle-in-cell code (`espic.py`, "ES PIC", kinetic electrons and ions). This notebook asks whether each solver reproduces known analytic behaviour, and how much the numerical settings of the production runs move the deposited fraction $f = Q_{\rm in}/Q_{\rm lin}$. A1 and A2 compare each solver with exact or analytic results against the tolerances set in the validation scripts (GPU jobs of 2026-12-18, stored in `data/validation`). A3 repeats the `Zp` sweep with a coarser time step, a coarser grid and a larger box, and compares the shifts of $f$ with the seed scatter. A4 measures how the PIC heating and dispersion depend on the Poisson filter, the grid spacing and the electron thermostat.
+
+Units: lengths in $\lambda_{\rm De}$, times in $1/\omega_p$, energies in $W_* = n_0T_e/2$, powers and heating rates in $\omega_p W_*$, frequencies and growth or damping rates in $\omega_p$, drive $E_{\rm DP} = v_q/v_{\rm th}$.
+
+| Check | What is run | Runs |
+|---|---|---|
+| A1 | Zakharov tests V1–V5 (V4 in 1D and 2D) and a scan of the modulational-instability rate | `validation/zakharov_validation.json` |
+| A2 | ES PIC tests V1–V5 at $dx = 1$, 256 particles per cell | `validation/espic_validation.json` |
+| A3 | The `Zp` sweep with $dt = 2$, with $dx = 3$ (three seeds each) and in the box of 1024 | `Zp`, `Zp-s1`, `Zp-s2`, `Znum-dt2-s0`–`s2`, `Znum-dx3-s0`–`s2`, `Z2d-w1e-8` |
+| A4 | PIC Poisson-filter scan, grid spacing 2 against 1, thermostat on and off | `validation/espic_numerics.json` |
+
+Output: `01_zakharov_validation`, `01_espic_validation`, `01_numerical_settings` (in `../figures`, each as `_v1.png` and `_v1.pdf`).
+
+CELL 1 code
+import sys
+
+import numpy as np
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import LogLocator, NullFormatter
+from IPython.display import display
+
+sys.path.insert(0, '../python')
+import analysis as an
+import plotting as pl
+
+plt.style.use('mine.mplstyle')
+plt.rcParams.update({
+    "text.usetex": True,
+    "font.family": "serif",
+    "text.latex.preamble": r"\usepackage{amssymb}"
+})
+
+CELL 2 code
+# --- Helpers used by several cells ---
+def pass_text(ok):
+    """Table cell of a pass flag."""
+    return 'pass' if ok else '**FAIL**'
+
+CELL 3 markdown
+## A1. Zakharov solver tests (`validate_zakharov.py`)
+
+Five tests with known answers. **V1**: a uniform drive on resonance grows the pump as $W_0 = E_{\rm DP}^2t^2/4$ with absorbed power $P_{\rm in} = E_{\rm DP}^2t/2$ before any instability (1D, $E_{\rm DP} = 10^{-4}$). **V2**: with drive and damping off, the plasmon number is a Zakharov invariant (2D). **V3**: with drive, damping and turbulence on (2D, $E_{\rm DP} = 10^{-3}$, to $t = 2\times10^4$), the energy budget $d(W_0+W_s)/dt = P_{\rm in} - P_{\rm loss}$ must close; the trapezoid quadrature makes the residual $O(dt^2)$, so halving $dt$ must cut it by about 4 (the script requires an order above 1.5). **V4**: the modulational-instability (MI) growth rate of a uniform pump with $|E_0|^2 = 0.04$, at the fastest box harmonic, against the analytic dispersion relation, in 1D and in 2D with $k$ parallel to the pump; a scan over seven harmonics in 1D compares the whole curve $\gamma(k)$. **V5**: in 2D a sideband with $k$ perpendicular to the pump must stay inert, since the model keeps only the longitudinal field.
+
+The table lists each measured quantity with the tolerance of the script. The figure shows (a) V1 against the $t^2$ law, (b) the V3 budget residual at $dt = 1$ and $0.5$, with the $dt = 1$ curve divided by 4 (what second order predicts for $dt = 0.5$), (c) the sideband energy of V4 with the analytic growth rate, and (d) the measured MI rates against the analytic curve.
+
+CELL 4 code
+zak = an.load_validation('zakharov_validation.json')
+tests_Z = zak['tests']
+V1, V2, V3, V5 = (tests_Z[key] for key in ('V1', 'V2', 'V3', 'V5'))
+V4s = {ndim: tests_Z[f'V4_{ndim}D'] for ndim in (1, 2)}
+mi = zak['MI_scan']
+mi_err = mi['gamma_num']/mi['gamma_th'] - 1
+
+def setup(test, dt=None):
+    return (f'{test["ndim"]}D, $N={test["N"]}$, $L={test["L"]:g}$, '
+            f'$dt={test["dt"] if dt is None else dt}$')
+
+rows = [
+    ['V1', r'Stage I: max $\vert W_0/W_0^{\rm law}-1\vert$, '
+     r'$\vert P_{\rm in}/P_{\rm in}^{\rm law}-1\vert$',
+     setup(V1), f'{V1["err_W0"]:.1e}, {V1["err_P_in"]:.1e}', f'< {V1["tolerance"]:.0e}',
+     pass_text(V1['passed'])],
+    ['V2', 'plasmon number: relative drift', setup(V2), f'{V2["drift"]:.1e}',
+     f'< {V2["tolerance"]:.0e}', pass_text(V2['passed'])],
+    ['V3', r'budget: max $\vert{\rm error}\vert/Q_{\rm in}$ at $dt=1$, $0.5$; order',
+     setup(V3, '1, 0.5'), f'{V3["rel_errs"][0]:.1e}, {V3["rel_errs"][1]:.1e}; '
+     f'{V3["order"]:.1f}', f'< {V3["tolerance"]:.0e} at $dt=0.5$; order > {V3["order_min"]:g}',
+     pass_text(V3['passed'])],
+]
+for ndim, V4 in V4s.items():
+    rows.append([f'V4 ({ndim}D)', rf'MI rate at $k={V4["k"]:.4f}$: '
+                 r'$\gamma_{\rm num}/\gamma_{\rm th}-1$', setup(V4),
+                 f'{V4["gamma_num"]/V4["gamma_th"] - 1:+.1e}', f'< {V4["tolerance"]:g}',
+                 pass_text(V4['passed'])])
+rows += [
+    ['V5', 'perpendicular sideband: amplitude growth over 12 parallel e-folds', setup(V5),
+     f'{V5["amp_ratio"]:.4f}', f'< {V5["tolerance"]:g}', pass_text(V5['passed'])],
+    ['MI scan', rf'max $\vert\gamma_{{\rm num}}/\gamma_{{\rm th}}-1\vert$ over '
+     rf'{mi["ms"].size} harmonics, '
+     rf'$k={mi["ks"].min():.3f}$–${mi["ks"].max():.3f}$', setup(mi), f'{np.abs(mi_err).max():.1e}',
+     'informational', '–'],
+]
+display(pl.md_table(['test', 'quantity', 'setup', 'measured', 'tolerance', 'result'], rows,
+                    align='lllrll'))
+print(f'{zak["n_passed"]}/{zak["n_tests"]} tests pass; job {zak["job_id"]} of {zak["date"]}, '
+      f'backend {zak["backend"]}, {zak["wall_s"]/60:.0f} min')
+<IPython.core.display.Markdown object>
+| test | quantity | setup | measured | tolerance | result |
+|:---|:---|:---|---:|:---|:---|
+| V1 | Stage I: max $\vert W_0/W_0^{\rm law}-1\vert$, $\vert P_{\rm in}/P_{\rm in}^{\rm law}-1\vert$ | 1D, $N=64$, $L=64$, $dt=1.0$ | 5.7e-14, 2.9e-14 | < 1e-10 | pass |
+| V2 | plasmon number: relative drift | 2D, $N=64$, $L=256$, $dt=0.5$ | 4.0e-12 | < 1e-08 | pass |
+| V3 | budget: max $\vert{\rm error}\vert/Q_{\rm in}$ at $dt=1$, $0.5$; order | 2D, $N=128$, $L=256$, $dt=1, 0.5$ | 3.5e-04, 2.7e-05; 3.7 | < 1e-04 at $dt=0.5$; order > 1.5 | pass |
+| V4 (1D) | MI rate at $k=0.0275$: $\gamma_{\rm num}/\gamma_{\rm th}-1$ | 1D, $N=256$, $L=1600$, $dt=0.5$ | -1.1e-04 | < 0.03 | pass |
+| V4 (2D) | MI rate at $k=0.0275$: $\gamma_{\rm num}/\gamma_{\rm th}-1$ | 2D, $N=256$, $L=1600$, $dt=0.5$ | -1.1e-04 | < 0.03 | pass |
+| V5 | perpendicular sideband: amplitude growth over 12 parallel e-folds | 2D, $N=64$, $L=1600$, $dt=0.5$ | 1.0000 | < 2 | pass |
+| MI scan | max $\vert\gamma_{\rm num}/\gamma_{\rm th}-1\vert$ over 7 harmonics, $k=0.016$–$0.039$ | 1D, $N=256$, $L=1600$, $dt=0.5$ | 1.2e-04 | informational | – |
+6/6 tests pass; job 63433090 of 2026-12-18 09:48:08, backend cupy, 12 min
+
+
+CELL 5 code
+c_1d, c_2d = pl.MODEL_COLORS['zak1d'], pl.MODEL_COLORS['zak2d']
+fs_small = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.85))
+gs1 = GridSpec(20, 30, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:8, :13])     # V1
+ax2 = fig1.add_subplot(gs1[:8, 17:])     # V3
+ax3 = fig1.add_subplot(gs1[11:, :13])    # V4
+ax4 = fig1.add_subplot(gs1[11:, 17:])    # MI scan
+
+# --- (a) V1: Stage I against the t^2 law ---
+ax1.plot(V1['t'], V1['W0_law'], c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.5,
+         label=r'$E_{\rm DP}^2t^2/4$ and $E_{\rm DP}^2t/2$')
+ax1.plot(V1['t'], V1['P_in_law'], c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.5)
+ax1.plot(V1['t'], V1['W0'], c=c_1d, marker='o', ms=pl.MS, ls='none', zorder=0.8,
+         label=r'$W_0$ [$W_*$]')
+ax1.plot(V1['t'], V1['P_in'], c=c_1d, marker='s', mfc='w', mew=0.7, ms=pl.MS, ls='none',
+         zorder=0.8, label=r'$P_{\rm in}$ [$\omega_p W_*$]')
+ax1.set_xscale('log')
+ax1.set_yscale('log')
+ax1.set_xlim(80, 2500)
+ax1.set_xticks([100, 1000])
+ax1.set_ylim(2e-7, 0.1)
+ax1.set_yticks([1e-6, 1e-4, 1e-2])
+pl.log_minor_ticks(ax1)
+ax1.set_xlabel(pl.TEX['t'])
+ax1.set_ylabel(r'$W_0$, $P_{\rm in}$')
+ax1.legend(loc='upper left', handletextpad=0.4)
+ax1.text(2200, 4e-7, r'V1, 1D: max deviation $'
+         + pl.tex_sci(max(V1['err_W0'], V1['err_P_in']), 1) + '$', ha='right', fontsize=fs_small)
+
+# --- (b) V3: budget residual at two time steps ---
+shades = pl.color_shades(c_2d, 2, lightest_alpha=0.5)
+for i, key in enumerate(['dt1', 'dt0.5']):
+    run = V3['runs'][key]
+    ax2.plot(run['t'], np.abs(run['budget_err'])/run['Q_in'][-1], c=shades[i], lw=pl.LW_MAIN,
+             zorder=0.8 - 0.1*i, label=rf'$dt={run["dt"]:g}$')
+run = V3['runs']['dt1']
+ax2.plot(run['t'], np.abs(run['budget_err'])/run['Q_in'][-1]/4, c=pl.C_GUIDE, ls=':',
+         lw=pl.LW_MAIN, zorder=0.6, label=r'$dt=1$ curve$/4$ (second order)')
+ax2.axhline(V3['tolerance'], c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3,
+            label=r'tolerance at $dt=0.5$')
+ax2.set_yscale('log')
+ax2.set_xlim(0, 2e4)
+ax2.set_xticks([0, 5e3, 1e4, 1.5e4, 2e4])
+ax2.set_xticklabels([0, r'$5\times10^3$', r'$10^4$', r'$1.5\times10^4$', r'$2\times10^4$'])
+ax2.set_ylim(1e-11, 1e-2)
+ax2.set_yticks([1e-10, 1e-8, 1e-6, 1e-4])
+pl.log_minor_ticks(ax2, axis='y')
+ax2.set_xlabel(pl.TEX['t'])
+ax2.set_ylabel(r'$|{\rm budget\ error}|/Q_{\rm in}$')
+ax2.legend(loc='center right', handletextpad=0.4, handlelength=2.5)
+ax2.text(1.95e4, 3e-11, r'V3, 2D, $E_{\rm DP}=10^{-3}$', ha='right', fontsize=fs_small)
+
+# --- (c) V4: MI growth of the fastest sideband, with the analytic rate ---
+V4 = V4s[1]
+fit_window = V4['t'] > V4['t_fit_min']
+slope, intercept = np.polyfit(V4['t'][fit_window], np.log(V4['amp2'][fit_window]), 1)
+t_line = np.linspace(4e3, V4['t'].max(), 50)
+t_anchor = V4['t'][fit_window].mean()
+ln_anchor = intercept + slope*t_anchor
+ax3.axvspan(V4['t_fit_min'], V4['t'].max(), color='0.92', lw=0, zorder=0.1)
+ax3.plot(V4s[1]['t'], V4s[1]['amp2'], c=c_1d, lw=pl.LW_MAIN, zorder=0.7, label=r'1D')
+ax3.plot(V4s[2]['t'], V4s[2]['amp2'], c=c_2d, ls='--', lw=pl.LW_MAIN, zorder=0.8,
+         label=r'2D, $\mathbf{k}\parallel\mathbf{E}_0$')
+ax3.plot(t_line, np.exp(ln_anchor + 2*V4['gamma_th']*(t_line - t_anchor)), c='k', ls=pl.LS_REF,
+         lw=pl.LW_MAIN, zorder=0.9, label=r'analytic rate, $e^{2\gamma_{\rm th}t}$')
+ax3.set_yscale('log')
+ax3.set_xlim(0, V4['t'].max())
+ax3.set_xticks([0, 4e3, 8e3, 1.2e4])
+ax3.set_xticklabels([0, r'$4\times10^3$', r'$8\times10^3$', r'$1.2\times10^4$'])
+ax3.set_ylim(1e-17, 1e-4)
+ax3.set_yticks([1e-16, 1e-12, 1e-8, 1e-4])
+ax3.yaxis.set_minor_locator(LogLocator(base=10.0, subs=[1], numticks=2000))
+ax3.yaxis.set_minor_formatter(NullFormatter())
+ax3.set_xlabel(pl.TEX['t'])
+ax3.set_ylabel(r'$|\hat E_k|^2$ [$W_*$]')
+ax3.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+ax3.text(0.97*V4['t'].max(), 3e-17, rf'V4, $k={V4["k"]:.4f}$, fit window shaded', ha='right',
+         fontsize=fs_small)
+
+# --- (d) MI scan against the dispersion relation ---
+ax4.plot(mi['k_curve'], mi['gamma_curve']/1e-4, c='k', ls=pl.LS_REF, lw=pl.LW_MAIN, zorder=0.5,
+         label=r'analytic $\gamma_{\rm MI}(k)$')
+ax4.plot(mi['ks'], mi['gamma_num']/1e-4, c=c_1d, marker='o', ms=pl.MS, ls='none', zorder=0.8,
+         label=r'measured, 1D')
+ax4.plot(V4s[2]['k'], V4s[2]['gamma_num']/1e-4, c=c_2d, marker='o', mfc='w', mew=0.8,
+         ms=2*pl.MS, ls='none', zorder=0.7, label=r'measured, 2D (V4)')
+ax4.set_xlim(0, 0.05)
+ax4.set_xticks([0, 0.01, 0.02, 0.03, 0.04, 0.05])
+ax4.set_ylim(0, 10)
+ax4.set_yticks([0, 2, 4, 6, 8, 10])
+ax4.set_xlabel(r'$k\lambda_{\rm De}$')
+ax4.set_ylabel(r'$\gamma_{\rm MI}$ [$10^{-4}\,\omega_p$]')
+ax4.legend(loc='lower center', handletextpad=0.4, handlelength=2.5)
+ax4.text(0.049, 9.6, rf'MI scan, 1D, $|E_0|^2={mi["A2"]:g}$', ha='right', va='top',
+         fontsize=fs_small)
+pl.savefig('01_zakharov_validation')
+plt.show()
+plt.close()
+<Figure size 2844x1494.04 with 4 Axes>
+
+CELL 6 code
+g1, g2 = V4s[1]['gamma_num'], V4s[2]['gamma_num']
+same_2d = ('identical to every stored digit' if g2 == g1
+           else f'relative difference {abs(g2/g1 - 1):.0e}')
+print(f'Result: {zak["n_passed"]}/{zak["n_tests"]} Zakharov tests pass. Stage I follows the '
+      f't^2 law to {max(V1["err_W0"], V1["err_P_in"]):.0e} and the plasmon number drifts by '
+      f'{V2["drift"]:.0e}; the budget residual falls from {V3["rel_errs"][0]:.1e} to '
+      f'{V3["rel_errs"][1]:.1e} of Q_in when dt is halved (order {V3["order"]:.1f}, above the '
+      f'second order the quadrature guarantees); the MI rate matches the dispersion relation to '
+      f'{abs(g1/V4s[1]["gamma_th"] - 1):.0e} at the fastest harmonic and to '
+      f'{np.abs(mi_err).max():.0e} over the scan; the 2D rate with k along the pump equals the '
+      f'1D one ({same_2d}); the perpendicular sideband does not '
+      f'grow (amplitude ratio {V5["amp_ratio"]:.4f}). The fitted slope of panel (c) is '
+      f'{slope/2:.4e} omega_p against the stored gamma_num = {g1:.4e}.')
+Result: 6/6 Zakharov tests pass. Stage I follows the t^2 law to 6e-14 and the plasmon number drifts by 4e-12; the budget residual falls from 3.5e-04 to 2.7e-05 of Q_in when dt is halved (order 3.7, above the second order the quadrature guarantees); the MI rate matches the dispersion relation to 1e-04 at the fastest harmonic and to 1e-04 over the scan; the 2D rate with k along the pump equals the 1D one (identical to every stored digit); the perpendicular sideband does not grow (amplitude ratio 1.0000). The fitted slope of panel (c) is 8.3769e-04 omega_p against the stored gamma_num = 8.3769e-04.
+
+
+CELL 7 markdown
+## A2. ES PIC tests (`validate_espic.py`)
+
+The production settings: $dx = 1$, 256 particles per cell, $dt = 0.1$, the shape-compensated Poisson filter with cutoff $k_f = \pi/(3dx)$. **V1**: a Langmuir wave at $k\lambda_{\rm De} = 0.4$ and $0.5$ (1000 particles per cell) must oscillate and Landau-damp at the kinetic values (frequency and damping from the zero crossings and the peaks of $\rho_k$). **V2**: the free uniform mode must oscillate at $\Omega_{\rm res} = (2/dt)\arcsin(dt\,(1+m_e/m_i)^{1/2}/2)$, the frequency the sweep is centred on; its error must be small against the linewidth. **V3**: its damping by numerical collisions must be below $0.1|\zeta|$ at $E_{\rm DP} = 3\times10^{-4}$. **V4**: the undriven energy drift (numerical heating), fitted for $t > 50$ and extrapolated over the production sweep ($1.6\times10^5$), must stay below $10\%$ of the electron thermal energy $2W_*$. **V5**: driven on resonance ($E_{\rm DP} = 3\times10^{-3}$), the drive's work, period-averaged, must follow the damped-oscillator law $E_{\rm DP}^2(1-e^{-\gamma t})^2/(4\gamma^2)$ (with $\gamma$ from V3) to $1\%$ for $t>100$; $W_0$ is reported only, since it also loses what the PIC collisions thermalize.
+
+Figure: (a, b) the field energy of the Langmuir wave, $U_k = \rho_k^2/(2k^2)$, with its fitted envelope and the envelope with the theoretical damping; (c) the energy drift of V4 with its linear fit; (d) the V5 ratios to the law, with the $\pm1\%$ tolerance.
+
+CELL 8 code
+esp = an.load_validation('espic_validation.json')
+tests_P = esp['tests']
+landau = {f'{case["k"]:.1f}': case for case in tests_P['V1']['cases']}
+P2, P3, P4 = (tests_P[key]['cases'][0] for key in ('V2', 'V3', 'V4'))
+P5 = tests_P['V5']
+zeta_prod = esp['config']['zeta_prod']
+dev_Q = max(abs(P5['ratio_Q_min'] - 1), abs(P5['ratio_Q_max'] - 1))
+
+rows = []
+for key, case in landau.items():
+    rows.append([f'V1, $k\\lambda_{{\\rm De}}={key}$',
+                 rf'$\omega$ error; $\gamma$ error ($\omega_{{\rm th}}={case["omega_th"]:g}$, '
+                 rf'$\gamma_{{\rm th}}={case["gamma_th"]:g}$)',
+                 f'{100*case["omega_err"]:+.1f}%; {100*case["gamma_err"]:+.1f}%',
+                 f'{100*case["tol_omega"]:g}%; {100*case["tol_gamma"]:g}%',
+                 pass_text(case['passed'])])
+rows += [
+    ['V2', r'uniform-mode frequency: $\omega/\Omega_{\rm res}-1$', f'{P2["freq_err"]:+.1e}',
+     f'< {tests_P["V2"]["tolerance"]:.0e}', pass_text(P2['passed'])],
+    ['V3', r'uniform-mode damping $\gamma$ [$\omega_p$]; '
+     r'over $\vert\zeta\vert$ at $3\times10^{-4}$',
+     f'{pl.sci(P3["gamma"], 2)}; {P3["gamma_over_zeta"]:.3f}',
+     f'< {pl.sci(tests_P["V3"]["tolerance"], 2)}',
+     pass_text(P3['passed'])],
+    ['V4', r'heating rate [$W_*\omega_p$]; drift over $1.6\times10^5$ [$W_*$], over $2W_*$',
+     f'{pl.sci(P4["heat_rate"], 2)}; {P4["heat_T_prod"]:.3f}, {P4["heat_over_K_th"]:.1%}',
+     f'< {tests_P["V4"]["tolerance"]:g} $W_*$', pass_text(P4['passed'])],
+    ['V5', r'drive work: max $\vert\langle Q_{\rm in}\rangle/\langle{\rm law}\rangle-1\vert$; '
+     r'$\langle W_0\rangle/\langle{\rm law}\rangle$', f'{dev_Q:.2%}; '
+     f'{P5["ratio_W_min"]:.3f}–{P5["ratio_W_max"]:.3f}',
+     f'< {tests_P["V5"]["tolerance"]:.0%}', pass_text(P5['passed'])],
+]
+display(pl.md_table(['test', 'quantity', 'measured', 'tolerance', 'result'], rows,
+                    align='llrll'))
+n_pass = sum(tests_P[key]['passed'] for key in tests_P)
+print(f'{n_pass}/{len(tests_P)} tests pass; job {esp["job_id"]} of {esp["date"]} on {esp["host"]}, '
+      f'{esp["wall_s"]/60:.0f} min; grid dx = {P2["dx"]:g}, ppc = {P2["ppc"]:g}, '
+      f'L = {P2["L"]:g}')
+<IPython.core.display.Markdown object>
+| test | quantity | measured | tolerance | result |
+|:---|:---|---:|:---|:---|
+| V1, $k\lambda_{\rm De}=0.4$ | $\omega$ error; $\gamma$ error ($\omega_{\rm th}=1.285$, $\gamma_{\rm th}=0.0661$) | -0.9%; +1.8% | 2%; 20% | pass |
+| V1, $k\lambda_{\rm De}=0.5$ | $\omega$ error; $\gamma$ error ($\omega_{\rm th}=1.4156$, $\gamma_{\rm th}=0.1533$) | +2.5%; +7.6% | 3%; 20% | pass |
+| V2 | uniform-mode frequency: $\omega/\Omega_{\rm res}-1$ | -6.5e-05 | < 1e-04 | pass |
+| V3 | uniform-mode damping $\gamma$ [$\omega_p$]; over $\vert\zeta\vert$ at $3\times10^{-4}$ | 2.6e-5; 0.020 | < 1.3e-4 | pass |
+| V4 | heating rate [$W_*\omega_p$]; drift over $1.6\times10^5$ [$W_*$], over $2W_*$ | 1.3e-7; 0.020, 1.0% | < 0.2 $W_*$ | pass |
+| V5 | drive work: max $\vert\langle Q_{\rm in}\rangle/\langle{\rm law}\rangle-1\vert$; $\langle W_0\rangle/\langle{\rm law}\rangle$ | 0.32%; 0.988–0.993 | < 1% | pass |
+5/5 tests pass; job 63433091 of 2026-12-18 09:39:40 on nid001912, 1 min; grid dx = 1, ppc = 256, L = 128
+
+
+CELL 9 code
+c_pic = pl.MODEL_COLORS['espic']
+fs_small = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.85))
+gs1 = GridSpec(20, 30, figure=fig1)
+ax1 = fig1.add_subplot(gs1[:8, :13])     # Landau, k = 0.4
+ax2 = fig1.add_subplot(gs1[:8, 17:])     # Landau, k = 0.5
+ax3 = fig1.add_subplot(gs1[11:, :13])    # heating drift
+ax4 = fig1.add_subplot(gs1[11:, 17:])    # V5 drive work
+
+# --- (a, b) Landau damping: field energy, fitted envelope, theoretical envelope ---
+for ax, key in [(ax1, '0.4'), (ax2, '0.5')]:
+    case = landau[key]
+    k, t0 = case['k'], case['t_fit_min']
+    ts = np.linspace(t0, case['t'].max(), 100)
+    lnA_th = case['lnA0'] - case['gamma']*t0 + case['gamma_th']*t0  # same amplitude at t0
+    ax.plot(case['t'], case['U_k'], c=c_pic, lw=pl.LW_THIN, zorder=0.6,
+            label=r'ES PIC, $U_k=\rho_k^2/(2k^2)$')
+    ax.plot(case['t_pk'], case['peaks']**2/(2*k**2), c=c_pic, marker='o', ms=0.8*pl.MS,
+            ls='none', zorder=0.7, label=r'half-period peaks')
+    ax.plot(ts, np.exp(2*(case['lnA0'] - case['gamma']*ts))/(2*k**2), c=c_pic, ls='--',
+            lw=pl.LW_MAIN, zorder=0.8, label=rf'fit, $\gamma={case["gamma"]:.4f}$')
+    ax.plot(ts, np.exp(2*(lnA_th - case['gamma_th']*ts))/(2*k**2), c='k', ls=pl.LS_REF,
+            lw=pl.LW_MAIN, zorder=0.9, label=rf'theory, $\gamma={case["gamma_th"]:g}$')
+    ax.set_yscale('log')
+    ax.set_xlim(0, case['t'].max())
+    ax.set_xticks([0, 10, 20, 30, 40])
+    ax.set_xlabel(pl.TEX['t'])
+    ax.text(39, 1.2e-3 if key == '0.4' else 2e-8, rf'V1, $k\lambda_{{\rm De}}={key}$',
+            ha='right', va='top' if key == '0.4' else 'baseline', fontsize=fs_small)
+ax1.set_ylim(1e-6, 2e-3)
+ax1.set_yticks([1e-6, 1e-5, 1e-4, 1e-3])
+ax2.set_ylim(1e-8, 2e-3)
+ax2.set_yticks([1e-8, 1e-6, 1e-4])
+pl.log_minor_ticks(ax1, axis='y')
+pl.log_minor_ticks(ax2, axis='y')
+ax1.set_ylabel(r'$U_k$ [$W_*$]')
+ax2.legend(*ax1.get_legend_handles_labels(), loc='upper right', handletextpad=0.4,
+           handlelength=2.5)
+
+# --- (c) Numerical heating: energy drift with its linear fit ---
+late = P4['t'] > P4['t_fit_min']
+ax3.plot(P4['t'], P4['budget_err']/1e-4, c=c_pic, lw=pl.LW_MAIN, zorder=0.7,
+         label=r'undriven energy drift')
+ax3.plot(P4['t'][late], (P4['heat_rate']*P4['t'][late] + P4['heat_offset'])/1e-4, c='k',
+         ls='--', lw=pl.LW_MAIN, zorder=0.8,
+         label=r'fit, $t>' + f'{P4["t_fit_min"]:g}' + r'$: $' + pl.tex_sci(P4['heat_rate'])
+         + r'\,W_*\omega_p$')
+ax3.axhline(0, ls=':', c='k', lw=0.6, zorder=-30)
+ax3.set_xlim(0, P4['t'].max())
+ax3.set_xticks([0, 1000, 2000, 3000])
+ax3.set_ylim(-1, 4)
+ax3.set_yticks([-1, 0, 1, 2, 3, 4])
+ax3.set_xlabel(pl.TEX['t'])
+ax3.set_ylabel(r'energy drift [$10^{-4}\,W_*$]')
+ax3.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+ax3.text(0.97*P4['t'].max(), -0.75, r'V4, $dx=1$, 256 ppc', ha='right', fontsize=fs_small)
+
+# --- (d) V5: drive work and pump against the damped-oscillator law ---
+ax4.axhspan(1 - tests_P['V5']['tolerance'], 1 + tests_P['V5']['tolerance'], color='0.9', lw=0,
+            zorder=0.1, label=r'$\pm1\%$ tolerance')
+ax4.plot(P5['t'], P5['Q_in_avg']/P5['law_avg'], c=c_pic, lw=pl.LW_MAIN, zorder=0.8,
+         label=r'$\langle Q_{\rm in}\rangle/\langle{\rm law}\rangle$ (tested)')
+ax4.plot(P5['t'], P5['W0_avg']/P5['law_avg'], c=c_pic, ls='--', lw=pl.LW_MAIN, zorder=0.7,
+         label=r'$\langle W_0\rangle/\langle{\rm law}\rangle$ (reported)')
+ax4.axvline(P5['t_fit_min'], c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE, zorder=0.3)
+ax4.axhline(1, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.4)
+ax4.set_xlim(0, 300)
+ax4.set_xticks([0, 100, 200, 300])
+ax4.set_ylim(0.85, 1.05)
+ax4.set_yticks([0.85, 0.9, 0.95, 1.0, 1.05])
+ax4.set_xlabel(pl.TEX['t'])
+ax4.set_ylabel(r'ratio to the damped law')
+ax4.legend(loc='lower right', handletextpad=0.4, handlelength=2.5)
+ax4.text(8, 1.043, r'V5, $E_{\rm DP}=3\times10^{-3}$, tested for $t>100$', va='top',
+         fontsize=fs_small)
+ax4.text(295, 0.94, r'law: $E_{\rm DP}^2(1-e^{-\gamma t})^2/(4\gamma^2)$', ha='right',
+         fontsize=fs_small)
+pl.savefig('01_espic_validation')
+plt.show()
+plt.close()
+<Figure size 2844x1494.04 with 4 Axes>
+
+CELL 10 code
+print(f'Result: {n_pass}/{len(tests_P)} ES PIC tests pass at dx = 1, 256 ppc. Landau damping: '
+      + '; '.join(f'k = {key}: omega {100*case["omega_err"]:+.1f}%, gamma '
+                  f'{100*case["gamma_err"]:+.1f}%' for key, case in landau.items())
+      + f'. The uniform mode sits {P2["freq_err"]:+.1e} from Omega_res, damps at '
+      f'{pl.sci(P3["gamma"], 2)} omega_p = {P3["gamma_over_zeta"]:.3f} |zeta|(3e-4) = '
+      f'{P3["gamma"]/an.sweep_linewidth("Zp")[0]:.3f} |zeta| of the 1e-4 sweeps, and the '
+      f'heating of {pl.sci(P4["heat_rate"], 2)} W_* omega_p adds {P4["heat_over_K_th"]:.1%} of the '
+      f'thermal energy over a production sweep. The drive work follows the damped-oscillator '
+      f'law to {dev_Q:.2%}; W0 sits {1 - P5["ratio_W_max"]:.1%} to '
+      f'{1 - P5["ratio_W_min"]:.1%} below it, the part thermalized by PIC collisions.')
+Result: 5/5 ES PIC tests pass at dx = 1, 256 ppc. Landau damping: k = 0.4: omega -0.9%, gamma +1.8%; k = 0.5: omega +2.5%, gamma +7.6%. The uniform mode sits -6.5e-05 from Omega_res, damps at 2.6e-5 omega_p = 0.020 |zeta|(3e-4) = 0.052 |zeta| of the 1e-4 sweeps, and the heating of 1.3e-7 W_* omega_p adds 1.0% of the thermal energy over a production sweep. The drive work follows the damped-oscillator law to 0.32%; W0 sits 0.7% to 1.2% below it, the part thermalized by PIC collisions.
+
+
+CELL 11 markdown
+## A3. Numerical settings of the Zakharov sweeps at the `Zp` point
+
+`Zp` is the 2D Zakharov sweep at $E_{\rm DP} = 10^{-4}$, $\dot\omega = 10^{-8}$ in the box of $512\,\lambda_{\rm De}$ ($dx = 2$, $dt = 1$), over $\Delta = \pm2\times10^{-3}$. It is repeated with $dt = 2$ (`Znum-dt2-s*`) and with $dx = 3$ (`Znum-dx3-s*`, box 528), three seeds each, against the three seeds of the reference (`Zp`, `Zp-s1`, `Zp-s2`). `Z2d-w1e-8` is the same sweep in the box of 1024 over twice the detuning range ($\pm4\times10^{-3}$); it is a single run, so its uncertainty is taken as the seed scatter of the reference. The first table lists every run; the second gives each setting's mean $f$ with its standard error, its shift from the reference mean with the combined uncertainty, and the shift of seed 0 alone (a single-seed comparison, as in the note). A shift is resolved only if it exceeds its uncertainty, which the seed scatter sets. The left panel of `01_numerical_settings` (shown after A4) draws these runs.
+
+CELL 12 code
+SETTINGS_A3 = {  # setting: labels (seed 0 first)
+    'reference': ['Zp', 'Zp-s1', 'Zp-s2'],
+    '$dt=2$': [f'Znum-dt2-s{seed}' for seed in range(3)],
+    '$dx=3$': [f'Znum-dx3-s{seed}' for seed in range(3)],
+    'box 1024': ['Z2d-w1e-8'],
+}
+
+runs_A3 = {}
+for setting, labels in SETTINGS_A3.items():
+    for label in labels:
+        if not an.is_available(label):
+            print(f'{label}: no table yet, skipped')
+            continue
+        runs_A3[label] = an.load_run(label)
+        runs_A3[label]['setting'] = setting
+        runs_A3[label]['f'] = an.deposit_fraction(runs_A3[label])
+
+rows = []
+for label, run in runs_A3.items():
+    Delta_lo = -run['wdot']*run['t_cross']
+    Delta_hi = run['wdot']*(run['T_end'] - run['t_cross'])
+    rows.append([run['setting'], f'`{label}`', f'{run["seed"]:d}', f'{run["dt"]:g}',
+                 f'{run["dx"]:g}', f'{run["L"]:g}', f'{run["N"]:d}',
+                 f'{Delta_lo/1e-3:+g} to {Delta_hi/1e-3:+g}', f'{run["f"]:.3f}',
+                 pl.sci(run['budget_err'][-1]/run['Q_in'][-1], 2)])
+display(pl.md_table(['setting', 'run', 'seed', '$dt$', '$dx$', '$L$', '$N$',
+                     r'$\Delta$ [$10^{-3}\,\omega_p$]', '$f$', r'budget error$/Q_{\rm in}$'],
+                    rows, align='llrrrrrrrr'))
+<IPython.core.display.Markdown object>
+| setting | run | seed | $dt$ | $dx$ | $L$ | $N$ | $\Delta$ [$10^{-3}\,\omega_p$] | $f$ | budget error$/Q_{\rm in}$ |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| reference | `Zp` | 0 | 1 | 2 | 512 | 256 | -2 to +2 | 0.716 | -6.8e-5 |
+| reference | `Zp-s1` | 1 | 1 | 2 | 512 | 256 | -2 to +2 | 0.687 | -6.3e-5 |
+| reference | `Zp-s2` | 2 | 1 | 2 | 512 | 256 | -2 to +2 | 0.632 | -7.0e-5 |
+| $dt=2$ | `Znum-dt2-s0` | 0 | 2 | 2 | 512 | 256 | -2 to +2 | 0.694 | -8.6e-4 |
+| $dt=2$ | `Znum-dt2-s1` | 1 | 2 | 2 | 512 | 256 | -2 to +2 | 0.722 | -7.7e-4 |
+| $dt=2$ | `Znum-dt2-s2` | 2 | 2 | 2 | 512 | 256 | -2 to +2 | 0.652 | -7.8e-4 |
+| $dx=3$ | `Znum-dx3-s0` | 0 | 1 | 3 | 528 | 176 | -2 to +2 | 0.664 | -4.9e-5 |
+| $dx=3$ | `Znum-dx3-s1` | 1 | 1 | 3 | 528 | 176 | -2 to +2 | 0.673 | -6.9e-5 |
+| $dx=3$ | `Znum-dx3-s2` | 2 | 1 | 3 | 528 | 176 | -2 to +2 | 0.619 | -5.8e-5 |
+| box 1024 | `Z2d-w1e-8` | 0 | 1 | 2 | 1024 | 512 | -4 to +4 | 0.673 | -6.1e-5 |
+
+CELL 13 code
+stats_A3 = {}
+for setting, labels in SETTINGS_A3.items():
+    fs = np.array([runs_A3[label]['f'] for label in labels if label in runs_A3])
+    if fs.size == 0:
+        print(f'{setting}: no run available, skipped')
+        continue
+    std = fs.std(ddof=1) if fs.size > 1 else np.nan
+    stats_A3[setting] = {'f': fs, 'mean': fs.mean(), 'std': std, 'n': fs.size,
+                         'f_seed0': runs_A3[labels[0]]['f'] if labels[0] in runs_A3 else np.nan}
+
+ref = stats_A3['reference']
+ref['se'] = ref['std']/np.sqrt(ref['n'])
+rows = []
+for setting, s in stats_A3.items():
+    # a single run takes the seed scatter of the reference as its uncertainty
+    s['se'] = s['std']/np.sqrt(s['n']) if s['n'] > 1 else ref['std']
+    s['shift'] = s['mean']/ref['mean'] - 1
+    s['shift_err'] = np.hypot(s['se']/ref['mean'], s['mean']*ref['se']/ref['mean']**2)
+    s['shift_seed0'] = s['f_seed0']/ref['f_seed0'] - 1
+    is_ref = setting == 'reference'
+    rows.append([setting, f'{s["n"]}', ', '.join(f'{f:.3f}' for f in s['f']),
+                 f'{s["mean"]:.3f} ± {s["se"]:.3f}' + ('' if s['n'] > 1 else ' (ref. scatter)'),
+                 '–' if is_ref else f'{100*s["shift"]:+.1f} ± {100*s["shift_err"]:.1f}',
+                 '–' if is_ref else f'{100*s["shift_seed0"]:+.1f}'])
+display(pl.md_table(['setting', 'runs', '$f$ per seed', 'mean ± s.e.',
+                     r'shift of the mean [\%]', r'shift, seed 0 only [\%]'], rows,
+                    align='lrrrrr'))
+print(f'reference seed scatter: std/mean = {ref["std"]/ref["mean"]:.1%} (ddof = 1); standard '
+      f'error of a 3-seed mean {ref["se"]/ref["mean"]:.1%}')
+<IPython.core.display.Markdown object>
+| setting | runs | $f$ per seed | mean ± s.e. | shift of the mean [\%] | shift, seed 0 only [\%] |
+|:---|---:|---:|---:|---:|---:|
+| reference | 3 | 0.716, 0.687, 0.632 | 0.678 ± 0.024 | – | – |
+| $dt=2$ | 3 | 0.694, 0.722, 0.652 | 0.689 ± 0.020 | +1.6 ± 4.7 | -3.1 |
+| $dx=3$ | 3 | 0.664, 0.673, 0.619 | 0.652 ± 0.017 | -3.9 ± 4.2 | -7.2 |
+| box 1024 | 1 | 0.673 | 0.673 ± 0.042 (ref. scatter) | -0.8 ± 7.2 | -6.0 |
+reference seed scatter: std/mean = 6.3% (ddof = 1); standard error of a 3-seed mean 3.6%
+
+
+CELL 14 code
+parts = []
+for setting, s in stats_A3.items():
+    if setting == 'reference':
+        continue
+    resolved = abs(s['shift']) > s['shift_err']
+    parts.append(f'{setting.replace("$", "")}: {100*s["shift"]:+.1f} +- {100*s["shift_err"]:.1f}% '
+                 f'({"resolved" if resolved else "not resolved"}; seed 0 alone '
+                 f'{100*s["shift_seed0"]:+.1f}%)')
+others = [s for setting, s in stats_A3.items() if setting != 'reference']
+none_resolved = all(abs(s['shift']) <= s['shift_err'] for s in others)
+res_3seed = max(s['shift_err'] for s in others if s['n'] > 1)
+print(f'Result: against the reference mean f = {ref["mean"]:.3f} +- {ref["se"]:.3f} (standard '
+      f'error; seed scatter {ref["std"]/ref["mean"]:.1%}), the shifts are '
+      + '; '.join(parts) + '. '
+      + ('No setting moves f by more than its uncertainty' if none_resolved
+         else 'At least one setting moves f by more than its uncertainty')
+      + f'. A 3-seed comparison resolves shifts of about {100*res_3seed:.0f}%; single-seed '
+      f'differences below the seed scatter ({ref["std"]/ref["mean"]:.0%}) are noise.')
+Result: against the reference mean f = 0.678 +- 0.024 (standard error; seed scatter 6.3%), the shifts are dt=2: +1.6 +- 4.7% (not resolved; seed 0 alone -3.1%); dx=3: -3.9 +- 4.2% (not resolved; seed 0 alone -7.2%); box 1024: -0.8 +- 7.2% (not resolved; seed 0 alone -6.0%). No setting moves f by more than its uncertainty. A 3-seed comparison resolves shifts of about 5%; single-seed differences below the seed scatter (6%) are noise.
+
+
+CELL 15 markdown
+## A4. PIC numerics: Poisson filter, grid spacing, thermostat
+
+Measurements, not pass/fail tests (`validate_espic.py`, stages `filters`, `grid`, `thermostat`). **Filters**: for each Poisson filter, the V2–V4 run of A2 (uniform mode, $t \le 1500$, seed 21) and the two Landau runs of V1. The filter multiplies the Green's function; $S(k)^2 = {\rm sinc}^4(k_xdx/2)\,{\rm sinc}^4(k_ydx/2)$ is the CIC shape factor, and $C(k_f)$ a super-Gaussian cutoff at $k_f$. The chosen filter is the compensated one with $k_f = \pi/(3dx)$; the first one used had $k_f = 2\pi/(3dx)$. **Grid**: the same uniform-mode run at $dx = 2$ with 256 and 1024 particles per cell (the second has the particles per $\lambda_{\rm De}^2$ of the reference). **Thermostat**: on-resonance drive $E_{\rm DP} = 3\times10^{-3}$ to $t = 3000$, with the electron thermostat (rescaling the electron thermal velocities down to their initial thermal energy every 100 steps) and without it; the thermal energy $K_{\rm th}$ is measured every 50 steps.
+
+The right two panels of the figure show the heating rate of each setting and the electron thermal energy against its target.
+
+CELL 16 code
+num = an.load_validation('espic_numerics.json')['stages']
+filters = num['filters']['filters']
+grids = num['grid']['grids']
+thermo = num['thermostat']['runs']
+FILTER_TEX = {
+    'binom': r'binomial, $\cos^2(k_xdx/2)\cos^2(k_ydx/2)$',
+    'raw': r'none (plain CIC)',
+    'comp_pi3': r'$C(\pi/3dx)/S^2$ (chosen)',
+    'comp_pi2': r'$C(\pi/2dx)/S^2$',
+    'comp_2pi3': r'$C(2\pi/3dx)/S^2$ (first used)',
+    'cut_pi3': r'$C(\pi/3dx)$, no compensation',
+}
+CHOSEN = 'comp_pi3'
+
+rows = []
+for name, entry in filters.items():
+    errs = [f'{100*entry["landau"][key]["omega_err"]:+.1f}, '
+            f'{100*entry["landau"][key]["gamma_err"]:+.0f}' for key in ('0.40', '0.50')]
+    rows.append([f'`{name}`', FILTER_TEX[name], pl.sci(entry['heat_rate'], 2),
+                 f'{entry["heat_rate"]/filters[CHOSEN]["heat_rate"]:.1f}', *errs,
+                 f'{entry["freq_err"]:+.1e}', pl.sci(entry['gamma'], 2)])
+display(pl.md_table(['filter', 'Green\'s function factor', r'heating [$W_*\omega_p$]',
+                     'over chosen', r'Landau $k=0.4$: $\omega$, $\gamma$ err. [\%]',
+                     r'$k=0.5$: $\omega$, $\gamma$ err. [\%]', r'$\omega/\Omega_{\rm res}-1$',
+                     r'damping [$\omega_p$]'], rows, align='llrrrrrr'))
+
+rows = []
+for name, entry in grids.items():
+    rows.append([f'`{name}`', f'{entry["dx"]:g}', f'{entry["ppc"]:g}',
+                 f'{entry["ppc"]/entry["dx"]**2:g}', pl.sci(entry['heat_rate'], 2),
+                 f'{entry["heat_over_ref"]:.1f}', f'{entry["freq_err"]:+.1e}',
+                 pl.sci(entry['gamma'], 2), f'{entry["ns"]:.2f}'])
+display(pl.md_table(['grid', '$dx$', 'ppc', r'particles per $\lambda_{\rm De}^2$',
+                     r'heating [$W_*\omega_p$]', 'over $dx=1$', r'$\omega/\Omega_{\rm res}-1$',
+                     r'damping [$\omega_p$]', 'ns per particle-step'], rows, align='lrrrrrrrr'))
+
+repeats = {'filter scan (seed 21, $t\\le1500$)': filters[CHOSEN]['heat_rate'],
+           'grid scan, same setting': grids['dx1_ppc256']['heat_rate'],
+           'A2 V4 test (seed 276, $t\\le3000$)': P4['heat_rate']}
+print('heating of the chosen setting in three measurements [W_* omega_p]: '
+      + ', '.join(f'{pl.sci(rate, 2)}' for rate in repeats.values())
+      + f' (spread {np.ptp(list(repeats.values()))/np.mean(list(repeats.values())):.0%} '
+      f'of the mean)')
+<IPython.core.display.Markdown object>
+| filter | Green's function factor | heating [$W_*\omega_p$] | over chosen | Landau $k=0.4$: $\omega$, $\gamma$ err. [\%] | $k=0.5$: $\omega$, $\gamma$ err. [\%] | $\omega/\Omega_{\rm res}-1$ | damping [$\omega_p$] |
+|:---|:---|---:|---:|---:|---:|---:|---:|
+| `binom` | binomial, $\cos^2(k_xdx/2)\cos^2(k_ydx/2)$ | 4.5e-7 | 4.8 | -2.9, +13 | +1.3, +37 | -8.7e-05 | 3.8e-5 |
+| `raw` | none (plain CIC) | 7.1e-6 | 76.2 | -1.9, +6 | +2.0, +18 | -7.5e-05 | 4.9e-5 |
+| `comp_pi3` | $C(\pi/3dx)/S^2$ (chosen) | 9.3e-8 | 1.0 | -0.9, +2 | +2.5, +8 | -7.8e-05 | 2.6e-5 |
+| `comp_pi2` | $C(\pi/2dx)/S^2$ | 8.5e-7 | 9.1 | -1.1, +1 | +2.6, +8 | -6.6e-05 | 3.9e-5 |
+| `comp_2pi3` | $C(2\pi/3dx)/S^2$ (first used) | 4.4e-6 | 46.7 | -1.1, +0 | +2.6, +8 | -6.8e-05 | 5.1e-5 |
+| `cut_pi3` | $C(\pi/3dx)$, no compensation | 9.4e-8 | 1.0 | -1.7, +7 | +1.9, +18 | -8.5e-05 | 2.1e-5 |
+<IPython.core.display.Markdown object>
+| grid | $dx$ | ppc | particles per $\lambda_{\rm De}^2$ | heating [$W_*\omega_p$] | over $dx=1$ | $\omega/\Omega_{\rm res}-1$ | damping [$\omega_p$] | ns per particle-step |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `dx1_ppc256` | 1 | 256 | 256 | 1.1e-7 | 1.0 | -7.5e-05 | 2.2e-5 | 0.19 |
+| `dx2_ppc256` | 2 | 256 | 64 | 8.5e-7 | 8.0 | -2.5e-04 | 8.6e-5 | 0.50 |
+| `dx2_ppc1024` | 2 | 1024 | 256 | 2.2e-7 | 2.1 | -8.3e-05 | 6.0e-6 | 0.33 |
+heating of the chosen setting in three measurements [W_* omega_p]: 9.3e-8, 1.1e-7, 1.3e-7 (spread 31% of the mean)
+
+
+CELL 17 code
+rows = []
+for name, run in thermo.items():
+    rows.append([name, f'{run["cool_every"]:g}', f'{run["K_th_end_over_target"]:.3f}',
+                 f'{run["K_th_min_over_target"]:.3f}–{run["K_th_max_over_target"]:.3f}',
+                 f'{run["excess_max_over_target"]:.3f}',
+                 f'{run["K_e_start"]:.3f} → {run["K_e_end"]:.3f}',
+                 f'{run["K_i_start"]:.3f} → {run["K_i_end"]:.3f}', f'{run["Q_in_end"]:.3f}',
+                 f'{run["Q_cool_end"]:.3f}', f'{run["budget_err_max_over_Q_in"]:.2%}'])
+display(pl.md_table(['run', 'every [steps]', r'$K_{\rm th}/$target, end', 'range',
+                     'largest excess between applications', r'$K_e$ [$W_*$]', r'$K_i$ [$W_*$]',
+                     r'$Q_{\rm in}$ [$W_*$]', r'$Q_{\rm cool}$ [$W_*$]',
+                     r'max $\vert$budget error$\vert/Q_{\rm in}$'], rows, align='lrrrrrrrrr'))
+<IPython.core.display.Markdown object>
+| run | every [steps] | $K_{\rm th}/$target, end | range | largest excess between applications | $K_e$ [$W_*$] | $K_i$ [$W_*$] | $Q_{\rm in}$ [$W_*$] | $Q_{\rm cool}$ [$W_*$] | max $\vert$budget error$\vert/Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cool | 100 | 1.000 | 0.911–1.000 | 0.136 | 1.998 → 2.016 | 2.000 → 2.051 | 2.494 | 2.329 | 0.17% |
+| free | 0 | 2.613 | 1.000–2.613 | 0.000 | 1.998 → 5.240 | 2.000 → 2.065 | 3.329 | 0.000 | 0.19% |
+
+CELL 18 code
+c_z, c_pic = pl.MODEL_COLORS['zak2d'], pl.MODEL_COLORS['espic']
+fs_small = mpl.rcParams['legend.fontsize']
+
+fig1 = plt.figure(figsize=(7.9, 7.9/1.61803398875*0.55))
+gs1 = GridSpec(20, 47, figure=fig1)
+ax1 = fig1.add_subplot(gs1[1:-1, 1:14])     # A3: f per setting
+ax2 = fig1.add_subplot(gs1[1:-1, 18:32])    # A4: PIC heating per setting
+ax3 = fig1.add_subplot(gs1[1:-1, 36:47])    # A4: thermostat
+
+# --- (a) A3: f per seed and the mean with its standard error ---
+seed_shades = pl.color_shades(c_z, 3, lightest_alpha=0.45)
+ax1.axhspan(ref['mean'] - ref['se'], ref['mean'] + ref['se'], color=pl.color_shades(c_z, 3)[2],
+            alpha=0.5, lw=0, zorder=0.2)
+ax1.axhline(ref['mean'], c=c_z, lw=pl.LW_THIN, zorder=0.3)
+for i, (setting, s) in enumerate(stats_A3.items()):
+    for j, f in enumerate(s['f']):
+        ax1.plot(i - 0.12 + 0.12*j*(s['n'] > 1), f, c=seed_shades[j], marker='o', ms=pl.MS,
+                 ls='none', mec='k', mew=0.3, zorder=0.8)
+    ax1.errorbar(i + 0.3, s['mean'], yerr=s['se'], c='k', marker='_', ms=6, ls='none',
+                 elinewidth=0.8, capsize=0, zorder=0.9)
+for j in range(3):
+    ax1.plot(np.nan, np.nan, c=seed_shades[j], marker='o', ms=pl.MS, ls='none', mec='k',
+             mew=0.3, label=f'seed {j}')
+ax1.errorbar(np.nan, np.nan, yerr=1, c='k', marker='_', ms=6, ls='none', elinewidth=0.8,
+             label=r'mean $\pm$ s.e.')
+ax1.set_xlim(-0.5, len(stats_A3) - 0.4)
+ax1.set_xticks(range(len(stats_A3)))
+ax1.set_xticklabels([r'ref.' if s == 'reference' else s.replace('box ', 'box\n')
+                     for s in stats_A3], fontsize=mpl.rcParams['xtick.labelsize'])
+ax1.tick_params(axis='x', which='minor', bottom=False, top=False)
+ax1.set_ylim(0.55, 0.8)
+ax1.set_yticks([0.55, 0.6, 0.65, 0.7, 0.75, 0.8])
+ax1.set_ylabel(pl.TEX['f'])
+ax1.legend(loc='upper left', handletextpad=0.2, ncol=2, columnspacing=0.6)
+ax1.text(len(stats_A3) - 0.45, 0.56, r'2D Zakharov, \texttt{Zp} point', ha='right',
+         fontsize=fs_small)
+
+# --- (b) A4: heating rate per filter and grid ---
+names = list(filters) + ['dx2_ppc256', 'dx2_ppc1024']
+rates = [filters[name]['heat_rate'] for name in filters] + [grids['dx2_ppc256']['heat_rate'],
+                                                          grids['dx2_ppc1024']['heat_rate']]
+tick_tex = {'binom': r'binomial', 'raw': r'none', 'comp_pi3': r'$k_f=\pi/3dx$',
+            'comp_pi2': r'$k_f=\pi/2dx$', 'comp_2pi3': r'$k_f=2\pi/3dx$',
+            'cut_pi3': r'cut, $\pi/3dx$', 'dx2_ppc256': r'$dx=2$',
+            'dx2_ppc1024': r'$dx=2$, $4\times$ppc'}
+for i, (name, rate) in enumerate(zip(names, rates)):
+    chosen = name == CHOSEN
+    ax2.plot(i, rate, c=c_pic, marker='D' if not name.startswith('dx2') else 's', ms=pl.MS + 1,
+             mfc=c_pic if chosen else 'w', mew=0.8, ls='none', zorder=0.8)
+for rate in repeats.values():
+    ax2.plot(names.index(CHOSEN) + 0.3, rate, c='k', marker='.', ms=2, ls='none', zorder=0.7)
+ax2.plot(np.nan, np.nan, c=c_pic, marker='D', ms=pl.MS + 1, ls='none', label=r'chosen')
+ax2.plot(np.nan, np.nan, c=c_pic, marker='D', ms=pl.MS + 1, mfc='w', mew=0.8, ls='none',
+         label=r'other filters')
+ax2.plot(np.nan, np.nan, c=c_pic, marker='s', ms=pl.MS + 1, mfc='w', mew=0.8, ls='none',
+         label=r'$dx=2$, chosen filter')
+ax2.plot(np.nan, np.nan, c='k', marker='.', ms=2, ls='none', label=r'repeats of chosen')
+ax2.axhline(filters[CHOSEN]['heat_rate'], c=pl.C_GUIDE, ls=pl.LS_GUIDE, lw=pl.LW_GUIDE,
+            zorder=0.3)
+ax2.axvline(len(filters) - 0.5, ymax=0.6, c='k', ls=':', lw=0.6, zorder=-30)  # below legend
+ax2.set_yscale('log')
+ax2.set_xlim(-0.6, len(names) - 0.4)
+ax2.set_xticks(range(len(names)))
+ax2.set_xticklabels([tick_tex[name] for name in names], rotation=50, ha='right',
+                    rotation_mode='anchor', fontsize=0.85*mpl.rcParams['xtick.labelsize'])
+ax2.tick_params(axis='x', which='minor', bottom=False, top=False)
+ax2.set_ylim(3e-8, 2e-4)
+ax2.set_yticks([1e-7, 1e-6, 1e-5, 1e-4])
+pl.log_minor_ticks(ax2, axis='y')
+ax2.set_ylabel(r'heating rate [$W_*\omega_p$]')
+ax2.legend(loc='upper right', handletextpad=0.2, borderaxespad=0.5)
+ax2.text(-0.4, 4e-8, r'filters, $dx=1$', fontsize=fs_small)
+ax2.text(len(names) - 0.45, 4e-8, r'grid', ha='right', fontsize=fs_small)
+
+# --- (c) A4: electron thermal energy with and without the thermostat ---
+for name, key in [('free', 'free'), ('cool', 'held')]:
+    run = thermo[name]
+    ax3.plot(run['t_s'], run['K_th_s']/run['K_th_target'], c=c_pic, ls=pl.THERMOSTAT_LS[key],
+             lw=pl.LW_MAIN, zorder=0.8 if key == 'held' else 0.7,
+             label=r'$T_e$ free' if key == 'free' else r'thermostat')
+ax3.axhline(1, c='k', ls=pl.LS_REF, lw=pl.LW_THIN, zorder=0.4)
+ax3.set_xlim(0, 3000)
+ax3.set_xticks([0, 1000, 2000, 3000])
+ax3.set_ylim(0.7, 2.8)
+ax3.set_yticks([1.0, 1.5, 2.0, 2.5])
+ax3.set_xlabel(pl.TEX['t'])
+ax3.set_ylabel(r'$K_{{\rm th},\,e}/K_{{\rm th},\,e}(0)$')
+ax3.legend(loc='upper left', handletextpad=0.4, handlelength=2.5)
+ax3.text(2950, 0.75, r'$E_{\rm DP}=3\times10^{-3}$', ha='right', fontsize=fs_small)
+pl.savefig('01_numerical_settings')
+plt.show()
+plt.close()
+<Figure size 2844x966.729 with 3 Axes>
+
+CELL 19 code
+h = {name: filters[name]['heat_rate']/filters[CHOSEN]['heat_rate'] for name in filters}
+landau_ok = max(abs(filters[CHOSEN]['landau'][key]['gamma_err']) for key in ('0.40', '0.50'))
+print(f'Result: the chosen filter heats {h["binom"]:.1f}x less than the binomial one and '
+      f'{h["comp_2pi3"]:.0f}x less than the first filter (k_f = 2 pi/3dx); its Landau damping '
+      f'errors are the smallest among the filters that do not raise the heating '
+      f'(at most {landau_ok:.0%}). At dx = 2 the heating rises '
+      f'{grids["dx2_ppc256"]["heat_over_ref"]:.1f}x with '
+      f'the same particles per cell and {grids["dx2_ppc1024"]["heat_over_ref"]:.1f}x with the '
+      f'same particles per Debye area. With the thermostat the electron thermal energy returns '
+      f'to its target ({thermo["cool"]["K_th_end_over_target"]:.3f} at the end) and the budget '
+      f'with Q_cool closes to {thermo["cool"]["budget_err_max_over_Q_in"]:.2%} of Q_in; without '
+      f'it the electrons heat to {thermo["free"]["K_th_end_over_target"]:.2f}x their initial '
+      f'thermal energy.')
+Result: the chosen filter heats 4.8x less than the binomial one and 47x less than the first filter (k_f = 2 pi/3dx); its Landau damping errors are the smallest among the filters that do not raise the heating (at most 8%). At dx = 2 the heating rises 8.0x with the same particles per cell and 2.1x with the same particles per Debye area. With the thermostat the electron thermal energy returns to its target (1.000 at the end) and the budget with Q_cool closes to 0.17% of Q_in; without it the electrons heat to 2.61x their initial thermal energy.
+
+
+CELL 20 markdown
+## Summary
+
+Recomputed values against the note (`DPDM_SWEPT_RESONANCE.md`, §2 and §9) and the check list. A value "matches" when it rounds to the number quoted in the note; a factor quoted as "~" matches within 25%. The validation records are those of the 2026-12-18 jobs; the note quotes earlier runs of the same scripts, so PIC numbers that depend on particle noise differ in the last digit.
+
+CELL 21 code
+# Values quoted in the note, as text, used only for this table
+NOTE = {
+    'A1_passed': '6/6',
+    'A2_landau': {'0.4': ('-0.9', '+2'), '0.5': ('+2.5', '+8')},  # omega, gamma errors [%]
+    'A2_freq': '-6e-5', 'A2_damping': '2.8e-5', 'A2_heating': '1.1e-7', 'A2_work': '0.4',
+    'A3_dt': '-3', 'A3_box': ('0.673', '0.716'),
+    'A3_dx_linewidth': '3',  # |zeta| at dx = 3 vs 2, E_DP = 1e-3 (run_zakharov.py CASES), not f
+    'A4_binom': '4', 'A4_2pi3': '10', 'A4_dx2': '30',
+}
+note = NOTE
+RERUN = 'rerun of 2026-12-18 (PIC noise); far inside the tolerance'
+
+rows = [['A1', 'Zakharov tests passed', f'{zak["n_passed"]}/{zak["n_tests"]}', note['A1_passed'],
+         'matches' if zak['n_passed'] == zak['n_tests'] else 'differs: a test fails']]
+for key, case in landau.items():
+    values = [100*case['omega_err'], 100*case['gamma_err']]
+    rows.append(['A2', rf'Landau $k\lambda_{{\rm De}}={key}$: $\omega$, $\gamma$ errors [\%]',
+                 f'{values[0]:+.1f}, {values[1]:+.1f}', ', '.join(note['A2_landau'][key]),
+                 pl.compare(values, note['A2_landau'][key], RERUN)])
+rows += [
+    ['A2', r'uniform-mode frequency error', f'{P2["freq_err"]:+.1e}', note['A2_freq'],
+     pl.compare([P2['freq_err']], [note['A2_freq']], RERUN)],
+    ['A2', r'uniform-mode damping [$\omega_p$]', pl.sci(P3['gamma'], 2), note['A2_damping'],
+     pl.compare([P3['gamma']], [note['A2_damping']], RERUN)],
+    ['A2', r'heating [$W_*\omega_p$]', pl.sci(P4['heat_rate'], 2), note['A2_heating'],
+     pl.compare([P4['heat_rate']], [note['A2_heating']],
+                f'{RERUN}; repeated measurements of this setting spread by '
+                f'{np.ptp(list(repeats.values()))/np.mean(list(repeats.values())):.0%}')],
+    ['A2', r'drive work against the law [\%]', f'{100*dev_Q:.2f}', note['A2_work'],
+     pl.compare([100*dev_Q], [note['A2_work']], RERUN)],
+]
+s_dt, s_dx, s_box = (stats_A3.get(key) for key in ('$dt=2$', '$dx=3$', 'box 1024'))
+if s_dt is not None:
+    rows.append(['A3', r'$dt=2$ vs $dt=1$: shift of $f$ [\%], seed 0; 3-seed mean',
+                 f'{100*s_dt["shift_seed0"]:+.1f}; {100*s_dt["shift"]:+.1f} ± '
+                 f'{100*s_dt["shift_err"]:.1f}', note['A3_dt'] + ' (single seed)',
+                 pl.compare([100*s_dt['shift_seed0']], [note['A3_dt']], 'seed 0') +
+                 '; the 3-seed shift is within its uncertainty'])
+if s_dx is not None:
+    resolved_dx = abs(s_dx['shift']) > s_dx['shift_err']
+    rows.append(['A3', r'$dx=3$ vs $dx=2$: shift of $f$ [\%], seed 0; 3-seed mean',
+                 f'{100*s_dx["shift_seed0"]:+.1f}; {100*s_dx["shift"]:+.1f} ± '
+                 f'{100*s_dx["shift_err"]:.1f}',
+                 note['A3_dx_linewidth'] + r' ($\vert\zeta\vert$ at $E_{\rm DP}=10^{-3}$)',
+                 f'not compared: the note\'s {note["A3_dx_linewidth"]}% is the change of the '
+                 f'fixed-resonance linewidth at $E_{{\\rm DP}}=10^{{-3}}$, not of $f$; the '
+                 f'3-seed shift of $f$ is '
+                 + ('resolved' if resolved_dx else 'within its uncertainty')])
+if s_box is not None:
+    rows.append(['A3', r'box 1024 vs 512: $f$ against `Zp`; against the 3-seed mean',
+                 f'{s_box["mean"]:.3f} vs {ref["f_seed0"]:.3f}; {ref["mean"]:.3f} ± '
+                 f'{ref["se"]:.3f}', ' vs '.join(note['A3_box']),
+                 pl.compare([s_box['mean'], ref['f_seed0']], note['A3_box'], 'deposit')
+                 + f'; with the seed mean the box shift is {100*s_box["shift"]:+.1f} ± '
+                 f'{100*s_box["shift_err"]:.1f}%, not resolved'])
+rows += [
+    ['A4', 'heating: binomial over chosen filter', f'{h["binom"]:.1f}', '~' + note['A4_binom'],
+     pl.compare_factor(h['binom'], note['A4_binom'], 'factor')],
+    ['A4', r'heating: first filter ($k_f=2\pi/3dx$) over chosen', f'{h["comp_2pi3"]:.0f}',
+     '~' + note['A4_2pi3'],
+     pl.compare_factor(h['comp_2pi3'], note['A4_2pi3'],
+                       'the note\'s factor came from a different setup (the earlier filter run '
+                       'of a diagnostic job); the conclusion is unchanged')],
+    ['A4', r'heating: $dx=2$ over $dx=1$ (same ppc; same particles per $\lambda_{\rm De}^2$)',
+     f'{grids["dx2_ppc256"]["heat_over_ref"]:.1f}; {grids["dx2_ppc1024"]["heat_over_ref"]:.1f}',
+     '~' + note['A4_dx2'],
+     pl.compare_factor(grids['dx2_ppc256']['heat_over_ref'], note['A4_dx2'],
+                       'the note\'s factor came from a different setup (another particle loading '
+                       'in a diagnostic job); dx = 1 stays the right choice')],
+]
+display(pl.md_table(['check', 'quantity', 'recomputed', 'note', 'status'], rows,
+                    align='lllll'))
+<IPython.core.display.Markdown object>
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| A1 | Zakharov tests passed | 6/6 | 6/6 | matches |
+| A2 | Landau $k\lambda_{\rm De}=0.4$: $\omega$, $\gamma$ errors [\%] | -0.9, +1.8 | -0.9, +2 | matches |
+| A2 | Landau $k\lambda_{\rm De}=0.5$: $\omega$, $\gamma$ errors [\%] | +2.5, +7.6 | +2.5, +8 | matches |
+| A2 | uniform-mode frequency error | -6.5e-05 | -6e-5 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A2 | uniform-mode damping [$\omega_p$] | 2.6e-5 | 2.8e-5 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A2 | heating [$W_*\omega_p$] | 1.3e-7 | 1.1e-7 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance; repeated measurements of this setting spread by 31% |
+| A2 | drive work against the law [\%] | 0.32 | 0.4 | differs: rerun of 2026-12-18 (PIC noise); far inside the tolerance |
+| A3 | $dt=2$ vs $dt=1$: shift of $f$ [\%], seed 0; 3-seed mean | -3.1; +1.6 ± 4.7 | -3 (single seed) | matches; the 3-seed shift is within its uncertainty |
+| A3 | $dx=3$ vs $dx=2$: shift of $f$ [\%], seed 0; 3-seed mean | -7.2; -3.9 ± 4.2 | 3 ($\vert\zeta\vert$ at $E_{\rm DP}=10^{-3}$) | not compared: the note's 3% is the change of the fixed-resonance linewidth at $E_{\rm DP}=10^{-3}$, not of $f$; the 3-seed shift of $f$ is within its uncertainty |
+| A3 | box 1024 vs 512: $f$ against `Zp`; against the 3-seed mean | 0.673 vs 0.716; 0.678 ± 0.024 | 0.673 vs 0.716 | matches; with the seed mean the box shift is -0.8 ± 7.2%, not resolved |
+| A4 | heating: binomial over chosen filter | 4.8 | ~4 | matches |
+| A4 | heating: first filter ($k_f=2\pi/3dx$) over chosen | 47 | ~10 | differs: the note's factor came from a different setup (the earlier filter run of a diagnostic job); the conclusion is unchanged |
+| A4 | heating: $dx=2$ over $dx=1$ (same ppc; same particles per $\lambda_{\rm De}^2$) | 8.0; 2.1 | ~30 | differs: the note's factor came from a different setup (another particle loading in a diagnostic job); dx = 1 stays the right choice |

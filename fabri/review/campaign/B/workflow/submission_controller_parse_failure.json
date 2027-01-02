@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-29T20:08:58.520710+00:00",
+  "production_nodes": 8,
+  "qualification_job": "12920427.0",
+  "returncode": 0,
+  "stdout": "12920460.0 - 12920460.0\n",
+  "stderr": "",
+  "initialdir": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/B/workflow",
+  "state": "FAILED_BEFORE_CHILD_SUBMISSION",
+  "scheduler_id": "12920460.0",
+  "reason": "SCRIPT DEFER ordering error; DAGMan exited on parsing. No production node submitted."
+}

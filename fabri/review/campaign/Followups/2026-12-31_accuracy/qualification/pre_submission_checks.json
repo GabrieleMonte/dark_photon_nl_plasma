@@ -1,0 +1,50 @@
+{
+  "D3_unshifted_twin_dt1": {
+    "passed": true,
+    "input_sha256": "3683c38487cad00dec17d6cdc6d806538a6c853d20a1d0748a98e5acdb5695c7",
+    "manifest_sha256": "b90eb5420216a9eaa0cba7f36e0a787ef3a5f987a9f99c9783791b6bb50310f3",
+    "expanded_settings_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "16384",
+      "RequestDisk": "41943040",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\"",
+      "GabFollowupCampaign": "\"Gab_Followups_20261231_accuracy\""
+    },
+    "dry_run_passed": true,
+    "fresh_initial_conditions": true
+  },
+  "L1_0_A3.3_dt0.25_seed0": {
+    "passed": true,
+    "input_sha256": "7adbb858f8b729eceff705d002c514b342620538539b4060058a741751924ed4",
+    "manifest_sha256": "b3a598dedaad2f7b376d2052cca1218141bafb520187b1352d88745110d38581",
+    "expanded_settings_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "4096",
+      "RequestDisk": "20971520",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\"",
+      "GabFollowupCampaign": "\"Gab_Followups_20261231_accuracy\""
+    },
+    "dry_run_passed": true,
+    "fresh_initial_conditions": true
+  },
+  "L1_0_A3.3_dt0.25_seed1": {
+    "passed": true,
+    "input_sha256": "5e1abb099949ef8911a261943e199303749e928e0fc8faf805671e12173a5456",
+    "manifest_sha256": "f842df74525be48d5d1fc11260fa34762fba888041e7957ae8c1a69faece0a11",
+    "expanded_settings_verified": {
+      "RequestGPUs": "1",
+      "RequestCpus": "2",
+      "RequestMemory": "4096",
+      "RequestDisk": "20971520",
+      "SuccessCheckpointExitCode": "85",
+      "TransferCheckpoint": "\"resume,runtime.json\"",
+      "GabFollowupCampaign": "\"Gab_Followups_20261231_accuracy\""
+    },
+    "dry_run_passed": true,
+    "fresh_initial_conditions": true
+  }
+}

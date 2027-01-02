@@ -1,0 +1,13 @@
+{
+  "case": "E1_P1_seed1",
+  "attempt": "attempt001",
+  "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/runs/E1_P1_seed1/attempt001",
+  "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/E/E1_P1_seed1/attempt001",
+  "input_sha256": "ce5652f96aa6a2bd3ff85c7d02302f06bf2a54748ef809d09887ab5bdad1d72b",
+  "submit_sha256": "6cbd388fc2f163f3af2d14c1b74a623256efc4f7f5e9cf147c6413c8953d0c54",
+  "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5",
+  "state": "SUBMITTED_VIA_DAG",
+  "scheduler_id": "12923158.0",
+  "observed_utc": "2026-12-30T03:30:37.780992+00:00",
+  "scheduler_qdate": 1798598506
+}

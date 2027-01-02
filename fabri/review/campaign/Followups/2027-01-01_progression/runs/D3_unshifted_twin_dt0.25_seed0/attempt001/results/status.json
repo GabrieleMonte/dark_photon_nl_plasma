@@ -1,0 +1,23 @@
+{
+  "state": "COMPLETED_NUMERICAL_TRAJECTORY",
+  "case_id": "D3_unshifted_twin_dt0.25_seed0",
+  "scientific_acceptance": "PENDING_ENERGY_COMPLETION_AND_CONVERGENCE_REVIEW",
+  "t_final": 568800.0,
+  "rows": 206850,
+  "resumes": 5,
+  "wall_seconds": 21652.678793035448,
+  "Q_in": 12.747824391555643,
+  "Q_lin": 14.137166941154065,
+  "f": 0.9017241180371174,
+  "theta_peak": 104.3440595211921,
+  "theta_final": 1.0177408307588092,
+  "Q_loss": 12.753347276577372,
+  "Q_cool": 12.753134386252336,
+  "relative_budget_residual": 0.0008891975416063133,
+  "heat_closure_absolute": -3.559303962674676e-10,
+  "heat_closure_relative_to_final_loss": -2.790878257672514e-11,
+  "max_heat_closure_over_final_loss": 5.9844308845056454e-05,
+  "late_max_abs_power_over_peak": 0.0064563193100728436,
+  "late_Q_range_over_final_Q": 0.00022542188705969974,
+  "restart_operator_policy": "Exact saved coefficients, refresh temperature and integrating-factor cache"
+}

@@ -1,0 +1,13 @@
+{
+  "L1_0_A3.3_dt2_seed0_code_matches_pilot": true,
+  "L1_0_A3.3_dt2_seed0_matches_registry": true,
+  "L1_0_A3.3_dt1_seed0_code_matches_pilot": true,
+  "L1_0_A3.3_dt1_seed0_matches_registry": true,
+  "L1_0_A3.3_dt2_seed1_code_matches_pilot": true,
+  "L1_0_A3.3_dt2_seed1_matches_registry": true,
+  "L1_5_TiTe0.5_seed0_code_matches_pilot": true,
+  "L1_5_TiTe0.5_seed0_matches_registry": true,
+  "L1_5_TiTe1_seed0_code_matches_pilot": true,
+  "L1_5_TiTe1_seed0_matches_registry": true,
+  "failed_pilot_cannot_release": true
+}

@@ -1,0 +1,7 @@
+{
+  "B2_x+1.00_dt1_reference_diagnostics_exact": true,
+  "B2_x+1.00_dt1_reference_fields_exact": true,
+  "B2_x+1.00_dt1_finite_ordered_history": true,
+  "B2_x+1.00_dt1_one_restart_completed": true,
+  "B2_x+1.00_dt1_wrong_config_rejected": true
+}

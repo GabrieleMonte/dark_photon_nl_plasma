@@ -1,0 +1,91 @@
+
+CELL 1
+
+CELL 2
+
+CELL 4
+| run | collapse starts | $E_{\rm DP}$ | $\dot\omega$ [$\omega_p^2$] | $A$ | $W_0/Q_{\rm lin}$ at $\Delta=0$ (linear) | max $W_0/Q_{\rm lin}$ (linear) | $f$ | max $\nu_{\rm rms}$ | max $W_0$ [$W_*$] |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-7` | after | 1e-4 | 1e-7 | 2.00 | 0.231 (0.231) | 1.324 (1.324) | 0.925 | 1.9e-2 | 0.208 |
+| `Z3d-2d-A4` | after | 3e-4 | 1e-7 | 4.00 | 0.235 (0.235) | 0.949 (1.336) | 1.457 | 7.6e-2 | 1.34 |
+| `Zstrong-A6` | after | 1e-3 | 2.67e-7 | 6.36 | 0.258 (0.258) | 0.546 (1.384) | 1.000 | 1.2e-1 | 3.21 |
+| `Zo-A2` | after | 3e-3 | 9.68e-6 | 2.24 | 0.250 (0.250) | 1.354 (1.354) | 0.973 | 1.2e-4 | 1.98 |
+| `Zo-A4` | after | 3e-3 | 2.42e-6 | 4.47 | 0.276 (0.276) | 1.429 (1.429) | 1.206 | 2.1e-1 | 8.35 |
+| `Z2d-w1e-8` | before | 1e-4 | 1e-8 | 6.33 | 0.010 (0.260) | 0.178 (1.393) | 0.673 | 2.5e-2 | 0.279 |
+| `ZA40` | before | 1e-4 | 2e-10 | 34.91 | 0.000 (0.251) | 0.001 (1.373) | 0.573 | 1.5e-2 | 0.0551 |
+| `Zw3e-6-A6` | before | 3e-6 | 7.8e-11 | 5.90 | 0.004 (0.292) | 0.025 (1.465) | 0.578 | 2.9e-3 | 0.00458 |
+linear solution swept from far below resonance: W0/Q_lin = 0.250 at the crossing, maximum 1.370
+
+CELL 5
+
+CELL 6
+Result: in the 5 collapse-after sweeps the pump is still on the linear solution at the crossing (largest deviation before it 4e-9 Q_lin), then stores 0.55 to 1.43 Q_lin and ends at f = 0.925 to 1.457. In the 3 collapse-first sweeps the pump holds 0.000 to 0.010 Q_lin at the crossing (linear: 0.25), never more than 0.18, and f = 0.573 to 0.673.
+        Zo-A2: max nu_rms < 0.001, no collapse at all during the run, so it gives the linear answer f ~ 1. The other strong-drive sweeps reach nu_rms = 0.12 to 0.21 and W0 up to 8.3 W_*: outside the validity of the model.
+
+CELL 8
+42 sweeps with a table; no table yet, skipped: 
+| run | model | $E_{\rm DP}$ | $\dot\omega$ | variant | $A$ | max $W_0/Q_{\rm lin}$ | $f$ | $\dot\omega^{-1/2}$ | onset from | $t_{\rm onset}$ | $t_{\rm onset}\,\dot\omega^{1/2}$ | collapse starts |
+|:---|:---|:---|---:|:---|---:|---:|---:|---:|:---|---:|---:|:---|
+| `Z2d-1D-w1e-7` | 1D Zakharov | 1e-4 | 1e-7 | - | 1.8 | 1.3e0 | 1.252 | 3.2e3 | `Z1a-1D` | 1.3e4 | 4.09 | 1D |
+| `Z2d-1D-w1e-8` | 1D Zakharov | 1e-4 | 1e-8 | - | 5.8 | 1.3e-1 | 0.251 | 1.0e4 | `Z1a-1D` | 1.3e4 | 1.29 | 1D |
+| `Z2d-1D-w3e-9` | 1D Zakharov | 1e-4 | 3e-9 | - | 10.6 | 9.4e-3 | 0.125 | 1.8e4 | `Z1a-1D` | 1.3e4 | 0.71 | 1D |
+| `Z2d-1D-w1e-9` | 1D Zakharov | 1e-4 | 1e-9 | - | 18.4 | 3.0e-3 | 0.100 | 3.2e4 | `Z1a-1D` | 1.3e4 | 0.41 | 1D |
+| `Z2d-w1e-7` | 2D Zakharov | 1e-4 | 1e-7 | - | 2.0 | 1.3e0 | 0.925 | 3.2e3 | `Z1a` | 1.4e4 | 4.36 | after |
+| `Z2d-w1e-8` | 2D Zakharov | 1e-4 | 1e-8 | - | 6.3 | 1.8e-1 | 0.673 | 1.0e4 | `Z1a` | 1.4e4 | 1.38 | before |
+| `Z2d-w3e-9` | 2D Zakharov | 1e-4 | 3e-9 | - | 11.6 | 8.7e-3 | 0.540 | 1.8e4 | `Z1a` | 1.4e4 | 0.75 | before |
+| `Z2d-w1e-9` | 2D Zakharov | 1e-4 | 1e-9 | - | 20.0 | 1.7e-3 | 0.578 | 3.2e4 | `Z1a` | 1.4e4 | 0.44 | before |
+| `Zp` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.716 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Zp-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.687 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Zp-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.7e-1 | 0.632 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `ZA40` | 2D Zakharov | 1e-4 | 2e-10 | - | 34.9 | 7.0e-4 | 0.573 | 7.1e4 | `Zlong` | 1.4e4 | 0.20 | before |
+| `Zw3e-5-A6` | 2D Zakharov | 3e-5 | 2.2e-9 | - | 5.6 | 1.9e-1 | 0.706 | 2.1e4 | `Zw3e-5-fixed` | 2.8e4 | 1.29 | before |
+| `Zw3e-5-A6-s1` | 2D Zakharov | 3e-5 | 2.2e-9 | - | 5.6 | 1.8e-1 | 0.698 | 2.1e4 | `Zw3e-5-fixed` | 2.8e4 | 1.29 | before |
+| `Zw3e-5-A11` | 2D Zakharov | 3e-5 | 5.5e-10 | - | 11.3 | 6.5e-3 | 0.584 | 4.3e4 | `Zw3e-5-fixed` | 2.8e4 | 0.65 | before |
+| `Zs-nus0.25` | 2D Zakharov | 3e-5 | 2.2e-9 | nu_s=0.25 | 6.3 | 1.3e-1 | 0.558 | 2.1e4 | `Zs-nus0.25-fixed` | 2.6e4 | 1.22 | before |
+| `Zs-nus1` | 2D Zakharov | 3e-5 | 2.2e-9 | nu_s=1 | 6.8 | 2.5e-1 | 0.747 | 2.1e4 | `Zs-nus1-fixed` | 3.0e4 | 1.42 | before |
+| `Zs-kc0.125` | 2D Zakharov | 3e-5 | 2.2e-9 | k_c=0.125 | 5.4 | 1.9e-1 | 0.696 | 2.1e4 | `Zs-kc0.125-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-kc0.5` | 2D Zakharov | 3e-5 | 2.2e-9 | k_c=0.5 | 5.8 | 1.8e-1 | 0.650 | 2.1e4 | `Zs-kc0.5-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Gc2` | 2D Zakharov | 3e-5 | 2.2e-9 | Gamma_c=2 | 5.5 | 1.9e-1 | 0.675 | 2.1e4 | `Zs-Gc2-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Gc8` | 2D Zakharov | 3e-5 | 2.2e-9 | Gamma_c=8 | 5.7 | 1.9e-1 | 0.744 | 2.1e4 | `Zs-Gc8-fixed` | 2.8e4 | 1.29 | before |
+| `Zs-Ti0.3` | 2D Zakharov | 3e-5 | 2.2e-9 | Ti/Te=0.3 | 8.1 | 7.0e-2 | 0.553 | 2.1e4 | `Zs-Ti0.3-fixed` | 2.5e4 | 1.15 | before |
+| `Zw1e-5-A6` | 2D Zakharov | 1e-5 | 5e-10 | - | 5.6 | 1.3e-1 | 0.644 | 4.5e4 | `Zw1e-5-fixed` | 5.2e4 | 1.17 | before |
+| `Zw3e-6-A6` | 2D Zakharov | 3e-6 | 7.8e-11 | - | 5.9 | 2.5e-2 | 0.578 | 1.1e5 | `Zw3e-6-fixed` | 1.1e5 | 0.97 | before |
+| `Zw1e-6-A6` | 2D Zakharov | 1e-6 | 1.6e-11 | - | 6.0 | 1.9e-2 | 0.563 | 2.5e5 | no fixed run | – | – | before |
+| `Zh` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 5.0e-3 | 0.632 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Zh-s1` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 5.4e-3 | 0.659 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Zh-s2` | 2D Zakharov | 3e-4 | 1e-8 | - | 12.6 | 3.9e-3 | 0.526 | 1.0e4 | `Z3d-2d-fixed` | 7.5e3 | 0.75 | before |
+| `Z3d-2d-A4` | 2D Zakharov | 3e-4 | 1e-7 | - | 4.0 | 9.5e-1 | 1.457 | 3.2e3 | `Z3d-2d-fixed` | 7.5e3 | 2.37 | after |
+| `Zstrong-A6` | 2D Zakharov | 1e-3 | 2.67e-7 | - | 6.4 | 5.5e-1 | 1.000 | 1.9e3 | `Zstrong-fixed` | 3.9e3 | 2.02 | after |
+| `Zo-A2` | 2D Zakharov | 3e-3 | 9.68e-6 | - | 2.2 | 1.4e0 | 0.973 | 3.2e2 | `Zo-fixed` | 2.1e3 | 6.60 | after |
+| `Zo-A4` | 2D Zakharov | 3e-3 | 2.42e-6 | - | 4.5 | 1.4e0 | 1.206 | 6.4e2 | `Zo-fixed` | 2.1e3 | 3.30 | after |
+| `Z3p` | 3D Zakharov | 1e-4 | 1e-8 | - | 4.6 | 2.1e-1 | 0.614 | 1.0e4 | `Z3long` | 1.4e4 | 1.44 | before |
+| `P1` | ES PIC | 1e-4 | 1e-8 | ppc=256 cool_every=0 | 7.0 | 1.6e-2 | 0.604 | 1.0e4 | `P1-fixed` | 4.8e3 | 0.48 | before |
+| `H3` | ES PIC | 3e-4 | 1e-8 | ppc=256 cool_every=0 | 12.6 | 2.7e-3 | 0.504 | 1.0e4 | `Z3d-2d-fixed` (other model) | 7.5e3 | 0.75 | before |
+| `H3-cool` | ES PIC | 3e-4 | 1e-8 | ppc=256 cool_every=100 | 12.6 | 1.8e-3 | 0.454 | 1.0e4 | `Z3d-2d-fixed` (other model) | 7.5e3 | 0.75 | before |
+| `Znum-dt2-s0` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.694 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dt2-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.722 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dt2-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.7e-1 | 0.652 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s0` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.6e-1 | 0.664 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s1` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.8e-1 | 0.673 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+| `Znum-dx3-s2` | 2D Zakharov | 1e-4 | 1e-8 | - | 4.9 | 1.6e-1 | 0.619 | 1.0e4 | `Zlong` | 1.4e4 | 1.39 | before |
+
+CELL 9
+
+CELL 10
+Result: of the 38 sweeps in 2D, 3D and ES PIC, 33 keep max W0/Q_lin <= 0.247 and deposit f = 0.454 to 0.747 (0.526 to 0.747 for the 29 2D Zakharov ones); 5 reach max W0/Q_lin >= 0.55 and deposit f = 0.925 to 1.457. No sweep lies between.
+        The onset time of the fixed run is at most 1.44 crossing times in the first class and at least 2.02 in the second, so the boundary lies between 1.4 and 2.0 wdot^-1/2 (an empirical bracket from these runs; the Zakharov onset depends on its seed level). The 3 1D sweeps with a drained pump deposit only f = 0.100 to 0.251.
+
+CELL 12
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| D1 | $f$ of `Z2d-w1e-7`, `Z3d-2d-A4`, `Zstrong-A6`, `Zo-A2`, `Zo-A4` | 0.925, 1.457, 1.000, 0.973, 1.206 | 0.925, 1.457, 1.000, 0.973, 1.206 | matches |
+| D1 | $A$ of `Z2d-w1e-7`, `Z3d-2d-A4` | 2.00, 4.00 | 2.0, 4.0 | matches |
+| D1 | $A$ of `Zstrong-A6`, `Zo-A2`, `Zo-A4` | 6.36, 2.24, 4.47 | 6, 2, 4 (design, in the labels) | matches |
+| D1 | max $W_0/Q_{\rm lin}$, collapse-after sweeps | 0.55–1.43 | 0.95–1.3 | differs: the note's range leaves out Zstrong-A6 (0.55) and rounds the two highest |
+| D1 | max $W_0/Q_{\rm lin}$ of `Z3d-2d-A4` | 0.949 | 0.95 | matches |
+| D1 | max $W_0$ [$W_*$] of `Zstrong-A6`, `Zo-A4` | 3.2, 8.3 | 3.2, 8.3 | matches |
+| D1 | max $\nu_{\rm rms}$ of `Zstrong-A6`, `Zo-A4` | 0.12, 0.21 | 0.12–0.21 | matches |
+| D2 | largest max $W_0/Q_{\rm lin}$, collapse-first class | 0.247 | ≤ 0.25 | matches |
+| D2 | $f$, collapse-first class, 2D Zakharov | 0.526–0.747 (29 sweeps); with 3D and ES PIC 0.454–0.747 | 0.54–0.75 | differs: the seed runs, added after that table of the note, extend the lower end (Zh-s2); the ES PIC runs at 3e-4 lie lower still |
+| D2 | $f$, collapse-after class | 0.925–1.457 | 0.93–1.46 | differs: last digit only: the lower end is 0.9246 |
+| D2 | $t_{\rm onset}\,\dot\omega^{1/2}$: largest collapse-first, smallest collapse-after | 1.44, 2.02 | – | not quoted: the note states the criterion without numbers |

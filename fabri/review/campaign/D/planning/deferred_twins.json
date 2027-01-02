@@ -1,0 +1,38 @@
+[
+  {
+    "reference_case": [
+      "ZheatD1-twin",
+      2,
+      3584,
+      7168.0,
+      0.0003,
+      1e-08,
+      189600.0,
+      568799.9999999999,
+      2.0,
+      {
+        "heat_capacity": 0.0027,
+        "relax_rate": 0.0002
+      }
+    ],
+    "status": "DEFERRED_PENDING_CONVERGENCE_AND_RESOURCE_QUALIFICATION"
+  },
+  {
+    "reference_case": [
+      "ZheatD3-twin",
+      2,
+      1536,
+      3072.0,
+      0.0003,
+      1e-08,
+      189600.0,
+      568799.9999999999,
+      2.0,
+      {
+        "heat_capacity": 0.012,
+        "relax_rate": 0.0002
+      }
+    ],
+    "status": "DEFERRED_PENDING_CONVERGENCE_AND_RESOURCE_QUALIFICATION"
+  }
+]

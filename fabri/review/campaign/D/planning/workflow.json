@@ -1,0 +1,43 @@
+{
+  "qualification": {
+    "case": "qualification",
+    "attempt": "attempt001",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/qualification/qualification/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/qualification/attempt001",
+    "input_sha256": "412c321f75ce1aa7c63bb11497fd3104292afa38a22c1a67e8b54ddda319bfc9",
+    "submit_sha256": "d7a66e0682f40af1d29af4271c352ef00e4c7a4fab8ab072de2f6a09808a452f",
+    "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5",
+    "scheduler_id": "12922914.0"
+  },
+  "production": [
+    {
+      "case": "D0_Zrel10_baseline",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_baseline/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/D0_Zrel10_baseline/attempt001",
+      "input_sha256": "9913651c2f8ebbeb69f0ea033f8cb09e57a838f3cf0dc053ed75a95d00dbf72e",
+      "submit_sha256": "64c73bf5b34fe8e7ed5575acff8e50e73ec4138dd217c73aabcb2ae213787c57",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    },
+    {
+      "case": "D0_Zrel10_dt1",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_dt1/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/D0_Zrel10_dt1/attempt001",
+      "input_sha256": "9770e35adc073fb332715a242eabfd151d852b53704505257a0dc9d57852ddc4",
+      "submit_sha256": "d1181a28f59f22a8269d7e7d181719a65fb61ffbc84bea8288c3f227ae35ecfa",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    },
+    {
+      "case": "D0_Zrel10_ttol1e-5",
+      "attempt": "attempt001",
+      "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/runs/D0_Zrel10_ttol1e-5/attempt001",
+      "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/D/D0_Zrel10_ttol1e-5/attempt001",
+      "input_sha256": "24515c0ab82a7b65829328e46dea3458fc9715cb62f4a69cacb97e341f79c63e",
+      "submit_sha256": "a1e062755d3c70795501fc8578f9b6d97dbc9ee1963abf87587c17d8060a7ed5",
+      "executable_sha256": "a5e9f9e434d656babaf754f0171b8912f9677c5ac8d8e720bed8f934e4d58ed5"
+    }
+  ],
+  "gate_sha256": "fc66d27cf21d01198517b349fd6923291f30598979149a45341edd6761a50360",
+  "active_dag": "batch.dag"
+}

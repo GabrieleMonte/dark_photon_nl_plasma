@@ -1,0 +1,42 @@
+[
+  {
+    "z": 100000.0,
+    "m": 5.873188248209845e-07,
+    "curve": "MW",
+    "linear_eps_ratio": 1.083789514166828,
+    "F_using_generic_budget": 2.169924295460062,
+    "F_reanchored": 2.230352987134868,
+    "relative_F_change": 0.02784829489269991,
+    "in_tested_range": true
+  },
+  {
+    "z": 100000.0,
+    "m": 5.873188248209845e-07,
+    "curve": "Arias",
+    "linear_eps_ratio": 0.506082511243152,
+    "F_using_generic_budget": 2.169924295460062,
+    "F_reanchored": 1.7342651543929004,
+    "relative_F_change": -0.20077158543210571,
+    "in_tested_range": true
+  },
+  {
+    "z": 30000.0,
+    "m": 9.650970834806193e-08,
+    "curve": "MW",
+    "linear_eps_ratio": 1.220679294303697,
+    "F_using_generic_budget": 4.747759368217641,
+    "F_reanchored": 5.15169581617287,
+    "relative_F_change": 0.08507938516413716,
+    "in_tested_range": false
+  },
+  {
+    "z": 30000.0,
+    "m": 9.650970834806193e-08,
+    "curve": "Arias",
+    "linear_eps_ratio": 0.49686338516421386,
+    "F_using_generic_budget": 4.747759368217641,
+    "F_reanchored": 3.8972534787659776,
+    "relative_F_change": -0.17913837317558745,
+    "in_tested_range": false
+  }
+]

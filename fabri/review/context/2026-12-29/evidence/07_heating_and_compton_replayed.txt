@@ -1,0 +1,223 @@
+
+CELL 1
+
+CELL 3
+
+CELL 5
+deposited fraction f = 0.6; budget Delta rho/rho_gamma = 6e-05
+turbulent linewidth |zeta| = 6.3e-04 (E_DP/1e-4)^0.7 omega_p
+deposit spread over 2.4 |zeta| of sweep; redshifts [1000000.0, 300000.0, 100000.0, 30000.0, 10000.0, 3000.0]
+| $z$ | $m_{A'}$ [eV] | $\epsilon$ | $E_{\rm DP}$ | $A$ | deposit time [s] | $1/(2\nu_C)$ [s] | drag / turbulent width | $\Delta T_e/T_\gamma$ | $\nu_{ei}\times$ deposit time |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $1.2\times 10^{-10}$ | $7.9\times 10^{-7}$ | $2.0\times 10^{4}$ | $1.6\times 10^{3}$ | $3.7\times 10^{-5}$ | $2.3\times 10^{-2}$ | $4.0\times 10^{-3}$ | $6.6\times 10^{6}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $4.9\times 10^{-11}$ | $5.9\times 10^{-7}$ | $2.2\times 10^{4}$ | $1.5\times 10^{4}$ | $4.5\times 10^{-3}$ | $1.4\times 10^{-3}$ | $5.5\times 10^{-2}$ | $9.7\times 10^{6}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $2.2\times 10^{-11}$ | $4.5\times 10^{-7}$ | $2.4\times 10^{4}$ | $1.1\times 10^{5}$ | $3.7\times 10^{-1}$ | $1.1\times 10^{-4}$ | $6.1\times 10^{-1}$ | $1.4\times 10^{7}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $9.0\times 10^{-12}$ | $3.4\times 10^{-7}$ | $2.6\times 10^{4}$ | $9.5\times 10^{5}$ | $4.5\times 10^{1}$ | $6.4\times 10^{-6}$ | $8.5\times 10^{0}$ | $2.0\times 10^{7}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $4.1\times 10^{-12}$ | $2.7\times 10^{-7}$ | $2.8\times 10^{4}$ | $6.6\times 10^{6}$ | $3.7\times 10^{3}$ | $4.8\times 10^{-7}$ | $9.9\times 10^{1}$ | $2.7\times 10^{7}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.9\times 10^{-12}$ | $2.2\times 10^{-7}$ | $2.9\times 10^{4}$ | $5.1\times 10^{7}$ | $4.5\times 10^{5}$ | $2.7\times 10^{-8}$ | $1.6\times 10^{3}$ | $3.4\times 10^{7}$ |
+
+CELL 7
+
+CELL 8
+Result: the Compton drag is at most 0.023 of the turbulent width (at z = 1e+06) and falls steeply with time: negligible at every redshift. The electron temperature rise is Delta T_e/T_gamma <= 0.61 for z >= 1e+05 (T_e clamped by Compton cooling) and 8.5 to 1577 for z <= 3e+04 (strong heating); it reaches 1 at z = 8.0e+04, m = 4.2e-07 eV.
+The deposit time is at least 112 relaxation times, and nu_ei x deposit time = 7e+06 to 3e+07.
+
+CELL 11
+|zeta| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6; Q_lin = 14.14 W_*
+| run | model | temperature | $\Delta/\lvert\zeta\rvert=-0.5$ | $\Delta/\lvert\zeta\rvert=+0$ | $\Delta/\lvert\zeta\rvert=+0.5$ | $\Delta/\lvert\zeta\rvert=+1$ | $\Delta/\lvert\zeta\rvert=+1.5$ | $\Delta/\lvert\zeta\rvert=+2$ | final $f$ | $\max W_0/Q_{\rm lin}$ | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zh` | 2D Zakharov | fixed $T$ | 0.021 | 0.145 | 0.323 | 0.483 | 0.591 | 0.631 | **0.632** | 0.005 | -5.1e-05 |
+| `Zh-s1` | 2D Zakharov | fixed $T$ | 0.020 | 0.122 | 0.332 | 0.500 | 0.631 | 0.658 | **0.659** | 0.005 | -5.1e-05 |
+| `Zh-s2` | 2D Zakharov | fixed $T$ | 0.027 | 0.120 | 0.258 | 0.418 | 0.510 | 0.526 | **0.526** | 0.004 | -5.1e-05 |
+| `H3` | ES PIC | $T_e$ free | 0.097 | 0.221 | 0.364 | 0.455 | 0.485 | 0.500 | **0.504** | 0.003 | +1.0e-02 |
+| `H3-cool` | ES PIC | $T_e$ held | 0.088 | 0.208 | 0.325 | 0.403 | 0.432 | 0.448 | **0.454** | 0.002 | +1.6e-02 |
+
+CELL 13
+| run | temperature | $K_e(0)$ [$W_*$] | $K_e({\rm end})$ [$W_*$] | $K_e({\rm end})/K_e(0)$ | $K_i({\rm end})/K_i(0)$ | $Q_{\rm in}$ [$W_*$] | $Q_{\rm cool}$ [$W_*$] | $Q_{\rm in}/K_e(0)$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `H3` | $T_e$ free | 2.00 | 9.14 | 4.57 | 1.030 | 7.13 | 0.00 | 3.6 |
+| `H3-cool` | $T_e$ held | 2.00 | 2.00 | 1.00 | 0.993 | 6.42 | 6.53 | 3.2 |
+
+CELL 15
+
+CELL 17
+fluid twin: f = 0.632, 0.659, 0.526; mean 0.605, seed scatter 0.070 = 11.6% (3 seeds)
+f(T_e free)/f(T_e held) - 1 = +11.1%; scatter of the ratio of two single runs = 16.4%; difference = 0.7 sigma
+2 sigma-equivalent interval of the effect of heating on f (2 dof, t = 4.53): -63% to +85% (with a known scatter, 2 sigma: -22% to +44%)
+ES PIC runs in the manifest: 11, seeds [0]
+kinetic f against the fluid-twin mean: P1 0.604 vs 0.678 (-1.8 seed std); H3 0.504 vs 0.605 (-1.4 seed std); H3-cool 0.454 vs 0.605 (-2.2 seed std)
+
+CELL 18
+Result: no shutoff. With the electrons heated 4.6x during the crossing (the bulk 2.0x, G3) the sweep deposits f = 0.504, against 0.454 with T_e held: +11%, not resolved (0.7 sigma of the 16% scatter between two single runs). With the scatter taken from 3 fluid seeds the 2 sigma-equivalent interval is -63% to +85%: the pair bounds the effect of this heating only weakly. Kinetic f lies below its fluid twin in all 3 weak-drive sweeps (0.60, 0.50, 0.45 against 0.68, 0.61, 0.61).
+
+CELL 21
+| quantity | `H3` ($T_e$ free) | `H3-cool` ($T_e$ held) |
+|:---|---:|---:|
+| electrons: $T_e/T_0$ | 4.57 | 1.00 |
+| electrons: $K_e({\rm end})/K_e(0)$ of the table | 4.57 | 1.00 |
+| electrons: $T_{\rm core}/T_0$ | 1.99 | 0.85 |
+| electrons: excess kurtosis | +121 | +24 |
+| electrons: $\max\lvert v\rvert/v_{\rm th}$ | 75 | 38 |
+| electrons above $10\,\sigma_{\rm core}$: particles | 0.48% | 0.11% |
+| electrons above $10\,\sigma_{\rm core}$: energy | 54.7% | 10.9% |
+| share of the energy gain above $10\,\sigma_{\rm core}$ | 70% | – |
+| ions: $T_i/T_0$ | 1.030 | 0.993 |
+| ions: excess kurtosis | +0.01 | -0.02 |
+| $T_e/T_i$ | 4.44 | 1.01 |
+
+CELL 23
+
+CELL 24
+Result: in the heated run the electrons end at T_e = 4.57 T_0. 55% of their energy is above 10 sigma_core (70% of the energy gained), and the core heats to 1.99 T_0. The ions heat by +3.0%, so T_e/T_i = 4.44. With T_e held the tail holds 11% of the electron energy, the core cools to 0.85 T_0 and the ions end at 0.993 T_0.
+
+CELL 27
+|zeta0| = 1.264e-03 omega_p (Z3d-2d-fixed, late half), A = 12.6
+L = 1536: reference f = 0.5724 (mean of Zheat-ref, Zheat-ref-s1)
+L = 3072: reference f = 0.5779 (mean of ZheatL-ref)
+jobs (wall time, one A100 each): zak_heat 1.4 h, zak_heat_s1 1.0 h, zak_heatL 4.6 h
+| run | $N$, $L$ | seed | heating | $C$ [$W_{*0}$] | $\nu_r$ [$\omega_p$] | peak $\theta$ | final $\theta$ | $f$ | $f/f_{\rm ref}-1$ | $\max W_0/Q_{\rm lin}$ | budget error / $Q_{\rm in}$ | heat closure | resolved |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref` | 768, 1536 | 0 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.575** | +0.5% | 0.004 | -6.5e-04 | – | yes |
+| `Zheat-C3` | 768, 1536 | 0 | Compton | 0.083 | $2\times 10^{-4}$ | 5.94 | 1.004 | **0.731** | +27.6% | 0.012 | -3.8e-05 | +1e-09 | yes |
+| `Zheat-C10` | 768, 1536 | 0 | Compton | 0.025 | $2\times 10^{-4}$ | 34.23 | 1.024 | **0.768** | +34.1% | 0.069 | +3.8e-03 | -9e-08 | yes |
+| `Zheat-acc5` | 768, 1536 | 0 | accumulated | 2.4 | 0 | 4.08 | 4.084 | **0.525** | -8.3% | 0.006 | -5.7e-04 | +1e-09 | yes |
+| `Zheat-ref-s1` | 768, 1536 | 1 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.570** | -0.5% | 0.004 | -6.4e-04 | – | yes |
+| `Zheat-C3-s1` | 768, 1536 | 1 | Compton | 0.083 | $2\times 10^{-4}$ | 6.18 | 1.001 | **0.778** | +35.9% | 0.011 | -1.9e-05 | -6e-09 | yes |
+| `Zheat-C10-s1` | 768, 1536 | 1 | Compton | 0.025 | $2\times 10^{-4}$ | 29.79 | 1.003 | **0.790** | +38.1% | 0.046 | +5.2e-03 | -7e-10 | yes |
+| `ZheatL-ref` | 1536, 3072 | 0 | none | $\infty$ | 0 | 1.00 | 1.000 | **0.578** | +0.0% | 0.004 | -6.4e-04 | – | yes |
+| `ZheatL-C30` | 1536, 3072 | 0 | Compton | 0.0083 | $2\times 10^{-4}$ | 217.29 | 1.041 | **1.359** | +135.2% | 0.279 | +1.5e-02 | -3e-09 | **no** |
+| `ZheatL-acc30` | 1536, 3072 | 0 | accumulated | 0.29 | 0 | 34.53 | 34.527 | **0.701** | +21.3% | 0.034 | -3.0e-04 | +8e-10 | yes |
+
+CELL 29
+| runs (seeds 0, 1) | heating | mean peak $\theta$ | $f$, seed 0 | $f$, seed 1 | difference | mean | mean / reference mean $-1$ | in $\sigma$ (pooled) | in $\sigma$ (`Zh` scatter) |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref`, `Zheat-ref-s1` | none | 1.0 | 0.575 | 0.570 | -0.005 | **0.572** | +0.0% | – | – |
+| `Zheat-C3`, `Zheat-C3-s1` | Compton | 6.1 | 0.731 | 0.778 | +0.047 | **0.754** | +31.8% | +7.2 | +2.1 |
+| `Zheat-C10`, `Zheat-C10-s1` | Compton | 32.0 | 0.768 | 0.790 | +0.023 | **0.779** | +36.1% | +8.0 | +2.3 |
+pooled seed scatter of one run on the medium grid: 0.0216 = 3.8% of the reference (3 pairs); Zh three-seed scatter (smaller box): 11.6%
+
+CELL 31
+| run | peak $\theta$ | $E_{\rm eff}$ | $L/\theta^{1/2}$ [$\lambda_{\rm De}$] | needed [$\lambda_{\rm De}$] | ratio | flags | used in conclusions |
+|:---|---:|---:|---:|---:|---:|:---|:---|
+| `Zheat-ref` | 1.00 | $3.00\times 10^{-4}$ | 1536 | 368 | 4.17 | – | yes |
+| `Zheat-C3` | 5.94 | $1.23\times 10^{-4}$ | 630 | 481 | 1.31 | – | yes |
+| `Zheat-C10` | 34.23 | $5.13\times 10^{-5}$ | 263 | 626 | 0.42 | box 0.42 of the rule at the peak | yes |
+| `Zheat-acc5` | 4.08 | $1.48\times 10^{-4}$ | 760 | 455 | 1.67 | – | yes |
+| `Zheat-ref-s1` | 1.00 | $3.00\times 10^{-4}$ | 1536 | 368 | 4.17 | – | yes |
+| `Zheat-C3-s1` | 6.18 | $1.21\times 10^{-4}$ | 618 | 484 | 1.28 | – | yes |
+| `Zheat-C10-s1` | 29.79 | $5.50\times 10^{-5}$ | 281 | 613 | 0.46 | box 0.46 of the rule at the peak | yes |
+| `ZheatL-ref` | 1.00 | $3.00\times 10^{-4}$ | 3072 | 368 | 8.34 | – | yes |
+| `ZheatL-C30` | 217.29 | $2.04\times 10^{-5}$ | 208 | 825 | 0.25 | box 0.25 of the rule at the peak; budget closes to 1.5% only; pump stores 0.28 of Q_lin (collapse after the crossing) | **no** |
+| `ZheatL-acc30` | 34.53 | $5.11\times 10^{-5}$ | 523 | 626 | 0.83 | box 0.83 of the rule at the peak | yes |
+excluded (outside the resolved conditions): ZheatL-C30
+kept but with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30
+
+CELL 33
+a = 0.3546; f_inf = 0.567 (scan), f(0) = 0.601 (clipped profile)
+| $z$ | mean heating $D$ | model peak $\theta$ | $f$ (followed) | $f$ (lowest–highest solution) | $f/f(0)-1$ |
+|:---|---:|---:|---:|---:|---:|
+| $10^{5}$ | $6.1\times 10^{-1}$ | $2.6\times 10^{0}$ | **0.666** | 0.666–0.666 | +11% |
+| $3\times 10^{4}$ | $8.5\times 10^{0}$ | $7.5\times 10^{1}$ | **0.848** | 0.848–0.848 | +41% |
+| $10^{4}$ | $9.9\times 10^{1}$ | $3.3\times 10^{3}$ | **0.906** | 0.905–0.917 | +51% |
+| $3\times 10^{3}$ | $1.6\times 10^{3}$ | $2.3\times 10^{5}$ | **0.905** | 0.897–0.939 | +51% |
+| run | mean heating $D$ | peak $\theta$, run | peak $\theta$, model | $f/f(0)-1$, model | $f/f_{\rm ref}-1$, run | resolved |
+|:---|---:|---:|---:|---:|---:|---:|
+| `Zheat-C3` | 2.05 | 5.9 | 9.6 | +25% | +28% | yes |
+| `Zheat-C10` | 7.18 | 34.2 | 58.0 | +40% | +34% | yes |
+| `Zheat-C3-s1` | 2.18 | 6.2 | 10.5 | +26% | +36% | yes |
+| `Zheat-C10-s1` | 7.40 | 29.8 | 60.7 | +40% | +38% | yes |
+| `ZheatL-C30` | 38.70 | 217.3 | 767.4 | +50% | +135% | **no** |
+
+CELL 35
+
+CELL 36
+Result: heating does not shut the absorption off in the fluid model. With T following the local power (Compton-balanced), f rises by +32% +- 4% at peak theta ~ 6 and +36% +- 5% at peak theta ~ 32 (two-seed means; 2.1 and 2.3 sigma even on the larger Zh scatter of 12%). With the heat accumulating, f changes by -8% at theta = 4.1 and +21% at theta = 34.5 (single seeds). Kept, with a box below the rule at their peak: Zheat-C10, Zheat-C10-s1, ZheatL-acc30. Excluded: ZheatL-C30 (box 0.25 of the rule at the peak, budget closes to 1.5% only, pump stores 0.28 of Q_lin (collapse after the crossing)). The quasi-static model at the mean heating of G1 (z <= 1e+05) gives f/f(0) - 1 = +11%, +41%, +51%, +51% for D = 0.61, 8.5, 99, 1.6e+03, and at the mean heating of the kept Compton-balanced runs +25%, +40%, +26%, +40% against the measured +28%, +34%, +36%, +38%.
+Caveat (G6): the rise holds only while the relativistic shift of the Langmuir frequency that the heating produces, (5/4) dT/m_e c^2, stays small against the linewidth. With the shift at R = 1.9, 9.7, 48 times |zeta0| at the mean heating of Zheat-C10, the same sweep gives f/f_ref = 0.41, 0.15, 0.05 instead.
+
+CELL 39
+collisionless reference (Zh seeds): f = 0.605 +- 0.070 (3 seeds)
+before recombination: nu_ei/(2|zeta|) = 0.0034, 0.0041, 0.0050, 0.0061, 0.0071, 0.0081 at z = 1e+06, 3e+05, 1e+05, 3e+04, 1e+04, 3e+03
+window: x_lo = 1.50, x_hi = 3.00 |zeta0|
+| run | $\nu_{ei}/(2\vert\zeta_0\vert)$ | $f$ | $(f-\langle f\rangle)/\sigma_{\rm seed}$ | max $\nu_{\rm rms}$ | turbulence | $f_{\rm lin}$ (window) | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| `Zh` | 0 | **0.632** | +0.4 | $1.9\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zh-s1` | 0 | **0.659** | +0.8 | $1.9\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zh-s2` | 0 | **0.526** | -1.1 | $1.7\times 10^{-2}$ | yes | – | -5.1e-05 |
+| `Zcoll-0.01` | 0.01 | **0.542** | -0.9 | $2.2\times 10^{-2}$ | yes | 0.9968 | -4.8e-05 |
+| `Zcoll-0.1` | 0.1 | **0.597** | -0.1 | $2.8\times 10^{-2}$ | yes | 0.9682 | -1.9e-05 |
+| `Zcoll-1` | 1 | **0.711** | +1.5 | $1.0\times 10^{-10}$ | **no** | 0.7104 | +3.7e-10 |
+
+CELL 41
+
+CELL 42
+Result: at nu_ei/(2|zeta0|) = 0.01, next to the pre-recombination 0.003-0.008, f = 0.542 against the collisionless 0.605 +- 0.070 (-0.9 sigma): the effect of collisions at the real value is within the seed scatter. Stronger damping only pushes f towards the linear value: at 1 the turbulence is absent (max nu_rms = 1e-10, against 2e-02 for Zh) and f = 0.7106, against 0.7104 for a linear line of half width nu_ei/2 in the same window (+2.8e-04 relative).
+
+CELL 45
+before recombination (G1), R = 0.11 at z = 1e6, 0.55 at z = 3e5, 2.4 at z = 1e5, 13 at z = 3e4, 57 at z = 1e4, 3.1e+02 at z = 3e3
+D = 7.18 (Zheat-C10); f_ref = 0.5724 (mean of Zheat-ref, Zheat-ref-s1); heated without the shift f = 0.7790 (mean of Zheat-C10, Zheat-C10-s1)
+| run | heating | `rel_shift` [$\omega_p$] | $R$ | peak $\theta$ | mean $\theta$ | $f$ | $f/f_{\rm ref}$ | budget error / $Q_{\rm in}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Zheat-ref` | none | 0 | 0 | 1.00 | 1.00 | **0.575** | 1.005 | -6.5e-04 |
+| `Zheat-ref-s1` | none | 0 | 0 | 1.00 | 1.00 | **0.570** | 0.995 | -6.4e-04 |
+| `Zheat-C10` | Compton | 0 | 0 | 34.23 | 7.79 | **0.768** | 1.341 | +3.8e-03 |
+| `Zheat-C10-s1` | Compton | 0 | 0 | 29.79 | 7.97 | **0.790** | 1.381 | +5.2e-03 |
+| `Zrel-2` | Compton + shift | $3.4\times 10^{-4}$ | 1.9 | 8.70 | 2.93 | **0.236** | 0.413 | +9.0e-04 |
+| `Zrel-10` | Compton + shift | $1.7\times 10^{-3}$ | 9.7 | 4.63 | 1.60 | **0.083** | 0.146 | +3.1e-04 |
+| `Zrel-50` | Compton + shift | $8.5\times 10^{-3}$ | 48 | 3.23 | 1.18 | **0.031** | 0.054 | +2.4e-04 |
+
+CELL 47
+model without the shift at D = 7.18: f/f(0) = 1.395 (G4 model: 1.395); f(0) = 0.6008
+| run | $R$ | $f/f_{\rm ref}$, run | $f/f(0)$, model | model / run | peak $\theta$, run | peak $\theta$, model |
+|:---|---:|---:|---:|---:|---:|---:|
+| `Zheat-C10` | 0 | 1.341 | **1.395** | 1.04 | 34.2 | 58.0 |
+| `Zheat-C10-s1` | 0 | 1.381 | **1.398** | 1.01 | 29.8 | 60.7 |
+| `Zrel-2` | 1.9 | 0.413 | **0.408** | 0.99 | 8.7 | 7.1 |
+| `Zrel-10` | 9.7 | 0.146 | **0.153** | 1.05 | 4.6 | 2.5 |
+| `Zrel-50` | 48 | 0.054 | **0.067** | 1.26 | 3.2 | 1.4 |
+
+CELL 49
+|P|/P_err of the outer points: -6: 0.2, -4: 1.3, -3: 0.1, -2: 0.1, -1.5: 0.5, -1: 0.1, +2: 0.2, +3: 0.5, +4: 0.3, +6: 0.4, +8: 0.5
+| profile | model / run, `Zrel-2` | model / run, `Zrel-10` | model / run, `Zrel-50` |
+|:---|---:|---:|---:|
+| clipped (used) | 0.99 | 1.05 | 1.26 |
+| wings zeroed | 0.93 | 0.81 | 0.61 |
+| below $2\sigma$ zeroed | 0.63 | 0.52 | 0.28 |
+
+CELL 51
+
+CELL 52
+Result: relativistic self-detuning reverses the effect of heating. With the shift at R = 1.9, 9.7, 48 times the linewidth, the Compton-balanced sweep deposits f = 0.236, 0.083, 0.031, i.e. f/f_ref = 0.41, 0.15, 0.05, against 1.36 heated without the shift (two-seed means); the peak theta falls from 34.2 to 8.7, 4.6, 3.2 and the mean theta from 7.79 to 2.93, 1.60, 1.18. The quasi-static model with the shift gives f/f(0) = 0.41, 0.15, 0.07 (model/run = 0.99, 1.05, 1.26), but with the wing points, each consistent with zero, set to zero model/run = 0.93, 0.81, 0.61: the close agreement rests on them. The shifted model meets runs at D = 7.18 here and at D = 0.5, 1.13, 7.3 in the verification runs (model/run 1.14, 1.08, 1.12; notebook 09): six points, D = 0.5-7.3, model/run 0.99-1.26. Before recombination (G1) the shift exceeds the linewidth for z <= 1e+05.
+
+CELL 55
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| G1 | $m_{A'}$ [eV] | $1.9\times 10^{-5}$, $3.1\times 10^{-6}$, $5.9\times 10^{-7}$, $9.7\times 10^{-8}$, $1.9\times 10^{-8}$, $3.1\times 10^{-9}$ | $1.9\times 10^{-5}$, $3.1\times 10^{-6}$, $5.9\times 10^{-7}$, $9.7\times 10^{-8}$, $1.9\times 10^{-8}$, $3.1\times 10^{-9}$ | matches |
+| G1 | deposit time [s] | $1.6\times 10^{3}$, $1.5\times 10^{4}$, $1.1\times 10^{5}$, $9.5\times 10^{5}$, $6.6\times 10^{6}$, $5.1\times 10^{7}$ | $2.0\times 10^{3}$, $2.0\times 10^{4}$, $1.4\times 10^{5}$, $1.2\times 10^{6}$, $9.0\times 10^{6}$, $7.0\times 10^{7}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G1 | $1/(2\nu_C)$ [s] | $3.7\times 10^{-5}$, $4.5\times 10^{-3}$, $3.7\times 10^{-1}$, $4.5\times 10^{1}$, $3.7\times 10^{3}$, $4.5\times 10^{5}$ | $4.0\times 10^{-5}$, $5.0\times 10^{-3}$, $4.0\times 10^{-1}$, $4.5\times 10^{1}$, $4.0\times 10^{3}$, $5.0\times 10^{5}$ | matches |
+| G1 | drag / turbulent width | $2.3\times 10^{-2}$, $1.4\times 10^{-3}$, $1.1\times 10^{-4}$, $6.4\times 10^{-6}$, $4.8\times 10^{-7}$, $2.7\times 10^{-8}$ | $3.0\times 10^{-2}$, $2.0\times 10^{-3}$, $1.0\times 10^{-4}$, $7.0\times 10^{-6}$, $6.0\times 10^{-7}$, $3.0\times 10^{-8}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G1 | $\Delta T_e/T_\gamma$ | $4.0\times 10^{-3}$, $5.5\times 10^{-2}$, $6.1\times 10^{-1}$, $8.5\times 10^{0}$, $9.9\times 10^{1}$, $1.6\times 10^{3}$ | $3.0\times 10^{-3}$, $4.0\times 10^{-2}$, $5.0\times 10^{-1}$, $7.0\times 10^{0}$, $7.5\times 10^{1}$, $1.2\times 10^{3}$ | differs: the note predates the correction of $H_0$ (`review/REVIEW.md`, finding 2) |
+| G2 | `Zh`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.021, 0.145, 0.323, 0.483, 0.591, 0.631, 0.632 | 0.021, 0.145, 0.323, 0.483, 0.591, 0.631, 0.632 | matches |
+| G2 | `H3`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.097, 0.221, 0.364, 0.455, 0.485, 0.500, 0.504 | 0.097, 0.221, 0.364, 0.455, 0.485, 0.500, 0.504 | matches |
+| G2 | `H3-cool`: history at $\Delta/\lvert\zeta\rvert$ = -0.5, 0, 0.5, 1, 1.5, 2, final | 0.088, 0.208, 0.325, 0.403, 0.432, 0.448, 0.454 | 0.088, 0.208, 0.325, 0.403, 0.432, 0.447, 0.454 | matches |
+| G2 | fluid twin, $f$ of the three seeds | 0.632, 0.659, 0.526 | 0.632, 0.659, 0.526 | matches |
+| G2 | seed scatter of the fluid twin | 12% | 12% | matches |
+| G2 | effect of heating on $f$; $2\sigma$-equivalent interval | +11% ± 16%; -63% to +85% | 0% ± ~15%; reduction > 22% excluded | corrected (REVIEW_2 M1): scatter from three fluid seeds (2 dof), single PIC seed; the bound does not follow |
+| G2 | kinetic $f$ against the fluid-twin mean (`P1`, `H3`, `H3-cool`) | 0.60 vs 0.68, 0.50 vs 0.61, 0.45 vs 0.61 | 0.5–0.75 kinetic | corrected (REVIEW_2 M1): kinetic below its twin in all three; range 0.45–0.60 |
+| G2 | kinetic ($T_e$ held) over fluid mean | 0.75 | 0.75 | matches |
+| G3 | `H3`: $K_e$ at the start and at the end [$W_*$] | 2.00, 9.14 | 2.00, 9.14 | matches |
+| G3 | `H3`: heating of the electrons | 4.6 | 4.6 | matches |
+| G3 | `H3`: electron energy above $10\,\sigma_{\rm core}$ | 55% | 55% | matches |
+| G3 | `H3`: $T_{\rm core}/T_0$ | 2.0 | 2.0 | matches |
+| G3 | `H3`: ion heating | 3% | 3% | matches |
+| G3 | `H3`: $T_e/T_i$ | 4.4 | 4.5 | matches |
+| G4 | $f$ of the unheated references (`Zheat-ref`, `-s1`, `ZheatL-ref`) | 0.575, 0.570, 0.578 | 0.575, 0.570, 0.578 | matches |
+| G4 | Compton-balanced $f$ (`Zheat-C3`, `-s1`, `Zheat-C10`, `-s1`) | 0.731, 0.778, 0.768, 0.790 | 0.731, 0.778, 0.768, 0.790 | matches |
+| G4 | accumulated: $\theta$, $f$ (`Zheat-acc5`; `ZheatL-acc30`) | 4.1, 0.525, 34.5, 0.701 | 4.1, 0.525, 34.5, 0.701 | matches |
+| G4 | `ZheatL-C30`: peak $\theta$, $f$, budget error, $\max W_0/Q_{\rm lin}$ | 217, 1.36, 1.5%, 0.28 | 217, 1.36, 1.5%, 0.28 | matches |
+| G4 | quasi-static model: $f$ at $D$ = 0.61, 8.5, 99, 1.6e+03 | 0.67, 0.85, 0.91, 0.91 | 0.65, 0.83, 0.91, 0.90 | differs: the balance has several solutions at the largest heating; the note's value is inside the range of solutions here, 0.90–0.94 |
+| G5 | $f$ at $\nu_{ei}/(2\vert\zeta_0\vert)$ = 0.01, 0.1, 1 | 0.542, 0.597, 0.711 | 0.542, 0.597, 0.711 | matches |
+| G5 | `Zcoll-1`: linear deposit in the window | 0.7104 | 0.7110 | differs: the note quotes the run's $f$ (0.7106) as the linear value; the two differ by +3e-04 |
+| G6 | $f$ of `Zrel-2`, `Zrel-10`, `Zrel-50` | 0.236, 0.083, 0.031 | – | new |
+| G6 | $R$; $f/f_{\rm ref}$, runs; $f/f(0)$, quasi-static model | 1.9, 9.7, 48; 0.41, 0.15, 0.05; 0.41, 0.15, 0.07 | – | new |
+| G6 | model / run, clipped profile; wing points zeroed | 0.99, 1.05, 1.26; 0.93, 0.81, 0.61 | within a few percent | corrected (REVIEW_2 M4): agreement rests on wing points consistent with zero; tested at D = 0.5–7.3 only |
+| G6 | peak $\theta$: heated without the shift (seed 0); with the shift | 34.2; 8.7, 4.6, 3.2 | – | new |

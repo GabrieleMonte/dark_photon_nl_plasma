@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "checks": {
+    "mode_theta372.975_dt2_matches_RK4": true,
+    "mode_theta372.975_dt2_stability": true,
+    "mode_theta372.975_dt1_matches_RK4": true,
+    "mode_theta372.975_dt1_stability": true,
+    "mode_theta372.975_dt0.5_matches_RK4": true,
+    "mode_theta372.975_dt0.5_stability": true,
+    "mode_theta400_dt2_matches_RK4": true,
+    "mode_theta400_dt2_stability": true,
+    "mode_theta400_dt1_matches_RK4": true,
+    "mode_theta400_dt1_stability": true,
+    "mode_theta400_dt0.5_matches_RK4": true,
+    "mode_theta400_dt0.5_stability": true,
+    "guard_allows_below_margin": true,
+    "guard_rejects_above_margin": true,
+    "guard_checks_cached_operator_temperature": true
+  },
+  "matched_small_grid": {
+    "N": 32,
+    "L": 60.03350083752094
+  },
+  "production_grid": {
+    "N": 3584,
+    "L": 7168.0,
+    "max_retained_index": 1194
+  },
+  "theta_limits": {
+    "dt2": 360.27280459326204,
+    "dt1": 1441.0912183730482,
+    "dt0.5": 5764.364873492193
+  },
+  "mode_tests": [
+    {
+      "theta": 372.9745289945767,
+      "dt": 2.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 360.27280459326204,
+      "one_step_amplification": 1.057128137825431,
+      "measured_amplitude_ratio": 1.9477427316375695,
+      "expected_amplitude_ratio": 1.947742731637578,
+      "relative_error": 4.644283697129722e-15
+    },
+    {
+      "theta": 372.9745289945767,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 1441.0912183730482,
+      "one_step_amplification": 0.5444128397547688,
+      "measured_amplitude_ratio": 0.0006778604751842724,
+      "expected_amplitude_ratio": 0.0006778604751842734,
+      "relative_error": 2.326831875957531e-15
+    },
+    {
+      "theta": 372.9745289945767,
+      "dt": 0.5,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 5764.364873492193,
+      "one_step_amplification": 0.7172582301763978,
+      "measured_amplitude_ratio": 0.018539861397953602,
+      "expected_amplitude_ratio": 0.018539861397953585,
+      "relative_error": 1.2854445530815124e-15
+    },
+    {
+      "theta": 400.0,
+      "dt": 2.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 360.27280459326204,
+      "one_step_amplification": 1.190748110517662,
+      "measured_amplitude_ratio": 8.125288918377287,
+      "expected_amplitude_ratio": 8.125288918377294,
+      "relative_error": 7.667722640335683e-15
+    },
+    {
+      "theta": 400.0,
+      "dt": 1.0,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 1441.0912183730482,
+      "one_step_amplification": 0.5382339036704761,
+      "measured_amplitude_ratio": 0.0005910886348728159,
+      "expected_amplitude_ratio": 0.0005910886348728168,
+      "relative_error": 1.6713181871665866e-15
+    },
+    {
+      "theta": 400.0,
+      "dt": 0.5,
+      "steps": 12,
+      "retained_mode_index": 10,
+      "theta_limit": 5764.364873492193,
+      "one_step_amplification": 0.7089802187469284,
+      "measured_amplitude_ratio": 0.016129073361077904,
+      "expected_amplitude_ratio": 0.01612907336107791,
+      "relative_error": 4.874295088117691e-16
+    }
+  ],
+  "failed_history": {
+    "theta_peak": 372.9745289945767,
+    "first_saved_time_above_dt2_limit": 210988.0,
+    "saved_rows_above_limit": 15,
+    "rows": 11380
+  },
+  "scope": "Frozen-temperature linear ion stability, necessary but not sufficient for nonlinear accuracy. Actual full-grid GPU mode and resource tests gate production."
+}

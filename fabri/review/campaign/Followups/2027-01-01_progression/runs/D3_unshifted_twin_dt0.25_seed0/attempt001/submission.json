@@ -1,0 +1,12 @@
+{
+  "state": "SUBMITTED",
+  "case": "D3_unshifted_twin_dt0.25_seed0",
+  "utc": "2027-01-01T07:36:22.560193+00:00",
+  "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001",
+  "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/D3_unshifted_twin_dt0.25_seed0/attempt001",
+  "input_sha256": "c7a0f1622e2c6881f0ba064eade62ec4ad2b1610e990560c374137dcd8b005cf",
+  "returncode": 0,
+  "stdout": "12944100.0 - 12944100.0\n",
+  "stderr": "",
+  "scheduler_id": "12944100.0"
+}

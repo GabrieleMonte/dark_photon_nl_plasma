@@ -1,0 +1,208 @@
+
+CELL 1
+
+CELL 3
+
+CELL 5
+Zw1e-6-A6: no fixed-resonance run, so no P_ss and no Q_Li; skipped
+32 collapse-first sweeps; collapse after the crossing (notebook 04), left out: Z2d-w1e-7, Z3d-2d-A4, Zstrong-A6, Zo-A2, Zo-A4
+| sweep | model | $E_{\rm DP}$ | $\dot\omega$ | $A$ | $f$ | $Q_{\rm lin}$ [$W_*$] | $Q_{\rm in}$ [$W_*$] | $Q_{\rm Li}$ [$W_*$] | $Q_{\rm in}/Q_{\rm Li}$ | $Q_{\rm in}/Q_{\rm Li}/(Af)$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Z2d-w1e-8` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 6.3 | 0.673 | 1.57 | 1.06 | 0.0793 | 13.3 | 3.13 |
+| `Z2d-w3e-9` | 2D Zakharov | $10^{-4}$ | $3.0\times 10^{-9}$ | 11.6 | 0.540 | 5.24 | 2.83 | 0.145 | 19.5 | 3.13 |
+| `Z2d-w1e-9` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-9}$ | 20.0 | 0.578 | 15.7 | 9.08 | 0.251 | 36.2 | 3.13 |
+| `Zp` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.716 | 1.57 | 1.12 | 0.0838 | 13.4 | 3.80 |
+| `Zp-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.687 | 1.57 | 1.08 | 0.0838 | 12.9 | 3.80 |
+| `Zp-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.632 | 1.57 | 0.993 | 0.0838 | 11.9 | 3.80 |
+| `ZA40` | 2D Zakharov | $10^{-4}$ | $2.0\times 10^{-10}$ | 34.9 | 0.573 | 78.5 | 45 | 0.592 | 75.9 | 3.80 |
+| `Znum-dt2-s0` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.694 | 1.57 | 1.09 | 0.0838 | 13.0 | 3.80 |
+| `Znum-dt2-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.722 | 1.57 | 1.13 | 0.0838 | 13.5 | 3.80 |
+| `Znum-dt2-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.652 | 1.57 | 1.02 | 0.0838 | 12.2 | 3.80 |
+| `Znum-dx3-s0` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.664 | 1.57 | 1.04 | 0.0838 | 12.4 | 3.80 |
+| `Znum-dx3-s1` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.673 | 1.57 | 1.06 | 0.0838 | 12.6 | 3.80 |
+| `Znum-dx3-s2` | 2D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.9 | 0.619 | 1.57 | 0.973 | 0.0838 | 11.6 | 3.80 |
+| `Zw3e-5-A6` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.6 | 0.706 | 0.643 | 0.454 | 0.0348 | 13.0 | 3.28 |
+| `Zw3e-5-A6-s1` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.6 | 0.698 | 0.643 | 0.448 | 0.0348 | 12.9 | 3.28 |
+| `Zw3e-5-A11` | 2D Zakharov | $3\times 10^{-5}$ | $5.5\times 10^{-10}$ | 11.3 | 0.584 | 2.57 | 1.5 | 0.0697 | 21.6 | 3.28 |
+| `Zs-nus0.25` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 6.3 | 0.558 | 0.643 | 0.358 | 0.0351 | 10.2 | 2.91 |
+| `Zs-nus1` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 6.8 | 0.747 | 0.643 | 0.48 | 0.0272 | 17.7 | 3.47 |
+| `Zs-kc0.125` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.4 | 0.696 | 0.643 | 0.447 | 0.0362 | 12.3 | 3.30 |
+| `Zs-kc0.5` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.8 | 0.650 | 0.643 | 0.418 | 0.0347 | 12.0 | 3.19 |
+| `Zs-Gc2` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.5 | 0.675 | 0.643 | 0.434 | 0.0402 | 10.8 | 2.90 |
+| `Zs-Gc8` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 5.7 | 0.744 | 0.643 | 0.478 | 0.0329 | 14.5 | 3.40 |
+| `Zs-Ti0.3` | 2D Zakharov | $3\times 10^{-5}$ | $2.2\times 10^{-9}$ | 8.1 | 0.553 | 0.643 | 0.356 | 0.0244 | 14.6 | 3.25 |
+| `Zw1e-5-A6` | 2D Zakharov | $10^{-5}$ | $5.0\times 10^{-10}$ | 5.6 | 0.644 | 0.314 | 0.202 | 0.0188 | 10.8 | 2.99 |
+| `Zw3e-6-A6` | 2D Zakharov | $3\times 10^{-6}$ | $7.8\times 10^{-11}$ | 5.9 | 0.578 | 0.181 | 0.105 | 0.00975 | 10.8 | 3.15 |
+| `Zh` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.632 | 14.1 | 8.93 | 0.343 | 26.0 | 3.26 |
+| `Zh-s1` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.659 | 14.1 | 9.31 | 0.343 | 27.1 | 3.26 |
+| `Zh-s2` | 2D Zakharov | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.526 | 14.1 | 7.44 | 0.343 | 21.7 | 3.26 |
+| `Z3p` | 3D Zakharov | $10^{-4}$ | $1.0\times 10^{-8}$ | 4.6 | 0.614 | 1.57 | 0.964 | 0.119 | 8.1 | 2.85 |
+| `P1` | ES PIC | $10^{-4}$ | $1.0\times 10^{-8}$ | 7.0 | 0.604 | 1.57 | 0.948 | 0.0637 | 14.9 | 3.53 |
+| `H3` † | ES PIC | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.504 | 14.1 | 7.13 | 0.343 | 20.8 | 3.26 |
+| `H3-cool` † | ES PIC | $3\times 10^{-4}$ | $1.0\times 10^{-8}$ | 12.6 | 0.454 | 14.1 | 6.42 | 0.343 | 18.7 | 3.26 |
+† P_ss from the fixed run of the 2D Zakharov twin (no ES PIC fixed run at this drive)
+
+CELL 7
+| deposit | slope in $\dot\omega$, 4 rates | 3 collapse-first rates |
+|:---|---:|---:|
+| $Q_{\rm lin}$ | -1.00 ± 0.00 | -1.00 ± 0.00 |
+| $Q_{\rm Li}$ | -0.50 ± 0.00 | -0.50 ± 0.00 |
+| $Q_{\rm in}$ | -0.89 ± 0.03 | -0.93 ± 0.07 |
+
+CELL 9
+kappa = Q_in/Q_Li/(A f): 2.85 to 3.80 over 15 fixed runs, median 3.25 (the note: "~2 A f")
+slow-sweep limit f_inf = 0.559 +- 0.055 (2D adiabatic holds); scan plateaus 0.567 +- 0.124 (2D), 0.57 +- 0.08 (3D); largest tested A = 35
+| $A$ | where | $Q_{\rm in}/Q_{\rm Li}=\kappa A f_\infty$ | error from $f_\infty$ | $\epsilon/\epsilon_{\rm Li}$ at fixed budget | tighter by |
+|:---|:---|---:|---:|---:|---:|
+| $1.0\times 10^{2}$ |  | $1.8\times 10^{2}$ | $1.8\times 10^{1}$ | 0.074 | 13 |
+| $1.0\times 10^{3}$ |  | $1.8\times 10^{3}$ | $1.8\times 10^{2}$ | 0.023 | 43 |
+| $1.0\times 10^{4}$ |  | $1.8\times 10^{4}$ | $1.8\times 10^{3}$ | 0.007 | 135 |
+| $2.0\times 10^{4}$ | pre-recombination (I2) | $3.7\times 10^{4}$ | $3.6\times 10^{3}$ | 0.005 | 192 |
+| $2.9\times 10^{4}$ | pre-recombination (I2) | $5.4\times 10^{4}$ | $5.2\times 10^{3}$ | 0.004 | 232 |
+
+CELL 11
+
+CELL 13
+| $f$ from | $f$ | $f^{-1/2}$ | error |
+|:---|---:|---:|---:|
+| $f_\infty$, 2D adiabatic holds (used) | 0.56 ± 0.05 | 1.34 | 0.07 |
+| $f_\infty$, 2D detuning scan (comparison) | 0.57 ± 0.12 | 1.33 | 0.15 |
+| $f_\infty$, 3D detuning scan (comparison) | 0.57 ± 0.08 | 1.33 | 0.09 |
+| band of the sweeps | 0.50 | 1.41 | – |
+| band of the sweeps | 0.75 | 1.15 | – |
+| reference of I2 | 0.60 | 1.29 | – |
+
+CELL 14
+Result (computed): in the 32 collapse-first sweeps the deposit is 8 to 76 times Li's estimate, at A = 4.6 to 35. Q_in scales as wdot^-0.93 (collapse-first rates; -0.89 over all four), close to Q_lin (-1) and far from Q_Li (-1/2), so Q_in/Q_Li = kappa A f with kappa = 2.9-3.8. Relative to linear response a bound moves by f^-1/2 = 1.34 (f_inf) and 1.15-1.41 (f = 0.75-0.5).
+Extrapolated: at A = 1e+02 to 1e+04 the ratio is 1.8e+02 to 1.8e+04 (kappa A f_inf, median kappa = 3.25).
+
+CELL 17
+| $z$ | $m_{A'}$ [eV] | $\epsilon_{\rm lin}$ | $E_{\rm DP}$ | $|\zeta|$ [$\omega_p$] | $A$ | $t_{\rm cross}H$ | $t_{ei}/t_{\rm cross}$ | $R_{\rm lin}$, ions share | $R_{\rm lin}$, electrons only | $\epsilon/\epsilon_{\rm lin}$, ions share | $\epsilon/\epsilon_{\rm lin}$, electrons only |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | $8.7\times 10^{-14}$ | $3.1\times 10^{-15}$ | $3.7\times 10^{-10}$ | $9.9\times 10^{-8}$ | 361 | $1.4\times 10^{-7}$ | 72 | 10.1 | 20.1 | **8.2** (5.8–11.4) | **19.6** (13.8–26.8) |
+| 3 | $1.3\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 47 | 10.2 | 20.3 | **8.2** (5.8–11.5) | **19.8** (14.0–27.1) |
+| 4 | $1.9\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 34 | 10.2 | 20.3 | **8.3** (5.8–11.5) | **19.9** (14.0–27.2) |
+| 5 | $2.5\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 26 | 10.2 | 20.3 | **8.3** (5.8–11.6) | **19.9** (14.0–27.3) |
+| 6 | $3.1\times 10^{-13}$ | $3.0\times 10^{-15}$ | $3.6\times 10^{-10}$ | $9.8\times 10^{-8}$ | 363 | $1.4\times 10^{-7}$ | 21 | 10.2 | 20.4 | **8.3** (5.8–11.6) | **19.9** (14.1–27.3) |
+
+CELL 18
+Result (computed): with the heat accumulated during the crossing, the Lyman-alpha bound sits 8.2-8.3 times above the linear curve if the ions share the heat (5.8-11.6 over p = 0.65-0.75) and 19.6-19.9 times (13.8-27.3) if only the electrons heat, not f_inf^-1/2 = 1.34. Electron-ion equilibration takes 21-72 crossing times, so the electrons-only case applies.
+Li's quoted eps = 2.6e-12 is 847-862 times the linear curve and 32-61 times the electrons-only bound (10^1.5-10^1.8): it stays conservative by 1.5 orders of magnitude or more.
+Extrapolation: the drive on the linear curve is 3.4 decades below the weakest simulated drive (1e-06), A = 361-363, and the shift at the bound reaches R = 962-995 (electrons only), against R <= 30 in the accumulated-heat runs.
+
+CELL 20
+budget Delta rho/rho_gamma = 6e-05; reference f = 0.6; turbulent |zeta| = 6.3e-04 (E_DP/1e-4)^0.7
+1D: completed slow sweeps deposit f = 0.65-0.99 (REVIEW_2 H2), held constant in A
+| $z$ | $m_{A'}$ [eV] | $\epsilon$, $f=1$ | $\epsilon$, $f=0.6$ | $\epsilon$, $f_\infty=0.56$ | $\epsilon$, 1D, $f=0.99$ | $\epsilon$, 1D, $f=0.65$ | $E_{\rm DP}$ at $f=0.6$ | $A_{\rm col}$ | $A_{\rm nl}$ |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $9.4\times 10^{-11}$ | $1.2\times 10^{-10}$ | $1.3\times 10^{-10}$ | $9.4\times 10^{-11}$ | $1.2\times 10^{-10}$ | $7.9\times 10^{-7}$ | 68 | $2.0\times 10^{4}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $3.8\times 10^{-11}$ | $4.9\times 10^{-11}$ | $5.1\times 10^{-11}$ | $3.8\times 10^{-11}$ | $4.7\times 10^{-11}$ | $5.9\times 10^{-7}$ | 91 | $2.2\times 10^{4}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $1.7\times 10^{-11}$ | $2.2\times 10^{-11}$ | $2.2\times 10^{-11}$ | $1.7\times 10^{-11}$ | $2.1\times 10^{-11}$ | $4.5\times 10^{-7}$ | 120 | $2.4\times 10^{4}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $6.9\times 10^{-12}$ | $9.0\times 10^{-12}$ | $9.3\times 10^{-12}$ | $7.0\times 10^{-12}$ | $8.6\times 10^{-12}$ | $3.4\times 10^{-7}$ | 159 | $2.6\times 10^{4}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $3.2\times 10^{-12}$ | $4.1\times 10^{-12}$ | $4.3\times 10^{-12}$ | $3.2\times 10^{-12}$ | $4.0\times 10^{-12}$ | $2.7\times 10^{-7}$ | 199 | $2.8\times 10^{4}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.5\times 10^{-12}$ | $1.9\times 10^{-12}$ | $1.9\times 10^{-12}$ | $1.5\times 10^{-12}$ | $1.8\times 10^{-12}$ | $2.2\times 10^{-7}$ | 240 | $2.9\times 10^{4}$ |
+
+CELL 22
+epsilon = 1e-08; budget = 1.77e+05 eps_th at every redshift (eps_th = 1.5 n_e T_e)
+| $z$ | $E_{\rm DP}$ | $P_{\rm LZ}$ | $Q_{\rm lin}$ / budget | $\rho_{\rm DM}$ / budget |
+|:---|---:|---:|---:|---:|
+| $10^{6}$ | $6.6\times 10^{-5}$ | $1.4\times 10^{2}$ | $1.1\times 10^{4}$ | $8.1\times 10^{1}$ |
+| $3\times 10^{5}$ | $1.2\times 10^{-4}$ | $2.6\times 10^{2}$ | $6.9\times 10^{4}$ | $2.7\times 10^{2}$ |
+| $10^{5}$ | $2.1\times 10^{-4}$ | $4.4\times 10^{2}$ | $3.5\times 10^{5}$ | $8.1\times 10^{2}$ |
+| $3\times 10^{4}$ | $3.8\times 10^{-4}$ | $7.7\times 10^{2}$ | $2.1\times 10^{6}$ | $2.7\times 10^{3}$ |
+| $10^{4}$ | $6.6\times 10^{-4}$ | $1.2\times 10^{3}$ | $9.8\times 10^{6}$ | $8.1\times 10^{3}$ |
+| $3\times 10^{3}$ | $1.2\times 10^{-3}$ | $1.8\times 10^{3}$ | $4.7\times 10^{7}$ | $2.7\times 10^{4}$ |
+
+CELL 24
+
+CELL 25
+Result (computed): with f = 0.6 the budget is met at epsilon = 1.9e-12 (z = 3e+03) to 1.2e-10 (z = 1e+06), 1.29 times the linear value; with f_inf = 0.56 it is +4% higher. The drive there is E_DP = 2.2e-07 to 7.9e-07, with A_col = 68-240 and A_nl = 2.0e+04-2.9e+04. The completed 1D sweeps (f = 0.65-0.99) give epsilon = 1.5e-12 to 1.2e-10.
+Heating: Delta T_e/T_gamma exceeds the tested 3.6 for z < 4.5e+04 (m < 1.7e-07 eV).
+
+CELL 28
+MW: 401 points, 94 in M_FIRAS; eps there 1.1e-12 to 2.0e-10
+Arias: 228 points, 40 in M_FIRAS; eps there 5.1e-13 to 2.2e-10
+| $z$ | $m_{A'}$ [eV] | $\epsilon$, ours, $f=1$ | $\epsilon$, McD & W | ours / McD & W | $\epsilon$, Arias | ours / Arias | $P_{\rm LZ}$ at McD & W |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| $10^{6}$ | $1.9\times 10^{-5}$ | $9.4\times 10^{-11}$ | $9.9\times 10^{-11}$ | 0.95 | $5.9\times 10^{-11}$ | 1.59 | $1.4\times 10^{-2}$ |
+| $3\times 10^{5}$ | $3.1\times 10^{-6}$ | $3.8\times 10^{-11}$ | $3.7\times 10^{-11}$ | 1.03 | $1.9\times 10^{-11}$ | 1.96 | $3.5\times 10^{-3}$ |
+| $10^{5}$ | $5.9\times 10^{-7}$ | $1.7\times 10^{-11}$ | $1.8\times 10^{-11}$ | 0.92 | $8.5\times 10^{-12}$ | 1.98 | $1.5\times 10^{-3}$ |
+| $3\times 10^{4}$ | $9.7\times 10^{-8}$ | $6.9\times 10^{-12}$ | $8.5\times 10^{-12}$ | 0.82 | $3.4\times 10^{-12}$ | 2.01 | $5.5\times 10^{-4}$ |
+| $10^{4}$ | $1.9\times 10^{-8}$ | $3.2\times 10^{-12}$ | $3.6\times 10^{-12}$ | 0.90 | $1.5\times 10^{-12}$ | 2.06 | $1.5\times 10^{-4}$ |
+| $3\times 10^{3}$ | $3.1\times 10^{-9}$ | $1.5\times 10^{-12}$ | $1.6\times 10^{-12}$ | 0.90 | $6.8\times 10^{-13}$ | 2.14 | $4.6\times 10^{-5}$ |
+
+CELL 30
+4 resolved Compton-balanced sweeps: mean heating D up to 7.4 (peak theta up to 34)
+
+CELL 31
+z_res over M_FIRAS: 1425 to 1.94e+06; largest deviation of 1+z from (m/m0)^(2/3): 1e-08
+P_LZ at the McDermott & Witte bound: 2.3e-05 at 1e-09 eV, 0.06 at 5e-05 eV
+f_inf = 0.559; model f(0) = 0.601; R = 1.000 to 1.527 for D = 7.4e-04 to 1.1e+04
+over M_FIRAS: D = 9.3e-04 to 9.0e+03, f without the shift = 0.559 to 0.848; D > 7.4 (model only) for m < 1.0e-07 eV
+  z = 1.42e+03: interpolated/direct - 1 = +4e-04 (D), +2e-04 (zeta)
+  z = 1.94e+06: interpolated/direct - 1 = +2e-06 (D), +1e-06 (zeta)
+
+CELL 33
+tested range of the model: D <= 7.3, shift/linewidth <= 50; model evaluations per mass 7-30
+  tested          m = 2.4e-07-5.0e-05 eV (z = 5.58e+04-1.94e+06): F = 1.33-3.30, lower limit 1.33-3.30, shift/linewidth 0.042-8.7
+  model only      m = 5.5e-08-2.3e-07 eV (z = 2.07e+04-5.41e+04): F = 3.37-6.54, lower limit 3.37-4.99, shift/linewidth 9.1-50
+  not applicable  m = 1.0e-08-5.3e-08 eV (z = 6.80e+03-2.01e+04): F = 6.74-21.00, lower limit 5.05-5.19, shift/linewidth 53-4.6e+02
+  outside the model (m < 1e-08 eV, REVIEW_2 M5): not evaluated
+f without the shift kept (R_0 < 0.5) for m >= 3.3e-06 eV (z >= 3.19e+05); there it differs from the self-consistent f by at most 0.0%
+grid check: QS_GRID_I3 against an.QS_GRID, largest change of F and F_lower = 2.5e-02 at the 5 table redshifts above M_NO_MODEL
+G6: shift/linewidth R = 1.9, 9.7, 48 at D = 7.18; f/f_ref, runs 0.413, 0.146, 0.054; model 0.408, 0.153, 0.067; model/run 0.99, 1.05, 1.26
+
+CELL 35
+heat-twin: f/f_ref = 1.198, measured D = 1.124; model f/f(0) = 1.173
+| run | $D$ (from the twin) | shift / linewidth | $f/f_{\rm ref}$, run | model $f/f(0)$ | model / run |
+|:---|---:|---:|---:|---:|---:|
+| `heat-z1e5` | 1.124 | 3.13 | 0.348 | 0.374 | 1.08 |
+| `heat-coded` | 0.514 | 1.70 | 0.546 | 0.612 | 1.12 |
+| `heat-R25` | 7.175 (7.63) | 24.61 | 0.084 | 0.095 | 1.13 |
+z = 1e5: the solve needs D = 1.11, shift/linewidth 3.07, f/f(0) = 0.380; heat-z1e5 at D = 1.12, 3.13 deposits 0.348: weakening 2.27 (run) against 2.17 (solve)
+shifted model tested at 6 points: D = 0.51-7.18, shift/linewidth 1.7-48; model/run 0.99-1.26, above 1 at 5 of 6
+
+CELL 37
+| $m_{A'}$ [eV] | $z_{\rm res}$ | $D_0$ | $R_0$ | $f$, no shift | $F$, model | $D$ at $F$ | shift / linewidth at $F$ | status | quoted $\epsilon/\epsilon_{\rm lin}$ | McD & W | McD & W $\times F$ | Arias | Arias $\times F$ | Arias $\times3000$ (HHS) |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $1.9\times 10^{-5}$ | $10^{6}$ | $3.9\times 10^{-3}$ | 0.1 | 0.560 | 1.34 | $3.9\times 10^{-3}$ | 0.103 | tested | **1.34** | $9.9\times 10^{-11}$ | $1.3\times 10^{-10}$ | $5.9\times 10^{-11}$ | $7.9\times 10^{-11}$ | $1.8\times 10^{-7}$ |
+| $3.1\times 10^{-6}$ | $3\times 10^{5}$ | $5.4\times 10^{-2}$ | 0.52 | – | 1.33 | $5.4\times 10^{-2}$ | 0.523 | tested | **1.33** | $3.7\times 10^{-11}$ | $4.9\times 10^{-11}$ | $1.9\times 10^{-11}$ | $2.6\times 10^{-11}$ | $5.8\times 10^{-8}$ |
+| $5.9\times 10^{-7}$ | $10^{5}$ | $5.9\times 10^{-1}$ | 2.3 | – | 2.17 | $1.1\times 10^{0}$ | 3.07 | tested | **2.17** | $1.8\times 10^{-11}$ | $3.9\times 10^{-11}$ | $8.5\times 10^{-12}$ | $1.8\times 10^{-11}$ | $2.5\times 10^{-8}$ |
+| $9.7\times 10^{-8}$ | $3\times 10^{4}$ | $8.3\times 10^{0}$ | 12 | – | 4.75 | $4.3\times 10^{1}$ | 24.9 | model only | **4.75** (model only; $\ge$4.29) | $8.5\times 10^{-12}$ | $4.0\times 10^{-11}$ | $3.4\times 10^{-12}$ | $1.6\times 10^{-11}$ | $1.0\times 10^{-8}$ |
+| $1.9\times 10^{-8}$ | $10^{4}$ | $9.6\times 10^{1}$ | 54 | – | 14.2 | $2.0\times 10^{3}$ | 213 | not applicable | $\ge$**5.19** | $3.6\times 10^{-12}$ | $\ge$$1.8\times 10^{-11}$ | $1.5\times 10^{-12}$ | $\ge$$8.0\times 10^{-12}$ | $4.6\times 10^{-9}$ |
+| $3.1\times 10^{-9}$ | $3\times 10^{3}$ | $1.5\times 10^{3}$ | 2.9e+02 | – | – | – | – | outside (M5) | – | $1.6\times 10^{-12}$ | – | $6.8\times 10^{-13}$ | – | $2.0\times 10^{-9}$ |
+weakening of the bound on eps, eps/eps_lin: 1.33-3.30 where the model is tested (m >= 2.4e-07 eV), 3.37-6.54 where only the heating is extrapolated (model only, m = 5.5e-08-2.3e-07 eV), >= 5.05-5.19 where the model does not apply (m = 1e-08-5.3e-08 eV; the model alone gives 6.7-21); HHS quote >= 3000, 458-2257 times the quoted weakening
+
+CELL 39
+
+CELL 40
+Result (computed): our f = 1 pipeline gives 0.82-1.03 of the McDermott & Witte epsilon and 1.59-2.14 of the Arias epsilon at the I2 redshifts. With the measured deposit and the relativistic self-detuning solved self-consistently, the linear FIRAS bound on epsilon weakens by 1.33 (m = 3e-06 eV) to 3.30 (m = 2e-07 eV) where the model is tested; the heated run at the corrected z = 1e5 point gives 2.27. Below m = 2.4e-07 eV the heating exceeds the tested D = 7.3 and F = 3.4-6.5 is a model number (lower limit 3.4); below m = 5.4e-08 eV the shift exceeds 50 linewidths and only F >= 5.1-5.2 follows (the model alone: 7-21); below 1e-08 eV nothing is quoted. HHS's >= 3000 (quoted) is 458-2257 times the quoted weakening.
+The shifted model over the runs: 0.99 (D = 7.2, R = 1.9), 1.05 (D = 7.2, R = 9.7), 1.26 (D = 7.2, R = 48), 1.08 (D = 1.1, R = 3.1), 1.12 (D = 0.51, R = 1.7), 1.13 (D = 7.2, R = 25)
+
+CELL 43
+| check | quantity | recomputed | note | status |
+|:---|:---|:---|:---|:---|
+| I1 | $Q_{\rm in}/Q_{\rm Li}$, `Z2d-w*` at four rates | 5.8, 13.3, 19.5, 36.2 | 5.8, 13.3, 19.5, 36.2 | matches |
+| I1 | $Q_{\rm in}/Q_{\rm Li}$: `Zw3e-5-A6`, `Zw3e-5-A11`, `Zw1e-5-A6` | 13.0, 21.6, 10.8 | 13.0, 21.6, 10.8 | matches |
+| I1 | $Q_{\rm in}/Q_{\rm Li}$: `Zp`, `P1` | 13.4, 14.9 | 14.0, 12.0 | differs: each sweep's own fixed run here; the note used the power of `Z1a` for both |
+| I1 | $\kappa$ in $Q_{\rm in}/Q_{\rm Li}=\kappa A f$ (median) | 3.3 | 2.0 | differs: the measured ratios are 2.9-3.8 $Af$, not "~2 $Af$" |
+| I1 | slope of $Q_{\rm in}$ in $\dot\omega$ (collapse-first rates) | -0.9 | -0.9 | matches |
+| I1 | $f^{-1/2}$ at the slow-sweep limit (adiabatic holds) | 1.3 | 1.3 | matches |
+| I1 | Lyman-$\alpha$ bound over the linear curve, accumulated heat: ions share; electrons only | 8.2–8.3 (5.8–11.6); 19.6–19.9 (13.8–27.3) | ~1.3 ($f^{-1/2}$) | corrected: REVIEW_2 H4 (the heat shifts the resonance by many linewidths; electrons only applies) |
+| I1 | Li's quoted Lyman-$\alpha$ $\epsilon$ over the bound (electrons only) | 32–61 | ~300–1000x | corrected: REVIEW_2 H4 (was the factor of the shift-free bound, read off Li's curves) |
+| I2 | $\epsilon$ at $f=1$ | $9.4\times 10^{-11}$, $1.7\times 10^{-11}$, $3.2\times 10^{-12}$, $1.5\times 10^{-12}$ | $7.6\times 10^{-11}$, $1.4\times 10^{-11}$, $2.6\times 10^{-12}$, $1.2\times 10^{-12}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $\epsilon$ at $f=0.6$ | $1.2\times 10^{-10}$, $2.2\times 10^{-11}$, $4.1\times 10^{-12}$, $1.9\times 10^{-12}$ | $9.8\times 10^{-11}$, $1.8\times 10^{-11}$, $3.3\times 10^{-12}$, $1.5\times 10^{-12}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $E_{\rm DP}$ there | $7.9\times 10^{-7}$, $4.5\times 10^{-7}$, $2.7\times 10^{-7}$, $2.2\times 10^{-7}$ | $6.4\times 10^{-7}$, $3.6\times 10^{-7}$, $2.2\times 10^{-7}$, $1.8\times 10^{-7}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $A_{\rm col}$ | 68, 120, 199, 240 | 84, 148, 246, 296 | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2 |
+| I2 | $A_{\rm nl}$ | $2.0\times 10^{4}$, $2.4\times 10^{4}$, $2.8\times 10^{4}$, $2.9\times 10^{4}$ | $2.2\times 10^{4}$, $2.6\times 10^{4}$, $3.0\times 10^{4}$, $3.1\times 10^{4}$ | differs: H0 corrected (review/REVIEW.md #2; the note used an H0 low by 1.52): eps, E_DP ~ H^1/2, A_col ~ H^-1/2, A_nl ~ H^-0.15 |
+| I2 | $\epsilon$ with the completed 1D sweeps: smallest, largest | $1.5\times 10^{-12}$, $1.2\times 10^{-10}$ | $3.0\times 10^{-10}$, $3.5\times 10^{-7}$ | differs: REVIEW_2 H2: the 1D-like f(A) came from windows cut short; the completed slow 1D sweeps deposit f = 0.65-0.99 |
+| I2 | budget [$\epsilon_{\rm th}$] | $1.8\times 10^{5}$ | $1.8\times 10^{5}$ | matches |
+| I3 | $\epsilon$ at $f=1$ over McDermott & Witte; over Arias (I2 redshifts) | 0.82–1.03; 1.59–2.14 | – | new |
+| I3 | $f$ without the shift, where shift/linewidth $<$ `R_VALID` | 0.559–0.565 | – | new |
+| I3 | weakening $\epsilon/\epsilon_{\rm lin}$ where the model is tested, $m\ge$2e-7 eV | 1.33–3.30 | – | corrected: REVIEW_2 H1 (the heating input scales with the drive energy) |
+| I3 | weakening where only the heating is extrapolated (model only), $m=$6e-8–2e-7 eV | 3.37–6.54 ($\ge$3.37) | – | corrected: REVIEW_2 H1, M4 (model number, heating beyond the tested range) |
+| I3 | weakening where the model does not apply (shift beyond the tested range), $m=$1e-8–5e-8 eV | $\ge$5.05–5.19 | – | corrected: REVIEW_2 H1, M5 (lower limit; nothing quoted below 1e-8 eV) |
+| I3 | heated verification runs, model over run: `heat-z1e5`, `heat-coded`, `heat-R25` | 1.08, 1.12, 1.13 | – | added: REVIEW_2 H1, M4 |
+| I3 | weakening at $z=10^5$: heated run; solve | 2.27; 2.17 | – | added: REVIEW_2 H1 |
+| I3 | shifted model over the G6 runs at shift/linewidth 1.9, 9.7, 48 | 0.99, 1.05, 1.26 | – | new |
+| I3 | weakening claimed by HHS | not recomputed | ≥3000 | quoted (HHS, arXiv:2510.13956) |

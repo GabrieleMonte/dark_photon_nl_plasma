@@ -1,0 +1,8 @@
+{
+  "commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "sha256": {
+    "zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc"
+  },
+  "runtime_bundle": "../B/software/vendor_bundle.tar.gz"
+}

@@ -1,0 +1,43 @@
+{
+  "campaign": "Gab_Followups_20261230_0915",
+  "created_utc": "2026-12-30T12:26:50.324765+00:00",
+  "case": {
+    "kind": "staged",
+    "checkpoint_wall_seconds": 1800,
+    "max_total_wall_seconds": 21600,
+    "env": {
+      "SL_AEFF": "3.3",
+      "SL_DTHETA": "0.03",
+      "SL_XSW": "-0.3",
+      "SL_N": "256",
+      "SL_L": "512",
+      "SL_DT": "0.5",
+      "SL_SEED": "1"
+    },
+    "case_id": "L1_0_A3.3_dt0.5_seed1",
+    "adapter": "L1",
+    "resources": {
+      "gpu_memory_GB": 4,
+      "host_memory_GB": 4,
+      "disk_GB": 20
+    },
+    "purpose": "Complete the dt0.5 seed pair to separate seed scatter from timestep sensitivity after nonmonotonic seed-zero results."
+  },
+  "files": {
+    "software/L1/qualify_l1.py": "4f8af952bfeba9551ad14bd49a0374fe046b529e45143bc7be6ec1409364a0c9",
+    "software/L1/run_fixed.py": "be5e03a496d777c74fbc6b82ab995bd28f2ae418828c3eb2b5c6c8ced47a18d6",
+    "software/L1/run_staged.py": "1b8d41f33345efa025e3f50f09bb7ce476bd3194fc18b01ab02b3672943b0c74",
+    "software/L1/reference/review/run_self_limited.py": "c5cd8e61d71a99c498923c2f9739bce24e424834f1488f29f89aa2a0b0e3d494",
+    "software/L1/reference/python/run_zakharov.py": "8cc723a92cad65a49908805d8f6026805b06e5a5ae69a86a8820f3548f7f29bc",
+    "software/L1/reference/python/zakharov.py": "9e8b2ab72e6db6b00b192bfe02587154e62bd40d4f89986e0f795576f02a1acd",
+    "software/preflight.py": "305b92d4941972f641ab5a80d1f058f3a00b364385676d9e57aa920878da59b8",
+    "worker.py": "6aeffb1964d1500c7681385766617177dd20b02d2ff60fadd1111b3f37c0252c",
+    "config.json": "d27be1cf0ac0cf09d1eafdf8c22af71adcf0ecbbba0052380c9b718323e3bf55",
+    "vendor_bundle.tar.gz": "f860bab74e53f316d6152e4e8283f162d2652a123b7eb5747be9a5c7f1e670e7"
+  },
+  "source_commit": "99e5f3ba776f3cd3d728ae6f8c9287ad46c85acb",
+  "container": "/staging/f/fevassallo/Environments/Inflation_PBH_ML/pbh-training-torch2.9.1-cu128-py311-v2.sif",
+  "container_sha256_recorded": "583123b9a5596bd75692b932b51b87f4a9122f1f8f67a3c2af4bd5546810b5eb",
+  "science_release_sha256": "bc30aa291af2e5509fb97bb20da428a18e9c28d4c40b4d595a30870baf6f7608",
+  "local_validation_sha256": "d66a882c93c401725add4b40a51c7682eeebf3e34d425972a1fd893772478813"
+}

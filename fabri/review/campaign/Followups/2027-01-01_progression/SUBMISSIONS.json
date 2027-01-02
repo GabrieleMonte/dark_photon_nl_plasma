@@ -1,0 +1,62 @@
+[
+  {
+    "state": "SUBMITTED",
+    "case": "D3_unshifted_twin_dt0.5_seed1",
+    "utc": "2027-01-01T07:36:22.400969+00:00",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.5_seed1/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/D3_unshifted_twin_dt0.5_seed1/attempt001",
+    "input_sha256": "7e8f11e1347984027ad03657cae59690adb9692f71f3a353caf249d094d5020d",
+    "returncode": 0,
+    "stdout": "12944099.0 - 12944099.0\n",
+    "stderr": "",
+    "scheduler_id": "12944099.0"
+  },
+  {
+    "state": "SUBMITTED",
+    "case": "D3_unshifted_twin_dt0.25_seed0",
+    "utc": "2027-01-01T07:36:22.560193+00:00",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed0/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/D3_unshifted_twin_dt0.25_seed0/attempt001",
+    "input_sha256": "c7a0f1622e2c6881f0ba064eade62ec4ad2b1610e990560c374137dcd8b005cf",
+    "returncode": 0,
+    "stdout": "12944100.0 - 12944100.0\n",
+    "stderr": "",
+    "scheduler_id": "12944100.0"
+  },
+  {
+    "state": "SUBMITTED",
+    "case": "D3_unshifted_twin_dt0.25_seed1",
+    "utc": "2027-01-01T07:36:22.784310+00:00",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/D3_unshifted_twin_dt0.25_seed1/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/D3_unshifted_twin_dt0.25_seed1/attempt001",
+    "input_sha256": "01e64f68fc2cfb1f1b6f07221af0d12e90805a8d4643514212b93d0fbe9ed295",
+    "returncode": 0,
+    "stdout": "12944101.0 - 12944101.0\n",
+    "stderr": "",
+    "scheduler_id": "12944101.0"
+  },
+  {
+    "state": "SUBMITTED",
+    "case": "L1_1_A10_dt0.25_seed0",
+    "utc": "2027-01-01T07:36:23.036434+00:00",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed0/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/L1_1_A10_dt0.25_seed0/attempt001",
+    "input_sha256": "2ac7057a0791b245cbfdbd86b98bdc5b16f26d5c3efdeaddd46b31ea66c1cf6a",
+    "returncode": 0,
+    "stdout": "12944102.0 - 12944102.0\n",
+    "stderr": "",
+    "scheduler_id": "12944102.0"
+  },
+  {
+    "state": "SUBMITTED",
+    "case": "L1_1_A10_dt0.25_seed1",
+    "utc": "2027-01-01T07:36:23.421018+00:00",
+    "run_directory": "/mnt/htc-cephfs/fuse/root/staging/f/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/runs/L1_1_A10_dt0.25_seed1/attempt001",
+    "job_directory": "/home/fevassallo/Projects/Dark_Photons_NL/Expensive_Runs/Followups/2027-01-01_progression/L1_1_A10_dt0.25_seed1/attempt001",
+    "input_sha256": "f1681473c7c42e49ded3943bfc37e356f97bc7e20f75a4a03c13ed1b7211bdd4",
+    "returncode": 0,
+    "stdout": "12944103.0 - 12944103.0\n",
+    "stderr": "",
+    "scheduler_id": "12944103.0"
+  }
+]

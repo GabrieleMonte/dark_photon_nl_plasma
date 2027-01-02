@@ -1,0 +1,43 @@
+{
+  "P1": {
+    "verified_sha256": "de68322e3a3b59a5ae0c630e08c7ea974f0686bb4acb8c8d48c029f4bd4da099",
+    "Q_in": 0.94827352201,
+    "Q_lin": 1.5707963267948966,
+    "f": 0.6036896737242109,
+    "old_budget_over_Q": 0.04916837495069098,
+    "rows": 400000,
+    "last_diagnostic_t": 399998.99998,
+    "new_diagnostics_present": false
+  },
+  "H3": {
+    "verified_sha256": "cda321d5c609483aa0fa73d8f3aaec3debb68f5e0e392853c8024d881fb3deeb",
+    "Q_in": 7.1321452906,
+    "Q_lin": 14.137166941154065,
+    "f": 0.50449607904381,
+    "old_budget_over_Q": 0.01033850504772834,
+    "rows": 203143,
+    "last_diagnostic_t": 568797.59994,
+    "new_diagnostics_present": false
+  },
+  "H3-cool": {
+    "verified_sha256": "444cd6e31b2f146ff7cd17762136db673dbccb5fbe007bd20048033797dce027",
+    "Q_in": 6.4187526082,
+    "Q_lin": 14.137166941154065,
+    "f": 0.454033869368456,
+    "old_budget_over_Q": 0.015712831108517063,
+    "rows": 203143,
+    "last_diagnostic_t": 568797.59994,
+    "new_diagnostics_present": false
+  },
+  "E0": {
+    "verified_sha256": "e826a318665f56da146da59ddd6a350d825ce49c14778c6b512246c67493aae1",
+    "Q_in": 0.09147033276882739,
+    "old_residual_over_Q": 0.051424173883175314,
+    "Q_num_over_Q": 0.052061761101685484,
+    "new_final_residual_over_Q": -0.0003846784209586914,
+    "max_new_residual_over_Q": 0.0021576234227504484,
+    "max_heuristic_centered_residual_over_Q": 6.2476141355444e-05,
+    "max_decomposition_defect": 1.3192572034803618e-15
+  },
+  "passed": true
+}
