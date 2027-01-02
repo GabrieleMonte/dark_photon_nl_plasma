@@ -22,8 +22,8 @@
     },
     {
       "path": "PUBLISHING.md",
-      "bytes": 3126,
-      "sha256": "64d7ca8c46a4ee6eda893b15818efc14f3a6f4b7d9ee7038c241e82093fac22f"
+      "bytes": 3595,
+      "sha256": "2028e613c8b50d32df94600cd9dd197771c73e68158e9f238c48ee1fcdb3a243"
     },
     {
       "path": ".gitignore",
@@ -5572,8 +5572,8 @@
     },
     {
       "path": "data/README.md",
-      "bytes": 4643,
-      "sha256": "bbe0962747e321c94651b1c4cffaa4a4394f40e04cdea62c8092cea6658e80c8"
+      "bytes": 4548,
+      "sha256": "c2ec0f176c1658cda2b4573b7d67421b98c77d341f390fd926166eaa4d06057b"
     },
     {
       "path": "data/manifest.json",
@@ -6022,8 +6022,8 @@
     },
     {
       "path": "python/publish.py",
-      "bytes": 2568,
-      "sha256": "bd10137f8faacbebf749760b888d244564eff2053edf07fa858524d6bb4603e3"
+      "bytes": 3999,
+      "sha256": "7181886f0c376e8faf233e46e1dda37e4cc8be8f7735b313a4f5dcec5e5e9f52"
     }
   ],
   "note": "SHA-256 of delivered artifacts, excluding this manifest and the package-review record to avoid self-reference. Temporary tools/environments are ignored."

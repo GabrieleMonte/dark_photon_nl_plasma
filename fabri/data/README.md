@@ -14,8 +14,7 @@ All 67 NPZ products are stored through **Git LFS**, using attributes scoped to `
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone git@github.com:GabrieleMonte/dark_photon_nl_plasma.git
 cd dark_photon_nl_plasma
-# Check out the branch containing this handoff, if it has not been merged.
-git switch fabri/results-2027-01-02
+git switch main
 git lfs pull --include="fabri/data/tables/**,fabri/data/controls/**" --exclude=""
 ```
 
